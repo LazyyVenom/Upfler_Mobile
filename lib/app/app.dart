@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/app/router.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
-class UpflerApp extends StatelessWidget {
+class UpflerApp extends ConsumerWidget {
   const UpflerApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'Upfler',
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(themeControllerProvider);
+    return MaterialApp.router(
+      title: 'UpFler',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(body: Center(child: Text('Upfler'))),
+      theme: themeFor(Brightness.light, settings.accent),
+      darkTheme: themeFor(Brightness.dark, settings.accent),
+      themeMode: settings.mode,
+      routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => UiToastHost(child: child!),
     );
   }
 }

@@ -1,0 +1,120 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/core/storage/token_storage.dart';
+
+import '../../support/fake_responder_adapter.dart';
+import '../../support/test_app.dart';
+
+const _me = {
+  'email': 'demo@upfler.test',
+  'username': 'demo',
+  'first_name': 'Demo',
+  'xp_points': 120,
+  'timezone': 'Asia/Kolkata',
+};
+
+const _token = {
+  'access_token': 'new-access',
+  'refresh_token': 'new-refresh',
+  'token_type': 'bearer',
+};
+
+Future<ProviderContainer> _container(
+  FakeResponderAdapter adapter,
+  TokenStorage storage,
+) async {
+  final container = ProviderContainer(
+    overrides: await testOverrides(adapter: adapter, storage: storage),
+  );
+  addTearDown(container.dispose);
+  return container;
+}
+
+Future<SessionState> _settled(ProviderContainer container) async {
+  container.read(sessionProvider);
+  for (var i = 0; i < 50; i++) {
+    await Future<void>.delayed(Duration.zero);
+    final state = container.read(sessionProvider);
+    if (state.status != SessionStatus.restoring) {
+      return state;
+    }
+  }
+  return container.read(sessionProvider);
+}
+
+void main() {
+  test('restores a signed in session from stored tokens', () async {
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: 'a', refresh: 'r'),
+    );
+    final state = await _settled(container);
+    expect(state.status, SessionStatus.signedIn);
+    expect(state.user?.username, 'demo');
+    expect(container.read(currentUsernameProvider), 'demo');
+    expect(container.read(profileTimeZoneProvider), 'Asia/Kolkata');
+  });
+
+  test('is signed out without stored tokens', () async {
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(adapter, InMemoryTokenStorage());
+    final state = await _settled(container);
+    expect(state.status, SessionStatus.signedOut);
+    expect(adapter.requests, isEmpty);
+  });
+
+  test('login stores tokens and loads the user', () async {
+    final storage = InMemoryTokenStorage();
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/login' ? (200, _token) : (200, _me),
+    );
+    final container = await _container(adapter, storage);
+    await _settled(container);
+    await container.read(sessionProvider.notifier).login('demo', 'pw');
+    expect(container.read(sessionProvider).user?.username, 'demo');
+    expect(await storage.readAccess(), 'new-access');
+    expect(adapter.requests.first.data, {
+      'identifier': 'demo',
+      'password': 'pw',
+    });
+  });
+
+  test('logout clears tokens and signs out', () async {
+    final storage = InMemoryTokenStorage(access: 'a', refresh: 'r');
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(adapter, storage);
+    await _settled(container);
+    await container.read(sessionProvider.notifier).logout();
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+    expect(await storage.readAccess(), isNull);
+    expect(container.read(currentUsernameProvider), isNull);
+  });
+
+  test('a rejected refresh signs the user out', () async {
+    final storage = InMemoryTokenStorage(access: 'a', refresh: 'r');
+    var meCalls = 0;
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/auth/refresh-token') {
+        return (401, {'detail': 'Invalid refresh token'});
+      }
+      meCalls++;
+      return meCalls == 1 ? (200, _me) : (401, {'detail': 'expired'});
+    });
+    final container = await _container(adapter, storage);
+    await _settled(container);
+    await container.read(sessionProvider.notifier).refreshUser();
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+    expect(await storage.readRefresh(), isNull);
+  });
+
+  test('network failure keeps the session signed in', () async {
+    final storage = InMemoryTokenStorage(access: 'a', refresh: 'r');
+    final adapter = FakeResponderAdapter((options) => (503, {'detail': 'x'}));
+    final container = await _container(adapter, storage);
+    final state = await _settled(container);
+    expect(state.status, SessionStatus.signedIn);
+    expect(await storage.readAccess(), 'a');
+  });
+}
