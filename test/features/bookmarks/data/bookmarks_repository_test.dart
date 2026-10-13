@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/bookmarks/data/bookmarks_repository.dart';
 import 'package:upfler_mobile/features/bookmarks/models/bookmark_target.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_stream_adapter.dart';
 
 const _targetId = '77777777-0000-4000-8000-000000000001';
 
 void main() {
   group('BookmarksRepository', () {
     test('fetchBookmarks sends the target type and paging params and parses the page', () async {
-      final adapter = FakeHttpAdapter(
+      final adapter = FakeStreamAdapter(
         body: jsonEncode({
           'items': [
             {
@@ -72,7 +72,7 @@ void main() {
     });
 
     test('fetchBookmarks omits type when no target is given', () async {
-      final adapter = FakeHttpAdapter(
+      final adapter = FakeStreamAdapter(
         body: jsonEncode({
           'items': <Object>[],
           'total': 0,
@@ -93,7 +93,7 @@ void main() {
     });
 
     test('addBookmark sends PUT to the target path', () async {
-      final adapter = FakeHttpAdapter(statusCode: 204);
+      final adapter = FakeStreamAdapter(statusCode: 204);
       final repo = BookmarksRepository(fakeDio(adapter));
 
       await repo.addBookmark(BookmarkTarget.habitTemplate, _targetId);
@@ -104,7 +104,7 @@ void main() {
     });
 
     test('removeBookmark sends DELETE to the target path', () async {
-      final adapter = FakeHttpAdapter(statusCode: 204);
+      final adapter = FakeStreamAdapter(statusCode: 204);
       final repo = BookmarksRepository(fakeDio(adapter));
 
       await repo.removeBookmark(BookmarkTarget.post, _targetId);

@@ -8,7 +8,7 @@ import 'package:upfler_mobile/features/social/models/feed_filter.dart';
 import 'package:upfler_mobile/features/social/models/publishing_type.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_stream_adapter.dart';
 
 Map<String, dynamic> _postJson({
   String id = '6f1c2a3e-0000-4000-8000-000000000001',
@@ -103,7 +103,7 @@ Map<String, dynamic> _postJson({
 void main() {
   group('SocialRepository', () {
     test('fetchFeed sends filter, page and size and parses the page', () async {
-      final adapter = FakeHttpAdapter(
+      final adapter = FakeStreamAdapter(
         body: jsonEncode({
           'items': [_postJson()],
           'total': 41,
@@ -139,7 +139,7 @@ void main() {
     });
 
     test('fetchFeed defaults to the all filter, page 1 and size 20', () async {
-      final adapter = FakeHttpAdapter(
+      final adapter = FakeStreamAdapter(
         body: jsonEncode({'items': <Object>[], 'total': 0}),
       );
       final repo = SocialRepository(fakeDio(adapter));
@@ -157,7 +157,7 @@ void main() {
     });
 
     test('fetchFeed sends my_logs for the myLogs filter', () async {
-      final adapter = FakeHttpAdapter(
+      final adapter = FakeStreamAdapter(
         body: jsonEncode({'items': <Object>[], 'total': 0}),
       );
       final repo = SocialRepository(fakeDio(adapter));
@@ -173,7 +173,7 @@ void main() {
     test(
       'fetchUserPosts encodes the username and sends paging params',
       () async {
-        final adapter = FakeHttpAdapter(
+        final adapter = FakeStreamAdapter(
           body: jsonEncode({
             'items': [_postJson()],
             'total': 1,
@@ -192,7 +192,7 @@ void main() {
     );
 
     test('fetchUserPosts forwards exclude_post_id when provided', () async {
-      final adapter = FakeHttpAdapter(
+      final adapter = FakeStreamAdapter(
         body: jsonEncode({'items': <Object>[], 'total': 0}),
       );
       final repo = SocialRepository(fakeDio(adapter));
@@ -212,7 +212,7 @@ void main() {
     test(
       'fetchPost gets the post and parses every attachment snapshot kind',
       () async {
-        final adapter = FakeHttpAdapter(body: jsonEncode(_postJson()));
+        final adapter = FakeStreamAdapter(body: jsonEncode(_postJson()));
         final repo = SocialRepository(fakeDio(adapter));
 
         final post = await repo.fetchPost(
@@ -254,7 +254,7 @@ void main() {
     test(
       'createPost posts the request body and parses the created post',
       () async {
-        final adapter = FakeHttpAdapter(body: jsonEncode(_postJson()));
+        final adapter = FakeStreamAdapter(body: jsonEncode(_postJson()));
         final repo = SocialRepository(fakeDio(adapter));
 
         final post = await repo.createPost(
@@ -300,7 +300,7 @@ void main() {
     );
 
     test('createPost defaults to a public post with no attachments', () async {
-      final adapter = FakeHttpAdapter(body: jsonEncode(_postJson()));
+      final adapter = FakeStreamAdapter(body: jsonEncode(_postJson()));
       final repo = SocialRepository(fakeDio(adapter));
 
       await repo.createPost(const CreatePostRequest(content: 'Plain update'));
@@ -314,7 +314,7 @@ void main() {
     });
 
     test('deletePost sends DELETE for the post', () async {
-      final adapter = FakeHttpAdapter(statusCode: 204);
+      final adapter = FakeStreamAdapter(statusCode: 204);
       final repo = SocialRepository(fakeDio(adapter));
 
       await repo.deletePost('6f1c2a3e-0000-4000-8000-000000000001');
@@ -330,7 +330,7 @@ void main() {
     test(
       'toggleReaction posts the uppercase reaction and parses the response',
       () async {
-        final adapter = FakeHttpAdapter(
+        final adapter = FakeStreamAdapter(
           body: jsonEncode({
             'post_id': '6f1c2a3e-0000-4000-8000-000000000001',
             'reaction_type': 'FIRE',

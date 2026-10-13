@@ -5,14 +5,14 @@ import 'package:upfler_mobile/features/notifications/data/notifications_reposito
 import 'package:upfler_mobile/features/notifications/models/notification_category.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_type.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_stream_adapter.dart';
 
 const _notificationId = '99999999-0000-4000-8000-000000000001';
 
 void main() {
   group('NotificationsRepository', () {
     test('fetchNotifications sends category, unread filter and paging and parses the page', () async {
-      final adapter = FakeHttpAdapter(
+      final adapter = FakeStreamAdapter(
         body: jsonEncode({
           'items': [
             {
@@ -82,7 +82,7 @@ void main() {
     test(
       'fetchNotifications omits category and unread_only when not set',
       () async {
-        final adapter = FakeHttpAdapter(
+        final adapter = FakeStreamAdapter(
           body: jsonEncode({
             'items': <Object>[],
             'total': 0,
@@ -103,7 +103,7 @@ void main() {
     );
 
     test('fetchUnreadCount reads the count field', () async {
-      final adapter = FakeHttpAdapter(body: jsonEncode({'count': 7}));
+      final adapter = FakeStreamAdapter(body: jsonEncode({'count': 7}));
       final repo = NotificationsRepository(fakeDio(adapter));
 
       final count = await repo.fetchUnreadCount();
@@ -115,7 +115,7 @@ void main() {
     });
 
     test('markAllRead sends POST to read-all', () async {
-      final adapter = FakeHttpAdapter(statusCode: 204);
+      final adapter = FakeStreamAdapter(statusCode: 204);
       final repo = NotificationsRepository(fakeDio(adapter));
 
       await repo.markAllRead();
@@ -126,7 +126,7 @@ void main() {
     });
 
     test('setRead sends PATCH with the read flag', () async {
-      final adapter = FakeHttpAdapter(statusCode: 204);
+      final adapter = FakeStreamAdapter(statusCode: 204);
       final repo = NotificationsRepository(fakeDio(adapter));
 
       await repo.setRead(_notificationId, read: true);
@@ -138,7 +138,7 @@ void main() {
     });
 
     test('deleteNotification sends DELETE for the notification', () async {
-      final adapter = FakeHttpAdapter(statusCode: 204);
+      final adapter = FakeStreamAdapter(statusCode: 204);
       final repo = NotificationsRepository(fakeDio(adapter));
 
       await repo.deleteNotification(_notificationId);

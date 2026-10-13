@@ -3,21 +3,14 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
-class RecordedRequest {
-  RecordedRequest(this.options, this.rawBody);
-
-  final RequestOptions options;
-  final String rawBody;
-
-  Object? get json => rawBody.isEmpty ? null : jsonDecode(rawBody);
-}
-
 class FakeHttpAdapter implements HttpClientAdapter {
-  FakeHttpAdapter({this.statusCode = 200, this.body = ''});
+  FakeHttpAdapter({this.status = 200, this.json});
 
-  final int statusCode;
-  final String body;
-  final List<RecordedRequest> requests = [];
+  final int status;
+  final Object? json;
+  final List<RequestOptions> requests = [];
+
+  RequestOptions get last => requests.single;
 
   @override
   Future<ResponseBody> fetch(
@@ -25,13 +18,10 @@ class FakeHttpAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
-    final raw = requestStream == null
-        ? ''
-        : await utf8.decodeStream(requestStream);
-    requests.add(RecordedRequest(options, raw));
+    requests.add(options);
     return ResponseBody.fromString(
-      body,
-      statusCode,
+      json == null ? '' : jsonEncode(json),
+      status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },
