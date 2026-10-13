@@ -1,4 +1,4 @@
-package com.example.upfler_mobile
+package com.upfler.app
 
 import io.flutter.embedding.android.FlutterActivity
 
