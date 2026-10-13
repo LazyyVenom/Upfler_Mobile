@@ -1,52 +1,44 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_category.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_type.dart';
 
-import '../../../support/fake_stream_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _notificationId = '99999999-0000-4000-8000-000000000001';
 
 void main() {
   group('NotificationsRepository', () {
     test('fetchNotifications sends category, unread filter and paging and parses the page', () async {
-      final adapter = FakeStreamAdapter(
-        body: jsonEncode({
-          'items': [
-            {
-              'id': _notificationId,
-              'type': 'REACTION',
-              'category': 'SOCIAL',
-              'entity_id': '6f1c2a3e-0000-4000-8000-000000000001',
-              'payload': {'reaction_type': 'FIRE'},
-              'read': false,
-              'created_at': '2026-10-13T09:15:00Z',
-              'actor': {
-                'username': 'ravi',
-                'name': 'Ravi K',
-                'avatar_url': null,
-              },
-            },
-            {
-              'id': '99999999-0000-4000-8000-000000000002',
-              'type': 'LEVEL_UP',
-              'category': 'PROGRESS',
-              'entity_id': null,
-              'payload': null,
-              'read': true,
-              'created_at': '2026-10-12T09:15:00Z',
-              'actor': null,
-            },
-          ],
-          'total': 2,
-          'page': 2,
-          'size': 20,
-          'pages': 2,
-        }),
-      );
-      final repo = NotificationsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'items': [
+          {
+            'id': _notificationId,
+            'type': 'REACTION',
+            'category': 'SOCIAL',
+            'entity_id': '6f1c2a3e-0000-4000-8000-000000000001',
+            'payload': {'reaction_type': 'FIRE'},
+            'read': false,
+            'created_at': '2026-10-13T09:15:00Z',
+            'actor': {'username': 'ravi', 'name': 'Ravi K', 'avatar_url': null},
+          },
+          {
+            'id': '99999999-0000-4000-8000-000000000002',
+            'type': 'LEVEL_UP',
+            'category': 'PROGRESS',
+            'entity_id': null,
+            'payload': null,
+            'read': true,
+            'created_at': '2026-10-12T09:15:00Z',
+            'actor': null,
+          },
+        ],
+        'total': 2,
+        'page': 2,
+        'size': 20,
+        'pages': 2,
+      });
+      final repo = NotificationsRepository(buildFakeDio(adapter));
 
       final page = await repo.fetchNotifications(
         category: NotificationCategory.social,
@@ -56,9 +48,9 @@ void main() {
       );
 
       final req = adapter.requests.single;
-      expect(req.options.method, 'GET');
-      expect(req.options.uri.path, '/notifications');
-      expect(req.options.uri.queryParameters, {
+      expect(req.method, 'GET');
+      expect(req.uri.path, '/notifications');
+      expect(req.uri.queryParameters, {
         'category': 'SOCIAL',
         'unread_only': 'true',
         'page': '2',
@@ -82,20 +74,18 @@ void main() {
     test(
       'fetchNotifications omits category and unread_only when not set',
       () async {
-        final adapter = FakeStreamAdapter(
-          body: jsonEncode({
-            'items': <Object>[],
-            'total': 0,
-            'page': 1,
-            'size': 20,
-            'pages': 0,
-          }),
-        );
-        final repo = NotificationsRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json({
+          'items': <Object>[],
+          'total': 0,
+          'page': 1,
+          'size': 20,
+          'pages': 0,
+        });
+        final repo = NotificationsRepository(buildFakeDio(adapter));
 
         await repo.fetchNotifications();
 
-        expect(adapter.requests.single.options.uri.queryParameters, {
+        expect(adapter.requests.single.uri.queryParameters, {
           'page': '1',
           'size': '20',
         });
@@ -103,49 +93,49 @@ void main() {
     );
 
     test('fetchUnreadCount reads the count field', () async {
-      final adapter = FakeStreamAdapter(body: jsonEncode({'count': 7}));
-      final repo = NotificationsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({'count': 7});
+      final repo = NotificationsRepository(buildFakeDio(adapter));
 
       final count = await repo.fetchUnreadCount();
 
       final req = adapter.requests.single;
-      expect(req.options.method, 'GET');
-      expect(req.options.uri.path, '/notifications/unread-count');
+      expect(req.method, 'GET');
+      expect(req.uri.path, '/notifications/unread-count');
       expect(count, 7);
     });
 
     test('markAllRead sends POST to read-all', () async {
-      final adapter = FakeStreamAdapter(statusCode: 204);
-      final repo = NotificationsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = NotificationsRepository(buildFakeDio(adapter));
 
       await repo.markAllRead();
 
       final req = adapter.requests.single;
-      expect(req.options.method, 'POST');
-      expect(req.options.uri.path, '/notifications/read-all');
+      expect(req.method, 'POST');
+      expect(req.uri.path, '/notifications/read-all');
     });
 
     test('setRead sends PATCH with the read flag', () async {
-      final adapter = FakeStreamAdapter(statusCode: 204);
-      final repo = NotificationsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = NotificationsRepository(buildFakeDio(adapter));
 
       await repo.setRead(_notificationId, read: true);
 
       final req = adapter.requests.single;
-      expect(req.options.method, 'PATCH');
-      expect(req.options.uri.path, '/notifications/$_notificationId');
+      expect(req.method, 'PATCH');
+      expect(req.uri.path, '/notifications/$_notificationId');
       expect(req.json, {'read': true});
     });
 
     test('deleteNotification sends DELETE for the notification', () async {
-      final adapter = FakeStreamAdapter(statusCode: 204);
-      final repo = NotificationsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = NotificationsRepository(buildFakeDio(adapter));
 
       await repo.deleteNotification(_notificationId);
 
       final req = adapter.requests.single;
-      expect(req.options.method, 'DELETE');
-      expect(req.options.uri.path, '/notifications/$_notificationId');
+      expect(req.method, 'DELETE');
+      expect(req.uri.path, '/notifications/$_notificationId');
     });
 
     test('getPreferences reads both toggles', () async {

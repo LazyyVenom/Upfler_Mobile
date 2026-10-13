@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:upfler_mobile/features/social/models/attachment_type.dart';
-import 'package:upfler_mobile/features/social/models/publishing_type.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 
 part 'create_post_request.freezed.dart';
 part 'create_post_request.g.dart';

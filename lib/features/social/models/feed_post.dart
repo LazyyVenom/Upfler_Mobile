@@ -1,7 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:upfler_mobile/features/social/models/post_attachment.dart';
 import 'package:upfler_mobile/features/social/models/post_author.dart';
-import 'package:upfler_mobile/features/social/models/publishing_type.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/social/models/reactions_summary.dart';
 import 'package:upfler_mobile/features/social/models/user_reactions.dart';
 

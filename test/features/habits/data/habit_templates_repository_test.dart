@@ -3,7 +3,7 @@ import 'package:upfler_mobile/features/habits/data/habit_templates_repository.da
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template_create.dart';
 
-import '../../../support/fake_json_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
 const _categoryId = '0a1b2c3d-0000-4000-8000-00000000000c';
@@ -30,8 +30,8 @@ Map<String, dynamic> _page(List<Object> items) => {
 void main() {
   group('HabitTemplatesRepository', () {
     test('fetch gets /habits/templates with filters and pages', () async {
-      final adapter = FakeJsonAdapter(_page([_templateJson]));
-      final repo = HabitTemplatesRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_page([_templateJson]));
+      final repo = HabitTemplatesRepository(buildFakeDio(adapter));
 
       final page = await repo.fetch(
         categoryId: _categoryId,
@@ -56,8 +56,8 @@ void main() {
     });
 
     test('fetch without filters sends no query parameters', () async {
-      final adapter = FakeJsonAdapter(_page([]));
-      final repo = HabitTemplatesRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_page([]));
+      final repo = HabitTemplatesRepository(buildFakeDio(adapter));
 
       final page = await repo.fetch();
 
@@ -66,7 +66,7 @@ void main() {
     });
 
     test('create posts the template and parses the created template', () async {
-      final adapter = FakeJsonAdapter({
+      final adapter = FakeResponderAdapter.json({
         'id': _templateId,
         'category_id': _categoryId,
         'name': 'Read',
@@ -75,7 +75,7 @@ void main() {
         'is_approved': false,
         'unit_id': _unitId,
       });
-      final repo = HabitTemplatesRepository(fakeDio(adapter));
+      final repo = HabitTemplatesRepository(buildFakeDio(adapter));
 
       final created = await repo.create(
         const HabitTemplateCreate(
@@ -88,7 +88,7 @@ void main() {
 
       expect(adapter.last.method, 'POST');
       expect(adapter.last.path, '/habits/templates');
-      expect(adapter.lastBody, {
+      expect(adapter.last.data, {
         'category_id': _categoryId,
         'name': 'Read',
         'icon_id': null,
@@ -100,8 +100,8 @@ void main() {
     });
 
     test('fetchMine gets /habits/templates/me with paging', () async {
-      final adapter = FakeJsonAdapter(_page([_templateJson]));
-      final repo = HabitTemplatesRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_page([_templateJson]));
+      final repo = HabitTemplatesRepository(buildFakeDio(adapter));
 
       final page = await repo.fetchMine(page: 2, size: 10);
 
@@ -111,8 +111,8 @@ void main() {
     });
 
     test('fetchOne gets /habits/templates/{template_id}', () async {
-      final adapter = FakeJsonAdapter(_templateJson);
-      final repo = HabitTemplatesRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_templateJson);
+      final repo = HabitTemplatesRepository(buildFakeDio(adapter));
 
       final template = await repo.fetchOne(_templateId);
 
