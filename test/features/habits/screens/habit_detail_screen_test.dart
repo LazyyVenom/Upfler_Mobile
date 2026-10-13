@@ -1,0 +1,360 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/habits/habits_routes.dart';
+import 'package:upfler_mobile/features/profile/models/user_me.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/theme/accents.dart';
+
+import '../../../support/fake_responder_adapter.dart';
+import '../../../support/test_app.dart';
+
+const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
+const _logId = 'log-1';
+
+final _year = DateTime.now().toUtc().year;
+final _month = DateTime.now().toUtc().month;
+final _monthPadded = _month.toString().padLeft(2, '0');
+
+const _templateJson = {
+  'id': _templateId,
+  'category_name': 'Health',
+  'name': 'Drink water',
+  'icon_url': null,
+  'habit_type': 'POSITIVE',
+  'unit_name': 'Glass',
+  'unit_abbreviation': 'gl',
+};
+
+const _userHabitJson = {
+  'template_id': _templateId,
+  'name': 'Drink water',
+  'value': 3,
+  'streak': 4,
+  'target_value': 8,
+  'unit_name': 'Glass',
+  'unit_abbreviation': 'gl',
+  'min_value': 0,
+  'target_type': 'DAILY',
+  'publishing_type': 'PUBLIC',
+};
+
+const _logJson = [
+  {
+    'id': _logId,
+    'template_id': _templateId,
+    'date': '2026-10-12',
+    'value': 3,
+    'status': 'INCOMPLETE',
+    'log_note': 'Morning',
+    'logged_at': null,
+  },
+];
+
+Map<String, dynamic> _statsFor(Map<String, String> query) {
+  final year = int.parse(query['year'] ?? '$_year');
+  final month = query['month'] == null ? null : int.parse(query['month']!);
+  final String start;
+  final String end;
+  if (month == null) {
+    start = '$year-01-01';
+    end = '$year-12-31';
+  } else {
+    final mm = month.toString().padLeft(2, '0');
+    final last = DateTime.utc(year, month + 1, 0).day;
+    start = '$year-$mm-01';
+    end = '$year-$mm-${last.toString().padLeft(2, '0')}';
+  }
+  return {
+    'habit_id': _templateId,
+    'start_date': start,
+    'end_date': end,
+    'data': {'$year-$_monthPadded-02': 8, '$year-$_monthPadded-03': 3},
+    'days': {
+      '$year-$_monthPadded-02': {'value': 8, 'status': 'COMPLETE'},
+      '$year-$_monthPadded-03': {'value': 3, 'status': 'INCOMPLETE'},
+    },
+    'total_count': 1,
+    'streak': 1,
+    'longest_streak': 3,
+    'completion_rate': 0.5,
+    'target_value': 8,
+    'target_type': 'DAILY',
+    'unit_abbreviation': 'gl',
+  };
+}
+
+Map<String, String> _query(RequestOptions options) => {
+  for (final entry in options.queryParameters.entries)
+    if (entry.value != null) entry.key: '${entry.value}',
+};
+
+class _FakeSession extends SessionController {
+  _FakeSession(this._state);
+
+  final SessionState _state;
+
+  @override
+  SessionState build() => _state;
+}
+
+UserMe _alice() => const UserMe(
+  email: 'alice@example.com',
+  username: 'alice',
+  firstName: 'Alice',
+  xpPoints: 0,
+);
+
+Future<void> _pumpDetail(
+  WidgetTester tester, {
+  required FakeResponderAdapter adapter,
+  required String location,
+  bool signedIn = true,
+}) async {
+  final overrides = await testOverrides(adapter: adapter);
+  final router = GoRouter(initialLocation: location, routes: habitsRoutes);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...overrides,
+        sessionProvider.overrideWith(
+          () => _FakeSession(
+            signedIn
+                ? SessionState.signedIn(_alice())
+                : const SessionState.signedOut(),
+          ),
+        ),
+      ],
+      child: MaterialApp.router(
+        theme: themeFor(Brightness.light, AccentId.indigo),
+        routerConfig: router,
+      ),
+    ),
+  );
+  await _settle(tester);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+FakeResponderAdapter _ownAdapter({
+  bool adopted = true,
+  int statsStatus = 200,
+  List<Map<String, dynamic>>? logs,
+  List<String>? deletedPaths,
+}) {
+  return FakeResponderAdapter((options) {
+    final path = options.path;
+    if (options.method == 'DELETE' && path.startsWith('/habits/logs/')) {
+      deletedPaths?.add(path);
+      return (204, null);
+    }
+    if (path == '/habits/templates/$_templateId') {
+      return (200, _templateJson);
+    }
+    if (path == '/habits/me') {
+      return (200, adopted ? [_userHabitJson] : <Map<String, dynamic>>[]);
+    }
+    if (path == '/habits/me/$_templateId/stats') {
+      if (statsStatus != 200) {
+        return (statsStatus, null);
+      }
+      return (200, _statsFor(_query(options)));
+    }
+    if (path == '/habits/logs') {
+      return (200, logs ?? _logJson);
+    }
+    return (404, {'detail': 'not found: $path'});
+  });
+}
+
+bool _isDeleteLogButton(Widget widget) =>
+    widget is Semantics && widget.properties.label == 'Delete log';
+
+void main() {
+  testWidgets('renders own habit header, progress, logs and stats', (
+    tester,
+  ) async {
+    final adapter = _ownAdapter();
+    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+
+    expect(find.text('Drink water'), findsWidgets);
+    expect(find.text('Your Current Progress'), findsOneWidget);
+    expect(find.text('Recent Logs'), findsOneWidget);
+    expect(find.text('Morning'), findsOneWidget);
+    expect(find.text('Longest Streak'), findsOneWidget);
+    expect(find.text('Total Completions'), findsOneWidget);
+    expect(find.text('Activity Calendar'), findsOneWidget);
+    expect(find.text('Value Over Time (gl)'), findsOneWidget);
+
+    final statsRequest = adapter.requests.firstWhere(
+      (r) => r.path == '/habits/me/$_templateId/stats',
+    );
+    expect(statsRequest.queryParameters['year'], _year);
+    expect(statsRequest.queryParameters.containsKey('month'), isFalse);
+    final logsRequest = adapter.requests.firstWhere(
+      (r) => r.path == '/habits/logs',
+    );
+    expect(logsRequest.queryParameters['template_id'], _templateId);
+    expect(logsRequest.queryParameters['to_date'], isA<String>());
+  });
+
+  testWidgets('viewing another user habit uses the public processed endpoint', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter((options) {
+      final path = options.path;
+      if (path == '/habits/templates/$_templateId') {
+        return (200, _templateJson);
+      }
+      if (path == '/habits/users/bob/$_templateId/stats/processed') {
+        return (200, _statsFor(_query(options)));
+      }
+      return (404, {'detail': 'not found: $path'});
+    });
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/h/$_templateId?user=bob',
+    );
+
+    expect(find.text('Longest Streak'), findsOneWidget);
+    expect(find.text('Activity Calendar'), findsOneWidget);
+    expect(find.text('Your Current Progress'), findsNothing);
+    expect(find.text('Recent Logs'), findsNothing);
+    expect(
+      adapter.requests.any((r) => r.path.startsWith('/habits/me')),
+      isFalse,
+    );
+    expect(adapter.requests.any((r) => r.path == '/habits/logs'), isFalse);
+  });
+
+  testWidgets('switching the period refetches stats for the chosen month', (
+    tester,
+  ) async {
+    final adapter = _ownAdapter();
+    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+    final yearRequests = adapter.requests
+        .where((r) => r.path == '/habits/me/$_templateId/stats')
+        .length;
+
+    await tester.tap(find.text('Month'));
+    await _settle(tester);
+
+    final monthRequests = adapter.requests.where(
+      (r) =>
+          r.path == '/habits/me/$_templateId/stats' &&
+          r.queryParameters['month'] != null,
+    );
+    expect(monthRequests, isNotEmpty);
+    expect(monthRequests.last.queryParameters['month'], _month);
+    expect(
+      adapter.requests
+          .where((r) => r.path == '/habits/me/$_templateId/stats')
+          .length,
+      greaterThan(yearRequests),
+    );
+  });
+
+  testWidgets('habit that is not adopted shows availability and no stats', (
+    tester,
+  ) async {
+    final adapter = _ownAdapter(adopted: false);
+    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+
+    expect(find.text('Available to adopt'), findsOneWidget);
+    expect(find.text('Recent Logs'), findsNothing);
+    expect(find.text('Longest Streak'), findsNothing);
+    expect(adapter.requests.any((r) => r.path.endsWith('/stats')), isFalse);
+  });
+
+  testWidgets('stats without logged data hide the value over time card', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter((options) {
+      final path = options.path;
+      if (path == '/habits/templates/$_templateId') {
+        return (200, _templateJson);
+      }
+      if (path == '/habits/me') {
+        return (200, [_userHabitJson]);
+      }
+      if (path == '/habits/me/$_templateId/stats') {
+        final body = _statsFor(_query(options));
+        return (
+          200,
+          {...body, 'data': <String, dynamic>{}, 'days': <String, dynamic>{}},
+        );
+      }
+      if (path == '/habits/logs') {
+        return (200, <Map<String, dynamic>>[]);
+      }
+      return (404, null);
+    });
+    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+
+    expect(find.text('Activity Calendar'), findsOneWidget);
+    expect(find.text('Value Over Time (gl)'), findsNothing);
+    expect(find.text('Recent Logs'), findsOneWidget);
+    expect(find.text('Morning'), findsNothing);
+  });
+
+  testWidgets('stats failure shows an error message', (tester) async {
+    final adapter = _ownAdapter(statsStatus: 500);
+    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+
+    expect(find.text('Failed to load habit stats'), findsOneWidget);
+    expect(find.text('Longest Streak'), findsNothing);
+  });
+
+  testWidgets('unknown template shows the not found state', (tester) async {
+    final adapter = FakeResponderAdapter((options) {
+      return (404, {'detail': 'Habit template not found'});
+    });
+    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+
+    expect(find.text('Habit template not found.'), findsOneWidget);
+  });
+
+  testWidgets('deleting a log calls the endpoint and removes the row', (
+    tester,
+  ) async {
+    final deleted = <String>[];
+    final adapter = _ownAdapter(deletedPaths: deleted);
+    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+
+    expect(find.text('Morning'), findsOneWidget);
+    await tester.tap(find.byWidgetPredicate(_isDeleteLogButton).first);
+    await _settle(tester);
+
+    expect(deleted, ['/habits/logs/$_logId']);
+    expect(find.text('Morning'), findsNothing);
+  });
+
+  testWidgets('signed out viewer of own habit route sees no stats request', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/habits/templates/$_templateId') {
+        return (200, _templateJson);
+      }
+      return (401, {'detail': 'Not authenticated'});
+    });
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/h/$_templateId',
+      signedIn: false,
+    );
+
+    expect(find.text('Drink water'), findsWidgets);
+    expect(find.text('Longest Streak'), findsNothing);
+    expect(adapter.requests.any((r) => r.path.endsWith('/stats')), isFalse);
+  });
+}

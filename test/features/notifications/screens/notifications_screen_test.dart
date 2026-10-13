@@ -1,0 +1,293 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/notifications/screens/notifications_screen.dart';
+import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+
+import '../../../support/fake_responder_adapter.dart';
+import '../../../support/test_app.dart';
+
+Map<String, dynamic> _notif({
+  required String id,
+  String type = 'FOLLOW',
+  String category = 'SOCIAL',
+  String? entityId,
+  bool read = false,
+  String name = 'Ravi K',
+}) => {
+  'id': id,
+  'type': type,
+  'category': category,
+  'entity_id': entityId,
+  'payload': null,
+  'read': read,
+  'created_at': DateTime.now()
+      .toUtc()
+      .subtract(const Duration(minutes: 5))
+      .toIso8601String(),
+  'actor': {'username': 'ravi', 'name': name, 'avatar_url': null},
+};
+
+class _Server {
+  _Server({required this.items, this.unread = 1, this.listStatus = 200});
+
+  List<Map<String, dynamic>> items;
+  int unread;
+  int listStatus;
+  bool failDelete = false;
+
+  late final FakeResponderAdapter adapter = FakeResponderAdapter(_respond);
+
+  List<RecordedRequest> get requests => adapter.requests;
+
+  List<RecordedRequest> where(String method, String path) =>
+      requests.where((r) => r.method == method && r.path == path).toList();
+
+  (int, Object?) _respond(RequestOptions options) {
+    final path = options.path;
+    final method = options.method;
+    if (method == 'GET' && path == '/notifications') {
+      if (listStatus != 200) {
+        return (listStatus, {'detail': 'Server down'});
+      }
+      return (
+        200,
+        {
+          'items': items,
+          'total': items.length,
+          'page': 1,
+          'size': 20,
+          'pages': 1,
+        },
+      );
+    }
+    if (method == 'GET' && path == '/notifications/unread-count') {
+      return (200, {'count': unread});
+    }
+    if (method == 'PATCH' && path.startsWith('/notifications/')) {
+      final id = path.substring('/notifications/'.length);
+      final read = (options.data as Map<String, dynamic>)['read'] as bool;
+      items = [
+        for (final n in items) n['id'] == id ? {...n, 'read': read} : n,
+      ];
+      unread = items.where((n) => n['read'] == false).length;
+      return (204, null);
+    }
+    if (method == 'POST' && path == '/notifications/read-all') {
+      unread = 0;
+      items = [
+        for (final n in items) {...n, 'read': true},
+      ];
+      return (204, null);
+    }
+    if (method == 'DELETE') {
+      if (failDelete) return (500, {'detail': 'boom'});
+      items = items.where((n) => '/notifications/${n['id']}' != path).toList();
+      return (204, null);
+    }
+    if (method == 'PATCH' && path == '/users/me/notification-preferences') {
+      return (200, {'social_alerts': false, 'streak_reminders': false});
+    }
+    if (method == 'GET' && path == '/users/me/notification-preferences') {
+      return (200, {'social_alerts': true, 'streak_reminders': false});
+    }
+    return (204, null);
+  }
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 10));
+  }
+}
+
+Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
+  final overrides = await tester.runAsync(
+    () => testOverrides(adapter: server.adapter),
+  );
+  final router = GoRouter(
+    initialLocation: '/notifications',
+    routes: [
+      GoRoute(
+        path: '/notifications',
+        builder: (context, state) => const NotificationsScreen(),
+      ),
+      GoRoute(
+        path: '/u/:username',
+        builder: (context, state) =>
+            Scaffold(body: Text('profile ${state.pathParameters['username']}')),
+      ),
+    ],
+  );
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...?overrides,
+        currentUsernameProvider.overrideWithValue('me'),
+      ],
+      child: MaterialApp.router(
+        theme: themeFor(Brightness.light, AccentId.indigo),
+        routerConfig: router,
+        builder: (context, child) => UiToastHost(child: child!),
+      ),
+    ),
+  );
+  await _settle(tester);
+}
+
+void main() {
+  testWidgets('renders notifications, unread badge and preferences', (
+    tester,
+  ) async {
+    final server = _Server(
+      items: [
+        _notif(id: 'a'),
+        _notif(
+          id: 'b',
+          type: 'REACTION',
+          entityId: 'post-1',
+          read: true,
+          name: 'Asha',
+        ),
+      ],
+      unread: 1,
+    );
+
+    await _pumpScreen(tester, server);
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('1 new'), findsOneWidget);
+    expect(find.text('Ravi K followed you'), findsOneWidget);
+    expect(find.text('Asha reacted to your post'), findsOneWidget);
+    expect(find.text('Notification Preferences'), findsOneWidget);
+    expect(find.text('Social alerts'), findsOneWidget);
+    expect(server.where('GET', '/notifications').single.queryParameters, {
+      'page': 1,
+      'size': 20,
+    });
+  });
+
+  testWidgets('shows the empty state when there are no notifications', (
+    tester,
+  ) async {
+    final server = _Server(items: [], unread: 0);
+
+    await _pumpScreen(tester, server);
+
+    expect(find.text('No notifications'), findsOneWidget);
+    expect(find.text('Mark all read'), findsNothing);
+  });
+
+  testWidgets('shows an error with retry and reloads on retry', (tester) async {
+    final server = _Server(items: [], listStatus: 500);
+
+    await _pumpScreen(tester, server);
+
+    expect(find.text('Server down'), findsOneWidget);
+    expect(server.where('GET', '/notifications'), hasLength(1));
+
+    server.listStatus = 200;
+    server.items = [_notif(id: 'a')];
+    await tester.tap(find.text('Retry'));
+    await _settle(tester);
+
+    expect(server.where('GET', '/notifications'), hasLength(2));
+    expect(find.text('Ravi K followed you'), findsOneWidget);
+  });
+
+  testWidgets('filters by the selected tab', (tester) async {
+    final server = _Server(items: [_notif(id: 'a')], unread: 1);
+    await _pumpScreen(tester, server);
+
+    await tester.tap(find.text('Unread'));
+    await _settle(tester);
+
+    final last = server.where('GET', '/notifications').last;
+    expect(last.queryParameters['unread_only'], true);
+    expect(last.queryParameters.containsKey('category'), isFalse);
+  });
+
+  testWidgets('mark as read sends PATCH and clears the unread badge', (
+    tester,
+  ) async {
+    final server = _Server(items: [_notif(id: 'a')], unread: 1);
+    await _pumpScreen(tester, server);
+
+    await tester.tap(find.bySemanticsLabel('Mark as read'));
+    await _settle(tester);
+
+    final patch = server.where('PATCH', '/notifications/a').single;
+    expect(patch.data, {'read': true});
+    expect(find.text('1 new'), findsNothing);
+  });
+
+  testWidgets('mark all read posts to read-all', (tester) async {
+    final server = _Server(items: [_notif(id: 'a')], unread: 1);
+    await _pumpScreen(tester, server);
+
+    await tester.tap(find.text('Mark all read'));
+    await _settle(tester);
+
+    expect(server.where('POST', '/notifications/read-all'), hasLength(1));
+    expect(find.text('Mark all read'), findsNothing);
+  });
+
+  testWidgets('delete removes the row', (tester) async {
+    final server = _Server(items: [_notif(id: 'a')], unread: 1);
+    await _pumpScreen(tester, server);
+
+    await tester.tap(find.bySemanticsLabel('Delete notification'));
+    await _settle(tester);
+
+    expect(server.where('DELETE', '/notifications/a'), hasLength(1));
+    expect(find.text('No notifications'), findsOneWidget);
+  });
+
+  testWidgets('failed delete restores the row and shows a toast', (
+    tester,
+  ) async {
+    final server = _Server(items: [_notif(id: 'a')], unread: 1)
+      ..failDelete = true;
+    await _pumpScreen(tester, server);
+
+    await tester.tap(find.bySemanticsLabel('Delete notification'));
+    await _settle(tester);
+
+    expect(find.text('Ravi K followed you'), findsOneWidget);
+    expect(find.text('Could not delete notification'), findsOneWidget);
+  });
+
+  testWidgets('tapping a follow notification opens the actor profile', (
+    tester,
+  ) async {
+    final server = _Server(items: [_notif(id: 'a')], unread: 1);
+    await _pumpScreen(tester, server);
+
+    await tester.tap(find.text('Ravi K followed you'));
+    await _settle(tester);
+
+    expect(server.where('PATCH', '/notifications/a'), hasLength(1));
+    expect(find.text('profile ravi'), findsOneWidget);
+  });
+
+  testWidgets('toggling social alerts sends the new preference', (
+    tester,
+  ) async {
+    final server = _Server(items: []);
+    await _pumpScreen(tester, server);
+
+    await _settle(tester);
+    await tester.tap(find.byType(Switch));
+    await _settle(tester);
+
+    final patch = server
+        .where('PATCH', '/users/me/notification-preferences')
+        .single;
+    expect(patch.data, {'social_alerts': false});
+  });
+}

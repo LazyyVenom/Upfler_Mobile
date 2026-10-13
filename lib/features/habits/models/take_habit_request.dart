@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 
 part 'take_habit_request.freezed.dart';

@@ -4,12 +4,12 @@ import 'package:upfler_mobile/features/gamification/models/wallet.dart';
 import 'package:upfler_mobile/features/gamification/models/xp_history_point.dart';
 import 'package:upfler_mobile/features/gamification/models/xp_status.dart';
 
-import '../../../support/fake_dio.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 void main() {
   group('GamificationRepository', () {
     test('fetchXp calls GET /xp/me and parses XPStatus', () async {
-      final adapter = FakeAdapter({
+      final adapter = FakeResponderAdapter.json({
         'xp': 1250,
         'level': 4,
         'required_xp': 1000,
@@ -21,7 +21,7 @@ void main() {
         'xp_for_next_level': 750,
         'is_max_level': false,
       });
-      final repo = GamificationRepository(fakeDio(adapter));
+      final repo = GamificationRepository(buildFakeDio(adapter));
 
       final xp = await repo.fetchXp();
 
@@ -46,7 +46,7 @@ void main() {
     });
 
     test('fetchXp accepts null next level fields at max level', () async {
-      final adapter = FakeAdapter({
+      final adapter = FakeResponderAdapter.json({
         'xp': 99999,
         'level': 50,
         'required_xp': 99999,
@@ -58,7 +58,7 @@ void main() {
         'xp_for_next_level': null,
         'is_max_level': true,
       });
-      final repo = GamificationRepository(fakeDio(adapter));
+      final repo = GamificationRepository(buildFakeDio(adapter));
 
       final xp = await repo.fetchXp();
 
@@ -68,11 +68,11 @@ void main() {
     });
 
     test('fetchXpHistory calls GET /xp/me/history with default days', () async {
-      final adapter = FakeAdapter([
+      final adapter = FakeResponderAdapter.json([
         {'date': '2026-10-13', 'xp': 40},
         {'date': '2026-10-14', 'xp': 75},
       ]);
-      final repo = GamificationRepository(fakeDio(adapter));
+      final repo = GamificationRepository(buildFakeDio(adapter));
 
       final points = await repo.fetchXpHistory();
 
@@ -86,8 +86,8 @@ void main() {
     });
 
     test('fetchXpHistory forwards the days parameter', () async {
-      final adapter = FakeAdapter(<Object>[]);
-      final repo = GamificationRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(<Object>[]);
+      final repo = GamificationRepository(buildFakeDio(adapter));
 
       final points = await repo.fetchXpHistory(days: 7);
 
@@ -96,7 +96,7 @@ void main() {
     });
 
     test('fetchRewards calls GET /rewards/me with default limit', () async {
-      final adapter = FakeAdapter([
+      final adapter = FakeResponderAdapter.json([
         {
           'source_type': 'HABIT_LOG',
           'source_id': '3f2c9a1e-8b7d-4c6e-9f10-2a3b4c5d6e7f',
@@ -116,7 +116,7 @@ void main() {
           'created_at': '2026-10-13T08:00:00Z',
         },
       ]);
-      final repo = GamificationRepository(fakeDio(adapter));
+      final repo = GamificationRepository(buildFakeDio(adapter));
 
       final events = await repo.fetchRewards();
 
@@ -136,8 +136,8 @@ void main() {
     });
 
     test('fetchRewards forwards the limit parameter', () async {
-      final adapter = FakeAdapter(<Object>[]);
-      final repo = GamificationRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(<Object>[]);
+      final repo = GamificationRepository(buildFakeDio(adapter));
 
       final events = await repo.fetchRewards(limit: 5);
 
@@ -146,8 +146,8 @@ void main() {
     });
 
     test('fetchWallet calls GET /wallet/me and parses treats', () async {
-      final adapter = FakeAdapter({'treats': 42});
-      final repo = GamificationRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({'treats': 42});
+      final repo = GamificationRepository(buildFakeDio(adapter));
 
       final wallet = await repo.fetchWallet();
 
