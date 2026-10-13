@@ -3,7 +3,7 @@ import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/goals/data/goals_repository.dart';
 import 'package:upfler_mobile/features/goals/models/goal.dart';
 
-import '../../support/fake_http_adapter.dart';
+import '../../support/fake_responder_adapter.dart';
 
 const _goalId = '3c9e8a10-1f2b-4d3c-9a8b-7e6d5c4b3a21';
 
@@ -18,7 +18,7 @@ Map<String, dynamic> _goalJson({String? description, String? quote}) => {
 
 void main() {
   test('fetchMine pages through all goals', () async {
-    final adapter = FakeHttpAdapter((options) {
+    final adapter = FakeResponderAdapter((options) {
       final page = options.queryParameters['page'] as int;
       return (
         200,
@@ -45,7 +45,7 @@ void main() {
   });
 
   test('create posts the goal body and parses the response', () async {
-    final adapter = FakeHttpAdapter.json(
+    final adapter = FakeResponderAdapter.json(
       _goalJson(description: 'Train', quote: 'Keep going'),
     );
     final repo = GoalsRepository(buildFakeDio(adapter));
@@ -72,7 +72,7 @@ void main() {
   });
 
   test('update sends only the fields that were set', () async {
-    final adapter = FakeHttpAdapter.json(_goalJson());
+    final adapter = FakeResponderAdapter.json(_goalJson());
     final repo = GoalsRepository(buildFakeDio(adapter));
 
     await repo.update(
@@ -87,7 +87,7 @@ void main() {
   });
 
   test('update clears description and quote only when requested', () async {
-    final adapter = FakeHttpAdapter.json(_goalJson());
+    final adapter = FakeResponderAdapter.json(_goalJson());
     final repo = GoalsRepository(buildFakeDio(adapter));
 
     await repo.update(
@@ -99,7 +99,7 @@ void main() {
   });
 
   test('delete calls the goal endpoint', () async {
-    final adapter = FakeHttpAdapter.json(null, status: 204);
+    final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = GoalsRepository(buildFakeDio(adapter));
 
     await repo.delete(_goalId);

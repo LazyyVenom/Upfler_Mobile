@@ -4,7 +4,7 @@ import 'package:upfler_mobile/features/progress/models/tracker.dart';
 import 'package:upfler_mobile/features/progress/models/tracker_unit.dart';
 import 'package:upfler_mobile/features/progress/models/unit_position.dart';
 
-import '../../support/fake_http_adapter.dart';
+import '../../support/fake_responder_adapter.dart';
 
 const _trackerId = '5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f';
 const _entryId = '6e7f8091-a2b3-4d4e-9f50-6b7c8d9e0f1a';
@@ -40,7 +40,7 @@ Map<String, dynamic> _unitJson() => {
 
 void main() {
   test('fetchAll reads the tracker list', () async {
-    final adapter = FakeHttpAdapter.json([
+    final adapter = FakeResponderAdapter.json([
       _trackerJson(),
       _trackerJson(current: 3),
     ]);
@@ -59,7 +59,7 @@ void main() {
   });
 
   test('create posts the tracker body and parses the response', () async {
-    final adapter = FakeHttpAdapter.json(_trackerJson());
+    final adapter = FakeResponderAdapter.json(_trackerJson());
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     final tracker = await repo.create(
@@ -86,7 +86,7 @@ void main() {
   });
 
   test('update sends only the fields that were set', () async {
-    final adapter = FakeHttpAdapter.json(_trackerJson());
+    final adapter = FakeResponderAdapter.json(_trackerJson());
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     await repo.update(
@@ -103,7 +103,7 @@ void main() {
   test(
     'update clears unit_label and color_theme only when requested',
     () async {
-      final adapter = FakeHttpAdapter.json(_trackerJson());
+      final adapter = FakeResponderAdapter.json(_trackerJson());
       final repo = TrackersRepository(buildFakeDio(adapter));
 
       await repo.update(
@@ -119,7 +119,7 @@ void main() {
   );
 
   test('delete calls the tracker endpoint', () async {
-    final adapter = FakeHttpAdapter.json(null, status: 204);
+    final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     await repo.delete(_trackerId);
@@ -129,7 +129,7 @@ void main() {
   });
 
   test('addEntry posts the entry and returns the updated tracker', () async {
-    final adapter = FakeHttpAdapter.json(_trackerJson(current: 14.5));
+    final adapter = FakeResponderAdapter.json(_trackerJson(current: 14.5));
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     final tracker = await repo.addEntry(
@@ -145,7 +145,7 @@ void main() {
   });
 
   test('fetchEntries sends the limit and parses entries', () async {
-    final adapter = FakeHttpAdapter.json([_entryJson()]);
+    final adapter = FakeResponderAdapter.json([_entryJson()]);
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     final entries = await repo.fetchEntries(_trackerId, limit: 10);
@@ -160,7 +160,7 @@ void main() {
   });
 
   test('fetchEntries defaults to limit 50', () async {
-    final adapter = FakeHttpAdapter.json(<Map<String, dynamic>>[]);
+    final adapter = FakeResponderAdapter.json(<Map<String, dynamic>>[]);
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     await repo.fetchEntries(_trackerId);
@@ -169,7 +169,7 @@ void main() {
   });
 
   test('deleteEntry calls the entry endpoint', () async {
-    final adapter = FakeHttpAdapter.json(null, status: 204);
+    final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     await repo.deleteEntry(_trackerId, _entryId);
@@ -182,7 +182,7 @@ void main() {
   });
 
   test('setValue puts the value and returns the updated tracker', () async {
-    final adapter = FakeHttpAdapter.json(_trackerJson(current: 20));
+    final adapter = FakeResponderAdapter.json(_trackerJson(current: 20));
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     final tracker = await repo.setValue(
@@ -198,7 +198,7 @@ void main() {
   });
 
   test('fetchUnits reads the unit list', () async {
-    final adapter = FakeHttpAdapter.json([_unitJson()]);
+    final adapter = FakeResponderAdapter.json([_unitJson()]);
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     final units = await repo.fetchUnits();
@@ -211,7 +211,7 @@ void main() {
   });
 
   test('createUnit posts the unit body and parses the response', () async {
-    final adapter = FakeHttpAdapter.json(_unitJson());
+    final adapter = FakeResponderAdapter.json(_unitJson());
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     final unit = await repo.createUnit(
@@ -235,7 +235,7 @@ void main() {
   });
 
   test('deleteUnit calls the unit endpoint', () async {
-    final adapter = FakeHttpAdapter.json(null, status: 204);
+    final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = TrackersRepository(buildFakeDio(adapter));
 
     await repo.deleteUnit(_unitId);

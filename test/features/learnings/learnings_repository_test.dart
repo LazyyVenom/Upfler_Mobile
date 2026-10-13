@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/learnings/data/learnings_repository.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 
-import '../../support/fake_http_adapter.dart';
+import '../../support/fake_responder_adapter.dart';
 
 const _learningId = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
 
@@ -19,7 +19,7 @@ Map<String, dynamic> _learningJson({String? category, Object? rewards}) => {
 
 void main() {
   test('fetchMine pages until the total is collected', () async {
-    final adapter = FakeHttpAdapter((options) {
+    final adapter = FakeResponderAdapter((options) {
       final page = options.queryParameters['page'] as int;
       return (
         200,
@@ -47,7 +47,7 @@ void main() {
   });
 
   test('fetchMine stops after one page when the list is empty', () async {
-    final adapter = FakeHttpAdapter.json({
+    final adapter = FakeResponderAdapter.json({
       'items': <Map<String, dynamic>>[],
       'total': 0,
     });
@@ -60,7 +60,7 @@ void main() {
   });
 
   test('create posts the learning body and parses the response', () async {
-    final adapter = FakeHttpAdapter.json(
+    final adapter = FakeResponderAdapter.json(
       _learningJson(
         category: 'Finance',
         rewards: {'xp': 10, 'treats': 0, 'pet_xp': 1},
@@ -89,7 +89,7 @@ void main() {
   });
 
   test('update sends only the fields that were set', () async {
-    final adapter = FakeHttpAdapter.json(_learningJson());
+    final adapter = FakeResponderAdapter.json(_learningJson());
     final repo = LearningsRepository(buildFakeDio(adapter));
 
     await repo.update(_learningId, const LearningUpdate(takeaway: 'Updated'));
@@ -101,7 +101,7 @@ void main() {
   });
 
   test('update clears category only when requested', () async {
-    final adapter = FakeHttpAdapter.json(_learningJson());
+    final adapter = FakeResponderAdapter.json(_learningJson());
     final repo = LearningsRepository(buildFakeDio(adapter));
 
     await repo.update(_learningId, const LearningUpdate(clearCategory: true));
@@ -110,7 +110,7 @@ void main() {
   });
 
   test('delete calls the learning endpoint', () async {
-    final adapter = FakeHttpAdapter.json(null, status: 204);
+    final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = LearningsRepository(buildFakeDio(adapter));
 
     await repo.delete(_learningId);

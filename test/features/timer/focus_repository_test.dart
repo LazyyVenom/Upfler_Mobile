@@ -4,7 +4,7 @@ import 'package:upfler_mobile/features/timer/data/focus_repository.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/models/focus_settings.dart';
 
-import '../../support/fake_http_adapter.dart';
+import '../../support/fake_responder_adapter.dart';
 
 const _sessionId = 'd4e5f6a7-b8c9-4d0e-8f1a-2b3c4d5e6f70';
 const _clientSessionId = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
@@ -37,7 +37,7 @@ final _settingsJson = {
 
 void main() {
   test('createSession posts the session with client_session_id', () async {
-    final adapter = FakeHttpAdapter.json(
+    final adapter = FakeResponderAdapter.json(
       _sessionJson(
         rewards: {'xp': 25, 'treats': 1, 'pet_xp': 3, 'chest_tier': null},
       ),
@@ -79,7 +79,7 @@ void main() {
   test(
     'createSession sends stopwatch break sessions with enum names',
     () async {
-      final adapter = FakeHttpAdapter.json(_sessionJson());
+      final adapter = FakeResponderAdapter.json(_sessionJson());
       final repo = FocusRepository(buildFakeDio(adapter));
 
       await repo.createSession(
@@ -106,7 +106,7 @@ void main() {
   );
 
   test('fetchSessions sends date range, template and limit', () async {
-    final adapter = FakeHttpAdapter.json([_sessionJson()]);
+    final adapter = FakeResponderAdapter.json([_sessionJson()]);
     final repo = FocusRepository(buildFakeDio(adapter));
 
     final sessions = await repo.fetchSessions(
@@ -130,7 +130,7 @@ void main() {
   });
 
   test('fetchSessions defaults to limit 50 without filters', () async {
-    final adapter = FakeHttpAdapter.json(<Map<String, dynamic>>[]);
+    final adapter = FakeResponderAdapter.json(<Map<String, dynamic>>[]);
     final repo = FocusRepository(buildFakeDio(adapter));
 
     final sessions = await repo.fetchSessions();
@@ -140,7 +140,7 @@ void main() {
   });
 
   test('deleteSession sends revert_log true by default', () async {
-    final adapter = FakeHttpAdapter.json(null, status: 204);
+    final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = FocusRepository(buildFakeDio(adapter));
 
     await repo.deleteSession(_sessionId);
@@ -152,7 +152,7 @@ void main() {
   });
 
   test('deleteSession forwards revert_log false', () async {
-    final adapter = FakeHttpAdapter.json(null, status: 204);
+    final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = FocusRepository(buildFakeDio(adapter));
 
     await repo.deleteSession(_sessionId, revertLog: false);
@@ -161,7 +161,7 @@ void main() {
   });
 
   test('fetchSettings reads the settings endpoint', () async {
-    final adapter = FakeHttpAdapter.json(_settingsJson);
+    final adapter = FakeResponderAdapter.json(_settingsJson);
     final repo = FocusRepository(buildFakeDio(adapter));
 
     final settings = await repo.fetchSettings();
@@ -175,7 +175,7 @@ void main() {
   });
 
   test('updateSettings puts the full settings body', () async {
-    final adapter = FakeHttpAdapter.json({
+    final adapter = FakeResponderAdapter.json({
       ..._settingsJson,
       'focus_minutes': 50,
       'default_template_id': _templateId,
@@ -208,7 +208,7 @@ void main() {
   });
 
   test('fetchStats sends the date range and parses breakdowns', () async {
-    final adapter = FakeHttpAdapter.json({
+    final adapter = FakeResponderAdapter.json({
       'total_seconds': 3000,
       'sessions_count': 2,
       'by_day': [

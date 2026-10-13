@@ -4,7 +4,7 @@ import 'package:upfler_mobile/core/models/reward_summary.dart';
 import 'package:upfler_mobile/features/tasks/data/tasks_repository.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 
-import '../../support/fake_http_adapter.dart';
+import '../../support/fake_responder_adapter.dart';
 
 const _taskId = '7f0d1c2e-3b4a-4c5d-8e6f-112233445566';
 
@@ -21,7 +21,7 @@ Map<String, dynamic> _taskJson({bool completed = false, Object? rewards}) => {
 
 void main() {
   test('fetchMine requests every page with filters and parses tasks', () async {
-    final adapter = FakeHttpAdapter((options) {
+    final adapter = FakeResponderAdapter((options) {
       final page = options.queryParameters['page'] as int;
       return (
         200,
@@ -62,7 +62,7 @@ void main() {
   });
 
   test('fetchMine omits filters that are not provided', () async {
-    final adapter = FakeHttpAdapter.json({
+    final adapter = FakeResponderAdapter.json({
       'items': <Map<String, dynamic>>[],
       'total': 0,
       'page': 1,
@@ -78,7 +78,7 @@ void main() {
   });
 
   test('fetchMine parses reward summaries on tasks', () async {
-    final adapter = FakeHttpAdapter.json({
+    final adapter = FakeResponderAdapter.json({
       'items': [
         _taskJson(
           completed: true,
@@ -115,7 +115,7 @@ void main() {
   });
 
   test('fetchStats calls the stats endpoint', () async {
-    final adapter = FakeHttpAdapter.json({
+    final adapter = FakeResponderAdapter.json({
       'completed_total': 3,
       'open_total': 5,
     });
@@ -130,7 +130,7 @@ void main() {
   });
 
   test('create posts the task body and parses the response', () async {
-    final adapter = FakeHttpAdapter.json(_taskJson());
+    final adapter = FakeResponderAdapter.json(_taskJson());
     final repo = TasksRepository(buildFakeDio(adapter));
 
     final task = await repo.create(
@@ -153,7 +153,7 @@ void main() {
   });
 
   test('update sends only the fields that were set', () async {
-    final adapter = FakeHttpAdapter.json(_taskJson(completed: true));
+    final adapter = FakeResponderAdapter.json(_taskJson(completed: true));
     final repo = TasksRepository(buildFakeDio(adapter));
 
     final task = await repo.update(_taskId, const TaskUpdate(completed: true));
@@ -166,7 +166,7 @@ void main() {
   });
 
   test('update clears end_time only when requested', () async {
-    final adapter = FakeHttpAdapter.json(_taskJson());
+    final adapter = FakeResponderAdapter.json(_taskJson());
     final repo = TasksRepository(buildFakeDio(adapter));
 
     await repo.update(_taskId, const TaskUpdate(clearEndTime: true));
@@ -175,7 +175,7 @@ void main() {
   });
 
   test('update sends a new end_time when provided', () async {
-    final adapter = FakeHttpAdapter.json(_taskJson());
+    final adapter = FakeResponderAdapter.json(_taskJson());
     final repo = TasksRepository(buildFakeDio(adapter));
 
     await repo.update(
@@ -190,7 +190,7 @@ void main() {
   });
 
   test('delete calls the task endpoint', () async {
-    final adapter = FakeHttpAdapter.json(null, status: 204);
+    final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = TasksRepository(buildFakeDio(adapter));
 
     await repo.delete(_taskId);
