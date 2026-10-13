@@ -1,14 +1,12 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/social/data/social_repository.dart';
 import 'package:upfler_mobile/features/social/models/attachment_type.dart';
 import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/models/feed_filter.dart';
-import 'package:upfler_mobile/features/social/models/publishing_type.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
 
-import '../../../support/fake_stream_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 Map<String, dynamic> _postJson({
   String id = '6f1c2a3e-0000-4000-8000-000000000001',
@@ -103,13 +101,11 @@ Map<String, dynamic> _postJson({
 void main() {
   group('SocialRepository', () {
     test('fetchFeed sends filter, page and size and parses the page', () async {
-      final adapter = FakeStreamAdapter(
-        body: jsonEncode({
-          'items': [_postJson()],
-          'total': 41,
-        }),
-      );
-      final repo = SocialRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'items': [_postJson()],
+        'total': 41,
+      });
+      final repo = SocialRepository(buildFakeDio(adapter));
 
       final page = await repo.fetchFeed(
         filter: FeedFilter.following,
@@ -118,9 +114,9 @@ void main() {
       );
 
       final req = adapter.requests.single;
-      expect(req.options.method, 'GET');
-      expect(req.options.uri.path, '/social/feed');
-      expect(req.options.uri.queryParameters, {
+      expect(req.method, 'GET');
+      expect(req.uri.path, '/social/feed');
+      expect(req.uri.queryParameters, {
         'filter': 'following',
         'page': '3',
         'size': '20',
@@ -139,15 +135,16 @@ void main() {
     });
 
     test('fetchFeed defaults to the all filter, page 1 and size 20', () async {
-      final adapter = FakeStreamAdapter(
-        body: jsonEncode({'items': <Object>[], 'total': 0}),
-      );
-      final repo = SocialRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'items': <Object>[],
+        'total': 0,
+      });
+      final repo = SocialRepository(buildFakeDio(adapter));
 
       final page = await repo.fetchFeed();
 
       final req = adapter.requests.single;
-      expect(req.options.uri.queryParameters, {
+      expect(req.uri.queryParameters, {
         'filter': 'all',
         'page': '1',
         'size': '20',
@@ -157,52 +154,49 @@ void main() {
     });
 
     test('fetchFeed sends my_logs for the myLogs filter', () async {
-      final adapter = FakeStreamAdapter(
-        body: jsonEncode({'items': <Object>[], 'total': 0}),
-      );
-      final repo = SocialRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'items': <Object>[],
+        'total': 0,
+      });
+      final repo = SocialRepository(buildFakeDio(adapter));
 
       await repo.fetchFeed(filter: FeedFilter.myLogs);
 
-      expect(
-        adapter.requests.single.options.uri.queryParameters['filter'],
-        'my_logs',
-      );
+      expect(adapter.requests.single.uri.queryParameters['filter'], 'my_logs');
     });
 
     test(
       'fetchUserPosts encodes the username and sends paging params',
       () async {
-        final adapter = FakeStreamAdapter(
-          body: jsonEncode({
-            'items': [_postJson()],
-            'total': 1,
-          }),
-        );
-        final repo = SocialRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json({
+          'items': [_postJson()],
+          'total': 1,
+        });
+        final repo = SocialRepository(buildFakeDio(adapter));
 
         final page = await repo.fetchUserPosts('asha rao', page: 2, size: 10);
 
         final req = adapter.requests.single;
-        expect(req.options.method, 'GET');
-        expect(req.options.uri.path, '/social/users/asha%20rao/posts');
-        expect(req.options.uri.queryParameters, {'page': '2', 'size': '10'});
+        expect(req.method, 'GET');
+        expect(req.uri.path, '/social/users/asha%20rao/posts');
+        expect(req.uri.queryParameters, {'page': '2', 'size': '10'});
         expect(page.items.single.author.username, 'asha');
       },
     );
 
     test('fetchUserPosts forwards exclude_post_id when provided', () async {
-      final adapter = FakeStreamAdapter(
-        body: jsonEncode({'items': <Object>[], 'total': 0}),
-      );
-      final repo = SocialRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'items': <Object>[],
+        'total': 0,
+      });
+      final repo = SocialRepository(buildFakeDio(adapter));
 
       await repo.fetchUserPosts(
         'asha',
         excludePostId: '6f1c2a3e-0000-4000-8000-000000000001',
       );
 
-      expect(adapter.requests.single.options.uri.queryParameters, {
+      expect(adapter.requests.single.uri.queryParameters, {
         'page': '1',
         'size': '20',
         'exclude_post_id': '6f1c2a3e-0000-4000-8000-000000000001',
@@ -212,17 +206,17 @@ void main() {
     test(
       'fetchPost gets the post and parses every attachment snapshot kind',
       () async {
-        final adapter = FakeStreamAdapter(body: jsonEncode(_postJson()));
-        final repo = SocialRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json(_postJson());
+        final repo = SocialRepository(buildFakeDio(adapter));
 
         final post = await repo.fetchPost(
           '6f1c2a3e-0000-4000-8000-000000000001',
         );
 
         final req = adapter.requests.single;
-        expect(req.options.method, 'GET');
+        expect(req.method, 'GET');
         expect(
-          req.options.uri.path,
+          req.uri.path,
           '/social/posts/6f1c2a3e-0000-4000-8000-000000000001',
         );
         expect(post.attachments.map((a) => a.attachmentType), [
@@ -254,8 +248,8 @@ void main() {
     test(
       'createPost posts the request body and parses the created post',
       () async {
-        final adapter = FakeStreamAdapter(body: jsonEncode(_postJson()));
-        final repo = SocialRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json(_postJson());
+        final repo = SocialRepository(buildFakeDio(adapter));
 
         final post = await repo.createPost(
           const CreatePostRequest(
@@ -274,8 +268,8 @@ void main() {
         );
 
         final req = adapter.requests.single;
-        expect(req.options.method, 'POST');
-        expect(req.options.uri.path, '/social/posts');
+        expect(req.method, 'POST');
+        expect(req.uri.path, '/social/posts');
         expect(req.json, {
           'title': null,
           'content': 'Hit my reading goal again.',
@@ -300,8 +294,8 @@ void main() {
     );
 
     test('createPost defaults to a public post with no attachments', () async {
-      final adapter = FakeStreamAdapter(body: jsonEncode(_postJson()));
-      final repo = SocialRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_postJson());
+      final repo = SocialRepository(buildFakeDio(adapter));
 
       await repo.createPost(const CreatePostRequest(content: 'Plain update'));
 
@@ -314,15 +308,15 @@ void main() {
     });
 
     test('deletePost sends DELETE for the post', () async {
-      final adapter = FakeStreamAdapter(statusCode: 204);
-      final repo = SocialRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = SocialRepository(buildFakeDio(adapter));
 
       await repo.deletePost('6f1c2a3e-0000-4000-8000-000000000001');
 
       final req = adapter.requests.single;
-      expect(req.options.method, 'DELETE');
+      expect(req.method, 'DELETE');
       expect(
-        req.options.uri.path,
+        req.uri.path,
         '/social/posts/6f1c2a3e-0000-4000-8000-000000000001',
       );
     });
@@ -330,21 +324,19 @@ void main() {
     test(
       'toggleReaction posts the uppercase reaction and parses the response',
       () async {
-        final adapter = FakeStreamAdapter(
-          body: jsonEncode({
-            'post_id': '6f1c2a3e-0000-4000-8000-000000000001',
-            'reaction_type': 'FIRE',
-            'is_active': true,
-            'reactions': {'fire': 4, 'clap': 1, 'rocket': 0, 'inspired': 2},
-            'user_reactions': {
-              'fire': true,
-              'clap': false,
-              'rocket': false,
-              'inspired': false,
-            },
-          }),
-        );
-        final repo = SocialRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json({
+          'post_id': '6f1c2a3e-0000-4000-8000-000000000001',
+          'reaction_type': 'FIRE',
+          'is_active': true,
+          'reactions': {'fire': 4, 'clap': 1, 'rocket': 0, 'inspired': 2},
+          'user_reactions': {
+            'fire': true,
+            'clap': false,
+            'rocket': false,
+            'inspired': false,
+          },
+        });
+        final repo = SocialRepository(buildFakeDio(adapter));
 
         final res = await repo.toggleReaction(
           '6f1c2a3e-0000-4000-8000-000000000001',
@@ -352,9 +344,9 @@ void main() {
         );
 
         final req = adapter.requests.single;
-        expect(req.options.method, 'POST');
+        expect(req.method, 'POST');
         expect(
-          req.options.uri.path,
+          req.uri.path,
           '/social/posts/6f1c2a3e-0000-4000-8000-000000000001/react',
         );
         expect(req.json, {'reaction_type': 'FIRE'});
