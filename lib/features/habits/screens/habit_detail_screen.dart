@@ -13,7 +13,7 @@ import 'package:upfler_mobile/features/habits/providers/habit_logs_provider.dart
 import 'package:upfler_mobile/features/habits/providers/habit_template_provider.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_detail_header.dart';
-import 'package:upfler_mobile/features/habits/widgets/habit_log_list.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_history_log_list.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_progress_card.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_stats_section.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
@@ -158,7 +158,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 ),
               ],
             ),
-            HabitLogList(
+            HabitHistoryLogList(
               templateId: templateId,
               unitAbbreviation: unitAbbreviation,
             ),

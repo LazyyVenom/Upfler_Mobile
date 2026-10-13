@@ -1,20 +1,61 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/data/habits_repository.dart';
+import 'package:upfler_mobile/features/habits/models/habit_log.dart';
+import 'package:upfler_mobile/features/habits/models/take_habit_request.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/features/habits/providers/habit_logs_provider.dart';
 
-class MyHabitsController extends AsyncNotifier<List<UserHabit>> {
+class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
   @override
-  Future<List<UserHabit>> build() async {
+  Future<List<UserHabit>> build() {
     final username = ref.watch(currentUsernameProvider);
     if (username == null) {
-      return const [];
+      return Future.value(const []);
     }
     return ref.read(habitsRepositoryProvider).fetchMine();
+  }
+
+  Future<void> refresh() async {
+    state = await AsyncValue.guard(
+      () => ref.read(habitsRepositoryProvider).fetchMine(),
+    );
+  }
+
+  Future<void> take(TakeHabitRequest request) async {
+    await ref.read(habitsRepositoryProvider).take(request);
+    await refresh();
+  }
+
+  Future<void> remove(String templateId) async {
+    await ref.read(habitsRepositoryProvider).remove(templateId);
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData([
+        for (final habit in current)
+          if (habit.templateId != templateId) habit,
+      ]);
+    }
+  }
+
+  Future<HabitLogResponse> logProgress(HabitLogCreate request) async {
+    final response = await ref
+        .read(habitLogsRepositoryProvider)
+        .create(request);
+    ref.invalidate(habitLogsForDayProvider);
+    await refresh();
+    return response;
+  }
+
+  Future<void> removeLog(String logId) async {
+    await ref.read(habitLogsRepositoryProvider).remove(logId);
+    ref.invalidate(habitLogsForDayProvider);
+    await refresh();
   }
 }
 
 final myHabitsProvider =
-    AsyncNotifierProvider<MyHabitsController, List<UserHabit>>(
-      MyHabitsController.new,
+    AsyncNotifierProvider<MyHabitsNotifier, List<UserHabit>>(
+      MyHabitsNotifier.new,
     );

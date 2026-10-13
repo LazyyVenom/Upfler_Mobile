@@ -5,6 +5,20 @@ import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
+typedef HabitLogDayQuery = ({String templateId, String date});
+
+final habitLogsForDayProvider = FutureProvider.autoDispose
+    .family<List<HabitLogListItem>, HabitLogDayQuery>((ref, query) {
+      ref.watch(currentUsernameProvider);
+      return ref
+          .watch(habitLogsRepositoryProvider)
+          .fetch(
+            templateId: query.templateId,
+            fromDate: query.date,
+            toDate: query.date,
+          );
+    });
+
 const habitLogsWindowDays = 30;
 
 class HabitLogsController extends AsyncNotifier<List<HabitLogListItem>> {
