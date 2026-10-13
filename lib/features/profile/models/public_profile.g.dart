@@ -1,0 +1,47 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'public_profile.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_PublicProfile _$PublicProfileFromJson(Map<String, dynamic> json) =>
+    _PublicProfile(
+      name: json['name'] as String,
+      username: json['username'] as String,
+      bio: json['bio'] as String?,
+      avatarUrl: json['avatar_url'] as String?,
+      countryCode: json['country_code'] as String?,
+      mine: json['mine'] as bool? ?? false,
+      followers: (json['followers'] as num?)?.toInt() ?? 0,
+      following: (json['following'] as num?)?.toInt() ?? 0,
+      followsYou: json['follows_you'] as bool? ?? false,
+      youFollow: json['you_follow'] as bool? ?? false,
+      interests:
+          (json['interests'] as List<dynamic>?)
+              ?.map((e) => Category.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <Category>[],
+      socialProfiles:
+          (json['social_profiles'] as List<dynamic>?)
+              ?.map((e) => SocialProfile.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <SocialProfile>[],
+    );
+
+Map<String, dynamic> _$PublicProfileToJson(_PublicProfile instance) =>
+    <String, dynamic>{
+      'name': instance.name,
+      'username': instance.username,
+      'bio': instance.bio,
+      'avatar_url': instance.avatarUrl,
+      'country_code': instance.countryCode,
+      'mine': instance.mine,
+      'followers': instance.followers,
+      'following': instance.following,
+      'follows_you': instance.followsYou,
+      'you_follow': instance.youFollow,
+      'interests': instance.interests,
+      'social_profiles': instance.socialProfiles,
+    };
