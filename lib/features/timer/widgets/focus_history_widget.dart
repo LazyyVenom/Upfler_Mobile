@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/features/timer/models/focus_session.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
+import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_empty_state.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_panel.dart';
+import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
+import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+
+enum _HistoryFilter { all, timer, stopwatch }
+
+class FocusHistoryWidget extends ConsumerStatefulWidget {
+  const FocusHistoryWidget({super.key});
+
+  @override
+  ConsumerState<FocusHistoryWidget> createState() => _FocusHistoryWidgetState();
+}
+
+class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
+  _HistoryFilter _filter = _HistoryFilter.all;
+
+  @override
+  Widget build(BuildContext context) {
+    final sessions = ref.watch(focusSessionsProvider.select((s) => s.sessions));
+    final loading = ref.watch(focusSessionsProvider.select((s) => s.loading));
+    final error = ref.watch(
+      focusSessionsProvider.select((s) => s.sessionsError),
+    );
+    final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
+    final records = sessions.where((s) => s.mode == FocusMode.focus).toList();
+    final filtered = switch (_filter) {
+      _HistoryFilter.all => records,
+      _HistoryFilter.timer =>
+        records.where((r) => r.kind == FocusKind.timer).toList(),
+      _HistoryFilter.stopwatch =>
+        records.where((r) => r.kind == FocusKind.stopwatch).toList(),
+    };
+    final names = {for (final habit in habits) habit.templateId: habit.name};
+
+    final Widget body;
+    if (records.isEmpty && loading) {
+      body = const UiSkeleton(width: double.infinity, height: 56, radius: 12);
+    } else if (records.isEmpty && error != null) {
+      body = FocusEmptyState(
+        message: error,
+        actionLabel: 'Retry',
+        onAction: () =>
+            ref.read(focusSessionsProvider.notifier).fetchSessions(),
+      );
+    } else if (filtered.isEmpty) {
+      body = FocusEmptyState(
+        icon: FontAwesomeIcons.clockRotateLeft,
+        message: records.isEmpty
+            ? 'No saved sessions yet.'
+            : 'No ${_filterLabel(_filter).toLowerCase()} runs found.',
+        detail: records.isEmpty
+            ? 'Completed timer runs and stopwatch sessions will be saved here.'
+            : 'Try selecting another filter.',
+      );
+    } else {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          for (final session in filtered)
+            _HistoryRow(
+              session: session,
+              habitName: session.templateId == null
+                  ? null
+                  : names[session.templateId],
+              onDelete: () => ref
+                  .read(focusSessionsProvider.notifier)
+                  .deleteSession(session.id),
+            ),
+        ],
+      );
+    }
+
+    return FocusPanel(
+      heading: 'Session History',
+      count: records.isEmpty ? null : '${records.length}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          if (records.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: UiTabs(
+                variant: UiTabsVariant.pill,
+                compact: true,
+                tabs: [
+                  for (final filter in _HistoryFilter.values)
+                    UiTab(label: _filterLabel(filter)),
+                ],
+                selectedIndex: _filter.index,
+                onChanged: (index) =>
+                    setState(() => _filter = _HistoryFilter.values[index]),
+              ),
+            ),
+          body,
+        ],
+      ),
+    );
+  }
+
+  String _filterLabel(_HistoryFilter filter) {
+    return switch (filter) {
+      _HistoryFilter.all => 'All',
+      _HistoryFilter.timer => 'Timer',
+      _HistoryFilter.stopwatch => 'Stopwatch',
+    };
+  }
+}
+
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({
+    required this.session,
+    required this.habitName,
+    required this.onDelete,
+  });
+
+  final FocusSessionResponse session;
+  final String? habitName;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final isTimer = session.kind == FocusKind.timer;
+    final title = habitName ?? (isTimer ? 'Focus Session' : 'Stopwatch Run');
+    return UiCard(
+      size: UiCardSize.sm,
+      child: Row(
+        spacing: 10,
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: isTimer ? ui.accentMuted : ui.surfaceOverlay,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: ui.border),
+            ),
+            child: FaIcon(
+              isTimer ? FontAwesomeIcons.clock : FontAwesomeIcons.stopwatch,
+              size: 11,
+              color: isTimer ? ui.accent : ui.textSecondary,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: uiTextStyle(
+                    context,
+                    fontSize: 12,
+                    lineHeight: 16,
+                    color: ui.text,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  formatTimeAgo(session.endedAt, DateTime.now()),
+                  style: uiTextStyle(
+                    context,
+                    fontSize: 10,
+                    lineHeight: 14,
+                    color: ui.textMuted,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          UiBadge(
+            label: formatDuration(session.durationSeconds),
+            variant: UiBadgeVariant.neutral,
+          ),
+          UiButton(
+            iconOnly: true,
+            variant: UiButtonVariant.ghost,
+            size: UiButtonSize.xs,
+            semanticLabel: 'Delete record',
+            leftIcon: FaIcon(
+              FontAwesomeIcons.trash,
+              size: 10,
+              color: ui.textMuted,
+            ),
+            onPressed: onDelete,
+          ),
+        ],
+      ),
+    );
+  }
+}

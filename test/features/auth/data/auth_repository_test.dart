@@ -5,7 +5,7 @@ import 'package:upfler_mobile/features/auth/models/login_request.dart';
 import 'package:upfler_mobile/features/auth/models/register_request.dart';
 import 'package:upfler_mobile/features/auth/models/token.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _tokenJson = {
   'access_token': 'access-1',
@@ -18,8 +18,8 @@ void main() {
     test(
       'login posts identifier and password as JSON and parses tokens',
       () async {
-        final adapter = FakeHttpAdapter(json: _tokenJson);
-        final repo = AuthRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json(_tokenJson);
+        final repo = AuthRepository(buildFakeDio(adapter));
 
         final token = await repo.login(
           const LoginRequest(identifier: 'ada', password: 'password123'),
@@ -39,8 +39,8 @@ void main() {
     );
 
     test('register posts the account fields and parses tokens', () async {
-      final adapter = FakeHttpAdapter(json: _tokenJson);
-      final repo = AuthRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_tokenJson);
+      final repo = AuthRepository(buildFakeDio(adapter));
 
       final token = await repo.register(
         const RegisterRequest(
@@ -65,8 +65,8 @@ void main() {
     });
 
     test('register defaults last name to an empty string', () async {
-      final adapter = FakeHttpAdapter(json: _tokenJson);
-      final repo = AuthRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_tokenJson);
+      final repo = AuthRepository(buildFakeDio(adapter));
 
       await repo.register(
         const RegisterRequest(
@@ -81,8 +81,8 @@ void main() {
     });
 
     test('loginWithGoogle posts the id token and parses tokens', () async {
-      final adapter = FakeHttpAdapter(json: _tokenJson);
-      final repo = AuthRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_tokenJson);
+      final repo = AuthRepository(buildFakeDio(adapter));
 
       final token = await repo.loginWithGoogle(
         const GoogleMobileRequest(idToken: 'google-id-token'),
