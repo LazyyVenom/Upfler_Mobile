@@ -147,5 +147,35 @@ void main() {
       expect(req.options.method, 'DELETE');
       expect(req.options.uri.path, '/notifications/$_notificationId');
     });
+
+    test('getPreferences reads both toggles', () async {
+      final adapter = FakeStreamAdapter(
+        body: jsonEncode({'social_alerts': true, 'streak_reminders': false}),
+      );
+      final repo = NotificationsRepository(fakeDio(adapter));
+
+      final prefs = await repo.getPreferences();
+
+      final req = adapter.requests.single;
+      expect(req.options.method, 'GET');
+      expect(req.options.uri.path, '/users/me/notification-preferences');
+      expect(prefs.socialAlerts, isTrue);
+      expect(prefs.streakReminders, isFalse);
+    });
+
+    test('updatePreferences sends only the provided toggles', () async {
+      final adapter = FakeStreamAdapter(
+        body: jsonEncode({'social_alerts': false, 'streak_reminders': false}),
+      );
+      final repo = NotificationsRepository(fakeDio(adapter));
+
+      final prefs = await repo.updatePreferences(socialAlerts: false);
+
+      final req = adapter.requests.single;
+      expect(req.options.method, 'PATCH');
+      expect(req.options.uri.path, '/users/me/notification-preferences');
+      expect(req.json, {'social_alerts': false});
+      expect(prefs.socialAlerts, isFalse);
+    });
   });
 }
