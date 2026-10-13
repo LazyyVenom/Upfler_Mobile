@@ -1,0 +1,326 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/features/treasure/models/chest_tier.dart';
+import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
+import 'package:upfler_mobile/features/treasure/widgets/card_album_view.dart';
+import 'package:upfler_mobile/features/treasure/widgets/chest_open_sheet.dart';
+import 'package:upfler_mobile/features/treasure/widgets/chest_view.dart';
+import 'package:upfler_mobile/features/treasure/widgets/treasure_info_panels.dart';
+import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
+import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
+import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+
+class TreasureScreen extends ConsumerStatefulWidget {
+  const TreasureScreen({super.key});
+
+  @override
+  ConsumerState<TreasureScreen> createState() => _TreasureScreenState();
+}
+
+class _TreasureScreenState extends ConsumerState<TreasureScreen> {
+  int _tab = 0;
+  bool _sheetOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _load();
+      }
+    });
+  }
+
+  Future<void> _load() async {
+    final notifier = ref.read(treasureProvider.notifier);
+    await Future.wait([notifier.fetchTreasure(), notifier.fetchCatalog()]);
+    if (mounted) {
+      await notifier.fetchHistory();
+    }
+  }
+
+  Future<void> _claimDaily() async {
+    final tier = await ref.read(treasureProvider.notifier).claimDaily();
+    if (!mounted || tier == null) {
+      return;
+    }
+    UiToast.of(context).push(
+      text: '${tier.chestName} claimed',
+      icon: const FaIcon(FontAwesomeIcons.gift, size: 12),
+    );
+  }
+
+  void _openChest(ChestTier tier) {
+    setState(() => _sheetOpen = true);
+    showUiSheet<void>(
+      context,
+      title: tier.chestName,
+      builder: (_) => ChestOpenSheet(tier: tier),
+    ).whenComplete(() {
+      if (mounted) {
+        setState(() => _sheetOpen = false);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final treasure = ref.watch(treasureProvider);
+    final busy = treasure.loading || treasure.claiming;
+
+    return Scaffold(
+      backgroundColor: ui.base,
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: ui.accent,
+          onRefresh: _load,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: [
+              UiPageHeader(
+                title: 'Treasures',
+                actions: [
+                  UiButton(
+                    label: 'Daily Chest',
+                    variant: UiButtonVariant.outline,
+                    size: UiButtonSize.sm,
+                    leftIcon: const FaIcon(FontAwesomeIcons.gift, size: 13),
+                    onPressed: treasure.canClaimDaily && !busy
+                        ? _claimDaily
+                        : null,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (treasure.error != null && !_sheetOpen) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        treasure.error!,
+                        style: uiTextStyle(
+                          context,
+                          fontSize: 12,
+                          lineHeight: 16,
+                          color: ui.danger,
+                        ),
+                      ),
+                    ),
+                    UiButton(
+                      label: 'Retry',
+                      variant: UiButtonVariant.ghost,
+                      size: UiButtonSize.xs,
+                      onPressed: treasure.loading ? null : _load,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
+              UiTabs(
+                tabs: const [
+                  UiTab(label: 'Open Chests'),
+                  UiTab(label: 'Card Album'),
+                ],
+                selectedIndex: _tab,
+                onChanged: (index) => setState(() => _tab = index),
+                variant: UiTabsVariant.segmented,
+              ),
+              const SizedBox(height: 16),
+              if (_tab == 0)
+                _ChestsTab(
+                  onOpen: _openChest,
+                  onViewAlbum: () => setState(() => _tab = 1),
+                )
+              else
+                const CardAlbumView(),
+              const SizedBox(height: 24),
+              const TreasureInfoPanels(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChestsTab extends ConsumerWidget {
+  const _ChestsTab({required this.onOpen, required this.onViewAlbum});
+
+  final ValueChanged<ChestTier> onOpen;
+  final VoidCallback onViewAlbum;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ui = context.ui;
+    final treasure = ref.watch(treasureProvider);
+    final requiredCounts = treasure.cards.map((c) => c.requiredCount).toSet();
+    final requiredCount = requiredCounts.length == 1
+        ? requiredCounts.first
+        : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 16,
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final tileWidth = (constraints.maxWidth - 12) / 2;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final tier in ChestTier.values)
+                  SizedBox(
+                    width: tileWidth,
+                    child: _ChestTile(
+                      tier: tier,
+                      count: treasure.chestCount(tier),
+                      cardCount: treasure.chestCardCounts[tier],
+                      onTap: () => onOpen(tier),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        UiCard(
+          size: UiCardSize.sm,
+          child: Row(
+            children: [
+              Expanded(
+                child: requiredCount == null
+                    ? const SizedBox.shrink()
+                    : Row(
+                        children: [
+                          FaIcon(
+                            FontAwesomeIcons.lightbulb,
+                            size: 12,
+                            color: ui.accent,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              'Tip: Collect $requiredCount cards of any skin or pet to unlock it permanently.',
+                              style: uiTextStyle(
+                                context,
+                                fontSize: 12,
+                                lineHeight: 16,
+                                color: ui.textMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+              UiButton(
+                label: 'View Card Album',
+                variant: UiButtonVariant.ghost,
+                size: UiButtonSize.xs,
+                onPressed: onViewAlbum,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ChestTile extends StatelessWidget {
+  const _ChestTile({
+    required this.tier,
+    required this.count,
+    required this.cardCount,
+    required this.onTap,
+  });
+
+  final ChestTier tier;
+  final int count;
+  final int? cardCount;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: ui.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: ui.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        tier.chestName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: uiTextStyle(
+                          context,
+                          fontSize: 14,
+                          lineHeight: 20,
+                          color: ui.textHeading,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      if (cardCount != null)
+                        Text(
+                          '$cardCount cards',
+                          style: uiTextStyle(
+                            context,
+                            fontSize: 11,
+                            lineHeight: 16,
+                            color: ui.textMuted,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: count > 0 ? ui.surfaceRaised : ui.surfaceInset,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: ui.border),
+                  ),
+                  child: Text(
+                    'x$count',
+                    style: uiTextStyle(
+                      context,
+                      fontSize: 12,
+                      lineHeight: 16,
+                      color: count > 0 ? ui.text : ui.textMuted,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Center(child: ChestView(tier: tier, size: 128)),
+          ],
+        ),
+      ),
+    );
+  }
+}
