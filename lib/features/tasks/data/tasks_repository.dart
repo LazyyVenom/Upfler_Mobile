@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
-import 'package:upfler_mobile/core/api/paginated_fetch.dart';
+import 'package:upfler_mobile/core/api/pagination.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 
 class TasksRepository {

@@ -3,7 +3,7 @@ import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 
-import '../../../support/fake_json_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
 const _logId = '9c2e7a10-2b3c-4d5e-8f60-112233445566';
@@ -29,8 +29,8 @@ const _logResponseJson = {
 void main() {
   group('HabitLogsRepository', () {
     test('create posts a SET log by default and parses rewards', () async {
-      final adapter = FakeJsonAdapter(_logResponseJson);
-      final repo = HabitLogsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_logResponseJson);
+      final repo = HabitLogsRepository(buildFakeDio(adapter));
 
       final log = await repo.create(
         const HabitLogCreate(
@@ -43,7 +43,7 @@ void main() {
 
       expect(adapter.last.method, 'POST');
       expect(adapter.last.path, '/habits/logs');
-      expect(adapter.lastBody, {
+      expect(adapter.last.data, {
         'template_id': _templateId,
         'value': 2.0,
         'date': '2026-10-14',
@@ -61,8 +61,11 @@ void main() {
     });
 
     test('create sends INCREMENT mode and client request id', () async {
-      final adapter = FakeJsonAdapter({..._logResponseJson, 'rewards': null});
-      final repo = HabitLogsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        ..._logResponseJson,
+        'rewards': null,
+      });
+      final repo = HabitLogsRepository(buildFakeDio(adapter));
 
       final log = await repo.create(
         const HabitLogCreate(
@@ -74,9 +77,9 @@ void main() {
         ),
       );
 
-      expect(adapter.lastBody, containsPair('mode', 'INCREMENT'));
+      expect(adapter.last.data, containsPair('mode', 'INCREMENT'));
       expect(
-        adapter.lastBody,
+        adapter.last.data,
         containsPair(
           'client_request_id',
           '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
@@ -86,7 +89,7 @@ void main() {
     });
 
     test('fetch gets /habits/logs with filters', () async {
-      final adapter = FakeJsonAdapter([
+      final adapter = FakeResponderAdapter.json([
         {
           'id': _logId,
           'template_id': _templateId,
@@ -97,7 +100,7 @@ void main() {
           'logged_at': null,
         },
       ]);
-      final repo = HabitLogsRepository(fakeDio(adapter));
+      final repo = HabitLogsRepository(buildFakeDio(adapter));
 
       final logs = await repo.fetch(
         templateId: _templateId,
@@ -118,8 +121,8 @@ void main() {
     });
 
     test('fetch without filters sends no query parameters', () async {
-      final adapter = FakeJsonAdapter(<Object>[]);
-      final repo = HabitLogsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(<Object>[]);
+      final repo = HabitLogsRepository(buildFakeDio(adapter));
 
       final logs = await repo.fetch();
 
@@ -128,8 +131,8 @@ void main() {
     });
 
     test('remove deletes /habits/logs/{log_id}', () async {
-      final adapter = FakeJsonAdapter(null, 204);
-      final repo = HabitLogsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = HabitLogsRepository(buildFakeDio(adapter));
 
       await repo.remove(_logId);
 
