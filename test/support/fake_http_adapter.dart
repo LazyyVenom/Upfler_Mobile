@@ -4,19 +4,13 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 
 class FakeHttpAdapter implements HttpClientAdapter {
-  FakeHttpAdapter([this.body, this.statusCode = 200]);
+  FakeHttpAdapter({this.status = 200, this.json});
 
-  final Object? body;
-  final int statusCode;
+  final int status;
+  final Object? json;
   final List<RequestOptions> requests = [];
 
   RequestOptions get last => requests.single;
-
-  Object? get lastBody {
-    final data = last.data;
-    if (data is String && data.isNotEmpty) return jsonDecode(data);
-    return data;
-  }
 
   @override
   Future<ResponseBody> fetch(
@@ -26,8 +20,8 @@ class FakeHttpAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     return ResponseBody.fromString(
-      body == null ? '' : jsonEncode(body),
-      statusCode,
+      json == null ? '' : jsonEncode(json),
+      status,
       headers: {
         Headers.contentTypeHeader: [Headers.jsonContentType],
       },

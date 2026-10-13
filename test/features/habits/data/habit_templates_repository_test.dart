@@ -3,7 +3,7 @@ import 'package:upfler_mobile/features/habits/data/habit_templates_repository.da
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template_create.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_json_adapter.dart';
 
 const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
 const _categoryId = '0a1b2c3d-0000-4000-8000-00000000000c';
@@ -30,7 +30,7 @@ Map<String, dynamic> _page(List<Object> items) => {
 void main() {
   group('HabitTemplatesRepository', () {
     test('fetch gets /habits/templates with filters and pages', () async {
-      final adapter = FakeHttpAdapter(_page([_templateJson]));
+      final adapter = FakeJsonAdapter(_page([_templateJson]));
       final repo = HabitTemplatesRepository(fakeDio(adapter));
 
       final page = await repo.fetch(
@@ -56,7 +56,7 @@ void main() {
     });
 
     test('fetch without filters sends no query parameters', () async {
-      final adapter = FakeHttpAdapter(_page([]));
+      final adapter = FakeJsonAdapter(_page([]));
       final repo = HabitTemplatesRepository(fakeDio(adapter));
 
       final page = await repo.fetch();
@@ -66,7 +66,7 @@ void main() {
     });
 
     test('create posts the template and parses the created template', () async {
-      final adapter = FakeHttpAdapter({
+      final adapter = FakeJsonAdapter({
         'id': _templateId,
         'category_id': _categoryId,
         'name': 'Read',
@@ -100,7 +100,7 @@ void main() {
     });
 
     test('fetchMine gets /habits/templates/me with paging', () async {
-      final adapter = FakeHttpAdapter(_page([_templateJson]));
+      final adapter = FakeJsonAdapter(_page([_templateJson]));
       final repo = HabitTemplatesRepository(fakeDio(adapter));
 
       final page = await repo.fetchMine(page: 2, size: 10);
@@ -111,7 +111,7 @@ void main() {
     });
 
     test('fetchOne gets /habits/templates/{template_id}', () async {
-      final adapter = FakeHttpAdapter(_templateJson);
+      final adapter = FakeJsonAdapter(_templateJson);
       final repo = HabitTemplatesRepository(fakeDio(adapter));
 
       final template = await repo.fetchOne(_templateId);

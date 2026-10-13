@@ -3,7 +3,7 @@ import 'package:upfler_mobile/features/habits/data/habits_repository.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/take_habit_request.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_json_adapter.dart';
 
 const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
 
@@ -69,7 +69,7 @@ const _overviewJson = {
 void main() {
   group('HabitsRepository', () {
     test('fetchMine gets /habits/me and parses user habits', () async {
-      final adapter = FakeHttpAdapter([_userHabitJson]);
+      final adapter = FakeJsonAdapter([_userHabitJson]);
       final repo = HabitsRepository(fakeDio(adapter));
 
       final habits = await repo.fetchMine();
@@ -84,7 +84,7 @@ void main() {
     });
 
     test('take posts the request body to /habits', () async {
-      final adapter = FakeHttpAdapter();
+      final adapter = FakeJsonAdapter();
       final repo = HabitsRepository(fakeDio(adapter));
 
       await repo.take(
@@ -102,7 +102,7 @@ void main() {
     });
 
     test('remove deletes /habits/{template_id}', () async {
-      final adapter = FakeHttpAdapter(null, 204);
+      final adapter = FakeJsonAdapter(null, 204);
       final repo = HabitsRepository(fakeDio(adapter));
 
       await repo.remove(_templateId);
@@ -112,7 +112,7 @@ void main() {
     });
 
     test('fetchStats gets per-habit stats without period by default', () async {
-      final adapter = FakeHttpAdapter(_statsJson);
+      final adapter = FakeJsonAdapter(_statsJson);
       final repo = HabitsRepository(fakeDio(adapter));
 
       final stats = await repo.fetchStats(_templateId);
@@ -127,7 +127,7 @@ void main() {
     });
 
     test('fetchStats sends year and month when given', () async {
-      final adapter = FakeHttpAdapter(_statsJson);
+      final adapter = FakeJsonAdapter(_statsJson);
       final repo = HabitsRepository(fakeDio(adapter));
 
       await repo.fetchStats(_templateId, year: 2026, month: 10);
@@ -136,7 +136,7 @@ void main() {
     });
 
     test('fetchPublicStats gets the processed public stats path', () async {
-      final adapter = FakeHttpAdapter(_statsJson);
+      final adapter = FakeJsonAdapter(_statsJson);
       final repo = HabitsRepository(fakeDio(adapter));
 
       final stats = await repo.fetchPublicStats(
@@ -155,7 +155,7 @@ void main() {
     });
 
     test('fetchOverview sends days and parses the overview', () async {
-      final adapter = FakeHttpAdapter(_overviewJson);
+      final adapter = FakeJsonAdapter(_overviewJson);
       final repo = HabitsRepository(fakeDio(adapter));
 
       final overview = await repo.fetchOverview(days: 7);
@@ -172,7 +172,7 @@ void main() {
     });
 
     test('fetchUnits gets /habits/units', () async {
-      final adapter = FakeHttpAdapter([
+      final adapter = FakeJsonAdapter([
         {
           'id': '0f8d1c2a-1111-4a2b-8c3d-000000000001',
           'name': 'Glass',

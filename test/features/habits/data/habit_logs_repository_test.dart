@@ -3,7 +3,7 @@ import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_json_adapter.dart';
 
 const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
 const _logId = '9c2e7a10-2b3c-4d5e-8f60-112233445566';
@@ -29,7 +29,7 @@ const _logResponseJson = {
 void main() {
   group('HabitLogsRepository', () {
     test('create posts a SET log by default and parses rewards', () async {
-      final adapter = FakeHttpAdapter(_logResponseJson);
+      final adapter = FakeJsonAdapter(_logResponseJson);
       final repo = HabitLogsRepository(fakeDio(adapter));
 
       final log = await repo.create(
@@ -61,7 +61,7 @@ void main() {
     });
 
     test('create sends INCREMENT mode and client request id', () async {
-      final adapter = FakeHttpAdapter({..._logResponseJson, 'rewards': null});
+      final adapter = FakeJsonAdapter({..._logResponseJson, 'rewards': null});
       final repo = HabitLogsRepository(fakeDio(adapter));
 
       final log = await repo.create(
@@ -86,7 +86,7 @@ void main() {
     });
 
     test('fetch gets /habits/logs with filters', () async {
-      final adapter = FakeHttpAdapter([
+      final adapter = FakeJsonAdapter([
         {
           'id': _logId,
           'template_id': _templateId,
@@ -118,7 +118,7 @@ void main() {
     });
 
     test('fetch without filters sends no query parameters', () async {
-      final adapter = FakeHttpAdapter(<Object>[]);
+      final adapter = FakeJsonAdapter(<Object>[]);
       final repo = HabitLogsRepository(fakeDio(adapter));
 
       final logs = await repo.fetch();
@@ -128,7 +128,7 @@ void main() {
     });
 
     test('remove deletes /habits/logs/{log_id}', () async {
-      final adapter = FakeHttpAdapter(null, 204);
+      final adapter = FakeJsonAdapter(null, 204);
       final repo = HabitLogsRepository(fakeDio(adapter));
 
       await repo.remove(_logId);
