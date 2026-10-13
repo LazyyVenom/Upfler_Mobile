@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/profile/data/follow_repository.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _listPage = {
   'items': [
@@ -22,8 +22,8 @@ const _listPage = {
 void main() {
   group('FollowRepository', () {
     test('follow sends PUT to the target username', () async {
-      final adapter = FakeHttpAdapter(status: 204);
-      final repo = FollowRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = FollowRepository(buildFakeDio(adapter));
 
       await repo.follow('grace');
 
@@ -32,8 +32,8 @@ void main() {
     });
 
     test('unfollow sends DELETE to the target username', () async {
-      final adapter = FakeHttpAdapter(status: 204);
-      final repo = FollowRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = FollowRepository(buildFakeDio(adapter));
 
       await repo.unfollow('grace');
 
@@ -42,8 +42,8 @@ void main() {
     });
 
     test('fetchFollowers gets the followers page and parses items', () async {
-      final adapter = FakeHttpAdapter(json: _listPage);
-      final repo = FollowRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_listPage);
+      final repo = FollowRepository(buildFakeDio(adapter));
 
       final page = await repo.fetchFollowers('ada', page: 3);
 
@@ -57,8 +57,8 @@ void main() {
     });
 
     test('fetchFollowing gets the following page and parses items', () async {
-      final adapter = FakeHttpAdapter(json: _listPage);
-      final repo = FollowRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_listPage);
+      final repo = FollowRepository(buildFakeDio(adapter));
 
       final page = await repo.fetchFollowing('ada', size: 10);
 

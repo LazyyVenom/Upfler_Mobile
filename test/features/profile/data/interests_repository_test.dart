@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/profile/data/interests_repository.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _categoryId = '0b5f3c1e-6a2d-4b8e-9f10-2c7d8e9a1b2c';
 
@@ -25,8 +25,8 @@ void main() {
     test(
       'fetchCategories gets the catalog page and parses categories',
       () async {
-        final adapter = FakeHttpAdapter(json: _pageJson);
-        final repo = InterestsRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json(_pageJson);
+        final repo = InterestsRepository(buildFakeDio(adapter));
 
         final page = await repo.fetchCategories();
 
@@ -42,23 +42,21 @@ void main() {
     );
 
     test('fetchMyInterests gets the current user interests', () async {
-      final adapter = FakeHttpAdapter(
-        json: {
-          'items': [
-            {
-              'id': _categoryId,
-              'name': 'Fitness',
-              'icon_url': 'https://cdn.test/fitness.svg',
-              'description': null,
-            },
-          ],
-          'total': 1,
-          'page': 2,
-          'size': 50,
-          'pages': 2,
-        },
-      );
-      final repo = InterestsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'items': [
+          {
+            'id': _categoryId,
+            'name': 'Fitness',
+            'icon_url': 'https://cdn.test/fitness.svg',
+            'description': null,
+          },
+        ],
+        'total': 1,
+        'page': 2,
+        'size': 50,
+        'pages': 2,
+      });
+      final repo = InterestsRepository(buildFakeDio(adapter));
 
       final page = await repo.fetchMyInterests(page: 2, size: 50);
 
@@ -70,15 +68,12 @@ void main() {
     });
 
     test('addInterest posts to the category path', () async {
-      final adapter = FakeHttpAdapter(
-        status: 201,
-        json: {
-          'id': _categoryId,
-          'name': 'Fitness',
-          'icon_url': 'https://cdn.test/fitness.svg',
-        },
-      );
-      final repo = InterestsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'id': _categoryId,
+        'name': 'Fitness',
+        'icon_url': 'https://cdn.test/fitness.svg',
+      }, status: 201);
+      final repo = InterestsRepository(buildFakeDio(adapter));
 
       await repo.addInterest(_categoryId);
 
@@ -88,8 +83,8 @@ void main() {
     });
 
     test('removeInterest deletes the category path', () async {
-      final adapter = FakeHttpAdapter(status: 204);
-      final repo = InterestsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = InterestsRepository(buildFakeDio(adapter));
 
       await repo.removeInterest(_categoryId);
 
