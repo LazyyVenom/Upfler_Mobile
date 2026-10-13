@@ -1,0 +1,179 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/features/pets/screens/pets_screen.dart';
+import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+
+import '../../support/fake_responder_adapter.dart';
+import '../../support/test_app.dart';
+import '../treasure/treasure_fixtures.dart';
+import 'pets_fixtures.dart';
+
+FakeResponderAdapter _adapter({
+  List<Map<String, dynamic>>? pets,
+  int treats = 5,
+  bool feedFails = false,
+  bool visitedToday = true,
+}) {
+  return FakeResponderAdapter((options) {
+    switch ('${options.method} ${options.path}') {
+      case 'GET /pets/me':
+        return (
+          200,
+          petsMeJson(pets: pets, treats: treats, visitedToday: visitedToday),
+        );
+      case 'GET /pets/species':
+        return (
+          200,
+          [
+            petSpeciesJson(),
+            petSpeciesJson(
+              id: 'owl',
+              name: 'Owl',
+              starterAvailable: false,
+              isUnlocked: false,
+              unlockCardId: 'pet_owl',
+            ),
+          ],
+        );
+      case 'GET /treasure/me':
+        return (200, treasureMeJson());
+      case 'GET /treasure/catalog':
+        return (200, treasureCatalogJson());
+      case 'POST /pets/pet-ember/feed':
+        if (feedFails) {
+          return (409, {'detail': 'No treats left'});
+        }
+        return (
+          200,
+          petActionJson(pet: petJson(vitality: 90), treats: treats - 1),
+        );
+      case 'POST /pets/daily-visit':
+        return (200, petActionJson(rewarded: true));
+    }
+    return (404, {'detail': 'missing ${options.method} ${options.path}'});
+  });
+}
+
+Future<void> _mount(WidgetTester tester, FakeResponderAdapter adapter) async {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  final overrides = await tester.runAsync(
+    () => testOverrides(adapter: adapter),
+  );
+  await tester.runAsync(() async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: overrides!,
+        child: MaterialApp(
+          theme: themeFor(Brightness.light, AccentId.indigo),
+          home: const UiToastHost(child: PetsScreen()),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  });
+  await tester.pump();
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.runAsync(() async {
+    await tester.tap(finder);
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  });
+  await tester.pump();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('shows the loading state before data arrives', (tester) async {
+    final adapter = FakeResponderAdapter((options) {
+      return (200, options.path == '/pets/me' ? petsMeJson() : <Object>[]);
+    });
+    final overrides = await tester.runAsync(
+      () => testOverrides(adapter: adapter),
+    );
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: overrides!,
+          child: MaterialApp(
+            theme: themeFor(Brightness.light, AccentId.indigo),
+            home: const UiToastHost(child: PetsScreen()),
+          ),
+        ),
+      );
+    });
+    await tester.pump();
+    expect(find.text('Loading companions'), findsOneWidget);
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+    expect(find.text('Loading companions'), findsNothing);
+  });
+
+  testWidgets('renders the primary companion, roster and treats', (
+    tester,
+  ) async {
+    await _mount(tester, _adapter());
+
+    expect(find.text('Companions & Sanctuary'), findsOneWidget);
+    expect(find.text('5 Treats Available'), findsOneWidget);
+    expect(find.text('Ember'), findsWidgets);
+    expect(find.text('Level 3'), findsWidgets);
+    expect(find.text('Make Primary'), findsNothing);
+    expect(find.text('Owl'), findsOneWidget);
+    expect(find.text('Adopt (3 Treats)'), findsOneWidget);
+    expect(find.text('1/4 Cards'), findsOneWidget);
+    expect(find.text('TREATS & FOOD STASH'), findsOneWidget);
+  });
+
+  testWidgets('feed calls the feed endpoint and shows the pet XP toast', (
+    tester,
+  ) async {
+    final adapter = _adapter();
+    await _mount(tester, adapter);
+
+    await _tap(tester, find.text('Feed Treat (5 available)'));
+
+    final post = adapter.requests.where((r) => r.method == 'POST');
+    expect(post.map((r) => r.path), contains('/pets/pet-ember/feed'));
+    expect(find.text('+50 Pet XP'), findsOneWidget);
+  });
+
+  testWidgets('a failed feed shows the API error as a toast', (tester) async {
+    await _mount(tester, _adapter(feedFails: true));
+
+    await _tap(tester, find.text('Feed Treat (5 available)'));
+
+    expect(find.text('No treats left'), findsOneWidget);
+  });
+
+  testWidgets('empty roster shows the retry state', (tester) async {
+    final adapter = FakeResponderAdapter((options) {
+      return (
+        200,
+        options.path == '/pets/me' ? petsMeJson(pets: []) : <Object>[],
+      );
+    });
+    await _mount(tester, adapter);
+
+    expect(find.text('No companions yet'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+  });
+
+  testWidgets('a failed load shows the error with retry', (tester) async {
+    final adapter = FakeResponderAdapter(
+      (options) => (500, {'detail': 'Sanctuary offline'}),
+    );
+    await _mount(tester, adapter);
+
+    expect(find.text('Sanctuary offline'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
+  });
+}

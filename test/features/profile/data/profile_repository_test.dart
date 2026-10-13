@@ -7,7 +7,7 @@ import 'package:upfler_mobile/features/profile/models/password_change.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile_item.dart';
 import 'package:upfler_mobile/features/profile/models/user_patch.dart';
 
-import '../../../support/fake_http_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _userJson = {
   'email': 'ada@example.com',
@@ -86,8 +86,8 @@ const _userSearchPage = {
 void main() {
   group('ProfileRepository', () {
     test('fetchMe gets /users/me and parses the account', () async {
-      final adapter = FakeHttpAdapter(json: _userJson);
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_userJson);
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       final me = await repo.fetchMe();
 
@@ -103,8 +103,8 @@ void main() {
     });
 
     test('updateMe patches only the fields that were set', () async {
-      final adapter = FakeHttpAdapter(json: _userJson);
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_userJson);
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       final me = await repo.updateMe(
         const UserPatch(
@@ -136,8 +136,8 @@ void main() {
     });
 
     test('deleteMe sends the password in a DELETE body', () async {
-      final adapter = FakeHttpAdapter(status: 204);
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       await repo.deleteMe(password: 'password123');
 
@@ -147,8 +147,8 @@ void main() {
     });
 
     test('deleteMe sends an empty body when no password is given', () async {
-      final adapter = FakeHttpAdapter(status: 204);
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       await repo.deleteMe();
 
@@ -157,14 +157,12 @@ void main() {
     });
 
     test('changePassword posts both passwords and parses new tokens', () async {
-      final adapter = FakeHttpAdapter(
-        json: {
-          'access_token': 'access-2',
-          'refresh_token': 'refresh-2',
-          'token_type': 'bearer',
-        },
-      );
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'access_token': 'access-2',
+        'refresh_token': 'refresh-2',
+        'token_type': 'bearer',
+      });
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       final token = await repo.changePassword(
         const PasswordChange(
@@ -186,8 +184,8 @@ void main() {
     });
 
     test('changePassword returns null when the response has no body', () async {
-      final adapter = FakeHttpAdapter();
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null);
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       final token = await repo.changePassword(
         const PasswordChange(newPassword: 'new-password'),
@@ -198,8 +196,8 @@ void main() {
     });
 
     test('fetchPublicProfile gets the profile path and parses it', () async {
-      final adapter = FakeHttpAdapter(json: _publicProfileJson);
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_publicProfileJson);
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       final profile = await repo.fetchPublicProfile('ada');
 
@@ -216,8 +214,8 @@ void main() {
     test(
       'isUsernameAvailable queries the username and parses availability',
       () async {
-        final adapter = FakeHttpAdapter(json: {'available': false});
-        final repo = ProfileRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json({'available': false});
+        final repo = ProfileRepository(buildFakeDio(adapter));
 
         final available = await repo.isUsernameAvailable('ada');
 
@@ -229,8 +227,8 @@ void main() {
     );
 
     test('searchUsers sends the query and parses the page', () async {
-      final adapter = FakeHttpAdapter(json: _userSearchPage);
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_userSearchPage);
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       final page = await repo.searchUsers(query: 'gra');
 
@@ -247,24 +245,22 @@ void main() {
     });
 
     test('fetchSuggestedUsers gets the suggestions page', () async {
-      final adapter = FakeHttpAdapter(
-        json: {
-          'items': [
-            {
-              'username': 'grace',
-              'name': 'Grace Hopper',
-              'avatar_url': null,
-              'bio': null,
-              'xp_points': 900,
-            },
-          ],
-          'total': 1,
-          'page': 1,
-          'size': 5,
-          'pages': 1,
-        },
-      );
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'items': [
+          {
+            'username': 'grace',
+            'name': 'Grace Hopper',
+            'avatar_url': null,
+            'bio': null,
+            'xp_points': 900,
+          },
+        ],
+        'total': 1,
+        'page': 1,
+        'size': 5,
+        'pages': 1,
+      });
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       final page = await repo.fetchSuggestedUsers();
 
@@ -278,16 +274,14 @@ void main() {
     test(
       'updateSocialProfiles puts the list and parses the saved links',
       () async {
-        final adapter = FakeHttpAdapter(
-          json: [
-            {
-              'id': '5d1c2b3a-0000-4000-8000-000000000001',
-              'platform': 'GITHUB',
-              'url': 'https://github.com/ada',
-            },
-          ],
-        );
-        final repo = ProfileRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json([
+          {
+            'id': '5d1c2b3a-0000-4000-8000-000000000001',
+            'platform': 'GITHUB',
+            'url': 'https://github.com/ada',
+          },
+        ]);
+        final repo = ProfileRepository(buildFakeDio(adapter));
 
         final saved = await repo.updateSocialProfiles(const [
           SocialProfileItem(
@@ -308,10 +302,11 @@ void main() {
     test(
       'fetchNotificationPreferences gets and parses the preferences',
       () async {
-        final adapter = FakeHttpAdapter(
-          json: {'social_alerts': true, 'streak_reminders': false},
-        );
-        final repo = ProfileRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json({
+          'social_alerts': true,
+          'streak_reminders': false,
+        });
+        final repo = ProfileRepository(buildFakeDio(adapter));
 
         final prefs = await repo.fetchNotificationPreferences();
 
@@ -323,10 +318,11 @@ void main() {
     );
 
     test('updateNotificationPreferences patches only the given flag', () async {
-      final adapter = FakeHttpAdapter(
-        json: {'social_alerts': false, 'streak_reminders': false},
-      );
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({
+        'social_alerts': false,
+        'streak_reminders': false,
+      });
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       final prefs = await repo.updateNotificationPreferences(
         const NotificationPreferencesUpdate(socialAlerts: false),

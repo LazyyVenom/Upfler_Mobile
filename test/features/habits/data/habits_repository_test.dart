@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/habits/data/habits_repository.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/take_habit_request.dart';
 
-import '../../../support/fake_json_adapter.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
 
@@ -69,8 +70,8 @@ const _overviewJson = {
 void main() {
   group('HabitsRepository', () {
     test('fetchMine gets /habits/me and parses user habits', () async {
-      final adapter = FakeJsonAdapter([_userHabitJson]);
-      final repo = HabitsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json([_userHabitJson]);
+      final repo = HabitsRepository(buildFakeDio(adapter));
 
       final habits = await repo.fetchMine();
 
@@ -84,8 +85,8 @@ void main() {
     });
 
     test('take posts the request body to /habits', () async {
-      final adapter = FakeJsonAdapter();
-      final repo = HabitsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null);
+      final repo = HabitsRepository(buildFakeDio(adapter));
 
       await repo.take(
         const TakeHabitRequest(templateId: _templateId, targetValue: 8),
@@ -93,7 +94,7 @@ void main() {
 
       expect(adapter.last.method, 'POST');
       expect(adapter.last.path, '/habits');
-      expect(adapter.lastBody, {
+      expect(adapter.last.data, {
         'template_id': _templateId,
         'target_value': 8.0,
         'target_type': 'DAILY',
@@ -102,8 +103,8 @@ void main() {
     });
 
     test('remove deletes /habits/{template_id}', () async {
-      final adapter = FakeJsonAdapter(null, 204);
-      final repo = HabitsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = HabitsRepository(buildFakeDio(adapter));
 
       await repo.remove(_templateId);
 
@@ -112,8 +113,8 @@ void main() {
     });
 
     test('fetchStats gets per-habit stats without period by default', () async {
-      final adapter = FakeJsonAdapter(_statsJson);
-      final repo = HabitsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_statsJson);
+      final repo = HabitsRepository(buildFakeDio(adapter));
 
       final stats = await repo.fetchStats(_templateId);
 
@@ -127,8 +128,8 @@ void main() {
     });
 
     test('fetchStats sends year and month when given', () async {
-      final adapter = FakeJsonAdapter(_statsJson);
-      final repo = HabitsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_statsJson);
+      final repo = HabitsRepository(buildFakeDio(adapter));
 
       await repo.fetchStats(_templateId, year: 2026, month: 10);
 
@@ -136,8 +137,8 @@ void main() {
     });
 
     test('fetchPublicStats gets the processed public stats path', () async {
-      final adapter = FakeJsonAdapter(_statsJson);
-      final repo = HabitsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_statsJson);
+      final repo = HabitsRepository(buildFakeDio(adapter));
 
       final stats = await repo.fetchPublicStats(
         'jane doe',
@@ -155,8 +156,8 @@ void main() {
     });
 
     test('fetchOverview sends days and parses the overview', () async {
-      final adapter = FakeJsonAdapter(_overviewJson);
-      final repo = HabitsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_overviewJson);
+      final repo = HabitsRepository(buildFakeDio(adapter));
 
       final overview = await repo.fetchOverview(days: 7);
 
@@ -172,7 +173,7 @@ void main() {
     });
 
     test('fetchUnits gets /habits/units', () async {
-      final adapter = FakeJsonAdapter([
+      final adapter = FakeResponderAdapter.json([
         {
           'id': '0f8d1c2a-1111-4a2b-8c3d-000000000001',
           'name': 'Glass',
@@ -182,7 +183,7 @@ void main() {
           'step_size': 1,
         },
       ]);
-      final repo = HabitsRepository(fakeDio(adapter));
+      final repo = HabitsRepository(buildFakeDio(adapter));
 
       final units = await repo.fetchUnits();
 

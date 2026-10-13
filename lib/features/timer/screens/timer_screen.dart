@@ -1,0 +1,141 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
+import 'package:upfler_mobile/features/timer/widgets/detected_habits_widget.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_history_widget.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_stage.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_stats_widget.dart';
+import 'package:upfler_mobile/features/timer/widgets/stopwatch_stage.dart';
+import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
+import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+
+class TimerScreen extends ConsumerStatefulWidget {
+  const TimerScreen({super.key});
+
+  @override
+  ConsumerState<TimerScreen> createState() => _TimerScreenState();
+}
+
+class _TimerScreenState extends ConsumerState<TimerScreen> {
+  int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _loadAll();
+      }
+    });
+  }
+
+  Future<void> _loadAll() {
+    final sessions = ref.read(focusSessionsProvider.notifier);
+    return Future.wait<void>([
+      sessions.fetchSettings(),
+      sessions.fetchSessions(),
+      sessions.fetchStats(),
+    ]);
+  }
+
+  Future<void> _refresh() {
+    ref.invalidate(focusHabitsProvider);
+    final sessions = ref.read(focusSessionsProvider.notifier);
+    return Future.wait<void>([sessions.fetchSessions(), sessions.fetchStats()]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    ref.listen(focusNoticesProvider, (previous, next) {
+      if (next.isEmpty) {
+        return;
+      }
+      final toast = UiToast.of(context);
+      for (final notice in next) {
+        final icon = notice.icon;
+        toast.push(
+          text: notice.text,
+          icon: icon == null ? null : FaIcon(icon, size: 12),
+        );
+      }
+      ref.read(focusNoticesProvider.notifier).consume();
+    });
+    ref.listen(profileTimeZoneProvider, (previous, next) {
+      ref.read(focusSessionsProvider.notifier).fetchStats();
+    });
+
+    final stats = ref.watch(focusSessionsProvider.select((s) => s.stats));
+    final timeZone = ref.watch(profileTimeZoneProvider);
+    final today = todayKey(timeZone);
+    final sessionsToday =
+        stats?.byDay.where((day) => day.date == today).firstOrNull?.sessions ??
+        0;
+
+    return Scaffold(
+      backgroundColor: ui.base,
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: ui.accent,
+          onRefresh: _refresh,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: UiTabs(
+                      tabs: const [
+                        UiTab(
+                          label: 'Timer',
+                          icon: FaIcon(FontAwesomeIcons.clock, size: 11),
+                        ),
+                        UiTab(
+                          label: 'Stopwatch',
+                          icon: FaIcon(FontAwesomeIcons.stopwatch, size: 11),
+                        ),
+                      ],
+                      selectedIndex: _tab,
+                      onChanged: (index) => setState(() => _tab = index),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(
+                      sessionsToday > 0
+                          ? '$sessionsToday ${sessionsToday == 1 ? 'Session' : 'Sessions'} Today'
+                          : 'Focus & Flow',
+                      textAlign: TextAlign.end,
+                      style: uiTextStyle(
+                        context,
+                        fontSize: 12,
+                        lineHeight: 16,
+                        color: ui.textMuted,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              if (_tab == 0) const FocusStage() else const StopwatchStage(),
+              const SizedBox(height: 24),
+              const FocusStatsWidget(),
+              const SizedBox(height: 16),
+              const FocusHistoryWidget(),
+              const SizedBox(height: 16),
+              const DetectedHabitsWidget(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

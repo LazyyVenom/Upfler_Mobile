@@ -6,7 +6,7 @@ import 'package:upfler_mobile/core/api/api_client.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 
-import 'fake_http_adapter.dart';
+import '../../support/fake_responder_adapter.dart';
 
 const _baseUrl = 'https://api.test';
 const _habits = '/habits/me';
@@ -14,7 +14,7 @@ const _refresh = '/auth/refresh-token';
 
 ApiClient _client({
   required TokenStorage storage,
-  required FakeHttpAdapter adapter,
+  required FakeResponderAdapter adapter,
   void Function()? onAuthFailure,
   void Function(String access)? onTokensRefreshed,
 }) => createApiClient(
@@ -25,7 +25,7 @@ ApiClient _client({
   adapter: adapter,
 );
 
-Future<ResponseBody> _refreshOk(RequestOptions options) async => jsonResponse(
+(int, Object?) _refreshOk(RequestOptions options) => (
   200,
   {'access_token': 'new', 'refresh_token': 'r2', 'token_type': 'bearer'},
 );
@@ -33,9 +33,7 @@ Future<ResponseBody> _refreshOk(RequestOptions options) async => jsonResponse(
 void main() {
   test('attaches the bearer token to requests', () async {
     final storage = InMemoryTokenStorage(access: 'a1', refresh: 'r1');
-    final adapter = FakeHttpAdapter(
-      (_) async => jsonResponse(200, <String, dynamic>{}),
-    );
+    final adapter = FakeResponderAdapter((_) => (200, <String, dynamic>{}));
     final client = _client(storage: storage, adapter: adapter);
 
     await client.dio.get<dynamic>(_habits);
@@ -44,9 +42,7 @@ void main() {
   });
 
   test('omits the header when no access token is stored', () async {
-    final adapter = FakeHttpAdapter(
-      (_) async => jsonResponse(200, <String, dynamic>{}),
-    );
+    final adapter = FakeResponderAdapter((_) => (200, <String, dynamic>{}));
     final client = _client(storage: InMemoryTokenStorage(), adapter: adapter);
 
     await client.dio.get<dynamic>(_habits);
@@ -60,11 +56,11 @@ void main() {
   test('401 refreshes tokens and retries the request once', () async {
     final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
     final refreshed = <String>[];
-    final adapter = FakeHttpAdapter((options) async {
+    final adapter = FakeResponderAdapter((options) async {
       if (options.path == _refresh) return _refreshOk(options);
       return options.headers['Authorization'] == 'Bearer new'
-          ? jsonResponse(200, {'ok': true})
-          : jsonResponse(401, {'detail': 'expired'});
+          ? (200, {'ok': true})
+          : (401, {'detail': 'expired'});
     });
     final client = _client(
       storage: storage,
@@ -78,7 +74,7 @@ void main() {
     expect(res.data, {'ok': true});
     expect(adapter.countFor(_habits), 2);
     expect(adapter.countFor(_refresh), 1);
-    expect(bodyOf(adapter.requests.firstWhere((r) => r.path == _refresh)), {
+    expect(adapter.requests.firstWhere((r) => r.path == _refresh).data, {
       'refresh_token': 'r1',
     });
     expect(await storage.readAccess(), 'new');
@@ -88,9 +84,9 @@ void main() {
 
   test('a retried request that still returns 401 is rejected', () async {
     final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
-    final adapter = FakeHttpAdapter((options) async {
+    final adapter = FakeResponderAdapter((options) async {
       if (options.path == _refresh) return _refreshOk(options);
-      return jsonResponse(401, {'detail': 'nope'});
+      return (401, {'detail': 'nope'});
     });
     final client = _client(storage: storage, adapter: adapter);
 
@@ -105,14 +101,14 @@ void main() {
   test('two concurrent 401s trigger exactly one refresh', () async {
     final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
     final gate = Completer<void>();
-    final adapter = FakeHttpAdapter((options) async {
+    final adapter = FakeResponderAdapter((options) async {
       if (options.path == _refresh) {
         await gate.future;
         return _refreshOk(options);
       }
       return options.headers['Authorization'] == 'Bearer new'
-          ? jsonResponse(200, {'ok': true})
-          : jsonResponse(401, {'detail': 'expired'});
+          ? (200, {'ok': true})
+          : (401, {'detail': 'expired'});
     });
     final client = _client(storage: storage, adapter: adapter);
 
@@ -135,9 +131,9 @@ void main() {
   test('refresh 401 clears tokens, notifies and rejects as cancel', () async {
     final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
     var failures = 0;
-    final adapter = FakeHttpAdapter((options) async {
-      if (options.path == _refresh) return jsonResponse(401, {'detail': 'bad'});
-      return jsonResponse(401, {'detail': 'expired'});
+    final adapter = FakeResponderAdapter((options) async {
+      if (options.path == _refresh) return (401, {'detail': 'bad'});
+      return (401, {'detail': 'expired'});
     });
     final client = _client(
       storage: storage,
@@ -160,9 +156,9 @@ void main() {
   test('refresh 5xx propagates the error and keeps tokens', () async {
     final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
     var failures = 0;
-    final adapter = FakeHttpAdapter((options) async {
-      if (options.path == _refresh) return jsonResponse(500, {'detail': 'x'});
-      return jsonResponse(401, {'detail': 'expired'});
+    final adapter = FakeResponderAdapter((options) async {
+      if (options.path == _refresh) return (500, {'detail': 'x'});
+      return (401, {'detail': 'expired'});
     });
     final client = _client(
       storage: storage,
@@ -186,9 +182,7 @@ void main() {
   test('401 without a refresh token clears, notifies and cancels', () async {
     final storage = InMemoryTokenStorage(access: 'old');
     var failures = 0;
-    final adapter = FakeHttpAdapter(
-      (_) async => jsonResponse(401, {'detail': 'expired'}),
-    );
+    final adapter = FakeResponderAdapter((_) => (401, {'detail': 'expired'}));
     final client = _client(
       storage: storage,
       adapter: adapter,
@@ -208,8 +202,8 @@ void main() {
   test('auth endpoints are never refreshed', () async {
     final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
     var failures = 0;
-    final adapter = FakeHttpAdapter(
-      (_) async => jsonResponse(401, {'detail': 'Invalid credentials'}),
+    final adapter = FakeResponderAdapter(
+      (_) => (401, {'detail': 'Invalid credentials'}),
     );
     final client = _client(
       storage: storage,
@@ -230,9 +224,9 @@ void main() {
   test('resetAuthState drops an in-flight response as cancel', () async {
     final storage = InMemoryTokenStorage(access: 'a1', refresh: 'r1');
     final gate = Completer<void>();
-    final adapter = FakeHttpAdapter((_) async {
+    final adapter = FakeResponderAdapter((_) async {
       await gate.future;
-      return jsonResponse(200, {'ok': true});
+      return (200, {'ok': true});
     });
     final client = _client(storage: storage, adapter: adapter);
 
@@ -254,12 +248,12 @@ void main() {
   test('resetAuthState fails a waiting refresh and keeps old tokens', () async {
     final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
     final gate = Completer<void>();
-    final adapter = FakeHttpAdapter((options) async {
+    final adapter = FakeResponderAdapter((options) async {
       if (options.path == _refresh) {
         await gate.future;
         return _refreshOk(options);
       }
-      return jsonResponse(401, {'detail': 'expired'});
+      return (401, {'detail': 'expired'});
     });
     final client = _client(storage: storage, adapter: adapter);
 
