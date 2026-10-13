@@ -124,6 +124,17 @@ void main() {
       expect(me.username, 'ada');
     });
 
+    test('updateMeFields sends explicit nulls to clear fields', () async {
+      final adapter = FakeHttpAdapter(json: _userJson);
+      final repo = ProfileRepository(fakeDio(adapter));
+
+      await repo.updateMeFields({'last_name': null, 'bio': null});
+
+      expect(adapter.last.method, 'PATCH');
+      expect(adapter.last.uri.path, '/users/me');
+      expect(adapter.last.data, {'last_name': null, 'bio': null});
+    });
+
     test('deleteMe sends the password in a DELETE body', () async {
       final adapter = FakeHttpAdapter(status: 204);
       final repo = ProfileRepository(fakeDio(adapter));
