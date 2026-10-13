@@ -4,7 +4,6 @@ import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_category.dart';
-import 'package:upfler_mobile/features/notifications/models/notification_preferences.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_response.dart';
 
 class NotificationsRepository {
@@ -49,27 +48,6 @@ class NotificationsRepository {
 
   Future<void> deleteNotification(String id) async {
     await _dio.delete<void>('${Endpoints.notifications}/$id');
-  }
-
-  Future<NotificationPreferences> getPreferences() async {
-    final res = await _dio.get<Map<String, dynamic>>(
-      Endpoints.notificationPreferences,
-    );
-    return NotificationPreferences.fromJson(res.data!);
-  }
-
-  Future<NotificationPreferences> updatePreferences({
-    bool? socialAlerts,
-    bool? streakReminders,
-  }) async {
-    final res = await _dio.patch<Map<String, dynamic>>(
-      Endpoints.notificationPreferences,
-      data: {
-        'social_alerts': ?socialAlerts,
-        'streak_reminders': ?streakReminders,
-      },
-    );
-    return NotificationPreferences.fromJson(res.data!);
   }
 }
 
