@@ -1,11 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
-import 'package:upfler_mobile/features/you/providers/notification_preferences_provider.dart';
+import 'package:upfler_mobile/features/notifications/providers/notification_preferences_provider.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
-import '../you_test_support.dart';
+import '../../you/you_test_support.dart';
 
 void main() {
   Future<ProviderContainer> containerFor(FakeResponderAdapter adapter) async {

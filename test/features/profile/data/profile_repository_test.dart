@@ -125,8 +125,8 @@ void main() {
     });
 
     test('updateMeFields sends explicit nulls to clear fields', () async {
-      final adapter = FakeHttpAdapter(json: _userJson);
-      final repo = ProfileRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_userJson);
+      final repo = ProfileRepository(buildFakeDio(adapter));
 
       await repo.updateMeFields({'last_name': null, 'bio': null});
 

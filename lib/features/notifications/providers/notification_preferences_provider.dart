@@ -6,29 +6,36 @@ import 'package:upfler_mobile/features/profile/models/notification_preferences_u
 
 class NotificationPreferencesController
     extends AsyncNotifier<NotificationPreferences?> {
+  int _requestSeq = 0;
+
   @override
   Future<NotificationPreferences?> build() async {
     if (ref.watch(currentUsernameProvider) == null) {
       return null;
     }
-    return ref.read(profileRepositoryProvider).fetchNotificationPreferences();
+    return ref.watch(profileRepositoryProvider).fetchNotificationPreferences();
   }
 
-  Future<void> setSocialAlerts(bool value) async {
+  Future<void> setSocialAlerts(bool enabled) async {
     final previous = state.value;
     if (previous == null) {
       return;
     }
-    state = AsyncData(previous.copyWith(socialAlerts: value));
+    final seq = ++_requestSeq;
+    state = AsyncData(previous.copyWith(socialAlerts: enabled));
     try {
       final saved = await ref
           .read(profileRepositoryProvider)
           .updateNotificationPreferences(
-            NotificationPreferencesUpdate(socialAlerts: value),
+            NotificationPreferencesUpdate(socialAlerts: enabled),
           );
-      state = AsyncData(saved);
+      if (seq == _requestSeq) {
+        state = AsyncData(saved);
+      }
     } on Object {
-      state = AsyncData(previous);
+      if (seq == _requestSeq) {
+        state = AsyncData(previous);
+      }
     }
   }
 }

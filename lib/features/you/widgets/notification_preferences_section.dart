@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/features/you/providers/notification_preferences_provider.dart';
+import 'package:upfler_mobile/features/notifications/providers/notification_preferences_provider.dart';
 import 'package:upfler_mobile/features/you/widgets/you_section.dart';
 import 'package:upfler_mobile/features/you/widgets/you_switch.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
