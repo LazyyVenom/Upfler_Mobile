@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/api/pagination.dart';
 
-import 'fake_http_adapter.dart';
+import '../../support/fake_responder_adapter.dart';
 
 Map<String, dynamic> _page(int page, int pages) => {
   'items': [
@@ -14,14 +14,13 @@ Map<String, dynamic> _page(int page, int pages) => {
   'pages': pages,
 };
 
-Dio _dio(FakeHttpAdapter adapter) =>
-    Dio(BaseOptions(baseUrl: 'https://api.test'))..httpClientAdapter = adapter;
+Dio _dio(FakeResponderAdapter adapter) => buildFakeDio(adapter);
 
 void main() {
   test('fetches pages until the reported page count', () async {
-    final adapter = FakeHttpAdapter((options) async {
+    final adapter = FakeResponderAdapter((options) async {
       final page = options.queryParameters['page'] as int;
-      return jsonResponse(200, _page(page, 3));
+      return (200, _page(page, 3));
     });
 
     final items = await fetchAllPages(
@@ -41,9 +40,7 @@ void main() {
   });
 
   test('stops after one request when there is a single page', () async {
-    final adapter = FakeHttpAdapter(
-      (options) async => jsonResponse(200, _page(1, 1)),
-    );
+    final adapter = FakeResponderAdapter((options) => (200, _page(1, 1)));
 
     final items = await fetchAllPages(
       _dio(adapter),
@@ -56,9 +53,9 @@ void main() {
   });
 
   test('never requests more than 50 pages', () async {
-    final adapter = FakeHttpAdapter((options) async {
+    final adapter = FakeResponderAdapter((options) async {
       final page = options.queryParameters['page'] as int;
-      return jsonResponse(200, _page(page, 100));
+      return (200, _page(page, 100));
     });
 
     final items = await fetchAllPages(

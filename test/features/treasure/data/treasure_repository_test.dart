@@ -3,7 +3,7 @@ import 'package:upfler_mobile/features/treasure/data/treasure_repository.dart';
 import 'package:upfler_mobile/features/treasure/models/card_drop.dart';
 import 'package:upfler_mobile/features/treasure/models/chest_tier.dart';
 
-import '../../../support/fake_dio.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _chestOpeningJson = {
   'id': '7d1e2f3a-4b5c-4d6e-8f70-123456789abc',
@@ -18,14 +18,14 @@ const _chestOpeningJson = {
 void main() {
   group('TreasureRepository', () {
     test('fetchMe calls GET /treasure/me and parses the summary', () async {
-      final adapter = FakeAdapter({
+      final adapter = FakeResponderAdapter.json({
         'chest_counts': {'WOODEN': 2, 'IRON': 1, 'GOLD': 0},
         'card_counts': {'skin-hair-curly': 3},
         'unlocked_card_ids': ['skin-hair-curly'],
         'stats': {'total_chests_opened': 7, 'total_cards_collected': 12},
         'can_claim_daily': true,
       });
-      final repo = TreasureRepository(fakeDio(adapter));
+      final repo = TreasureRepository(buildFakeDio(adapter));
 
       final me = await repo.fetchMe();
 
@@ -41,8 +41,8 @@ void main() {
     });
 
     test('openChest posts to /treasure/chests/{TIER}/open', () async {
-      final adapter = FakeAdapter(_chestOpeningJson);
-      final repo = TreasureRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_chestOpeningJson);
+      final repo = TreasureRepository(buildFakeDio(adapter));
 
       final opening = await repo.openChest(ChestTier.iron);
 
@@ -59,8 +59,8 @@ void main() {
     });
 
     test('openChest maps each tier to its API path segment', () async {
-      final adapter = FakeAdapter(_chestOpeningJson);
-      final repo = TreasureRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_chestOpeningJson);
+      final repo = TreasureRepository(buildFakeDio(adapter));
 
       await repo.openChest(ChestTier.wooden);
       await repo.openChest(ChestTier.gold);
@@ -70,8 +70,8 @@ void main() {
     });
 
     test('claimDaily posts to /treasure/daily-claim', () async {
-      final adapter = FakeAdapter({'tier': 'WOODEN'});
-      final repo = TreasureRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json({'tier': 'WOODEN'});
+      final repo = TreasureRepository(buildFakeDio(adapter));
 
       final claim = await repo.claimDaily();
 
@@ -81,7 +81,7 @@ void main() {
     });
 
     test('fetchCatalog calls GET /treasure/catalog and parses cards', () async {
-      final adapter = FakeAdapter({
+      final adapter = FakeResponderAdapter.json({
         'chests': [
           {'tier': 'WOODEN', 'skin_cards': 1, 'pet_cards': 0},
           {'tier': 'GOLD', 'skin_cards': 2, 'pet_cards': 1},
@@ -105,7 +105,7 @@ void main() {
           },
         ],
       });
-      final repo = TreasureRepository(fakeDio(adapter));
+      final repo = TreasureRepository(buildFakeDio(adapter));
 
       final catalog = await repo.fetchCatalog();
 
@@ -128,8 +128,8 @@ void main() {
     test(
       'fetchHistory calls GET /treasure/history with default limit',
       () async {
-        final adapter = FakeAdapter([_chestOpeningJson]);
-        final repo = TreasureRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json([_chestOpeningJson]);
+        final repo = TreasureRepository(buildFakeDio(adapter));
 
         final history = await repo.fetchHistory();
 
@@ -142,8 +142,8 @@ void main() {
     );
 
     test('fetchHistory forwards the limit parameter', () async {
-      final adapter = FakeAdapter(<Object>[]);
-      final repo = TreasureRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(<Object>[]);
+      final repo = TreasureRepository(buildFakeDio(adapter));
 
       final history = await repo.fetchHistory(limit: 3);
 
