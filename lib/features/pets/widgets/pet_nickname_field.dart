@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PetNicknameField extends StatefulWidget {
   const PetNicknameField({
@@ -63,21 +63,20 @@ class _PetNicknameFieldState extends State<PetNicknameField> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Flexible(
-            child: Text(
+            child: UiText(
               widget.nickname,
+              size: UiTextSize.xl,
+              weight: UiWeight.extrabold,
+              color: ui.textHeading,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 20,
-                lineHeight: 28,
-                color: ui.textHeading,
-                fontWeight: FontWeight.w800,
-              ),
             ),
           ),
-          const SizedBox(width: 8),
-          FaIcon(FontAwesomeIcons.pen, size: 11, color: ui.textFaded),
+          const SizedBox(width: UiSpace.s2),
+          FaIcon(
+            FontAwesomeIcons.pen,
+            size: UiIconSize.sm,
+            color: ui.textFaded,
+          ),
         ],
       ),
     );

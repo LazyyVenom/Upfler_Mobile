@@ -8,12 +8,14 @@ import 'package:upfler_mobile/features/pets/models/pet_species.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_nickname_field.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet_sprites.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PetPrimaryCard extends StatelessWidget {
   const PetPrimaryCard({
@@ -49,30 +51,26 @@ class PetPrimaryCard extends StatelessWidget {
       size: UiCardSize.lg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
+        spacing: UiSpace.s4,
         children: [
           Row(
             children: [
               Container(
-                width: 10,
-                height: 10,
+                width: UiSpace.s2_5,
+                height: UiSpace.s2_5,
                 decoration: BoxDecoration(
                   color: petPrimaryColor(pet.speciesId),
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: UiSpace.s2_5),
               Expanded(
-                child: Text(
+                child: UiText(
                   'ACTIVE PRIMARY COMPANION',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.textMuted,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
+                  tracking: UiTracking.wider,
+                  color: ui.textMuted,
                 ),
               ),
               UiBadge(
@@ -80,7 +78,7 @@ class PetPrimaryCard extends StatelessWidget {
                 variant: _moodVariant(mood),
                 pill: true,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: UiSpace.s1_5),
               UiBadge(
                 label: '${stage.label} Form',
                 variant: UiBadgeVariant.accentSubtle,
@@ -89,14 +87,14 @@ class PetPrimaryCard extends StatelessWidget {
           ),
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(UiSpace.s5),
             decoration: BoxDecoration(
               color: ui.surfaceInset,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: UiRadius.brXl2,
               border: Border.all(color: ui.border),
             ),
             child: Column(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 UiPressable(
                   onTap: onBond,
@@ -110,19 +108,19 @@ class PetPrimaryCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    FaIcon(FontAwesomeIcons.paw, size: 11, color: ui.accent),
-                    const SizedBox(width: 6),
-                    Text(
+                    FaIcon(
+                      FontAwesomeIcons.paw,
+                      size: UiIconSize.sm,
+                      color: ui.accent,
+                    ),
+                    const SizedBox(width: UiSpace.s1_5),
+                    UiText(
                       cooldown > 0
                           ? 'Bond again in ${cooldown}m'
                           : 'Tap to bond (+5 Bond)',
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 12,
-                        lineHeight: 16,
-                        color: ui.textMuted,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      size: UiTextSize.xs,
+                      weight: UiWeight.medium,
+                      color: ui.textMuted,
                     ),
                   ],
                 ),
@@ -131,7 +129,7 @@ class PetPrimaryCard extends StatelessWidget {
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
+            spacing: UiSpace.s1,
             children: [
               Row(
                 children: [
@@ -143,16 +141,12 @@ class PetPrimaryCard extends StatelessWidget {
                     ),
                   ),
                   if (species != null) ...[
-                    const SizedBox(width: 8),
-                    Text(
+                    const SizedBox(width: UiSpace.s2),
+                    UiText(
                       '(${species!.name})',
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 12,
-                        lineHeight: 16,
-                        color: ui.textMuted,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      size: UiTextSize.xs,
+                      weight: UiWeight.medium,
+                      color: ui.textMuted,
                     ),
                   ],
                 ],
@@ -160,22 +154,19 @@ class PetPrimaryCard extends StatelessWidget {
               if (species != null &&
                   ((species!.title ?? '').isNotEmpty ||
                       (species!.description ?? '').isNotEmpty))
-                Text(
+                UiText(
                   [species!.title, species!.description]
                       .where((part) => part != null && part.isNotEmpty)
                       .join(' • '),
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 19,
-                    color: ui.textMuted,
-                  ),
+                  size: UiTextSize.xs,
+                  leading: UiLeading.relaxed,
+                  color: ui.textMuted,
                 ),
             ],
           ),
           _XpBlock(pet: pet, requiredXp: requiredXp, xpPercent: xpPercent),
           Row(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               _StatBox(
                 icon: FontAwesomeIcons.heart,
@@ -211,7 +202,7 @@ class PetPrimaryCard extends StatelessWidget {
             fullWidth: true,
             leftIcon: FaIcon(
               FontAwesomeIcons.drumstickBite,
-              size: 13,
+              size: UiIconSize.md,
               color: ui.warning,
             ),
             onPressed: canFeed ? onFeed : null,
@@ -249,71 +240,51 @@ class _XpBlock extends StatelessWidget {
         ? 'Awakened evolution at Level ${petStage2MaxLevel + 1}'
         : 'Max Awakened Form';
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(UiSpace.s3),
       decoration: BoxDecoration(
         color: ui.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: UiRadius.brXl,
         border: Border.all(color: ui.border),
       ),
       child: Column(
-        spacing: 6,
+        spacing: UiSpace.s1_5,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: UiText(
                   'Level ${pet.level}',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
+                  color: ui.text,
                 ),
               ),
-              Text(
+              UiText(
                 '${pet.xp} / $requiredXp XP ($xpPercent%)',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 11,
-                  lineHeight: 16,
-                  color: ui.textMuted,
-                  fontWeight: FontWeight.w500,
-                ),
+                size: UiTextSize.s11,
+                weight: UiWeight.medium,
+                color: ui.textMuted,
               ),
             ],
           ),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: math.max(xpPercent, 4) / 100,
-              minHeight: 8,
-              backgroundColor: ui.surfaceInset,
-              valueColor: AlwaysStoppedAnimation<Color>(ui.accent),
-            ),
+          UiProgressCapsule(
+            value: math.max(xpPercent, 4),
+            max: 100,
+            size: UiProgressCapsuleSize.md,
           ),
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: UiText(
                   nextEvolution,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 10,
-                    lineHeight: 15,
-                    color: ui.textFaded,
-                  ),
-                ),
-              ),
-              Text(
-                '+50 XP per meal',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 10,
-                  lineHeight: 15,
+                  size: UiTextSize.s10,
                   color: ui.textFaded,
                 ),
+              ),
+              UiText(
+                '+50 XP per meal',
+                size: UiTextSize.s10,
+                color: ui.textFaded,
               ),
             ],
           ),
@@ -338,40 +309,20 @@ class _StatBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        decoration: BoxDecoration(
-          color: ui.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: ui.border),
+      child: UiStatTile(
+        icon: icon,
+        iconColor: iconColor,
+        value: value,
+        label: label.toUpperCase(),
+        valueSize: UiTextSize.xs,
+        labelSize: UiTextSize.s9,
+        align: UiStatTileAlign.center,
+        padding: const EdgeInsets.symmetric(
+          vertical: UiSpace.s2_5,
+          horizontal: UiSpace.s1,
         ),
-        child: Column(
-          spacing: 2,
-          children: [
-            FaIcon(icon, size: 13, color: iconColor),
-            Text(
-              value,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.text,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(
-              label.toUpperCase(),
-              style: uiTextStyle(
-                context,
-                fontSize: 9,
-                lineHeight: 12,
-                color: ui.textMuted,
-              ),
-            ),
-          ],
-        ),
+        spacing: UiSpace.s0_5,
       ),
     );
   }
