@@ -46,6 +46,9 @@ Future<Object?> _attempt(Future<void> Function() operation) async {
 }
 
 class InterestsController extends AsyncNotifier<InterestsState> {
+  bool _stillSignedInAs(String? username) =>
+      ref.mounted && ref.read(currentUsernameProvider) == username;
+
   @override
   Future<InterestsState> build() async {
     if (ref.watch(currentUsernameProvider) == null) {
@@ -77,6 +80,7 @@ class InterestsController extends AsyncNotifier<InterestsState> {
     if (current == null || !current.hasChanges) {
       return;
     }
+    final account = ref.read(currentUsernameProvider);
     final repository = ref.read(interestsRepositoryProvider);
     final added = current.added;
     final removed = current.removed;
@@ -103,9 +107,11 @@ class InterestsController extends AsyncNotifier<InterestsState> {
         failure ??= removeResults[i];
       }
     }
-    final latest = state.value;
-    if (latest != null) {
-      state = AsyncData(latest.copyWith(initial: persisted));
+    if (_stillSignedInAs(account)) {
+      final latest = state.value;
+      if (latest != null) {
+        state = AsyncData(latest.copyWith(initial: persisted));
+      }
     }
     if (failure != null) {
       throw failure;

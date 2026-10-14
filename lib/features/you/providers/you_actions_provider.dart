@@ -28,6 +28,9 @@ class YouActions {
     _ref.read(sessionProvider.notifier).updateUser(user);
   }
 
+  bool _sameAccount(String? email) =>
+      _ref.mounted && _ref.read(currentUserProvider)?.email == email;
+
   Future<void> saveProfile({
     required UserMe current,
     required ProfileDraft draft,
@@ -48,9 +51,12 @@ class YouActions {
     if (draft.timezone.isNotEmpty && draft.timezone != current.timezone) {
       fields['timezone'] = draft.timezone;
     }
+    final account = _ref.read(currentUserProvider)?.email;
     final updated = await _profile.updateMeFields(fields);
+    if (!_sameAccount(account)) return;
     _applyUser(updated);
     final saved = await _profile.updateSocialProfiles(social);
+    if (!_sameAccount(account)) return;
     _applyUser(
       (_ref.read(currentUserProvider) ?? updated).copyWith(
         socialProfiles: saved,
@@ -65,6 +71,7 @@ class YouActions {
     if (mode == previous) {
       return;
     }
+    final account = _ref.read(currentUserProvider)?.email;
     controller.setMode(mode);
     try {
       final user = await _profile.updateMe(
@@ -72,8 +79,10 @@ class YouActions {
           theme: mode == ThemeMode.dark ? UserTheme.dark : UserTheme.light,
         ),
       );
+      if (!_sameAccount(account)) return;
       _applyUser(user);
     } on Object {
+      if (!_ref.mounted) rethrow;
       if (_ref.read(themeControllerProvider).mode != mode) {
         return;
       }
@@ -88,13 +97,16 @@ class YouActions {
     if (accent == previous) {
       return;
     }
+    final account = _ref.read(currentUserProvider)?.email;
     controller.setAccent(accent);
     try {
       final user = await _profile.updateMe(
         UserPatch(accentColor: AccentColor.values.byName(accent.name)),
       );
+      if (!_sameAccount(account)) return;
       _applyUser(user);
     } on Object {
+      if (!_ref.mounted) rethrow;
       if (_ref.read(themeControllerProvider).accent != accent) {
         return;
       }
