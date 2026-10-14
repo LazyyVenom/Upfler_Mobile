@@ -124,8 +124,8 @@ void main() {
 
     expect(find.text('Companions & Sanctuary'), findsOneWidget);
     expect(find.text('5 Treats Available'), findsOneWidget);
-    expect(find.text('Ember'), findsWidgets);
-    expect(find.text('Level 3'), findsWidgets);
+    expect(find.text('Ember'), findsNWidgets(2));
+    expect(find.text('Level 3'), findsNWidgets(2));
     expect(find.text('Make Primary'), findsNothing);
     expect(find.text('Owl'), findsOneWidget);
     expect(find.text('Adopt (3 Treats)'), findsOneWidget);

@@ -11,6 +11,7 @@ import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart
 import '../../support/fake_responder_adapter.dart';
 import '../../support/test_app.dart';
 import '../../support/in_memory_token_storage.dart';
+import '../../support/settle.dart';
 
 final t0 = DateTime.utc(2026, 10, 14, 9).millisecondsSinceEpoch;
 
@@ -150,7 +151,7 @@ Future<ProviderContainer> focusContainer({
   );
   addTearDown(container.dispose);
   container.read(sessionProvider);
-  await settle();
+  await settleAsync();
   return container;
 }
 
@@ -160,12 +161,6 @@ Future<Map<String, String>> focusStoredValues() async {
     for (final key in prefs.getKeys())
       if (key.startsWith('upfler-focus-')) key: prefs.getString(key)!,
   };
-}
-
-Future<void> settle() async {
-  for (var i = 0; i < 20; i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-  }
 }
 
 List<RecordedRequest> requestsTo(

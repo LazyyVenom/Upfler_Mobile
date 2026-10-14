@@ -1,6 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:upfler_mobile/features/bookmarks/models/bookmark_author.dart';
 import 'package:upfler_mobile/features/bookmarks/models/bookmark_target.dart';
+import 'package:upfler_mobile/features/notifications/models/notification_actor.dart';
 
 part 'bookmark_item.freezed.dart';
 part 'bookmark_item.g.dart';
@@ -14,7 +14,7 @@ abstract class BookmarkItem with _$BookmarkItem {
     @JsonKey(name: 'created_at') required DateTime createdAt,
     String? title,
     String? content,
-    BookmarkAuthor? author,
+    NotificationActor? author,
     @JsonKey(name: 'category_name') String? categoryName,
   }) = _BookmarkItem;
 

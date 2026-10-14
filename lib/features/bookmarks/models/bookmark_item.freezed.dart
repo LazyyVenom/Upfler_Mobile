@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$BookmarkItem {
 
- String get id;@JsonKey(name: 'target_type') BookmarkTarget get targetType;@JsonKey(name: 'target_id') String get targetId;@JsonKey(name: 'created_at') DateTime get createdAt; String? get title; String? get content; BookmarkAuthor? get author;@JsonKey(name: 'category_name') String? get categoryName;
+ String get id;@JsonKey(name: 'target_type') BookmarkTarget get targetType;@JsonKey(name: 'target_id') String get targetId;@JsonKey(name: 'created_at') DateTime get createdAt; String? get title; String? get content; NotificationActor? get author;@JsonKey(name: 'category_name') String? get categoryName;
 /// Create a copy of BookmarkItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,11 +54,11 @@ abstract mixin class $BookmarkItemCopyWith<$Res>  {
   factory $BookmarkItemCopyWith(BookmarkItem value, $Res Function(BookmarkItem) _then) = _$BookmarkItemCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'target_type') BookmarkTarget targetType,@JsonKey(name: 'target_id') String targetId,@JsonKey(name: 'created_at') DateTime createdAt, String? title, String? content, BookmarkAuthor? author,@JsonKey(name: 'category_name') String? categoryName
+ String id,@JsonKey(name: 'target_type') BookmarkTarget targetType,@JsonKey(name: 'target_id') String targetId,@JsonKey(name: 'created_at') DateTime createdAt, String? title, String? content, NotificationActor? author,@JsonKey(name: 'category_name') String? categoryName
 });
 
 
-$BookmarkAuthorCopyWith<$Res>? get author;
+$NotificationActorCopyWith<$Res>? get author;
 
 }
 /// @nodoc
@@ -80,7 +80,7 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as DateTime,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,content: freezed == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String?,author: freezed == author ? _self.author : author // ignore: cast_nullable_to_non_nullable
-as BookmarkAuthor?,categoryName: freezed == categoryName ? _self.categoryName : categoryName // ignore: cast_nullable_to_non_nullable
+as NotificationActor?,categoryName: freezed == categoryName ? _self.categoryName : categoryName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -88,12 +88,12 @@ as String?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$BookmarkAuthorCopyWith<$Res>? get author {
+$NotificationActorCopyWith<$Res>? get author {
     if (_self.author == null) {
     return null;
   }
 
-  return $BookmarkAuthorCopyWith<$Res>(_self.author!, (value) {
+  return $NotificationActorCopyWith<$Res>(_self.author!, (value) {
     return _then(_self.copyWith(author: value));
   });
 }
@@ -178,7 +178,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'target_type')  BookmarkTarget targetType, @JsonKey(name: 'target_id')  String targetId, @JsonKey(name: 'created_at')  DateTime createdAt,  String? title,  String? content,  BookmarkAuthor? author, @JsonKey(name: 'category_name')  String? categoryName)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'target_type')  BookmarkTarget targetType, @JsonKey(name: 'target_id')  String targetId, @JsonKey(name: 'created_at')  DateTime createdAt,  String? title,  String? content,  NotificationActor? author, @JsonKey(name: 'category_name')  String? categoryName)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _BookmarkItem() when $default != null:
 return $default(_that.id,_that.targetType,_that.targetId,_that.createdAt,_that.title,_that.content,_that.author,_that.categoryName);case _:
@@ -199,7 +199,7 @@ return $default(_that.id,_that.targetType,_that.targetId,_that.createdAt,_that.t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'target_type')  BookmarkTarget targetType, @JsonKey(name: 'target_id')  String targetId, @JsonKey(name: 'created_at')  DateTime createdAt,  String? title,  String? content,  BookmarkAuthor? author, @JsonKey(name: 'category_name')  String? categoryName)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'target_type')  BookmarkTarget targetType, @JsonKey(name: 'target_id')  String targetId, @JsonKey(name: 'created_at')  DateTime createdAt,  String? title,  String? content,  NotificationActor? author, @JsonKey(name: 'category_name')  String? categoryName)  $default,) {final _that = this;
 switch (_that) {
 case _BookmarkItem():
 return $default(_that.id,_that.targetType,_that.targetId,_that.createdAt,_that.title,_that.content,_that.author,_that.categoryName);case _:
@@ -219,7 +219,7 @@ return $default(_that.id,_that.targetType,_that.targetId,_that.createdAt,_that.t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'target_type')  BookmarkTarget targetType, @JsonKey(name: 'target_id')  String targetId, @JsonKey(name: 'created_at')  DateTime createdAt,  String? title,  String? content,  BookmarkAuthor? author, @JsonKey(name: 'category_name')  String? categoryName)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'target_type')  BookmarkTarget targetType, @JsonKey(name: 'target_id')  String targetId, @JsonKey(name: 'created_at')  DateTime createdAt,  String? title,  String? content,  NotificationActor? author, @JsonKey(name: 'category_name')  String? categoryName)?  $default,) {final _that = this;
 switch (_that) {
 case _BookmarkItem() when $default != null:
 return $default(_that.id,_that.targetType,_that.targetId,_that.createdAt,_that.title,_that.content,_that.author,_that.categoryName);case _:
@@ -243,7 +243,7 @@ class _BookmarkItem implements BookmarkItem {
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 @override final  String? title;
 @override final  String? content;
-@override final  BookmarkAuthor? author;
+@override final  NotificationActor? author;
 @override@JsonKey(name: 'category_name') final  String? categoryName;
 
 /// Create a copy of BookmarkItem
@@ -281,11 +281,11 @@ abstract mixin class _$BookmarkItemCopyWith<$Res> implements $BookmarkItemCopyWi
   factory _$BookmarkItemCopyWith(_BookmarkItem value, $Res Function(_BookmarkItem) _then) = __$BookmarkItemCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'target_type') BookmarkTarget targetType,@JsonKey(name: 'target_id') String targetId,@JsonKey(name: 'created_at') DateTime createdAt, String? title, String? content, BookmarkAuthor? author,@JsonKey(name: 'category_name') String? categoryName
+ String id,@JsonKey(name: 'target_type') BookmarkTarget targetType,@JsonKey(name: 'target_id') String targetId,@JsonKey(name: 'created_at') DateTime createdAt, String? title, String? content, NotificationActor? author,@JsonKey(name: 'category_name') String? categoryName
 });
 
 
-@override $BookmarkAuthorCopyWith<$Res>? get author;
+@override $NotificationActorCopyWith<$Res>? get author;
 
 }
 /// @nodoc
@@ -307,7 +307,7 @@ as String,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: 
 as DateTime,title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,content: freezed == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String?,author: freezed == author ? _self.author : author // ignore: cast_nullable_to_non_nullable
-as BookmarkAuthor?,categoryName: freezed == categoryName ? _self.categoryName : categoryName // ignore: cast_nullable_to_non_nullable
+as NotificationActor?,categoryName: freezed == categoryName ? _self.categoryName : categoryName // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -316,12 +316,12 @@ as String?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$BookmarkAuthorCopyWith<$Res>? get author {
+$NotificationActorCopyWith<$Res>? get author {
     if (_self.author == null) {
     return null;
   }
 
-  return $BookmarkAuthorCopyWith<$Res>(_self.author!, (value) {
+  return $NotificationActorCopyWith<$Res>(_self.author!, (value) {
     return _then(_self.copyWith(author: value));
   });
 }

@@ -16,7 +16,7 @@ _BookmarkItem _$BookmarkItemFromJson(Map<String, dynamic> json) =>
       content: json['content'] as String?,
       author: json['author'] == null
           ? null
-          : BookmarkAuthor.fromJson(json['author'] as Map<String, dynamic>),
+          : NotificationActor.fromJson(json['author'] as Map<String, dynamic>),
       categoryName: json['category_name'] as String?,
     );
 

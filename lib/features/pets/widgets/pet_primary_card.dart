@@ -168,29 +168,61 @@ class PetPrimaryCard extends StatelessWidget {
           Row(
             spacing: UiSpace.s2,
             children: [
-              _StatBox(
-                icon: FontAwesomeIcons.heart,
-                iconColor: ui.danger,
-                value: '${pet.bondPoints}',
-                label: 'Bond',
+              Expanded(
+                child: UiStatTile(
+                  icon: FontAwesomeIcons.heart,
+                  iconColor: ui.danger,
+                  value: '${pet.bondPoints}',
+                  label: 'BOND',
+                  valueSize: UiTextSize.xs,
+                  labelSize: UiTextSize.s9,
+                  align: UiStatTileAlign.center,
+                  layout: UiStatTileLayout.iconAbove,
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
+                  spacing: UiSpace.s0_5,
+                ),
               ),
-              _StatBox(
-                icon: FontAwesomeIcons.drumstickBite,
-                iconColor: ui.warning,
-                value: '${pet.vitality}%',
-                label: 'Vitality',
+              Expanded(
+                child: UiStatTile(
+                  icon: FontAwesomeIcons.drumstickBite,
+                  iconColor: ui.warning,
+                  value: '${pet.vitality}%',
+                  label: 'VITALITY',
+                  valueSize: UiTextSize.xs,
+                  labelSize: UiTextSize.s9,
+                  align: UiStatTileAlign.center,
+                  layout: UiStatTileLayout.iconAbove,
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
+                  spacing: UiSpace.s0_5,
+                ),
               ),
-              _StatBox(
-                icon: FontAwesomeIcons.brain,
-                iconColor: ui.info,
-                value: '${pet.wisdomPoints}',
-                label: 'Wisdom',
+              Expanded(
+                child: UiStatTile(
+                  icon: FontAwesomeIcons.brain,
+                  iconColor: ui.info,
+                  value: '${pet.wisdomPoints}',
+                  label: 'WISDOM',
+                  valueSize: UiTextSize.xs,
+                  labelSize: UiTextSize.s9,
+                  align: UiStatTileAlign.center,
+                  layout: UiStatTileLayout.iconAbove,
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
+                  spacing: UiSpace.s0_5,
+                ),
               ),
-              _StatBox(
-                icon: FontAwesomeIcons.wandSparkles,
-                iconColor: ui.accent,
-                value: '${pet.spiritPoints}',
-                label: 'Spirit',
+              Expanded(
+                child: UiStatTile(
+                  icon: FontAwesomeIcons.wandSparkles,
+                  iconColor: ui.accent,
+                  value: '${pet.spiritPoints}',
+                  label: 'SPIRIT',
+                  valueSize: UiTextSize.xs,
+                  labelSize: UiTextSize.s9,
+                  align: UiStatTileAlign.center,
+                  layout: UiStatTileLayout.iconAbove,
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
+                  spacing: UiSpace.s0_5,
+                ),
               ),
             ],
           ),
@@ -290,38 +322,6 @@ class _XpBlock extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatBox extends StatelessWidget {
-  const _StatBox({
-    required this.icon,
-    required this.iconColor,
-    required this.value,
-    required this.label,
-  });
-
-  final FaIconData icon;
-  final Color iconColor;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: UiStatTile(
-        icon: icon,
-        iconColor: iconColor,
-        value: value,
-        label: label.toUpperCase(),
-        valueSize: UiTextSize.xs,
-        labelSize: UiTextSize.s9,
-        align: UiStatTileAlign.center,
-        layout: UiStatTileLayout.iconAbove,
-        padding: const EdgeInsets.all(UiSpace.s2_5),
-        spacing: UiSpace.s0_5,
       ),
     );
   }

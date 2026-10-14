@@ -3,8 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/core/config/env.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/habits/models/take_habit_request.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
@@ -26,8 +27,6 @@ import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
-
-const habitShareOrigin = 'https://upfler.com';
 
 enum _HabitAction { share, edit, delete }
 
@@ -68,7 +67,7 @@ class HabitItem extends ConsumerWidget {
     switch (action) {
       case _HabitAction.share:
         await Clipboard.setData(
-          ClipboardData(text: '$habitShareOrigin/h/${habit.templateId}'),
+          ClipboardData(text: '${Env.shareOrigin}/h/${habit.templateId}'),
         );
         if (context.mounted) {
           UiToast.of(context).push(text: 'Link Copied!');

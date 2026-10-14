@@ -30,7 +30,7 @@ void main() {
           returnsNormally,
           reason: '${tier.name} $value',
         );
-        expect(recorder.endRecording(), isNotNull);
+        expect(recorder.endRecording().approximateBytesUsed, greaterThan(0));
       }
     }
   });

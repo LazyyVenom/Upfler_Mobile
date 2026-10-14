@@ -15,15 +15,13 @@ import '../support/social_test_support.dart';
 
 ProviderContainer _container(FakeResponderAdapter adapter) {
   final dio = buildFakeDio(adapter);
-  final container = ProviderContainer(
+  return ProviderContainer.test(
     overrides: [
       socialRepositoryProvider.overrideWithValue(SocialRepository(dio)),
       bookmarksRepositoryProvider.overrideWithValue(BookmarksRepository(dio)),
       currentUsernameProvider.overrideWithValue(demoUsername),
     ],
   );
-  addTearDown(container.dispose);
-  return container;
 }
 
 Map<String, dynamic> _reactionJson({

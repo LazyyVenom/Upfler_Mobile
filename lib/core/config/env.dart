@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 final class Env {
+  static const shareOrigin = 'https://upfler.com';
+
   static String get apiBaseUrl {
     const fromEnvironment = String.fromEnvironment('API_BASE_URL');
     if (fromEnvironment.isNotEmpty) {

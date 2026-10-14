@@ -203,10 +203,16 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
               ),
               const SizedBox(height: UiSpace.s4),
               if (primary == null)
-                _NoPetsState(
-                  loading: state.loading,
-                  error: state.error,
-                  onRetry: _load,
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
+                  child: UiEmptyState(
+                    message: state.loading
+                        ? 'Loading companions'
+                        : (state.error ?? 'No companions yet'),
+                    variant: UiEmptyStateVariant.compact,
+                    actionLabel: state.loading ? null : 'Retry',
+                    onAction: state.loading ? null : _load,
+                  ),
                 )
               else ...[
                 PetPrimaryCard(
@@ -247,33 +253,6 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
       }
     }
     return null;
-  }
-}
-
-class _NoPetsState extends StatelessWidget {
-  const _NoPetsState({
-    required this.loading,
-    required this.error,
-    required this.onRetry,
-  });
-
-  final bool loading;
-  final String? error;
-  final Future<void> Function() onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
-      child: UiEmptyState(
-        message: loading
-            ? 'Loading companions'
-            : (error ?? 'No companions yet'),
-        variant: UiEmptyStateVariant.compact,
-        actionLabel: loading ? null : 'Retry',
-        onAction: loading ? null : () => onRetry(),
-      ),
-    );
   }
 }
 

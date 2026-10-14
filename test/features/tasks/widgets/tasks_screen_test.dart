@@ -6,6 +6,7 @@ import 'package:upfler_mobile/features/tasks/screens/tasks_screen.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_jar.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
 import 'package:upfler_mobile/shared/widgets/ui_menu.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
@@ -318,6 +319,12 @@ void main() {
 
     final post = adapter.requests.firstWhere((r) => r.method == 'POST');
     expect(post.data, containsPair('title', 'Pay rent'));
-    expect((post.data as Map<String, dynamic>)['end_time'], isNotNull);
+    expect(
+      DateTime.parse((post.data as Map<String, dynamic>)['end_time'] as String)
+          .isAtSameMomentAs(
+            endOfDayInTimeZone(shiftDateKey(todayKey('UTC'), 1), 'UTC'),
+          ),
+      isTrue,
+    );
   });
 }
