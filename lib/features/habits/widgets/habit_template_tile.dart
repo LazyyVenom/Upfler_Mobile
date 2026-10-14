@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_icon_helper.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitTemplateTile extends StatelessWidget {
   const HabitTemplateTile({
@@ -23,12 +23,16 @@ class HabitTemplateTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final url = templateIconUrl(iconUrl);
-    final fallback = FaIcon(FontAwesomeIcons.leaf, size: 12, color: ui.accent);
+    final fallback = FaIcon(
+      FontAwesomeIcons.leaf,
+      size: UiIconSize.sm,
+      color: ui.accent,
+    );
     return UiCard(
       size: UiCardSize.sm,
       onTap: onTap,
       child: Row(
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
           Container(
             width: 26,
@@ -37,7 +41,7 @@ class HabitTemplateTile extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: ui.surfaceRaised,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: UiRadius.brLg,
               border: Border.all(color: ui.border),
             ),
             child: url == null
@@ -55,28 +59,20 @@ class HabitTemplateTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UiText(
                   name,
+                  size: UiTextSize.xs,
+                  weight: UiWeight.semibold,
+                  color: ui.text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
-                Text(
+                UiText(
                   category,
+                  size: UiTextSize.s11,
+                  color: ui.textMuted,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 11,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                  ),
                 ),
               ],
             ),

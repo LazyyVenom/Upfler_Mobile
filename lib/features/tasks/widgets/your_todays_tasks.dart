@@ -9,11 +9,12 @@ import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_dates.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_list.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 bool _isHomeTask(Task task, String timeZone) =>
@@ -93,10 +94,10 @@ class _YourTodaysTasksState extends ConsumerState<YourTodaysTasks> {
           child: UiPressable(
             onTap: () => context.go('/tasks'),
             builder: (context, pressed) => Padding(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(UiSpace.s1),
               child: FaIcon(
                 FontAwesomeIcons.penToSquare,
-                size: 12,
+                size: UiIconSize.sm,
                 color: ui.textMuted,
               ),
             ),
@@ -105,18 +106,16 @@ class _YourTodaysTasksState extends ConsumerState<YourTodaysTasks> {
       ],
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
           if (state.loading && state.tasks.isEmpty)
-            Text(
+            UiText(
               'Loading tasks...',
-              style: TextStyle(fontSize: 12, color: ui.textFaded),
+              size: UiTextSize.xs,
+              color: ui.textFaded,
             ),
           if (state.error != null)
-            Text(
-              state.error!,
-              style: TextStyle(fontSize: 12, color: ui.danger),
-            ),
+            UiText(state.error!, size: UiTextSize.xs, color: ui.danger),
           if (homeTasks.isNotEmpty)
             TaskList(tasks: homeTasks)
           else if (!state.loading)
@@ -124,31 +123,32 @@ class _YourTodaysTasksState extends ConsumerState<YourTodaysTasks> {
               decoration: BoxDecoration(
                 color: ui.surface.withValues(alpha: 0.6),
                 border: Border.all(color: ui.border.withValues(alpha: 0.7)),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: UiRadius.brXl,
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+                  horizontal: UiSpace.s3,
+                  vertical: UiSpace.s2,
                 ),
                 child: Row(
-                  spacing: 8,
+                  spacing: UiSpace.s2,
                   children: [
                     FaIcon(
                       FontAwesomeIcons.listCheck,
-                      size: 11,
+                      size: UiIconSize.xs,
                       color: ui.accent,
                     ),
-                    Text(
+                    UiText(
                       'All clear for today',
-                      style: TextStyle(fontSize: 12, color: ui.textMuted),
+                      size: UiTextSize.xs,
+                      color: ui.textMuted,
                     ),
                   ],
                 ),
               ),
             ),
           Row(
-            spacing: 6,
+            spacing: UiSpace.s1_5,
             children: [
               Expanded(
                 child: UiInput(

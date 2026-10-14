@@ -3,10 +3,10 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_icon_helper.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitDetailHeader extends StatelessWidget {
   const HabitDetailHeader({super.key, required this.template});
@@ -29,11 +29,11 @@ class HabitDetailHeader extends StatelessWidget {
       size: UiCardSize.lg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
+        spacing: UiSpace.s4,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 14,
+            spacing: UiSpace.s3_5,
             children: [
               Container(
                 width: 60,
@@ -41,11 +41,15 @@ class HabitDetailHeader extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: ui.surfaceRaised,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: ui.border, width: 2),
+                  borderRadius: UiRadius.brXl2,
+                  border: Border.all(color: ui.border, width: UiBorder.thick),
                 ),
                 child: iconSrc == null
-                    ? FaIcon(FontAwesomeIcons.leaf, size: 22, color: ui.accent)
+                    ? FaIcon(
+                        FontAwesomeIcons.leaf,
+                        size: UiIconSize.xl,
+                        color: ui.accent,
+                      )
                     : Image.network(
                         iconSrc,
                         width: 40,
@@ -53,7 +57,7 @@ class HabitDetailHeader extends StatelessWidget {
                         fit: BoxFit.contain,
                         errorBuilder: (_, _, _) => FaIcon(
                           FontAwesomeIcons.leaf,
-                          size: 22,
+                          size: UiIconSize.xl,
                           color: ui.accent,
                         ),
                       ),
@@ -61,11 +65,11 @@ class HabitDetailHeader extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 6,
+                  spacing: UiSpace.s1_5,
                   children: [
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
+                      spacing: UiSpace.s1_5,
+                      runSpacing: UiSpace.s1_5,
                       children: [
                         UiBadge(
                           label: template.categoryName.toUpperCase(),
@@ -77,34 +81,26 @@ class HabitDetailHeader extends StatelessWidget {
                         ),
                       ],
                     ),
-                    Text(
+                    UiText(
                       template.name,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 22,
-                        lineHeight: 28,
-                        color: ui.text,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      size: UiTextSize.xl2,
+                      weight: UiWeight.bold,
+                      color: ui.text,
                     ),
                     Text.rich(
                       TextSpan(
                         text: 'Measured in ',
+                        style: context.text(UiTextSize.sm, color: ui.textMuted),
                         children: [
                           TextSpan(
                             text: '${template.unitName}$unitSuffix',
-                            style: TextStyle(
+                            style: context.text(
+                              UiTextSize.sm,
+                              weight: UiWeight.semibold,
                               color: ui.text,
-                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],
-                      ),
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 13,
-                        lineHeight: 18,
-                        color: ui.textMuted,
                       ),
                     ),
                   ],
@@ -113,7 +109,7 @@ class HabitDetailHeader extends StatelessWidget {
             ],
           ),
           Row(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               Expanded(
                 child: _DetailTile(
@@ -159,46 +155,38 @@ class _DetailTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(UiSpace.s3),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: UiRadius.brXl,
         border: Border.all(color: ui.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
+        spacing: UiSpace.s1_5,
         children: [
           Row(
-            spacing: 6,
+            spacing: UiSpace.s1_5,
             children: [
-              FaIcon(icon, size: 11, color: ui.accent),
+              FaIcon(icon, size: UiIconSize.xs, color: ui.accent),
               Expanded(
-                child: Text(
+                child: UiText(
                   label,
+                  size: UiTextSize.s11,
+                  color: ui.textMuted,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 11,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                  ),
                 ),
               ),
             ],
           ),
-          Text(
+          UiText(
             value,
+            size: UiTextSize.sm,
+            weight: UiWeight.semibold,
+            color: ui.text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: uiTextStyle(
-              context,
-              fontSize: 13,
-              lineHeight: 16,
-              color: ui.text,
-              fontWeight: FontWeight.w600,
-            ),
           ),
         ],
       ),

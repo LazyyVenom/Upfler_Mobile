@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/models/reward_summary.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class CelebrationRewards extends StatelessWidget {
   const CelebrationRewards({super.key, required this.rewards});
@@ -16,32 +16,35 @@ class CelebrationRewards extends StatelessWidget {
     if (value == null || (value.xp == 0 && value.treats == 0)) {
       return const SizedBox.shrink();
     }
-    final style = uiTextStyle(
-      context,
-      fontSize: 12,
-      lineHeight: 16,
-      color: ui.textSecondary,
-      fontWeight: FontWeight.w700,
-    );
     return Wrap(
-      spacing: 12,
+      spacing: UiSpace.s3,
       children: [
         if (value.xp != 0)
           Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: 4,
+            spacing: UiSpace.s1,
             children: [
               FaIcon(FontAwesomeIcons.bolt, size: 11, color: ui.textSecondary),
-              Text('+${value.xp} XP', style: style),
+              UiText(
+                '+${value.xp} XP',
+                size: UiTextSize.xs,
+                weight: UiWeight.bold,
+                color: ui.textSecondary,
+              ),
             ],
           ),
         if (value.treats != 0)
           Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: 4,
+            spacing: UiSpace.s1,
             children: [
               FaIcon(FontAwesomeIcons.coins, size: 11, color: ui.textSecondary),
-              Text('+${value.treats}', style: style),
+              UiText(
+                '+${value.treats}',
+                size: UiTextSize.xs,
+                weight: UiWeight.bold,
+                color: ui.textSecondary,
+              ),
             ],
           ),
       ],

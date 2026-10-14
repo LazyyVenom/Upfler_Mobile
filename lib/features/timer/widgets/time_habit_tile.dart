@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class TimeHabitTile extends StatelessWidget {
   const TimeHabitTile({
@@ -36,39 +36,30 @@ class TimeHabitTile extends StatelessWidget {
       onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: UiSpace.s2,
         children: [
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: UiText(
                   habit.name,
+                  size: UiTextSize.sm,
+                  weight: UiWeight.bold,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 13,
-                    lineHeight: 18,
-                    color: selected ? ui.accent : ui.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  color: selected ? ui.accent : ui.text,
                 ),
               ),
               if (selected)
-                Text(
+                UiText(
                   selectedLabel,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 10,
-                    lineHeight: 14,
-                    color: ui.accent,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.s10,
+                  weight: UiWeight.bold,
+                  color: ui.accent,
                 ),
             ],
           ),
           Row(
-            spacing: 10,
+            spacing: UiSpace.s2_5,
             children: [
               Expanded(
                 child: UiProgressCapsule(
@@ -77,15 +68,11 @@ class TimeHabitTile extends StatelessWidget {
                   size: UiProgressCapsuleSize.xs,
                 ),
               ),
-              Text(
+              UiText(
                 '${formatAmount(habit.value)}/${formatAmount(habit.targetValue)} $unit',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 11,
-                  lineHeight: 14,
-                  color: ui.textMuted,
-                  fontWeight: FontWeight.w500,
-                ),
+                size: UiTextSize.s11,
+                weight: UiWeight.medium,
+                color: ui.textMuted,
               ),
               if (completed)
                 FaIcon(FontAwesomeIcons.check, size: 8, color: ui.accent),

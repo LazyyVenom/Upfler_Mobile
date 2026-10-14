@@ -5,11 +5,12 @@ import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/goals/models/goal.dart';
 import 'package:upfler_mobile/features/goals/providers/goals_provider.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 Future<void> showGoalSheet(BuildContext context, {Goal? goal}) {
   return showUiSheet<void>(
@@ -147,7 +148,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
           maxLength: 200,
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         UiInput(
           controller: _description,
           label: 'Description',
@@ -155,18 +156,15 @@ class _GoalFormState extends ConsumerState<GoalForm> {
           minLines: 3,
           maxLines: 3,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         UiInput(controller: _quote, label: 'Quote', maxLength: 500),
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         Row(
           children: [
-            Text(
+            const UiText(
               'Visibility',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: ui.text,
-              ),
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
             ),
             const Spacer(),
             UiPublishingToggle(
@@ -176,12 +174,12 @@ class _GoalFormState extends ConsumerState<GoalForm> {
           ],
         ),
         if (_error != null) ...[
-          const SizedBox(height: 12),
-          Text(_error!, style: TextStyle(fontSize: 12, color: ui.danger)),
+          const SizedBox(height: UiSpace.s3),
+          UiText(_error!, size: UiTextSize.xs, color: ui.danger),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         Row(
-          spacing: 8,
+          spacing: UiSpace.s2,
           children: [
             if (isEdit)
               UiButton(
@@ -189,7 +187,10 @@ class _GoalFormState extends ConsumerState<GoalForm> {
                 variant: UiButtonVariant.danger,
                 size: UiButtonSize.sm,
                 loading: _deleting,
-                leftIcon: const FaIcon(FontAwesomeIcons.trash, size: 10),
+                leftIcon: const FaIcon(
+                  FontAwesomeIcons.trash,
+                  size: UiIconSize.xs,
+                ),
                 onPressed: _delete,
               ),
             const Spacer(),

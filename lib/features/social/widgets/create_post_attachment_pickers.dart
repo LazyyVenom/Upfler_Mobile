@@ -7,13 +7,13 @@ import 'package:upfler_mobile/features/social/models/attachment_type.dart';
 import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/providers/composer_sources_provider.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class DraftAttachment {
   const DraftAttachment({
@@ -66,7 +66,7 @@ class _HabitAttachmentPickerState extends ConsumerState<HabitAttachmentPicker> {
         UiButton(
           label: 'Attach Habit',
           size: UiButtonSize.xs,
-          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 10),
+          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
           onPressed: _logId == null ? null : _attach,
         ),
       ],
@@ -176,14 +176,14 @@ class _LearningAttachmentPickerState
         UiButton(
           label: 'Attach Learning',
           size: UiButtonSize.xs,
-          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 10),
+          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
           onPressed: _canAttach ? _attach : null,
         ),
       ],
       child: _mode == 0
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 UiInput(
                   controller: _title,
@@ -304,7 +304,7 @@ class _GoalAttachmentPickerState extends ConsumerState<GoalAttachmentPicker> {
         UiButton(
           label: 'Attach Goal',
           size: UiButtonSize.xs,
-          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 10),
+          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
           onPressed: _goalId == null ? null : _attach,
         ),
       ],
@@ -377,7 +377,7 @@ class _TaskAttachmentPickerState extends ConsumerState<TaskAttachmentPicker> {
         UiButton(
           label: 'Attach Task',
           size: UiButtonSize.xs,
-          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 10),
+          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
           onPressed: _taskId == null ? null : _attach,
         ),
       ],
@@ -438,30 +438,26 @@ class _PickerPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(UiSpace.s3_5),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: UiRadius.brXl,
         border: Border.all(color: ui.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
           Row(
-            spacing: 6,
+            spacing: UiSpace.s1_5,
             children: [
-              FaIcon(icon, size: 12, color: iconColor),
+              FaIcon(icon, size: UiIconSize.sm, color: iconColor),
               Expanded(
-                child: Text(
+                child: UiText(
                   title,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 13,
-                    lineHeight: 18,
-                    color: ui.textHeading,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  size: UiTextSize.sm,
+                  weight: UiWeight.semibold,
+                  color: ui.textHeading,
                 ),
               ),
             ],
@@ -470,7 +466,7 @@ class _PickerPanel extends StatelessWidget {
           child,
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: actions,
           ),
         ],

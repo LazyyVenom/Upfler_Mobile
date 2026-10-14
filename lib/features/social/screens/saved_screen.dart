@@ -8,12 +8,12 @@ import 'package:upfler_mobile/features/bookmarks/data/bookmarks_repository.dart'
 import 'package:upfler_mobile/features/bookmarks/models/bookmark_item.dart';
 import 'package:upfler_mobile/features/bookmarks/models/bookmark_target.dart';
 import 'package:upfler_mobile/features/bookmarks/providers/template_bookmarks_provider.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _savedPageSize = 20;
 
@@ -135,10 +135,15 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
           onRefresh: () => _load(_tab, 0),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s6,
+            ),
             children: [
               const UiPageHeader(title: 'Saved'),
-              const SizedBox(height: 14),
+              const SizedBox(height: UiSpace.s3_5),
               UiTabs(
                 variant: UiTabsVariant.underline,
                 compact: true,
@@ -150,7 +155,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
                 selectedIndex: _tab.index,
                 onChanged: (index) => _selectTab(_SavedTab.values[index]),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: UiSpace.s3_5),
               _buildBody(context),
             ],
           ),
@@ -165,53 +170,19 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
       return const _Centered('Loading...');
     }
     if (_items.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(32),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: ui.borderSubtle),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            FaIcon(FontAwesomeIcons.bookmark, size: 16, color: ui.textMuted),
-            Text(
-              _error ?? 'No saved items',
-              textAlign: TextAlign.center,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.textMuted,
-              ),
-            ),
-            if (_error != null)
-              UiButton(
-                label: 'Retry',
-                variant: UiButtonVariant.outline,
-                size: UiButtonSize.xs,
-                onPressed: () => _load(_tab, 0),
-              ),
-          ],
-        ),
+      return UiEmptyState(
+        message: _error ?? 'No saved items',
+        icon: FontAwesomeIcons.bookmark,
+        actionLabel: _error != null ? 'Retry' : null,
+        onAction: _error != null ? () => _load(_tab, 0) : null,
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
         if (_error != null)
-          Text(
-            _error!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
-            ),
-          ),
+          UiText(_error!, size: UiTextSize.xs, color: ui.danger),
         for (final item in _items)
           _SavedRow(
             key: ValueKey(item.id),
@@ -246,14 +217,14 @@ class _SavedRow extends StatelessWidget {
     final link = isPost ? '/p/${item.targetId}' : '/h/${item.targetId}';
     final author = item.author;
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(UiSpace.s3),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: UiRadius.brXl,
         border: Border.all(color: ui.border),
       ),
       child: Row(
-        spacing: 12,
+        spacing: UiSpace.s3,
         children: [
           if (isPost && author != null)
             UserAvatar(
@@ -268,12 +239,12 @@ class _SavedRow extends StatelessWidget {
               height: 28,
               decoration: BoxDecoration(
                 color: ui.surfaceOverlay,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: UiRadius.brLg,
               ),
               child: Center(
                 child: FaIcon(
                   FontAwesomeIcons.leaf,
-                  size: 12,
+                  size: UiIconSize.sm,
                   color: ui.textMuted,
                 ),
               ),
@@ -284,45 +255,31 @@ class _SavedRow extends StatelessWidget {
               children: [
                 GestureDetector(
                   onTap: () => context.push(link),
-                  child: Text(
+                  child: UiText(
                     _rowTitle(item),
+                    size: UiTextSize.sm,
+                    weight: UiWeight.semibold,
+                    color: ui.text,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 14,
-                      lineHeight: 20,
-                      color: ui.text,
-                      fontWeight: FontWeight.w600,
-                    ),
                   ),
                 ),
-                Text(
+                UiText(
                   (isPost ? author?.name : item.categoryName) ?? '',
+                  size: UiTextSize.s11,
+                  color: ui.textMuted,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 11,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                  ),
                 ),
               ],
             ),
           ),
           Tooltip(
             message: 'Remove bookmark',
-            child: UiPressable(
-              onTap: onRemove,
-              builder: (context, pressed) => Padding(
-                padding: const EdgeInsets.all(6),
-                child: FaIcon(
-                  FontAwesomeIcons.trash,
-                  size: 11,
-                  color: pressed ? ui.danger : ui.textMuted,
-                ),
-              ),
+            child: UiIconButton(
+              icon: const FaIcon(FontAwesomeIcons.trash, size: UiIconSize.sm),
+              semanticLabel: 'Remove bookmark',
+              variant: UiButtonVariant.ghost,
+              size: UiButtonSize.xs,
+              onPressed: onRemove,
             ),
           ),
         ],
@@ -339,18 +296,8 @@ class _Centered extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Center(
-        child: Text(
-          text,
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: context.ui.textMuted,
-          ),
-        ),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: UiSpace.s10),
+      child: UiEmptyState(message: text, variant: UiEmptyStateVariant.compact),
     );
   }
 }

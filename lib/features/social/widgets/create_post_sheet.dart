@@ -8,12 +8,14 @@ import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/post_markdown_style.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_attachment_pickers.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_chip.dart';
+import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 Future<bool?> showCreatePostSheet(BuildContext context) {
   return showUiSheet<bool>(
@@ -123,16 +125,12 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
     final ui = context.ui;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
-        Text(
+        UiText(
           'Share your milestones, habits, or learnings with the UpFler community.',
-          style: uiTextStyle(
-            context,
-            fontSize: 13,
-            lineHeight: 18,
-            color: ui.textMuted,
-          ),
+          size: UiTextSize.sm,
+          color: ui.textMuted,
         ),
         UiInput(
           controller: _title,
@@ -171,29 +169,28 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
         Row(
-          spacing: 4,
+          spacing: UiSpace.s1,
           children: [
             for (final (icon, tooltip, onTap) in tools)
               Tooltip(
                 message: tooltip,
-                child: IconButton(
-                  visualDensity: VisualDensity.compact,
+                child: UiButton(
+                  iconOnly: true,
+                  variant: UiButtonVariant.ghost,
+                  size: UiButtonSize.xs,
+                  semanticLabel: tooltip,
+                  leftIcon: FaIcon(icon, size: UiIconSize.sm),
                   onPressed: onTap,
-                  icon: FaIcon(icon, size: 12, color: ui.textMuted),
                 ),
               ),
             const Spacer(),
-            Text(
+            UiText(
               'Markdown Supported',
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.textFaded,
-              ),
+              size: UiTextSize.s11,
+              color: ui.textFaded,
             ),
           ],
         ),
@@ -216,22 +213,19 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
         return Container(
           width: double.infinity,
           constraints: const BoxConstraints(minHeight: 120, maxHeight: 256),
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(UiSpace.s3_5),
           decoration: BoxDecoration(
             color: ui.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: UiRadius.brXl,
             border: Border.all(color: ui.border),
           ),
           child: SingleChildScrollView(
             child: text.isEmpty
-                ? Text(
+                ? UiText(
                     'Nothing to preview yet. Write something in Markdown!',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: ui.textMuted,
-                    ).copyWith(fontStyle: FontStyle.italic),
+                    size: UiTextSize.xs,
+                    color: ui.textMuted,
+                    italic: true,
                   )
                 : MarkdownBody(
                     data: value.text,
@@ -256,34 +250,33 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
+          spacing: UiSpace.s2,
+          runSpacing: UiSpace.s2,
           children: [
-            Text(
+            UiText(
               'Attach Activities & Milestones',
-              style: uiTextStyle(
-                context,
-                fontSize: 13,
-                lineHeight: 18,
-                color: ui.textHeading,
-                fontWeight: FontWeight.w600,
-              ),
+              size: UiTextSize.sm,
+              weight: UiWeight.semibold,
+              color: ui.textHeading,
             ),
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: UiSpace.s1_5,
+              runSpacing: UiSpace.s1_5,
               children: [
                 for (final (picker, label, icon, color) in pickers)
-                  _PickerChip(
+                  UiChip(
                     label: label,
-                    icon: icon,
-                    iconColor: color,
-                    active: _picker == picker,
+                    leadingIcon: FaIcon(
+                      icon,
+                      size: UiIconSize.xs,
+                      color: _picker == picker ? null : color,
+                    ),
+                    selected: _picker == picker,
                     onTap: () => _togglePicker(picker),
                   ),
               ],
@@ -311,8 +304,8 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
         },
         if (_attachments.isNotEmpty)
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: UiSpace.s2,
+            runSpacing: UiSpace.s2,
             children: [
               for (var i = 0; i < _attachments.length; i++)
                 _AttachmentChip(
@@ -333,21 +326,17 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
         final canPublish = value.text.trim().isNotEmpty && !_submitting;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: UiSpace.s3,
           children: [
-            Divider(height: 1, color: ui.border),
+            const UiDivider(),
             Row(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
-                Text(
+                UiText(
                   'Audience:',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 13,
-                    lineHeight: 18,
-                    color: ui.textMuted,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  size: UiTextSize.sm,
+                  weight: UiWeight.medium,
+                  color: ui.textMuted,
                 ),
                 Expanded(
                   child: UiTabs(
@@ -355,15 +344,24 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
                     tabs: const [
                       UiTab(
                         label: 'Public',
-                        icon: FaIcon(FontAwesomeIcons.globe, size: 11),
+                        icon: FaIcon(
+                          FontAwesomeIcons.globe,
+                          size: UiIconSize.sm,
+                        ),
                       ),
                       UiTab(
                         label: 'Friends',
-                        icon: FaIcon(FontAwesomeIcons.userGroup, size: 11),
+                        icon: FaIcon(
+                          FontAwesomeIcons.userGroup,
+                          size: UiIconSize.sm,
+                        ),
                       ),
                       UiTab(
                         label: 'Private',
-                        icon: FaIcon(FontAwesomeIcons.lock, size: 11),
+                        icon: FaIcon(
+                          FontAwesomeIcons.lock,
+                          size: UiIconSize.sm,
+                        ),
                       ),
                     ],
                     selectedIndex: _publishing.index,
@@ -379,19 +377,11 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
             Wrap(
               alignment: WrapAlignment.end,
               crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
+              spacing: UiSpace.s2,
+              runSpacing: UiSpace.s2,
               children: [
                 if (_submitError != null)
-                  Text(
-                    _submitError!,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: ui.danger,
-                    ),
-                  ),
+                  UiText(_submitError!, size: UiTextSize.xs, color: ui.danger),
                 UiButton(
                   label: 'Cancel',
                   variant: UiButtonVariant.outline,
@@ -413,61 +403,6 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
   }
 }
 
-class _PickerChip extends StatelessWidget {
-  const _PickerChip({
-    required this.label,
-    required this.icon,
-    required this.iconColor,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final FaIconData icon;
-  final Color iconColor;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    final foreground = active ? ui.textInverse : ui.textMuted;
-    return InkWell(
-      borderRadius: BorderRadius.circular(8),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: active ? ui.bold : ui.surface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: active ? ui.bold : ui.border),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 4,
-          children: [
-            FaIcon(
-              icon,
-              size: 11,
-              color: active ? ui.accentContrast : iconColor,
-            ),
-            Text(
-              label,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: foreground,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _AttachmentChip extends StatelessWidget {
   const _AttachmentChip({required this.attachment, required this.onRemove});
 
@@ -476,47 +411,30 @@ class _AttachmentChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ui.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 6,
-        children: [
-          FaIcon(attachment.icon, size: 11, color: attachment.color),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 200),
-            child: Text(
-              attachment.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.text,
-                fontWeight: FontWeight.w500,
-              ),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: UiSpace.s1,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 200),
+          child: UiChip(
+            label: attachment.label,
+            leadingIcon: FaIcon(
+              attachment.icon,
+              size: UiIconSize.xs,
+              color: attachment.color,
             ),
           ),
-          InkWell(
-            onTap: onRemove,
-            child: Padding(
-              padding: const EdgeInsets.all(2),
-              child: FaIcon(
-                FontAwesomeIcons.xmark,
-                size: 10,
-                color: ui.textMuted,
-              ),
-            ),
-          ),
-        ],
-      ),
+        ),
+        UiButton(
+          iconOnly: true,
+          variant: UiButtonVariant.ghost,
+          size: UiButtonSize.xs,
+          semanticLabel: 'Remove ${attachment.label}',
+          leftIcon: const FaIcon(FontAwesomeIcons.xmark, size: UiIconSize.xs),
+          onPressed: onRemove,
+        ),
+      ],
     );
   }
 }

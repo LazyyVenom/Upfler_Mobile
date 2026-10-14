@@ -8,15 +8,18 @@ import 'package:upfler_mobile/features/progress/models/tracker_display.dart';
 import 'package:upfler_mobile/features/progress/providers/custom_progress_provider.dart';
 import 'package:upfler_mobile/features/progress/widgets/custom_progress_sheet.dart';
 import 'package:upfler_mobile/features/progress/widgets/series_colors.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_chip.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 Future<void> showLogCustomProgressSheet(
@@ -156,16 +159,11 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
     final timeZone = ref.watch(profileTimeZoneProvider);
     final item = _find(state);
     if (item == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Text(
-          'This tracker no longer exists.',
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textMuted,
-          ),
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: UiSpace.s6),
+        child: UiEmptyState(
+          message: 'This tracker no longer exists.',
+          variant: UiEmptyStateVariant.compact,
         ),
       );
     }
@@ -179,7 +177,6 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
     final step = item.step > 0 ? item.step : 1.0;
     final chips = [step, step * 2, step * 5, step * 10];
     final history = state.entriesById[item.id];
-    final pct = (display.percentage / 100).clamp(0.0, 1.0);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -188,26 +185,22 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
         Row(
           children: [
             Container(
-              width: 10,
-              height: 10,
+              width: UiSpace.s2_5,
+              height: UiSpace.s2_5,
               decoration: BoxDecoration(
                 color: themeColor,
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: UiSpace.s2),
             Expanded(
-              child: Text(
+              child: UiText(
                 item.title,
+                size: UiTextSize.base,
+                weight: UiWeight.bold,
+                color: ui.textHeading,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 15,
-                  lineHeight: 20,
-                  color: ui.textHeading,
-                  fontWeight: FontWeight.w700,
-                ),
               ),
             ),
             UiPressable(
@@ -216,10 +209,10 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
                 showCustomProgressSheet(context, editItem: item);
               },
               builder: (context, _) => Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(UiSpace.s2),
                 child: FaIcon(
                   FontAwesomeIcons.penToSquare,
-                  size: 13,
+                  size: UiIconSize.md,
                   color: ui.textMuted,
                 ),
               ),
@@ -227,22 +220,22 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
             UiPressable(
               onTap: () => _delete(item),
               builder: (context, _) => Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(UiSpace.s2),
                 child: FaIcon(
                   FontAwesomeIcons.trash,
-                  size: 12,
+                  size: UiIconSize.sm,
                   color: ui.textMuted,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.s3),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(UiSpace.s3),
           decoration: BoxDecoration(
             color: ui.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: UiRadius.brXl,
             border: Border.all(color: ui.border),
           ),
           child: Column(
@@ -251,104 +244,82 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       item.title,
+                      size: UiTextSize.xs,
+                      weight: UiWeight.semibold,
+                      color: ui.text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 12,
-                        lineHeight: 16,
-                        color: ui.text,
-                        fontWeight: FontWeight.w600,
-                      ),
                     ),
                   ),
-                  Text(
+                  UiText(
                     display.percentageDisplay,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: trackerSeriesTextColor(ui, item.themeKey),
-                      fontWeight: FontWeight.w700,
-                    ),
+                    size: UiTextSize.xs,
+                    weight: UiWeight.bold,
+                    color: trackerSeriesTextColor(ui, item.themeKey),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: pct,
-                  minHeight: 6,
-                  backgroundColor: ui.surfaceOverlay,
-                  color: themeColor,
-                ),
+              const SizedBox(height: UiSpace.s2),
+              UiProgressCapsule(
+                value: display.percentage,
+                size: UiProgressCapsuleSize.sm,
               ),
-              const SizedBox(height: 6),
-              Text(
+              const SizedBox(height: UiSpace.s1_5),
+              UiText(
                 display.valueDisplay,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 11,
-                  lineHeight: 14,
-                  color: ui.textMuted,
-                ),
+                size: UiTextSize.s11,
+                color: ui.textMuted,
               ),
             ],
           ),
         ),
         if (state.error != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            state.error!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
-            ),
+          const SizedBox(height: UiSpace.s3),
+          UiEmptyState(
+            message: state.error!,
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
           ),
         ],
-        const SizedBox(height: 16),
-        Text(
+        const SizedBox(height: UiSpace.s4),
+        UiText(
           'Quick Add Progress',
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.text,
-            fontWeight: FontWeight.w600,
-          ),
+          size: UiTextSize.xs,
+          weight: UiWeight.semibold,
+          color: ui.text,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: UiSpace.s2),
         Row(
           children: [
             for (var i = 0; i < chips.length; i++) ...[
-              if (i > 0) const SizedBox(width: 8),
+              if (i > 0) const SizedBox(width: UiSpace.s2),
               Expanded(
                 child: UiButton(
                   label: '${formatAmount(chips[i])} $unit'.trimRight(),
                   variant: UiButtonVariant.outline,
                   size: UiButtonSize.sm,
-                  leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 9),
+                  leftIcon: const FaIcon(
+                    FontAwesomeIcons.plus,
+                    size: UiIconSize.xs,
+                  ),
                   onPressed: () => _quickAdd(chips[i], unit),
                 ),
               ),
             ],
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         Row(
           children: [
-            _ModeChip(
+            UiChip(
               label: 'Add Increment (+)',
               selected: !_setMode,
               onTap: () => setState(() => _setMode = false),
             ),
-            const SizedBox(width: 6),
-            _ModeChip(
+            const SizedBox(width: UiSpace.s1_5),
+            UiChip(
               label: 'Set Total (=)',
               selected: _setMode,
               onTap: () => setState(() {
@@ -357,18 +328,14 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
               }),
             ),
             const Spacer(),
-            Text(
+            UiText(
               'Unit: ${unit.isEmpty ? 'units' : unit}',
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.textMuted,
-              ),
+              size: UiTextSize.s11,
+              color: ui.textMuted,
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: UiSpace.s2_5),
         UiInput(
           controller: _setMode ? _exact : _amount,
           hint: _setMode
@@ -376,51 +343,53 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
               : 'Amount to add (e.g. ${formatAmount(step)})',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: UiSpace.s2),
         UiInput(controller: _note, hint: 'Optional reflection or note...'),
-        const SizedBox(height: 10),
+        const SizedBox(height: UiSpace.s2_5),
         UiButton(
           label: _setMode ? 'Update Total' : 'Log Progress Update',
           loading: _submitting,
           fullWidth: true,
           onPressed: _submitting ? null : () => _submit(unit),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: UiSpace.s5),
         Row(
           children: [
             FaIcon(
               FontAwesomeIcons.clockRotateLeft,
-              size: 11,
+              size: UiIconSize.xs,
               color: ui.textMuted,
             ),
-            const SizedBox(width: 6),
-            Text(
+            const SizedBox(width: UiSpace.s1_5),
+            UiText(
               'Progress History',
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.text,
-                fontWeight: FontWeight.w600,
-              ),
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+              color: ui.text,
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: UiSpace.s2),
         if (history == null)
-          const _EmptyNote(text: 'Loading...')
+          const UiEmptyState(
+            message: 'Loading...',
+            variant: UiEmptyStateVariant.box,
+          )
         else if (history.isEmpty)
-          const _EmptyNote(text: 'No progress logs yet')
+          const UiEmptyState(
+            message: 'No progress logs yet',
+            variant: UiEmptyStateVariant.box,
+          )
         else
           Column(
             children: [
               for (final log in history)
                 Container(
-                  margin: const EdgeInsets.only(bottom: 6),
-                  padding: const EdgeInsets.all(10),
+                  margin: const EdgeInsets.only(bottom: UiSpace.s1_5),
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
                   decoration: BoxDecoration(
                     color: ui.surface,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: UiRadius.brXl,
                     border: Border.all(color: ui.border),
                   ),
                   child: Row(
@@ -429,36 +398,24 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            UiText(
                               '${log.amount >= 0 ? '+' : ''}${formatAmount(log.amount)} $unit'
                                   .trimRight(),
-                              style: uiTextStyle(
-                                context,
-                                fontSize: 12,
-                                lineHeight: 16,
-                                color: ui.accent,
-                                fontWeight: FontWeight.w700,
-                              ),
+                              size: UiTextSize.xs,
+                              weight: UiWeight.bold,
+                              color: ui.accent,
                             ),
-                            Text(
+                            UiText(
                               DateFormat('MMM d, h:mm a')
                                   .format(inTimeZone(log.createdAt, timeZone)),
-                              style: uiTextStyle(
-                                context,
-                                fontSize: 10,
-                                lineHeight: 12,
-                                color: ui.textMuted,
-                              ),
+                              size: UiTextSize.s10,
+                              color: ui.textMuted,
                             ),
                             if (log.note != null && log.note!.isNotEmpty)
-                              Text(
+                              UiText(
                                 '"${log.note}"',
-                                style: uiTextStyle(
-                                  context,
-                                  fontSize: 11,
-                                  lineHeight: 14,
-                                  color: ui.textSecondary,
-                                ),
+                                size: UiTextSize.s11,
+                                color: ui.textSecondary,
                               ),
                           ],
                         ),
@@ -468,10 +425,10 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
                             .read(customProgressProvider.notifier)
                             .deleteLog(item.id, log.id),
                         builder: (context, _) => Padding(
-                          padding: const EdgeInsets.all(6),
+                          padding: const EdgeInsets.all(UiSpace.s1_5),
                           child: FaIcon(
                             FontAwesomeIcons.trash,
-                            size: 10,
+                            size: UiIconSize.xs,
                             color: ui.textMuted,
                           ),
                         ),
@@ -482,72 +439,6 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
             ],
           ),
       ],
-    );
-  }
-}
-
-class _ModeChip extends StatelessWidget {
-  const _ModeChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return UiPressable(
-      onTap: onTap,
-      builder: (context, _) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: selected ? ui.surfaceRaised : ui.surface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: selected ? ui.accent : ui.border),
-        ),
-        child: Text(
-          label,
-          style: uiTextStyle(
-            context,
-            fontSize: 11,
-            lineHeight: 14,
-            color: selected ? ui.text : ui.textMuted,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyNote extends StatelessWidget {
-  const _EmptyNote({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: ui.border),
-      ),
-      child: Text(
-        text,
-        style: uiTextStyle(
-          context,
-          fontSize: 12,
-          lineHeight: 16,
-          color: ui.textMuted,
-        ),
-      ),
     );
   }
 }

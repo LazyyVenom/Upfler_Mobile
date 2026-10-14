@@ -8,11 +8,12 @@ import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_dates.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
+import 'package:upfler_mobile/shared/widgets/ui_list_row.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -86,23 +87,23 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
       title: 'Quick Due Date',
       builder: (sheetContext) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 4,
+        spacing: UiSpace.s1,
         children: [
-          _DueOption(
+          UiMenuRow(
             label: 'Today',
             onTap: () {
               _setDue(today);
               Navigator.of(sheetContext).pop();
             },
           ),
-          _DueOption(
+          UiMenuRow(
             label: 'Tomorrow',
             onTap: () {
               _setDue(shiftDateKey(today, 1));
               Navigator.of(sheetContext).pop();
             },
           ),
-          _DueOption(
+          UiMenuRow(
             label: 'Next Week',
             onTap: () {
               _setDue(shiftDateKey(today, 7));
@@ -110,7 +111,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
             },
           ),
           if (_dueKey != null)
-            _DueOption(
+            UiMenuRow(
               label: 'Remove Date',
               destructive: true,
               onTap: () {
@@ -135,13 +136,13 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
         border: Border.all(color: ui.border),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(UiSpace.s2_5),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
+          spacing: UiSpace.s2,
           children: [
             UiInput(
               controller: _title,
@@ -151,7 +152,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
               onSubmitted: (_) => _submit(),
             ),
             Row(
-              spacing: 6,
+              spacing: UiSpace.s1_5,
               children: [
                 if (key != null)
                   UiPressable(
@@ -222,44 +223,6 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DueOption extends StatelessWidget {
-  const _DueOption({
-    required this.label,
-    required this.onTap,
-    this.destructive = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool destructive;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    final color = destructive ? ui.danger : ui.text;
-    return UiPressable(
-      onTap: onTap,
-      builder: (context, pressed) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: pressed ? ui.hover : ui.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: color,
-            ),
-          ),
         ),
       ),
     );

@@ -16,12 +16,13 @@ import 'package:upfler_mobile/features/habits/widgets/habit_detail_header.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_history_log_list.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_progress_card.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_stats_section.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitDetailScreen extends ConsumerStatefulWidget {
   const HabitDetailScreen({super.key, required this.habitId, this.username});
@@ -62,7 +63,12 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                 onRefresh: () => _refresh(isOwn),
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(
+                    UiSpace.s4,
+                    UiSpace.s4,
+                    UiSpace.s4,
+                    UiSpace.s8,
+                  ),
                   children: [
                     if (templateValue == null)
                       _templateFallback(context, template)
@@ -119,16 +125,22 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
       final error = habits?.error;
       if (error != null) {
         return [
-          _Message(
-            text: apiErrorMessage(error, 'Failed to load your habits.'),
-            color: ui.danger,
+          UiEmptyState(
+            message: apiErrorMessage(error, 'Failed to load your habits.'),
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
           ),
         ];
       }
       return const [UiSkeleton(height: 120)];
     }
     if (ownHabit == null) {
-      return [_Message(text: 'Available to adopt', color: ui.textMuted)];
+      return const [
+        UiEmptyState(
+          message: 'Available to adopt',
+          variant: UiEmptyStateVariant.compact,
+        ),
+      ];
     }
     return [
       HabitProgressCard(habit: ownHabit),
@@ -136,25 +148,21 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
         size: UiCardSize.md,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: UiSpace.s3,
           children: [
             Row(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 FaIcon(
                   FontAwesomeIcons.clockRotateLeft,
-                  size: 13,
+                  size: UiIconSize.md,
                   color: ui.accent,
                 ),
-                Text(
+                UiText(
                   'Recent Logs',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 15,
-                    lineHeight: 20,
-                    color: ui.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.base,
+                  weight: UiWeight.bold,
+                  color: ui.text,
                 ),
               ],
             ),
@@ -183,17 +191,16 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     BuildContext context,
     AsyncValue<HabitTemplate> template,
   ) {
-    final ui = context.ui;
     if (template.hasError) {
       final notFound = statusOf(template.error!) == 404;
-      return _Message(
-        text: notFound
+      return UiEmptyState(
+        message: notFound
             ? 'Habit template not found.'
             : apiErrorMessage(
                 template.error!,
                 'Failed to load habit template.',
               ),
-        color: ui.textMuted,
+        variant: UiEmptyStateVariant.compact,
       );
     }
     return const UiSkeleton(height: 160);
@@ -244,12 +251,17 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return Container(
-      padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(
+        UiSpace.s2,
+        UiSpace.s2,
+        UiSpace.s4,
+        UiSpace.s2,
+      ),
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: ui.border)),
       ),
       child: Row(
-        spacing: 8,
+        spacing: UiSpace.s2,
         children: [
           UiButton(
             iconOnly: true,
@@ -257,45 +269,23 @@ class _TopBar extends StatelessWidget {
             size: UiButtonSize.sm,
             leftIcon: FaIcon(
               FontAwesomeIcons.arrowLeft,
-              size: 14,
+              size: UiIconSize.md,
               color: ui.text,
             ),
             onPressed: onBack,
             semanticLabel: 'Back',
           ),
           Expanded(
-            child: Text(
+            child: UiText(
               title,
+              size: UiTextSize.base,
+              weight: UiWeight.bold,
+              color: ui.text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 16,
-                lineHeight: 22,
-                color: ui.text,
-                fontWeight: FontWeight.w700,
-              ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Text(
-        text,
-        style: uiTextStyle(context, fontSize: 12, lineHeight: 16, color: color),
       ),
     );
   }

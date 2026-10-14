@@ -8,7 +8,7 @@ import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart
 import 'package:upfler_mobile/features/timer/widgets/habit_attach_control.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_clock.dart';
 import 'package:upfler_mobile/features/timer/widgets/timer_pill_button.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
 const _minLogSeconds = 60;
 const _minSaveSeconds = 10;
@@ -31,24 +31,27 @@ class StopwatchStage extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+          padding: const EdgeInsets.symmetric(
+            horizontal: UiSpace.s6,
+            vertical: UiSpace.s12,
+          ),
           decoration: BoxDecoration(
             color: ui.surfaceRaised,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: UiRadius.brXl3,
             border: Border.all(color: ui.border),
           ),
           child: Column(
-            spacing: 32,
+            spacing: UiSpace.s8,
             children: [
               OdometerClock(totalSeconds: elapsed),
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
+                spacing: UiSpace.s3,
+                runSpacing: UiSpace.s3,
                 children: [
                   TimerPillButton(
                     label: watch.isRunning
@@ -90,8 +93,8 @@ class StopwatchStage extends ConsumerWidget {
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 10,
-          runSpacing: 10,
+          spacing: UiSpace.s2_5,
+          runSpacing: UiSpace.s2_5,
           children: [
             HabitAttachControl(
               habits: habits,

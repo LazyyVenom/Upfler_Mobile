@@ -4,11 +4,12 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/progress/models/tracker_unit.dart';
 import 'package:upfler_mobile/features/progress/models/unit_position.dart';
 import 'package:upfler_mobile/features/progress/providers/custom_units_provider.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_chip.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class CustomUnitsPicker extends ConsumerStatefulWidget {
   const CustomUnitsPicker({
@@ -80,10 +81,10 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
     }).toList();
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(UiSpace.s3),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: UiRadius.brXl,
         border: Border.all(color: ui.border),
       ),
       child: Column(
@@ -91,18 +92,14 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
         children: [
           Row(
             children: [
-              Text(
+              UiText(
                 'Unit of Measure',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 16,
-                  color: ui.text,
-                  fontWeight: FontWeight.w600,
-                ),
+                size: UiTextSize.xs,
+                weight: UiWeight.semibold,
+                color: ui.text,
               ),
               const Spacer(),
-              _PositionChip(
+              UiChip(
                 label: 'Prefix',
                 selected: widget.selectedPosition == UnitPosition.prefix,
                 onTap: () => widget.onSelectUnit(
@@ -110,8 +107,8 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
                   UnitPosition.prefix,
                 ),
               ),
-              const SizedBox(width: 6),
-              _PositionChip(
+              const SizedBox(width: UiSpace.s1_5),
+              UiChip(
                 label: 'Suffix',
                 selected: widget.selectedPosition == UnitPosition.suffix,
                 onTap: () => widget.onSelectUnit(
@@ -121,7 +118,7 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: UiSpace.s2),
           Row(
             children: [
               Expanded(
@@ -132,35 +129,38 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
                       widget.onSelectUnit(value, widget.selectedPosition),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: UiSpace.s2),
               UiButton(
                 label: 'Custom',
                 variant: UiButtonVariant.outline,
                 size: UiButtonSize.sm,
-                leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 8),
+                leftIcon: const FaIcon(
+                  FontAwesomeIcons.plus,
+                  size: UiIconSize.xs,
+                ),
                 onPressed: () => setState(() => _adding = !_adding),
               ),
             ],
           ),
           if (_adding) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: UiSpace.s2),
             UiInput(
               controller: _newLabel,
               hint: 'e.g. Chapters, Cups, PRs, Coins',
               maxLength: 16,
               onSubmitted: (_) => _saveCustom(),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: UiSpace.s2),
             Row(
               children: [
-                _PositionChip(
+                UiChip(
                   label: 'After (10 Ch)',
                   selected: _newPosition == UnitPosition.suffix,
                   onTap: () =>
                       setState(() => _newPosition = UnitPosition.suffix),
                 ),
-                const SizedBox(width: 6),
-                _PositionChip(
+                const SizedBox(width: UiSpace.s1_5),
+                UiChip(
                   label: 'Before (\$10)',
                   selected: _newPosition == UnitPosition.prefix,
                   onTap: () =>
@@ -176,36 +176,32 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
             ),
           ],
           if (units.error != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              units.error!,
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.danger,
-              ),
+            const SizedBox(height: UiSpace.s1_5),
+            UiEmptyState(
+              message: units.error!,
+              messageColor: ui.danger,
+              variant: UiEmptyStateVariant.compact,
             ),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: UiSpace.s2),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _PositionChip(
+                UiChip(
                   label: 'All',
                   selected: _tab == 'all',
                   onTap: () => setState(() => _tab = 'all'),
                 ),
-                const SizedBox(width: 6),
-                _PositionChip(
+                const SizedBox(width: UiSpace.s1_5),
+                UiChip(
                   label: 'My Custom (${units.customUnits.length})',
                   selected: _tab == 'custom',
                   onTap: () => setState(() => _tab = 'custom'),
                 ),
                 for (final category in categories) ...[
-                  const SizedBox(width: 6),
-                  _PositionChip(
+                  const SizedBox(width: UiSpace.s1_5),
+                  UiChip(
                     label: category[0].toUpperCase() + category.substring(1),
                     selected: _tab == category,
                     onTap: () => setState(() => _tab = category),
@@ -214,21 +210,17 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: UiSpace.s2),
           if (filtered.isEmpty)
-            Text(
-              'No units in this category. Tap "Custom" to add your own.',
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.textMuted,
-              ),
+            const UiEmptyState(
+              message:
+                  'No units in this category. Tap "Custom" to add your own.',
+              variant: UiEmptyStateVariant.compact,
             )
           else
             Wrap(
-              spacing: 6,
-              runSpacing: 6,
+              spacing: UiSpace.s1_5,
+              runSpacing: UiSpace.s1_5,
               children: [
                 for (final unit in filtered)
                   _UnitChip(
@@ -251,46 +243,6 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
   }
 }
 
-class _PositionChip extends StatelessWidget {
-  const _PositionChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return UiPressable(
-      onTap: onTap,
-      builder: (context, pressed) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: selected ? ui.accentMuted : ui.surface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected ? ui.accent.withValues(alpha: 0.3) : ui.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: uiTextStyle(
-            context,
-            fontSize: 11,
-            lineHeight: 14,
-            color: selected ? ui.accent : ui.textSecondary,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _UnitChip extends StatelessWidget {
   const _UnitChip({
     required this.unit,
@@ -307,47 +259,30 @@ class _UnitChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    return UiPressable(
-      onTap: onTap,
-      builder: (context, pressed) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? ui.accentMuted : ui.surface,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: selected ? ui.accent : ui.border),
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        UiChip(
+          label: unit.label,
+          selected: selected,
+          leadingIcon: selected
+              ? const FaIcon(FontAwesomeIcons.check, size: UiIconSize.xs)
+              : null,
+          onTap: onTap,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (selected) ...[
-              FaIcon(FontAwesomeIcons.check, size: 9, color: ui.accent),
-              const SizedBox(width: 4),
-            ],
-            Text(
-              unit.label,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: selected ? ui.accent : ui.text,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
+        if (onRemove != null) ...[
+          const SizedBox(width: UiSpace.s1),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onRemove,
+            child: FaIcon(
+              FontAwesomeIcons.xmark,
+              size: UiIconSize.xs,
+              color: ui.textMuted,
             ),
-            if (onRemove != null) ...[
-              const SizedBox(width: 4),
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onRemove,
-                child: FaIcon(
-                  FontAwesomeIcons.xmark,
-                  size: 9,
-                  color: ui.textMuted,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
+          ),
+        ],
+      ],
     );
   }
 }

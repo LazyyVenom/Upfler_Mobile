@@ -6,10 +6,11 @@ import 'package:upfler_mobile/features/analytics/providers/habit_stats_provider.
 import 'package:upfler_mobile/features/analytics/widgets/habit_heatmap_calendar.dart';
 import 'package:upfler_mobile/features/analytics/widgets/habit_trend_chart.dart';
 import 'package:upfler_mobile/features/analytics/widgets/stat_summary_cards.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitStatsSection extends ConsumerWidget {
   const HabitStatsSection({
@@ -40,35 +41,27 @@ class HabitStatsSection extends ConsumerWidget {
     );
     return stats.when(
       loading: () => const _StatsSkeleton(),
-      error: (error, _) => Text(
-        apiErrorMessage(error, 'Failed to load habit stats'),
-        style: uiTextStyle(
-          context,
-          fontSize: 12,
-          lineHeight: 16,
-          color: ui.danger,
-        ),
+      error: (error, _) => UiEmptyState(
+        message: apiErrorMessage(error, 'Failed to load habit stats'),
+        messageColor: ui.danger,
+        variant: UiEmptyStateVariant.compact,
       ),
       data: (data) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
+        spacing: UiSpace.s4,
         children: [
           StatSummaryCards(stats: data),
           UiCard(
             size: UiCardSize.md,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 12,
+              spacing: UiSpace.s3,
               children: [
-                Text(
+                UiText(
                   'Activity Calendar',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 18,
-                    color: ui.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.sm,
+                  weight: UiWeight.bold,
+                  color: ui.text,
                 ),
                 HabitHeatmapCalendar(
                   stats: data,
@@ -83,19 +76,15 @@ class HabitStatsSection extends ConsumerWidget {
               size: UiCardSize.md,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
+                spacing: UiSpace.s3,
                 children: [
-                  Text(
+                  UiText(
                     unitAbbreviation == null || unitAbbreviation!.isEmpty
                         ? 'Value Over Time'
                         : 'Value Over Time ($unitAbbreviation)',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 14,
-                      lineHeight: 18,
-                      color: ui.text,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    size: UiTextSize.sm,
+                    weight: UiWeight.bold,
+                    color: ui.text,
                   ),
                   HabitTrendChart(
                     data: data.data,
@@ -116,7 +105,7 @@ class _StatsSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Column(
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [UiSkeleton(height: 88), UiSkeleton(height: 200)],
     );
   }

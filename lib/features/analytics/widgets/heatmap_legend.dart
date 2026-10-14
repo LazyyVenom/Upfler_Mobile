@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/analytics/utils/heatmap.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HeatmapLegend extends StatelessWidget {
   const HeatmapLegend({super.key});
@@ -12,31 +12,25 @@ class HeatmapLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final labelStyle = uiTextStyle(
-      context,
-      fontSize: 11,
-      lineHeight: 14,
-      color: ui.textMuted,
-    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Intensity: Less', style: labelStyle),
-        const SizedBox(width: 6),
+        UiText('Intensity: Less', size: UiTextSize.s11, color: ui.textMuted),
+        const SizedBox(width: UiSpace.s1_5),
         for (var level = 0; level <= 4; level++)
           Padding(
-            padding: const EdgeInsets.only(right: 3),
+            padding: const EdgeInsets.only(right: UiSpace.s1),
             child: Container(
               width: 13,
               height: 13,
               decoration: BoxDecoration(
                 color: heatmapCellColor(ui, DayCell(level: level)),
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: UiRadius.brBase,
                 border: Border.all(color: ui.border),
               ),
             ),
           ),
-        Text('More', style: labelStyle),
+        UiText('More', size: UiTextSize.s11, color: ui.textMuted),
       ],
     );
   }
@@ -60,23 +54,22 @@ class HeatmapSelectionLabel extends StatelessWidget {
     final label = DateFormat('EEE, MMM d, y').format(parseDateKey(date));
     return Text.rich(
       TextSpan(
-        style: uiTextStyle(
-          context,
-          fontSize: 11,
-          lineHeight: 14,
-          color: ui.textMuted,
-        ),
+        style: context.text(UiTextSize.s11, color: ui.textMuted),
         children: [
           TextSpan(
             text: '$label  ',
-            style: TextStyle(color: ui.text, fontWeight: FontWeight.w600),
+            style: context.text(
+              UiTextSize.s11,
+              weight: UiWeight.semibold,
+              color: ui.text,
+            ),
           ),
           if (value > 0)
             TextSpan(text: '${formatAmount(value)} $unit')
           else
             TextSpan(
               text: 'No activity logged',
-              style: TextStyle(color: ui.textFaded),
+              style: context.text(UiTextSize.s11, color: ui.textFaded),
             ),
         ],
       ),

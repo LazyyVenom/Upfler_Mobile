@@ -3,9 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _userPostsPageSize = 10;
 
@@ -55,17 +56,13 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: UiSpace.s3_5,
       children: [
-        Text(
+        UiText(
           'Posts',
-          style: uiTextStyle(
-            context,
-            fontSize: 14,
-            lineHeight: 20,
-            color: ui.textHeading,
-            fontWeight: FontWeight.w600,
-          ),
+          size: UiTextSize.sm,
+          weight: UiWeight.semibold,
+          color: ui.textHeading,
         ),
         for (final post in visible)
           FeedPostCard(key: ValueKey(post.id), post: post),
@@ -75,17 +72,13 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
           const _Notice('No posts yet.'),
         if (error != null)
           Column(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
-              Text(
+              UiText(
                 error,
-                textAlign: TextAlign.center,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 16,
-                  color: ui.textMuted,
-                ),
+                align: TextAlign.center,
+                size: UiTextSize.xs,
+                color: ui.textMuted,
               ),
               UiButton(
                 label: 'Retry',
@@ -110,18 +103,8 @@ class _Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Center(
-        child: Text(
-          text,
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: context.ui.textMuted,
-          ),
-        ),
-      ),
+      padding: const EdgeInsets.symmetric(vertical: UiSpace.s6),
+      child: UiEmptyState(message: text, variant: UiEmptyStateVariant.compact),
     );
   }
 }
