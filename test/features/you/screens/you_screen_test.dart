@@ -8,6 +8,8 @@ import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../../support/fake_responder_adapter.dart';
+import '../../../support/fake_session.dart';
+
 import '../../../support/test_app.dart';
 import '../you_test_support.dart';
 
@@ -61,7 +63,9 @@ Future<void> _pumpYou(WidgetTester tester, FakeResponderAdapter adapter) async {
     ProviderScope(
       overrides: [
         ...overrides,
-        sessionProvider.overrideWith(() => FakeSession(testUser())),
+        sessionProvider.overrideWith(
+          () => FakeSession(SessionState.signedIn(testUser())),
+        ),
       ],
       child: MaterialApp(
         theme: themeFor(Brightness.light, AccentId.indigo),

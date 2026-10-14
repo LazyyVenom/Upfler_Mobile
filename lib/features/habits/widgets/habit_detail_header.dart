@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template.dart';
-import 'package:upfler_mobile/features/habits/utils/habit_icon.dart';
+import 'package:upfler_mobile/features/habits/utils/habit_icon_helper.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
@@ -16,7 +16,7 @@ class HabitDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final iconSrc = templateIconSrc(template.iconUrl);
+    final iconSrc = templateIconUrl(template.iconUrl);
     final unitSuffix = template.unitAbbreviation == null
         ? ''
         : ' (${template.unitAbbreviation})';

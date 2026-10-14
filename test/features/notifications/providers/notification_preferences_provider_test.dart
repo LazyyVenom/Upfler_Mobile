@@ -4,6 +4,8 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/notifications/providers/notification_preferences_provider.dart';
 
 import '../../../support/fake_responder_adapter.dart';
+import '../../../support/fake_session.dart';
+
 import '../../../support/test_app.dart';
 import '../../you/you_test_support.dart';
 
@@ -12,7 +14,9 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         ...await testOverrides(adapter: adapter),
-        sessionProvider.overrideWith(() => FakeSession(testUser())),
+        sessionProvider.overrideWith(
+          () => FakeSession(SessionState.signedIn(testUser())),
+        ),
       ],
     );
     addTearDown(container.dispose);

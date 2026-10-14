@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/app/app.dart';
 import 'package:upfler_mobile/app/splash_screen.dart';
-import 'package:upfler_mobile/core/storage/token_storage.dart';
 
 import 'support/fake_responder_adapter.dart';
+import 'support/in_memory_token_storage.dart';
 import 'support/test_app.dart';
 
 void main() {

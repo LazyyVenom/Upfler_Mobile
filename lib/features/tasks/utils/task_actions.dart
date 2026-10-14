@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
-import 'package:upfler_mobile/features/tasks/utils/reward_toasts.dart';
+import 'package:upfler_mobile/shared/utils/reward_toasts.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 Future<void> toggleTaskCompletion(
@@ -18,7 +18,7 @@ Future<void> toggleTaskCompletion(
         ? await controller.complete(task.id)
         : await controller.uncomplete(task.id);
     if (context.mounted) {
-      showRewardToasts(context, rewards);
+      announceRewards(context, rewards);
     }
   } catch (error) {
     if (!context.mounted || isCancelled(error)) {

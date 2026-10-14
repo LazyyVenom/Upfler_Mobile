@@ -1,5 +1,4 @@
 abstract final class Endpoints {
-  static const googleAuth = '/auth/google';
   static const refresh = '/auth/refresh-token';
   static const login = '/auth/login';
   static const register = '/auth/register';
@@ -15,7 +14,6 @@ abstract final class Endpoints {
   static const mineXp = '/xp/me';
   static const xpHistory = '/xp/me/history';
   static const rewardsMe = '/rewards/me';
-  static const walletMe = '/wallet/me';
   static const tasks = '/tasks';
   static const tasksMe = '/tasks/me';
   static const tasksMeStats = '/tasks/me/stats';
