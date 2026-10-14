@@ -13,11 +13,12 @@ import 'package:upfler_mobile/features/social/utils/post_markdown_style.dart';
 import 'package:upfler_mobile/features/social/utils/post_time.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/features/social/widgets/post_attachment_card.dart';
-import 'package:upfler_mobile/features/social/widgets/publishing_type_badge.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class FeedPostCard extends ConsumerWidget {
   const FeedPostCard({
@@ -47,23 +48,24 @@ class FeedPostCard extends ConsumerWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(UiSpace.s4),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         border: Border.all(color: ui.border),
+        boxShadow: UiShadow.xs2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 14,
+        spacing: UiSpace.s3_5,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+            spacing: UiSpace.s3,
             children: [
               Expanded(
                 child: Row(
-                  spacing: 12,
+                  spacing: UiSpace.s3,
                   children: [
                     UserAvatar(
                       src: post.author.avatarUrl,
@@ -77,66 +79,58 @@ class FeedPostCard extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            spacing: 8,
+                            spacing: UiSpace.s2,
                             children: [
                               Flexible(
                                 child: GestureDetector(
                                   onTap: () => context.push(authorPath),
-                                  child: Text(
+                                  child: UiText(
                                     post.author.name,
+                                    size: UiTextSize.sm,
+                                    weight: UiWeight.semibold,
+                                    color: ui.text,
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: uiTextStyle(
-                                      context,
-                                      fontSize: 14,
-                                      lineHeight: 20,
-                                      color: ui.text,
-                                      fontWeight: FontWeight.w600,
-                                    ),
                                   ),
                                 ),
                               ),
-                              _LevelTag(
-                                level: post.author.level,
-                                tierName: post.author.tierName,
+                              Tooltip(
+                                message:
+                                    'Level ${post.author.level} '
+                                    '(${post.author.tierName})',
+                                child: UiBadge(
+                                  label: '${post.author.level}',
+                                  size: UiBadgeSize.xs,
+                                  icon: FaIcon(
+                                    FontAwesomeIcons.bolt,
+                                    size: UiIconSize.xs,
+                                    color: ui.accent,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
                           Row(
-                            spacing: 6,
+                            spacing: UiSpace.s1_5,
                             children: [
                               Flexible(
-                                child: Text(
+                                child: UiText(
                                   '@${post.author.username}',
+                                  size: UiTextSize.xs,
+                                  color: ui.textMuted,
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: uiTextStyle(
-                                    context,
-                                    fontSize: 12,
-                                    lineHeight: 16,
-                                    color: ui.textMuted,
-                                  ),
                                 ),
                               ),
-                              Text(
+                              UiText(
                                 '·',
-                                style: uiTextStyle(
-                                  context,
-                                  fontSize: 12,
-                                  lineHeight: 16,
-                                  color: ui.textMuted,
-                                ),
+                                size: UiTextSize.xs,
+                                color: ui.textMuted,
                               ),
                               GestureDetector(
                                 onTap: () => context.push(postPath),
-                                child: Text(
+                                child: UiText(
                                   formatRelativePostTime(post.createdAt),
-                                  style: uiTextStyle(
-                                    context,
-                                    fontSize: 12,
-                                    lineHeight: 16,
-                                    color: ui.textMuted,
-                                  ),
+                                  size: UiTextSize.xs,
+                                  color: ui.textMuted,
                                 ),
                               ),
                             ],
@@ -148,23 +142,23 @@ class FeedPostCard extends ConsumerWidget {
                 ),
               ),
               Row(
-                spacing: 8,
+                spacing: UiSpace.s2,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  PublishingTypeBadge(type: post.publishingType),
+                  UiPublishingBadge(type: post.publishingType),
                   if (isAuthor)
                     Tooltip(
                       message: 'Delete post',
-                      child: UiPressable(
-                        onTap: () => _confirmDelete(context, ref),
-                        builder: (context, pressed) => Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: FaIcon(
-                            FontAwesomeIcons.trash,
-                            size: 11,
-                            color: pressed ? ui.danger : ui.textMuted,
-                          ),
+                      child: UiButton(
+                        iconOnly: true,
+                        variant: UiButtonVariant.ghost,
+                        size: UiButtonSize.xs,
+                        semanticLabel: 'Delete post',
+                        leftIcon: const FaIcon(
+                          FontAwesomeIcons.trash,
+                          size: UiIconSize.sm,
                         ),
+                        onPressed: () => _confirmDelete(context, ref),
                       ),
                     ),
                 ],
@@ -176,18 +170,14 @@ class FeedPostCard extends ConsumerWidget {
             onTap: openPost,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 10,
+              spacing: UiSpace.s2_5,
               children: [
                 if (post.title != null && post.title!.isNotEmpty)
-                  Text(
+                  UiText(
                     post.title!,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 16,
-                      lineHeight: 22,
-                      color: ui.textHeading,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    size: UiTextSize.base,
+                    weight: UiWeight.semibold,
+                    color: ui.textHeading,
                   ),
                 MarkdownBody(
                   data: post.content,
@@ -200,7 +190,7 @@ class FeedPostCard extends ConsumerWidget {
           ),
           if (post.attachments.isNotEmpty)
             Column(
-              spacing: 10,
+              spacing: UiSpace.s2_5,
               children: [
                 for (final attachment in post.attachments)
                   PostAttachmentCard(
@@ -210,12 +200,12 @@ class FeedPostCard extends ConsumerWidget {
               ],
             ),
           Row(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               Expanded(
                 child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
+                  spacing: UiSpace.s1_5,
+                  runSpacing: UiSpace.s1_5,
                   children: [
                     for (final reaction in _reactionStyles(ui))
                       _ReactionButton(
@@ -237,40 +227,41 @@ class FeedPostCard extends ConsumerWidget {
                 children: [
                   Tooltip(
                     message: 'Copy link',
-                    child: UiPressable(
-                      onTap: () => copyPostLink(context, post.id),
-                      builder: (context, pressed) => Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: FaIcon(
-                          FontAwesomeIcons.link,
-                          size: 11,
-                          color: pressed ? ui.text : ui.textMuted,
-                        ),
+                    child: UiButton(
+                      iconOnly: true,
+                      variant: UiButtonVariant.ghost,
+                      size: UiButtonSize.xs,
+                      semanticLabel: 'Copy link',
+                      leftIcon: const FaIcon(
+                        FontAwesomeIcons.link,
+                        size: UiIconSize.sm,
                       ),
+                      onPressed: () => copyPostLink(context, post.id),
                     ),
                   ),
                   if (isSignedIn)
                     Tooltip(
                       message: post.isBookmarked ? 'Saved' : 'Save post',
-                      child: UiPressable(
-                        onTap: () => runSocialAction(
+                      child: UiButton(
+                        iconOnly: true,
+                        variant: UiButtonVariant.ghost,
+                        size: UiButtonSize.xs,
+                        semanticLabel: post.isBookmarked
+                            ? 'Saved'
+                            : 'Save post',
+                        foregroundColor: post.isBookmarked ? ui.accent : null,
+                        leftIcon: FaIcon(
+                          post.isBookmarked
+                              ? FontAwesomeIcons.solidBookmark
+                              : FontAwesomeIcons.bookmark,
+                          size: UiIconSize.sm,
+                        ),
+                        onPressed: () => runSocialAction(
                           context,
                           () => ref
                               .read(socialFeedProvider.notifier)
                               .toggleBookmark(post.id),
                           failure: 'Could not update bookmark',
-                        ),
-                        builder: (context, pressed) => Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: FaIcon(
-                            post.isBookmarked
-                                ? FontAwesomeIcons.solidBookmark
-                                : FontAwesomeIcons.bookmark,
-                            size: 11,
-                            color: post.isBookmarked
-                                ? ui.accent
-                                : (pressed ? ui.text : ui.textMuted),
-                          ),
                         ),
                       ),
                     ),
@@ -366,80 +357,13 @@ class _ReactionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final color = active ? style.color : ui.textMuted;
-    return UiPressable(
-      onTap: onTap,
-      builder: (context, pressed) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color: active
-              ? style.color.withValues(alpha: 0.15)
-              : ui.surface.withValues(alpha: pressed ? 1 : 0.6),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: active
-                ? style.color.withValues(alpha: 0.3)
-                : ui.borderSubtle,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            FaIcon(style.icon, size: 12, color: color),
-            Text(
-              '$count',
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: active ? color : ui.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _LevelTag extends StatelessWidget {
-  const _LevelTag({required this.level, required this.tierName});
-
-  final int level;
-  final String tierName;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Tooltip(
-      message: 'Level $level ($tierName)',
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-        decoration: BoxDecoration(
-          color: ui.surface.withValues(alpha: 0.6),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: ui.borderSubtle),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 4,
-          children: [
-            FaIcon(FontAwesomeIcons.bolt, size: 9, color: ui.accent),
-            Text(
-              '$level',
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return UiButton(
+      label: '$count',
+      variant: UiButtonVariant.outline,
+      size: UiButtonSize.sm,
+      foregroundColor: active ? style.color : ui.textMuted,
+      leftIcon: FaIcon(style.icon, size: UiIconSize.sm),
+      onPressed: onTap,
     );
   }
 }

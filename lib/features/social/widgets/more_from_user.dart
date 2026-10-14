@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _moreFromLimit = 3;
 
@@ -59,31 +59,23 @@ class _MoreFromUserState extends ConsumerState<MoreFromUser> {
     if (visible.isEmpty) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
         Wrap(
           children: [
-            Text(
+            UiText(
               'More from ',
-              style: uiTextStyle(
-                context,
-                fontSize: 14,
-                lineHeight: 20,
-                color: ui.textHeading,
-                fontWeight: FontWeight.w600,
-              ),
+              size: UiTextSize.sm,
+              weight: UiWeight.semibold,
+              color: ui.textHeading,
             ),
             GestureDetector(
               onTap: () => context.push('/u/${widget.username}'),
-              child: Text(
+              child: UiText(
                 '@${widget.username}',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 14,
-                  lineHeight: 20,
-                  color: ui.textHeading,
-                  fontWeight: FontWeight.w600,
-                ),
+                size: UiTextSize.sm,
+                weight: UiWeight.semibold,
+                color: ui.textHeading,
               ),
             ),
           ],
@@ -94,22 +86,20 @@ class _MoreFromUserState extends ConsumerState<MoreFromUser> {
             onTap: () => context.push('/p/${post.id}'),
             builder: (context, pressed) => Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s4,
+                vertical: UiSpace.s3,
+              ),
               decoration: BoxDecoration(
                 color: pressed ? ui.hover : ui.surfaceRaised,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: UiRadius.brXl,
                 border: Border.all(color: ui.border),
               ),
-              child: Text(
+              child: UiText(
                 post.title?.isNotEmpty == true ? post.title! : post.content,
+                size: UiTextSize.sm,
+                color: ui.text,
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 14,
-                  lineHeight: 20,
-                  color: ui.text,
-                ),
               ),
             ),
           ),
