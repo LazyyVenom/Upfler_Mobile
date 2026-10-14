@@ -4,12 +4,13 @@ import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_field_label.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 class HabitTargetValues {
   const HabitTargetValues({
@@ -118,11 +119,11 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
     final visibilityIndex = _visibilityOptions.indexOf(_publishingType);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: UiSpace.s3,
           children: [
             Expanded(
               child: UiInput(
@@ -134,7 +135,7 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
               ),
             ),
             Expanded(
-              child: _FieldLabel(
+              child: HabitFieldLabel(
                 label: 'Cadence',
                 child: UiDropdown<TargetType>(
                   options: const [
@@ -154,7 +155,7 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
             ),
           ],
         ),
-        _FieldLabel(
+        HabitFieldLabel(
           label: 'Visibility',
           child: UiTabs(
             variant: UiTabsVariant.segmented,
@@ -162,15 +163,18 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
             tabs: const [
               UiTab(
                 label: 'Public',
-                icon: FaIcon(FontAwesomeIcons.earthAmericas, size: 10),
+                icon: FaIcon(
+                  FontAwesomeIcons.earthAmericas,
+                  size: UiIconSize.xs,
+                ),
               ),
               UiTab(
                 label: 'Friends',
-                icon: FaIcon(FontAwesomeIcons.userGroup, size: 10),
+                icon: FaIcon(FontAwesomeIcons.userGroup, size: UiIconSize.xs),
               ),
               UiTab(
                 label: 'Private',
-                icon: FaIcon(FontAwesomeIcons.lock, size: 10),
+                icon: FaIcon(FontAwesomeIcons.lock, size: UiIconSize.xs),
               ),
             ],
             selectedIndex: visibilityIndex,
@@ -179,18 +183,14 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
           ),
         ),
         if (_error != null)
-          Text(
-            _error!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
-            ),
+          UiEmptyState(
+            message: _error!,
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
           ),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          spacing: 8,
+          spacing: UiSpace.s2,
           children: [
             if (widget.onCancel != null)
               UiButton(
@@ -209,34 +209,6 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
             ),
           ],
         ),
-      ],
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
-      children: [
-        Text(
-          label,
-          style: uiTextStyle(
-            context,
-            fontSize: 14,
-            lineHeight: 20,
-            color: context.ui.textHeading,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        child,
       ],
     );
   }
