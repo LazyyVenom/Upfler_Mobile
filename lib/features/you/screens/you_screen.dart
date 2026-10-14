@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/features/avatar/widgets/avatar_profile_picker.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
@@ -254,6 +255,8 @@ class _YouContentState extends ConsumerState<_YouContent> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 YouProfileHeader(user: user),
+                const SizedBox(height: 16),
+                const AvatarProfilePicker(),
                 const SizedBox(height: 16),
                 ProfileDetailsSection(
                   firstNameController: _firstName,
