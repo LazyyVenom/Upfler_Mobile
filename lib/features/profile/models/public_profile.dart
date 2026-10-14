@@ -1,5 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:upfler_mobile/features/gamification/models/xp_status.dart';
+import 'package:upfler_mobile/features/habits/models/habit_template.dart';
+import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/profile/models/category.dart';
+import 'package:upfler_mobile/features/profile/models/profile_goal.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile.dart';
 
 part 'public_profile.freezed.dart';
@@ -18,10 +22,19 @@ abstract class PublicProfile with _$PublicProfile {
     @Default(0) int following,
     @JsonKey(name: 'follows_you') @Default(false) bool followsYou,
     @JsonKey(name: 'you_follow') @Default(false) bool youFollow,
+    @JsonKey(name: 'xp_status') XpStatus? xpStatus,
+    @JsonKey(name: 'habit_templates')
+    @Default(<HabitTemplate>[])
+    List<HabitTemplate> habitTemplates,
     @Default(<Category>[]) List<Category> interests,
     @JsonKey(name: 'social_profiles')
     @Default(<SocialProfile>[])
     List<SocialProfile> socialProfiles,
+    @JsonKey(name: 'user_progress')
+    @Default(<String, List<UserHabit>>{})
+    Map<String, List<UserHabit>> userProgress,
+    @Default(<String, List<ProfileGoal>>{})
+    Map<String, List<ProfileGoal>> goals,
   }) = _PublicProfile;
 
   factory PublicProfile.fromJson(Map<String, dynamic> json) =>

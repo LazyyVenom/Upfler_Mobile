@@ -1,0 +1,59 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/profile/data/follow_repository.dart';
+import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
+import 'package:upfler_mobile/features/profile/models/public_profile.dart';
+
+class PublicProfileController extends AsyncNotifier<PublicProfile> {
+  PublicProfileController(this.username);
+
+  final String username;
+
+  @override
+  Future<PublicProfile> build() {
+    ref.watch(currentUsernameProvider);
+    return ref.read(profileRepositoryProvider).fetchPublicProfile(username);
+  }
+
+  Future<void> follow() => _setFollowing(true);
+
+  Future<void> unfollow() => _setFollowing(false);
+
+  Future<void> _setFollowing(bool follow) async {
+    final current = state.value;
+    if (current == null || current.youFollow == follow) return;
+    final followers = follow
+        ? current.followers + 1
+        : math.max(0, current.followers - 1);
+    state = AsyncData(
+      current.copyWith(youFollow: follow, followers: followers),
+    );
+    final repository = ref.read(followRepositoryProvider);
+    try {
+      if (follow) {
+        await repository.follow(username);
+      } else {
+        await repository.unfollow(username);
+      }
+    } catch (_) {
+      final latest = state.value;
+      if (latest != null) {
+        state = AsyncData(
+          latest.copyWith(
+            youFollow: current.youFollow,
+            followers: current.followers,
+          ),
+        );
+      }
+      rethrow;
+    }
+  }
+}
+
+final publicProfileProvider = AsyncNotifierProvider.autoDispose
+    .family<PublicProfileController, PublicProfile, String>(
+      PublicProfileController.new,
+      retry: (_, _) => null,
+    );

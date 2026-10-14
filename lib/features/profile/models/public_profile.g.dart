@@ -18,6 +18,14 @@ _PublicProfile _$PublicProfileFromJson(Map<String, dynamic> json) =>
       following: (json['following'] as num?)?.toInt() ?? 0,
       followsYou: json['follows_you'] as bool? ?? false,
       youFollow: json['you_follow'] as bool? ?? false,
+      xpStatus: json['xp_status'] == null
+          ? null
+          : XpStatus.fromJson(json['xp_status'] as Map<String, dynamic>),
+      habitTemplates:
+          (json['habit_templates'] as List<dynamic>?)
+              ?.map((e) => HabitTemplate.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <HabitTemplate>[],
       interests:
           (json['interests'] as List<dynamic>?)
               ?.map((e) => Category.fromJson(e as Map<String, dynamic>))
@@ -28,6 +36,26 @@ _PublicProfile _$PublicProfileFromJson(Map<String, dynamic> json) =>
               ?.map((e) => SocialProfile.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const <SocialProfile>[],
+      userProgress:
+          (json['user_progress'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(
+              k,
+              (e as List<dynamic>)
+                  .map((e) => UserHabit.fromJson(e as Map<String, dynamic>))
+                  .toList(),
+            ),
+          ) ??
+          const <String, List<UserHabit>>{},
+      goals:
+          (json['goals'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(
+              k,
+              (e as List<dynamic>)
+                  .map((e) => ProfileGoal.fromJson(e as Map<String, dynamic>))
+                  .toList(),
+            ),
+          ) ??
+          const <String, List<ProfileGoal>>{},
     );
 
 Map<String, dynamic> _$PublicProfileToJson(_PublicProfile instance) =>
@@ -42,6 +70,10 @@ Map<String, dynamic> _$PublicProfileToJson(_PublicProfile instance) =>
       'following': instance.following,
       'follows_you': instance.followsYou,
       'you_follow': instance.youFollow,
+      'xp_status': instance.xpStatus,
+      'habit_templates': instance.habitTemplates,
       'interests': instance.interests,
       'social_profiles': instance.socialProfiles,
+      'user_progress': instance.userProgress,
+      'goals': instance.goals,
     };
