@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'ui_colors.dart';
-
-const _fontFamily = 'PlusJakartaSans';
+import 'ui_typography.dart';
 
 ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
   final shape8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
@@ -14,7 +13,7 @@ ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
   return ThemeData(
     brightness: brightness,
     useMaterial3: true,
-    fontFamily: _fontFamily,
+    fontFamily: uiFontFamily,
     splashFactory: NoSplash.splashFactory,
     scaffoldBackgroundColor: ui.base,
     colorScheme: ColorScheme.fromSeed(
@@ -35,7 +34,7 @@ ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
-        fontFamily: _fontFamily,
+        fontFamily: uiFontFamily,
         fontSize: 18,
         fontWeight: FontWeight.w600,
         color: ui.text,
@@ -87,7 +86,7 @@ ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: ui.surfaceOverlay,
-      contentTextStyle: TextStyle(fontFamily: _fontFamily, color: ui.text),
+      contentTextStyle: TextStyle(fontFamily: uiFontFamily, color: ui.text),
       shape: shape8,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
@@ -123,7 +122,7 @@ ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
 
 TextTheme _textTheme(UiColors ui) {
   final base = Typography.material2021().englishLike.apply(
-    fontFamily: _fontFamily,
+    fontFamily: uiFontFamily,
     bodyColor: ui.text,
     displayColor: ui.textHeading,
   );

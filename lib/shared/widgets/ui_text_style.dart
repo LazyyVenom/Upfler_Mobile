@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-
-const String uiFontFamily = 'PlusJakartaSans';
+import 'package:upfler_mobile/shared/theme/ui_typography.dart';
 
 TextStyle uiTextStyle(
   BuildContext context, {
