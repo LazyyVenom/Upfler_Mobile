@@ -7,6 +7,7 @@ import 'package:upfler_mobile/features/notifications/models/notification_respons
 import 'package:upfler_mobile/features/notifications/models/notification_type.dart';
 import 'package:upfler_mobile/features/notifications/utils/notification_text.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/relative_time.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -65,7 +66,12 @@ class NotificationRow extends ConsumerWidget {
                 ],
                 const SizedBox(width: UiSpace.s1_5),
                 UiText(
-                  relativeTime(item.createdAt, now, timeZone),
+                  formatRelativeTime(
+                    item.createdAt,
+                    now: now,
+                    timeZone: timeZone,
+                    style: RelativeTimeStyle.notification,
+                  ),
                   size: UiTextSize.s11,
                   color: ui.textMuted,
                 ),

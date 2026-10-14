@@ -7,6 +7,7 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/tasks/widgets/your_todays_tasks.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
@@ -33,6 +34,7 @@ Future<void> _pump(WidgetTester tester, FakeResponderAdapter adapter) async {
         ...overrides,
         currentUsernameProvider.overrideWithValue('anubhav'),
         profileTimeZoneProvider.overrideWithValue('UTC'),
+        clockProvider.overrideWithValue(() => _now),
       ],
       child: MaterialApp.router(
         theme: themeFor(Brightness.light, AccentId.indigo),
@@ -60,11 +62,13 @@ Future<void> _pump(WidgetTester tester, FakeResponderAdapter adapter) async {
   await tester.pump();
 }
 
+final _now = DateTime.utc(2026, 10, 14, 12);
+
 void main() {
   useAuthFonts();
 
   testWidgets('lists only today and overdue tasks', (tester) async {
-    final now = DateTime.now().toUtc();
+    final now = _now;
     final today = now.toIso8601String();
     final overdue = now.subtract(const Duration(days: 3)).toIso8601String();
     final future = now.add(const Duration(days: 9)).toIso8601String();

@@ -10,10 +10,10 @@ import 'package:upfler_mobile/features/social/models/reaction_helpers.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/post_markdown_style.dart';
-import 'package:upfler_mobile/features/social/utils/post_time.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/features/social/widgets/post_attachment_card.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/relative_time.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
@@ -128,11 +128,13 @@ class FeedPostCard extends ConsumerWidget {
                               GestureDetector(
                                 onTap: () => context.push(postPath),
                                 child: UiText(
-                                  formatRelativePostTime(
+                                  formatRelativeTime(
                                     post.createdAt,
+                                    now: DateTime.now(),
                                     timeZone: ref.watch(
                                       profileTimeZoneProvider,
                                     ),
+                                    style: RelativeTimeStyle.feedPost,
                                   ),
                                   size: UiTextSize.xs,
                                   color: ui.textMuted,

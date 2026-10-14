@@ -116,6 +116,42 @@ void main() {
     expect(c.read(focusSessionsProvider).pending, isEmpty);
   });
 
+  test(
+    'a chest reward announces the chest and refetches the treasure',
+    () async {
+      final adapter = focusAdapter(
+        postSession: (options) {
+          final body = Map<String, dynamic>.from(options.data as Map);
+          return (
+            201,
+            {
+              ...sessionFromRequest(body),
+              'rewards': {
+                'xp': 0,
+                'treats': 0,
+                'pet_xp': 0,
+                'chest_tier': 'GOLD',
+                'leveled_up': false,
+                'new_level': null,
+              },
+            },
+          );
+        },
+      );
+      final c = await focusContainer(adapter: adapter, clock: FakeClock(t0));
+      await c
+          .read(focusSessionsProvider.notifier)
+          .recordSession(_body('chest-1'));
+      await settleAsync();
+
+      expect(
+        c.read(focusNoticesProvider).map((n) => n.text),
+        contains('GOLD chest'),
+      );
+      expect(requestsTo(adapter, 'GET', '/treasure/me'), hasLength(1));
+    },
+  );
+
   test('deleting a session removes it from history', () async {
     final clock = FakeClock(t0);
     final adapter = focusAdapter();

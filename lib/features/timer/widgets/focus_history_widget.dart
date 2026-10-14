@@ -8,6 +8,7 @@ import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dar
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/relative_time.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
@@ -179,7 +180,12 @@ class _HistoryRow extends StatelessWidget {
                   color: ui.text,
                 ),
                 UiText(
-                  formatTimeAgo(session.endedAt, DateTime.now(), timeZone),
+                  formatRelativeTime(
+                    session.endedAt,
+                    now: DateTime.now(),
+                    timeZone: timeZone,
+                    style: RelativeTimeStyle.focusHistory,
+                  ),
                   size: UiTextSize.s10,
                   weight: UiWeight.medium,
                   color: ui.textMuted,
