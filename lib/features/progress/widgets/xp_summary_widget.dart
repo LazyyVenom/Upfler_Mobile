@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
 import 'package:upfler_mobile/features/gamification/widgets/xp_bar.dart';
 import 'package:upfler_mobile/features/progress/widgets/progress_section.dart';
 import 'package:upfler_mobile/features/progress/widgets/xp_trend_chart.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 class XpSummaryWidget extends ConsumerWidget {
@@ -106,7 +106,7 @@ class XpSummaryWidget extends ConsumerWidget {
                   ),
                   const Spacer(),
                   Text(
-                    '${NumberFormat.decimalPattern('en_US').format(status.xp)} XP',
+                    '${formatAmount(status.xp, maxFractionDigits: 0)} XP',
                     style: uiTextStyle(
                       context,
                       fontSize: 12,

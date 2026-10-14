@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 
 import '../../support/fake_responder_adapter.dart';
+import '../../support/in_memory_token_storage.dart';
 import '../../support/test_app.dart';
 
 const _me = {
@@ -107,6 +109,28 @@ void main() {
     await container.read(sessionProvider.notifier).refreshUser();
     expect(container.read(sessionProvider).status, SessionStatus.signedOut);
     expect(await storage.readRefresh(), isNull);
+  });
+
+  test('a rejected restore clears the previous account focus state', () async {
+    final storage = InMemoryTokenStorage(access: 'a', refresh: 'r');
+    final adapter = FakeResponderAdapter(
+      (options) => (401, {'detail': 'expired'}),
+    );
+    final container = ProviderContainer(
+      overrides: await testOverrides(adapter: adapter, storage: storage),
+    );
+    addTearDown(container.dispose);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('upfler-focus-timer', '{}');
+    await prefs.setString('upfler-focus-stopwatch', '{}');
+
+    final state = await _settled(container);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(state.status, SessionStatus.signedOut);
+    expect(prefs.getString('upfler-focus-timer'), isNull);
+    expect(prefs.getString('upfler-focus-stopwatch'), isNull);
+    expect(await storage.readAccess(), isNull);
   });
 
   test('network failure keeps the session signed in', () async {

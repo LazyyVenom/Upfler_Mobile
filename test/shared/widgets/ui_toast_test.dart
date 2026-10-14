@@ -4,6 +4,9 @@ import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import 'test_app.dart';
 
+import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+
 void main() {
   testWidgets('toast appears and auto-dismisses after 2500ms', (tester) async {
     await tester.pumpWidget(
@@ -68,4 +71,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('First'), findsNothing);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('toast text is xs medium with tabular figures in $brightness', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          brightness: brightness,
+          home: UiToastHost(
+            child: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => UiToast.of(context).push(text: '3 left'),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('go'));
+      await tester.pump();
+      final text = tester.widget<Text>(find.text('3 left'));
+      expect(text.style?.fontSize, 12);
+      expect(text.style?.fontWeight, FontWeight.w500);
+      expect(
+        text.style?.fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
+      expect(text.style?.color, uiColorsFor(brightness, AccentId.indigo).text);
+      await tester.pumpAndSettle(const Duration(seconds: 3));
+    });
+  }
 }

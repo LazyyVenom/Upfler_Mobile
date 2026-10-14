@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
-import '../theme/ui_colors.dart';
+import 'ui_text.dart';
 
 class UiSkeleton extends StatelessWidget {
-  const UiSkeleton({super.key, this.width, this.height, this.radius = 6});
+  const UiSkeleton({
+    super.key,
+    this.width,
+    this.height,
+    this.radius = UiRadius.md,
+  });
 
   final double? width;
   final double? height;
@@ -35,10 +41,7 @@ class UiPageSkeleton extends StatelessWidget {
       child: SizedBox.expand(
         child: Center(
           child: _UiPulse(
-            child: Text(
-              'Loading…',
-              style: TextStyle(fontSize: 14, color: ui.textFaded),
-            ),
+            child: UiText('Loading…', size: UiTextSize.sm, color: ui.textFaded),
           ),
         ),
       ),

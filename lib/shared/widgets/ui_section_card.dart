@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../theme/ui_colors.dart';
-import 'ui_text_style.dart';
+import '../theme/ui.dart';
 
 class UiSectionCard extends StatelessWidget {
   const UiSectionCard({
     super.key,
     required this.heading,
     required this.child,
+    this.icon,
     this.count,
     this.actions = const <Widget>[],
   });
 
   final String heading;
+  final FaIconData? icon;
   final String? count;
   final List<Widget> actions;
   final Widget child;
@@ -22,55 +24,56 @@ class UiSectionCard extends StatelessWidget {
     final ui = context.ui;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(UiSpace.s3_5),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ui.border),
-        boxShadow: [
-          BoxShadow(
-            color: ui.scrim.withValues(alpha: 0.05),
-            offset: const Offset(0, 1),
-          ),
-        ],
+        borderRadius: UiRadius.brXl2,
+        border: Border.all(color: ui.border, width: UiBorder.width),
+        boxShadow: UiShadow.xs2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              if (icon != null) ...[
+                FaIcon(icon, size: UiIconSize.sm, color: ui.textMuted),
+                const SizedBox(width: UiSpace.s2),
+              ],
               Flexible(
                 child: Text(
                   heading,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 20,
+                  style: context.text(
+                    UiTextSize.sm,
+                    weight: UiWeight.semibold,
                     color: ui.textHeading,
-                    fontWeight: FontWeight.w600,
+                    tracking: UiTracking.tight,
                   ),
                 ),
               ),
               if (count != null) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: UiSpace.s2),
                 DecoratedBox(
                   decoration: BoxDecoration(
                     color: ui.surfaceOverlay.withValues(alpha: 0.7),
-                    border: Border.all(color: ui.border.withValues(alpha: 0.8)),
-                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: ui.border.withValues(alpha: 0.8),
+                      width: UiBorder.width,
+                    ),
+                    borderRadius: UiRadius.brFull,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
+                      horizontal: UiSpace.s1_5,
+                      vertical: UiSpace.s0_5,
                     ),
                     child: Text(
                       count!,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
+                      style: context.text(
+                        UiTextSize.s11,
+                        weight: UiWeight.semibold,
                         color: ui.textMuted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+                        tabular: true,
                       ),
                     ),
                   ),
@@ -80,7 +83,7 @@ class UiSectionCard extends StatelessWidget {
               ...actions,
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: UiSpace.s2_5),
           child,
         ],
       ),

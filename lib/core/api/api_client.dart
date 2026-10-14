@@ -40,17 +40,3 @@ ApiClient createApiClient({
   dio.interceptors.add(auth);
   return ApiClient._(dio, auth);
 }
-
-Dio createApiDio({
-  required String baseUrl,
-  required TokenStorage storage,
-  required void Function() onAuthFailure,
-  void Function(String access)? onTokensRefreshed,
-  HttpClientAdapter? adapter,
-}) => createApiClient(
-  baseUrl: baseUrl,
-  storage: storage,
-  onAuthFailure: onAuthFailure,
-  onTokensRefreshed: onTokensRefreshed,
-  adapter: adapter,
-).dio;

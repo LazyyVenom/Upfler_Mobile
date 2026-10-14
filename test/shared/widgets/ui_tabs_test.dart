@@ -48,7 +48,11 @@ void main() {
       );
 
       expect(find.text('Activity'), findsOneWidget);
-      expect(find.text('3'), findsOneWidget);
+      if (variant == UiTabsVariant.segmented) {
+        expect(find.text('3'), findsNothing);
+      } else {
+        expect(find.text('3'), findsOneWidget);
+      }
 
       await tester.tap(find.text('Activity'));
       await tester.pump();

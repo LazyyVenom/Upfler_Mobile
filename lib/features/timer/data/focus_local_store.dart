@@ -9,7 +9,8 @@ import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 
 const focusTimerStorageKey = 'upfler-focus-timer';
 const focusStopwatchStorageKey = 'upfler-focus-stopwatch';
-const focusPendingStorageKey = 'upfler-focus-pending';
+String focusPendingStorageKeyFor(String username) =>
+    'upfler-focus-pending:$username';
 
 const _pendingMaxAge = Duration(hours: 48);
 
@@ -41,9 +42,9 @@ class FocusLocalStore {
 
   Future<void> removeStopwatch() => _prefs.remove(focusStopwatchStorageKey);
 
-  List<FocusSessionCreate> readPending({DateTime? now}) {
+  List<FocusSessionCreate> readPending(String username, {DateTime? now}) {
     final cutoff = (now ?? DateTime.now().toUtc()).subtract(_pendingMaxAge);
-    final decoded = _decode(focusPendingStorageKey);
+    final decoded = _decode(focusPendingStorageKeyFor(username));
     if (decoded is! List) {
       return const [];
     }
@@ -63,12 +64,13 @@ class FocusLocalStore {
     return pending;
   }
 
-  Future<void> writePending(List<FocusSessionCreate> pending) {
+  Future<void> writePending(String username, List<FocusSessionCreate> pending) {
+    final key = focusPendingStorageKeyFor(username);
     if (pending.isEmpty) {
-      return _prefs.remove(focusPendingStorageKey);
+      return _prefs.remove(key);
     }
     return _prefs.setString(
-      focusPendingStorageKey,
+      key,
       jsonEncode([for (final s in pending) s.toJson()]),
     );
   }

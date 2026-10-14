@@ -4,6 +4,9 @@ import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
 
 import 'test_app.dart';
 
+import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+
 Future<bool?> _openConfirm(
   WidgetTester tester, {
   bool destructive = false,
@@ -100,5 +103,46 @@ void main() {
   testWidgets('confirm builds in dark theme', (tester) async {
     await _openConfirm(tester, destructive: true, brightness: Brightness.dark);
     expect(find.text('Delete habit?'), findsOneWidget);
+  });
+
+  testWidgets('busy confirm shows progress and ignores taps', (tester) async {
+    bool? result;
+    await tester.pumpWidget(
+      testApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              result = await showUiConfirm(
+                context,
+                title: 'Delete habit?',
+                confirmLabel: 'Delete',
+                destructive: true,
+                busy: true,
+              );
+            },
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.tap(find.text('Delete'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Delete habit?'), findsOneWidget);
+    expect(result, isNull);
+  });
+
+  testWidgets('title uses sm semibold heading text', (tester) async {
+    await _openConfirm(tester);
+    final title = tester.widget<Text>(find.text('Delete habit?'));
+    expect(title.style?.fontSize, 14);
+    expect(title.style?.fontWeight, FontWeight.w600);
+    expect(
+      title.style?.color,
+      uiColorsFor(Brightness.light, AccentId.indigo).textHeading,
+    );
   });
 }
