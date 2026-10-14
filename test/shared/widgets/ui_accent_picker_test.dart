@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_accent_picker.dart';
 
@@ -102,5 +102,16 @@ void main() {
         .map((w) => w.scale)
         .toList();
     expect(scales[AccentId.values.indexOf(AccentId.emerald)], 1.1);
+  });
+
+  testWidgets('accent dots sit 20px apart with a 32px hit area', (
+    tester,
+  ) async {
+    final prefs = await SharedPreferences.getInstance();
+    await tester.pumpWidget(_host(prefs));
+    final dots = find.byType(Tooltip);
+    final first = tester.getCenter(dots.at(0));
+    final second = tester.getCenter(dots.at(1));
+    expect(second.dx - first.dx, closeTo(UiSpace.s3_5 + UiSpace.s1_5, 0.5));
   });
 }

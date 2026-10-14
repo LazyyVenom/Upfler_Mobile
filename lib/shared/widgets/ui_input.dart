@@ -154,7 +154,16 @@ class _UiInputState extends State<UiInput> {
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
                 style: context.text(spec.textSize, color: ui.text),
-                decoration: InputDecoration.collapsed(
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
                   hintText: widget.hint,
                   hintStyle: context.text(spec.textSize, color: ui.textMuted),
                 ),

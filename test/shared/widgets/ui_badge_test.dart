@@ -109,4 +109,15 @@ void main() {
     expect(find.text('Done'), findsOneWidget);
     expect(find.byType(FaIcon), findsOneWidget);
   });
+
+  testWidgets('tabular option turns on tabular figures', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(const UiBadge(label: '1111', tabular: true)),
+    );
+    final text = tester.widget<Text>(find.text('1111'));
+    expect(
+      text.style!.fontFeatures,
+      contains(const FontFeature.tabularFigures()),
+    );
+  });
 }

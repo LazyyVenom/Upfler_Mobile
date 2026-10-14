@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/widgets/ui_publishing_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_segmented_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 
@@ -138,7 +137,7 @@ void main() {
     PublishingType? reported;
     await tester.pumpWidget(
       widgetTestHost(
-        UiPublishingToggle(
+        UiVisibilityToggle(
           value: PublishingType.public,
           onChanged: (value) => reported = value,
         ),
