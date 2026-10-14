@@ -18,6 +18,7 @@ import 'package:upfler_mobile/features/habits/widgets/habit_progress_card.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_stats_section.dart';
 import 'package:upfler_mobile/features/habits/widgets/template_bookmark_button.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
@@ -43,7 +44,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     final ui = context.ui;
     final viewer = ref.watch(currentUsernameProvider);
     final timeZone = ref.watch(profileTimeZoneProvider);
-    final today = todayKey(timeZone);
+    final today = todayKey(timeZone, now: ref.watch(clockProvider)());
     final isOwn = widget.username == null || widget.username == viewer;
     final template = ref.watch(habitTemplateProvider(widget.habitId));
     final myHabits = isOwn ? ref.watch(myHabitsProvider) : null;

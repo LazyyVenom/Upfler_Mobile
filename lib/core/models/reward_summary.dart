@@ -17,3 +17,7 @@ abstract class RewardSummary with _$RewardSummary {
   factory RewardSummary.fromJson(Map<String, dynamic> json) =>
       _$RewardSummaryFromJson(json);
 }
+
+extension RewardSummaryChest on RewardSummary {
+  bool get hasChest => chestTier?.isNotEmpty ?? false;
+}

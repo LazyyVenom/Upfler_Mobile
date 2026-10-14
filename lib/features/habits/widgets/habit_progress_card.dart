@@ -54,11 +54,7 @@ class HabitProgressCard extends StatelessWidget {
                 ),
               ),
               if (habit.streak > 0)
-                UiStreakBadge(
-                  streak: habit.streak,
-                  size: UiStreakBadgeSize.md,
-                  variant: UiStreakBadgeVariant.pill,
-                ),
+                UiStreakBadge(streak: habit.streak, size: UiStreakBadgeSize.xs),
             ],
           ),
           Column(

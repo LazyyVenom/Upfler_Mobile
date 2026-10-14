@@ -12,6 +12,7 @@ import 'package:upfler_mobile/features/notifications/utils/notification_text.dar
 import 'package:upfler_mobile/features/notifications/widgets/notification_row.dart';
 import 'package:upfler_mobile/features/you/widgets/notification_preferences_section.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
@@ -93,7 +94,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     final unread = ref.watch(unreadCountProvider).value ?? 0;
     final controller = ref.read(notificationsProvider.notifier);
     const filters = NotificationFilter.values;
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider)();
 
     return Scaffold(
       backgroundColor: ui.base,
@@ -130,18 +131,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         spacing: UiSpace.s2,
                         runSpacing: UiSpace.s2,
                         children: [
-                          IntrinsicWidth(
-                            child: UiButton(
-                              label: 'Mark all read',
-                              size: UiButtonSize.xs,
-                              variant: UiButtonVariant.outline,
-                              leftIcon: FaIcon(
-                                FontAwesomeIcons.checkDouble,
-                                size: UiIconSize.xs,
-                                color: ui.accent,
-                              ),
-                              onPressed: controller.markAllRead,
+                          UiButton(
+                            label: 'Mark all read',
+                            size: UiButtonSize.xs,
+                            variant: UiButtonVariant.outline,
+                            leftIcon: FaIcon(
+                              FontAwesomeIcons.checkDouble,
+                              size: UiIconSize.xs,
+                              color: ui.accent,
                             ),
+                            onPressed: controller.markAllRead,
                           ),
                         ],
                       ),

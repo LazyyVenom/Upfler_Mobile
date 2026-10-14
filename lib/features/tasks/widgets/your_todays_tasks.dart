@@ -10,6 +10,7 @@ import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_dates.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_item.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
@@ -17,8 +18,9 @@ import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
-bool _isHomeTask(Task task, String timeZone) =>
-    isTodayTask(task, timeZone) || isOverdueTask(task, timeZone);
+bool _isHomeTask(Task task, String timeZone, DateTime now) =>
+    isTodayTask(task, timeZone, now: now) ||
+    isOverdueTask(task, timeZone, now: now);
 
 class YourTodaysTasks extends ConsumerStatefulWidget {
   const YourTodaysTasks({super.key});
@@ -79,8 +81,9 @@ class _YourTodaysTasksState extends ConsumerState<YourTodaysTasks> {
     final ui = context.ui;
     final state = ref.watch(tasksProvider);
     final timeZone = ref.watch(profileTimeZoneProvider);
+    final now = ref.watch(clockProvider)();
     final homeTasks = state.tasks
-        .where((task) => _isHomeTask(task, timeZone))
+        .where((task) => _isHomeTask(task, timeZone, now))
         .toList();
     final completed = homeTasks.where((task) => task.completed).length;
     final total = homeTasks.length;

@@ -15,6 +15,8 @@ import 'package:upfler_mobile/shared/widgets/ui_menu.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
+const double _narrowRowWidth = 440;
+
 class TaskItem extends ConsumerWidget {
   const TaskItem({super.key, required this.task, this.compact = false});
 
@@ -27,96 +29,117 @@ class TaskItem extends ConsumerWidget {
     final timeZone = ref.watch(profileTimeZoneProvider);
     final status = getDueDateStatus(task.endTime, task.completed, timeZone);
 
+    final titleText = UiText(
+      task.title,
+      size: compact ? UiTextSize.xs : UiTextSize.sm,
+      weight: compact ? UiWeight.semibold : UiWeight.medium,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      decoration: task.completed ? TextDecoration.lineThrough : null,
+      color: task.completed ? ui.textMuted.withValues(alpha: 0.6) : ui.text,
+    );
+    final dueBadge = !compact && status != null
+        ? UiBadge(
+            label: status.label,
+            variant: status.isCompleted
+                ? UiBadgeVariant.neutral
+                : status.isOverdue
+                ? UiBadgeVariant.danger
+                : status.isToday
+                ? UiBadgeVariant.accentSubtle
+                : UiBadgeVariant.neutral,
+            size: UiBadgeSize.sm,
+            icon: const FaIcon(
+              FontAwesomeIcons.calendarDays,
+              size: UiIconSize.xs,
+            ),
+          )
+        : null;
+    final publishing = !compact
+        ? UiPublishingBadge(type: task.publishingType, muted: true)
+        : null;
+    final options = !compact
+        ? Builder(
+            builder: (buttonContext) => Tooltip(
+              message: 'Task options',
+              child: UiIconButton(
+                icon: FaIcon(
+                  FontAwesomeIcons.ellipsisVertical,
+                  size: UiIconSize.sm,
+                  color: ui.textMuted,
+                ),
+                semanticLabel: 'Task options',
+                variant: UiButtonVariant.ghost,
+                size: UiButtonSize.xs,
+                onPressed: () => showUiMenu(
+                  buttonContext,
+                  items: [
+                    UiMenuItem(
+                      label: 'Edit',
+                      icon: const FaIcon(FontAwesomeIcons.penToSquare),
+                      onSelected: () => showTaskSheet(context, task: task),
+                    ),
+                    UiMenuItem(
+                      label: 'Delete',
+                      icon: const FaIcon(FontAwesomeIcons.trash),
+                      destructive: true,
+                      onSelected: () => deleteTaskWithToast(context, ref, task),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          )
+        : null;
+
     return UiCard(
       size: compact ? UiCardSize.sm : UiCardSize.md,
       variant: task.completed
           ? UiCardVariant.completed
           : UiCardVariant.standard,
       onTap: () => toggleTaskCompletion(context, ref, task),
-      child: Row(
-        spacing: UiSpace.s2,
-        children: [
-          Expanded(
-            child: Row(
-              spacing: UiSpace.s2_5,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final narrow = constraints.maxWidth < _narrowRowWidth;
+          final checkbox = UiCheckbox(
+            value: task.completed,
+            size: UiCheckboxSize.sm,
+            semanticLabel: task.completed ? 'Mark incomplete' : 'Mark complete',
+            onChanged: (_) => toggleTaskCompletion(context, ref, task),
+          );
+          final meta = [?dueBadge, ?publishing];
+
+          if (narrow) {
+            return Row(
+              spacing: UiSpace.s2,
               children: [
-                UiCheckbox(
-                  value: task.completed,
-                  size: UiCheckboxSize.sm,
-                  semanticLabel: task.completed
-                      ? 'Mark incomplete'
-                      : 'Mark complete',
-                  onChanged: (_) => toggleTaskCompletion(context, ref, task),
-                ),
-                Flexible(
-                  child: UiText(
-                    task.title,
-                    size: compact ? UiTextSize.xs : UiTextSize.sm,
-                    weight: compact ? UiWeight.semibold : UiWeight.medium,
-                    maxLines: 1,
-                    decoration: task.completed
-                        ? TextDecoration.lineThrough
-                        : null,
-                    color: task.completed
-                        ? ui.textMuted.withValues(alpha: 0.6)
-                        : ui.text,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (!compact && status != null)
-            UiBadge(
-              label: status.label,
-              variant: status.isCompleted
-                  ? UiBadgeVariant.neutral
-                  : status.isOverdue
-                  ? UiBadgeVariant.danger
-                  : status.isToday
-                  ? UiBadgeVariant.accentSubtle
-                  : UiBadgeVariant.neutral,
-              size: UiBadgeSize.sm,
-              icon: const FaIcon(
-                FontAwesomeIcons.calendarDays,
-                size: UiIconSize.xs,
-              ),
-            ),
-          if (!compact)
-            UiPublishingBadge(type: task.publishingType, muted: true),
-          if (!compact)
-            Builder(
-              builder: (buttonContext) => Tooltip(
-                message: 'Task options',
-                child: UiIconButton(
-                  icon: FaIcon(
-                    FontAwesomeIcons.ellipsisVertical,
-                    size: UiIconSize.sm,
-                    color: ui.textMuted,
-                  ),
-                  semanticLabel: 'Task options',
-                  variant: UiButtonVariant.ghost,
-                  size: UiButtonSize.xs,
-                  onPressed: () => showUiMenu(
-                    buttonContext,
-                    items: [
-                      UiMenuItem(
-                        label: 'Edit',
-                        icon: const FaIcon(FontAwesomeIcons.penToSquare),
-                        onSelected: () => showTaskSheet(context, task: task),
-                      ),
-                      UiMenuItem(
-                        label: 'Delete',
-                        icon: const FaIcon(FontAwesomeIcons.trash),
-                        destructive: true,
-                        onSelected: () =>
-                            deleteTaskWithToast(context, ref, task),
-                      ),
+                checkbox,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: UiSpace.s1_5,
+                    children: [
+                      titleText,
+                      if (meta.isNotEmpty)
+                        Row(spacing: UiSpace.s2, children: meta),
                     ],
                   ),
                 ),
-              ),
-            ),
-        ],
+                ?options,
+              ],
+            );
+          }
+
+          return Row(
+            spacing: UiSpace.s2,
+            children: [
+              checkbox,
+              Expanded(child: titleText),
+              ...meta,
+              ?options,
+            ],
+          );
+        },
       ),
     );
   }

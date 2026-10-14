@@ -1,8 +1,6 @@
-import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/models/focus_settings.dart';
-import 'package:upfler_mobile/shared/utils/dates.dart';
 
 const defaultFocusSettings = FocusSettings(
   focusMinutes: 25,
@@ -69,15 +67,4 @@ String formatDuration(int totalSeconds) {
     return seconds > 0 ? '${minutes}m ${seconds}s' : '${minutes}m';
   }
   return '${seconds}s';
-}
-
-String formatTimeAgo(DateTime endedAt, DateTime now, String timeZone) {
-  final diffSec = now.difference(endedAt).inSeconds;
-  if (diffSec < 60) return 'Just now';
-  if (diffSec < 3600) return '${diffSec ~/ 60}m ago';
-  if (diffSec < 86400) return '${diffSec ~/ 3600}h ago';
-  final yesterday = shiftDateKey(todayKey(timeZone, now: now), -1);
-  if (dateKeyInTimeZone(endedAt, timeZone) == yesterday) return 'Yesterday';
-  if (diffSec < 604800) return '${diffSec ~/ 86400}d ago';
-  return DateFormat('MMM d').format(inTimeZone(endedAt, timeZone));
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/models/reward_summary.dart';
 import 'package:upfler_mobile/features/gamification/providers/reward_refresh.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
 
@@ -18,10 +19,27 @@ const _me = {
 };
 
 const _refreshedPaths = ['/xp/me', '/xp/me/history', '/rewards/me', '/pets/me'];
+const _treasurePath = '/treasure/me';
 
-final _probe = Provider<void Function()>(
+const _noReward = RewardSummary(xp: 0, treats: 0, petXp: 0);
+const _chestReward = RewardSummary(
+  xp: 0,
+  treats: 0,
+  petXp: 0,
+  chestTier: 'GOLD',
+);
+const _levelUpReward = RewardSummary(
+  xp: 0,
+  treats: 0,
+  petXp: 0,
+  leveledUp: true,
+  newLevel: 4,
+);
+const _treatsReward = RewardSummary(xp: 0, treats: 5, petXp: 0);
+
+final _probe = Provider<void Function(RewardSummary?)>(
   (ref) =>
-      () => refreshAfterRewards(ref),
+      (rewards) => refreshAfterRewards(ref, rewards),
 );
 
 Future<ProviderContainer> _signedInContainer(
@@ -57,13 +75,35 @@ void main() {
     final container = await _signedInContainer(adapter);
     final before = {for (final p in _refreshedPaths) p: _count(adapter, p)};
 
-    container.read(_probe)();
+    container.read(_probe)(_noReward);
     await settleAsync();
 
     for (final path in _refreshedPaths) {
       expect(_count(adapter, path), before[path]! + 1, reason: path);
     }
+    expect(_count(adapter, _treasurePath), 0);
   });
+
+  for (final entry in {
+    'a chest': (_chestReward, 1),
+    'a level up': (_levelUpReward, 1),
+    'treats only': (_treatsReward, 0),
+    'no rewards': (null, 0),
+  }.entries) {
+    test('refreshAfterRewards refetches treasure for ${entry.key}', () async {
+      final adapter = FakeResponderAdapter((options) {
+        if (options.path == '/users/me') return (200, _me);
+        return (200, <String, Object?>{});
+      });
+      final container = await _signedInContainer(adapter);
+      final before = _count(adapter, _treasurePath);
+
+      container.read(_probe)(entry.value.$1);
+      await settleAsync();
+
+      expect(_count(adapter, _treasurePath) - before, entry.value.$2);
+    });
+  }
 
   testWidgets('refreshAfterRewardsFromWidget invalidates the same providers', (
     tester,
@@ -89,7 +129,7 @@ void main() {
                   ..watch(xpHistoryProvider)
                   ..watch(rewardHistoryProvider);
                 return GestureDetector(
-                  onTap: () => refreshAfterRewardsFromWidget(ref),
+                  onTap: () => refreshAfterRewardsFromWidget(ref, _chestReward),
                   child: const Text('reward'),
                 );
               },
@@ -99,7 +139,10 @@ void main() {
       );
       await settleAsync();
     });
-    final before = {for (final p in _refreshedPaths) p: _count(adapter, p)};
+    final before = {
+      for (final p in [..._refreshedPaths, _treasurePath])
+        p: _count(adapter, p),
+    };
 
     await tester.runAsync(() async {
       await tester.tap(find.text('reward'));
@@ -109,5 +152,6 @@ void main() {
     for (final path in _refreshedPaths) {
       expect(_count(adapter, path), before[path]! + 1, reason: path);
     }
+    expect(_count(adapter, _treasurePath), before[_treasurePath]! + 1);
   });
 }

@@ -8,8 +8,7 @@ void announceRewards(BuildContext context, RewardSummary? rewards) {
   if (rewards == null) {
     return;
   }
-  final chestTier = rewards.chestTier;
-  final hasChest = chestTier != null && chestTier.isNotEmpty;
+  final hasChest = rewards.hasChest;
   final empty =
       rewards.xp == 0 &&
       rewards.treats == 0 &&
@@ -36,7 +35,7 @@ void announceRewards(BuildContext context, RewardSummary? rewards) {
   if (hasChest) {
     toast.push(
       icon: const FaIcon(FontAwesomeIcons.boxOpen, size: UiIconSize.sm),
-      text: '$chestTier chest',
+      text: '${rewards.chestTier} chest',
     );
   }
   final newLevel = rewards.newLevel;

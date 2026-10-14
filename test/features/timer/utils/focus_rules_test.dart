@@ -49,22 +49,4 @@ void main() {
       isTrue,
     );
   });
-
-  test('formatTimeAgo says Yesterday by calendar day in the profile zone', () {
-    final now = DateTime.utc(2026, 10, 13, 19);
-    final endedAt = DateTime.utc(2026, 10, 12, 18, 40);
-    expect(formatTimeAgo(endedAt, now, 'Asia/Kolkata'), 'Yesterday');
-  });
-
-  test('formatTimeAgo does not call a session two days back Yesterday', () {
-    final now = DateTime.utc(2026, 10, 13, 19);
-    final endedAt = DateTime.utc(2026, 10, 11, 12);
-    expect(formatTimeAgo(endedAt, now, 'Asia/Kolkata'), isNot('Yesterday'));
-  });
-
-  test('formatTimeAgo formats old dates in the profile zone', () {
-    final now = DateTime.utc(2026, 10, 14, 12);
-    final endedAt = DateTime.utc(2026, 10, 1, 23, 30);
-    expect(formatTimeAgo(endedAt, now, 'Asia/Kolkata'), 'Oct 2');
-  });
 }
