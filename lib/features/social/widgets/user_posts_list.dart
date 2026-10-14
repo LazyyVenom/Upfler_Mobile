@@ -67,9 +67,15 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
         for (final post in visible)
           FeedPostCard(key: ValueKey(post.id), post: post),
         if (loading && visible.isEmpty)
-          const _Notice('Loading...')
+          const UiEmptyState(
+            message: 'Loading...',
+            variant: UiEmptyStateVariant.compact,
+          )
         else if (!loading && error == null && visible.isEmpty)
-          const _Notice('No posts yet.'),
+          const UiEmptyState(
+            message: 'No posts yet.',
+            variant: UiEmptyStateVariant.compact,
+          ),
         if (error != null)
           Column(
             spacing: UiSpace.s2,
@@ -89,22 +95,12 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
               ),
             ],
           ),
-        if (loading && visible.isNotEmpty) const _Notice('Loading...'),
+        if (loading && visible.isNotEmpty)
+          const UiEmptyState(
+            message: 'Loading...',
+            variant: UiEmptyStateVariant.compact,
+          ),
       ],
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: UiSpace.s6),
-      child: UiEmptyState(message: text, variant: UiEmptyStateVariant.compact),
     );
   }
 }

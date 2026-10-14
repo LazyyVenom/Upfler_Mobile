@@ -9,8 +9,11 @@ import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dar
 import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
+import '../../auth/auth_fonts.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/in_memory_token_storage.dart';
 import '../focus_test_support.dart';
@@ -19,8 +22,9 @@ Future<void> _pumpScreen(
   WidgetTester tester,
   FakeResponderAdapter adapter, {
   FakeClock? clock,
+  double width = 900,
 }) async {
-  tester.view.physicalSize = const Size(900, 6000);
+  tester.view.physicalSize = Size(width, 6000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   SharedPreferences.setMockInitialValues({});
@@ -76,6 +80,34 @@ Map<String, dynamic> _savedSession() {
 }
 
 void main() {
+  testWidgets('timer settings is an icon-only button at phone width', (
+    tester,
+  ) async {
+    await tester.runAsync(loadAuthFonts);
+    await _pumpScreen(tester, focusAdapter(), width: 390);
+
+    final settings = find.byWidgetPredicate(
+      (widget) =>
+          widget is UiButton && widget.semanticLabel == 'Timer settings',
+    );
+    expect(settings, findsOneWidget);
+    final size = tester.getSize(settings);
+    expect(size.width, lessThan(60));
+    expect(size.height, lessThan(60));
+  });
+
+  testWidgets('Focus & Flow lines up with the mode toggle at phone width', (
+    tester,
+  ) async {
+    await tester.runAsync(loadAuthFonts);
+    await _pumpScreen(tester, focusAdapter(), width: 390);
+
+    expect(
+      tester.getCenter(find.text('Focus & Flow')).dy,
+      closeTo(tester.getCenter(find.byType(UiTabs).first).dy, 2),
+    );
+  });
+
   testWidgets('renders the timer with empty history and routines panels', (
     tester,
   ) async {

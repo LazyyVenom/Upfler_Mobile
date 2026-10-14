@@ -7,7 +7,6 @@ import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_icon.dart';
-import 'package:upfler_mobile/features/habits/widgets/streak_text.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -16,6 +15,7 @@ import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class TodaysProgress extends ConsumerWidget {
@@ -159,7 +159,7 @@ class _ProgressRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (habit.streak > 0) StreakText(streak: habit.streak),
+              if (habit.streak > 0) UiStreakBadge(streak: habit.streak),
               UiPublishingBadge(type: habit.publishingType),
             ],
           ),

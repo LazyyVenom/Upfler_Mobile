@@ -28,6 +28,10 @@ class CustomUnitsPicker extends ConsumerStatefulWidget {
 }
 
 class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
+  bool _isSelected(TrackerUnit unit) =>
+      widget.selectedUnit.trim().toLowerCase() ==
+      unit.value.trim().toLowerCase();
+
   final _newLabel = TextEditingController();
   late final _unitController = TextEditingController(text: widget.selectedUnit);
   String _tab = 'all';
@@ -223,11 +227,15 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
               runSpacing: UiSpace.s1_5,
               children: [
                 for (final unit in filtered)
-                  _UnitChip(
-                    unit: unit,
-                    selected:
-                        widget.selectedUnit.trim().toLowerCase() ==
-                        unit.value.trim().toLowerCase(),
+                  UiChip(
+                    label: unit.label,
+                    selected: _isSelected(unit),
+                    leadingIcon: _isSelected(unit)
+                        ? const FaIcon(
+                            FontAwesomeIcons.check,
+                            size: UiIconSize.xs,
+                          )
+                        : null,
                     onTap: () => widget.onSelectUnit(unit.value, unit.position),
                     onRemove: unit.isSystem
                         ? null
@@ -239,50 +247,6 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _UnitChip extends StatelessWidget {
-  const _UnitChip({
-    required this.unit,
-    required this.selected,
-    required this.onTap,
-    this.onRemove,
-  });
-
-  final TrackerUnit unit;
-  final bool selected;
-  final VoidCallback onTap;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        UiChip(
-          label: unit.label,
-          selected: selected,
-          leadingIcon: selected
-              ? const FaIcon(FontAwesomeIcons.check, size: UiIconSize.xs)
-              : null,
-          onTap: onTap,
-        ),
-        if (onRemove != null) ...[
-          const SizedBox(width: UiSpace.s1),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: onRemove,
-            child: FaIcon(
-              FontAwesomeIcons.xmark,
-              size: UiIconSize.xs,
-              color: ui.textMuted,
-            ),
-          ),
-        ],
-      ],
     );
   }
 }

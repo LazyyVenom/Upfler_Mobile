@@ -5,9 +5,9 @@ import 'package:upfler_mobile/features/progress/models/multi_habit_analytics.dar
 import 'package:upfler_mobile/features/progress/widgets/series_colors.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class MultiHabitRoutineCards extends StatelessWidget {
@@ -97,15 +97,7 @@ class _RoutineCard extends StatelessWidget {
                 ),
               ),
               if (row.streak > 0)
-                UiBadge(
-                  label: '${row.streak}',
-                  variant: UiBadgeVariant.warning,
-                  size: UiBadgeSize.xs,
-                  icon: const FaIcon(
-                    FontAwesomeIcons.fire,
-                    size: UiIconSize.xs,
-                  ),
-                ),
+                UiStreakBadge(streak: row.streak, size: UiStreakBadgeSize.xs),
             ],
           ),
           const SizedBox(height: UiSpace.s3),

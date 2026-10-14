@@ -67,7 +67,7 @@ class StopwatchStage extends ConsumerWidget {
                       watch.isRunning
                           ? FontAwesomeIcons.pause
                           : FontAwesomeIcons.play,
-                      size: 13,
+                      size: UiIconSize.md,
                       color: watch.isRunning ? ui.text : ui.accentContrast,
                     ),
                     onPressed: watch.isRunning
@@ -80,7 +80,7 @@ class StopwatchStage extends ConsumerWidget {
                       tone: TimerPillTone.neutral,
                       icon: FaIcon(
                         FontAwesomeIcons.rotateLeft,
-                        size: 11,
+                        size: UiIconSize.sm,
                         color: ui.text,
                       ),
                       onPressed: notifier.reset,
@@ -109,7 +109,7 @@ class StopwatchStage extends ConsumerWidget {
                 tone: TimerPillTone.success,
                 icon: FaIcon(
                   FontAwesomeIcons.check,
-                  size: 11,
+                  size: UiIconSize.sm,
                   color: ui.textInverse,
                 ),
                 onPressed: notifier.logAndReset,
@@ -122,7 +122,7 @@ class StopwatchStage extends ConsumerWidget {
                 tone: TimerPillTone.accent,
                 icon: FaIcon(
                   FontAwesomeIcons.check,
-                  size: 11,
+                  size: UiIconSize.sm,
                   color: ui.accentContrast,
                 ),
                 onPressed: notifier.reset,

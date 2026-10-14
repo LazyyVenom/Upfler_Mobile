@@ -170,7 +170,7 @@ class _TaskJarState extends ConsumerState<TaskJar>
                   children: [
                     FaIcon(
                       FontAwesomeIcons.layerGroup,
-                      size: 11,
+                      size: UiIconSize.sm,
                       color: _highlighted ? ui.accent : ui.textMuted,
                     ),
                     TweenAnimationBuilder<Color?>(

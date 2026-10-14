@@ -178,18 +178,22 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
               UiSpace.s8,
             ),
             children: [
-              UiPageHeader(
-                title: 'Companions & Sanctuary',
-                actions: [
-                  UiButton(
-                    label: 'Treasure Vault',
-                    variant: UiButtonVariant.accent,
-                    size: UiButtonSize.sm,
-                    leftIcon: const FaIcon(
-                      FontAwesomeIcons.gem,
-                      size: UiIconSize.md,
+              const UiPageHeader(title: 'Companions & Sanctuary'),
+              Wrap(
+                spacing: UiSpace.s2,
+                runSpacing: UiSpace.s2,
+                children: [
+                  IntrinsicWidth(
+                    child: UiButton(
+                      label: 'Treasure Vault',
+                      variant: UiButtonVariant.accent,
+                      size: UiButtonSize.sm,
+                      leftIcon: const FaIcon(
+                        FontAwesomeIcons.gem,
+                        size: UiIconSize.md,
+                      ),
+                      onPressed: () => context.go('/treasures'),
                     ),
-                    onPressed: () => context.go('/treasures'),
                   ),
                   UiChip(
                     label: '${state.treats} Treats Available',
@@ -321,6 +325,7 @@ class _RosterSection extends StatelessWidget {
         ),
     ];
     final heading = species.isEmpty ? pets.length : species.length;
+    final twoUp = MediaQuery.sizeOf(context).width >= UiBreakpoint.md;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -338,21 +343,24 @@ class _RosterSection extends StatelessWidget {
           size: UiTextSize.xs,
           color: ui.textMuted,
         ),
-        for (var i = 0; i < tiles.length; i += 2)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: UiSpace.s3,
-              children: [
-                Expanded(child: tiles[i]),
-                Expanded(
-                  child: i + 1 < tiles.length
-                      ? tiles[i + 1]
-                      : const SizedBox.shrink(),
-                ),
-              ],
-            ),
-          ),
+        if (twoUp)
+          for (var i = 0; i < tiles.length; i += 2)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: UiSpace.s3,
+                children: [
+                  Expanded(child: tiles[i]),
+                  Expanded(
+                    child: i + 1 < tiles.length
+                        ? tiles[i + 1]
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            )
+        else
+          for (final tile in tiles) tile,
       ],
     );
   }

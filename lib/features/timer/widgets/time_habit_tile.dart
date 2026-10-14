@@ -75,7 +75,11 @@ class TimeHabitTile extends StatelessWidget {
                 color: ui.textMuted,
               ),
               if (completed)
-                FaIcon(FontAwesomeIcons.check, size: 8, color: ui.accent),
+                FaIcon(
+                  FontAwesomeIcons.check,
+                  size: UiIconSize.xs,
+                  color: ui.accent,
+                ),
             ],
           ),
         ],

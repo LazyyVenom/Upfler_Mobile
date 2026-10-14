@@ -11,6 +11,7 @@ import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -213,14 +214,10 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
                     ),
                 ],
               ),
-              UiInput(
-                hint: 'Search cards, skins, pets...',
+              UiSearchInput(
+                placeholder: 'Search cards, skins, pets...',
                 size: UiInputSize.sm,
                 onChanged: (value) => setState(() => _query = value),
-                prefix: const FaIcon(
-                  FontAwesomeIcons.magnifyingGlass,
-                  size: UiIconSize.sm,
-                ),
               ),
               if (_filter != CardAlbumFilter.pet)
                 UiDropdown<String>(

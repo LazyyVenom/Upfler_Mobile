@@ -86,7 +86,7 @@ class _CustomDurationFormState extends State<_CustomDurationForm> {
               semanticLabel: 'Minus 5 minutes',
               leftIcon: FaIcon(
                 FontAwesomeIcons.minus,
-                size: 11,
+                size: UiIconSize.sm,
                 color: ui.text,
               ),
               onPressed: () => _adjust(-5),
@@ -109,7 +109,11 @@ class _CustomDurationFormState extends State<_CustomDurationForm> {
               variant: UiButtonVariant.outline,
               size: UiButtonSize.sm,
               semanticLabel: 'Plus 5 minutes',
-              leftIcon: FaIcon(FontAwesomeIcons.plus, size: 11, color: ui.text),
+              leftIcon: FaIcon(
+                FontAwesomeIcons.plus,
+                size: UiIconSize.sm,
+                color: ui.text,
+              ),
               onPressed: () => _adjust(5),
             ),
           ],

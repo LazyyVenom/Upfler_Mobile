@@ -162,7 +162,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
                       variant: UiBadgeVariant.accentSubtle,
                       icon: const FaIcon(
                         FontAwesomeIcons.calendarDays,
-                        size: 9,
+                        size: UiIconSize.xs,
                       ),
                     ),
                   ),
@@ -176,7 +176,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
                   semanticLabel: 'Set due date',
                   leftIcon: const FaIcon(
                     FontAwesomeIcons.calendarDays,
-                    size: 12,
+                    size: UiIconSize.sm,
                   ),
                   onPressed: _openDueOptions,
                 ),
@@ -193,7 +193,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
                     isPublic
                         ? FontAwesomeIcons.earthAmericas
                         : FontAwesomeIcons.lock,
-                    size: 12,
+                    size: UiIconSize.sm,
                   ),
                   onPressed: () => setState(() {
                     _publishing = isPublic
@@ -206,7 +206,10 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
                     label: 'Add',
                     size: UiButtonSize.sm,
                     loading: _submitting,
-                    leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 10),
+                    leftIcon: const FaIcon(
+                      FontAwesomeIcons.plus,
+                      size: UiIconSize.xs,
+                    ),
                     onPressed: _submit,
                   ),
                 UiButton(
@@ -215,7 +218,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
                   variant: UiButtonVariant.outline,
                   leftIcon: FaIcon(
                     FontAwesomeIcons.plus,
-                    size: 10,
+                    size: UiIconSize.xs,
                     color: ui.accent,
                   ),
                   onPressed: () => showTaskSheet(context),

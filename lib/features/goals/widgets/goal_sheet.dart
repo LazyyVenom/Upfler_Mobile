@@ -8,9 +8,9 @@ import 'package:upfler_mobile/features/goals/providers/goals_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_publishing_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 
 Future<void> showGoalSheet(BuildContext context, {Goal? goal}) {
   return showUiSheet<void>(
@@ -167,7 +167,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
               weight: UiWeight.semibold,
             ),
             const Spacer(),
-            UiPublishingToggle(
+            UiVisibilityToggle(
               value: _publishing,
               onChanged: (value) => setState(() => _publishing = value),
             ),

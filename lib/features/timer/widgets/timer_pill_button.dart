@@ -29,40 +29,45 @@ class TimerPillButton extends StatelessWidget {
       TimerPillTone.success => (ui.success, ui.textInverse, null),
       TimerPillTone.neutral => (ui.surface, ui.text, ui.border),
     };
-    return UiPressable(
-      onTap: onPressed,
-      builder: (context, pressed) {
-        return AnimatedScale(
-          scale: pressed ? 0.96 : 1,
-          duration: const Duration(milliseconds: 120),
-          child: Container(
-            constraints: BoxConstraints(minWidth: minWidth),
-            padding: const EdgeInsets.symmetric(
-              horizontal: UiSpace.s10,
-              vertical: UiSpace.s3_5,
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      child: UiPressable(
+        onTap: onPressed,
+        builder: (context, pressed) {
+          return AnimatedScale(
+            scale: pressed ? 0.96 : 1,
+            duration: const Duration(milliseconds: 120),
+            child: Container(
+              constraints: BoxConstraints(minWidth: minWidth),
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s10,
+                vertical: UiSpace.s3_5,
+              ),
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: UiRadius.brFull,
+                border: border == null ? null : Border.all(color: border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: UiSpace.s2_5,
+                children: [
+                  ?icon,
+                  UiText(
+                    label,
+                    size: UiTextSize.sm,
+                    weight: UiWeight.bold,
+                    color: foreground,
+                  ),
+                ],
+              ),
             ),
-            decoration: BoxDecoration(
-              color: background,
-              borderRadius: UiRadius.brFull,
-              border: border == null ? null : Border.all(color: border),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: UiSpace.s2_5,
-              children: [
-                ?icon,
-                UiText(
-                  label,
-                  size: UiTextSize.sm,
-                  weight: UiWeight.bold,
-                  color: foreground,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

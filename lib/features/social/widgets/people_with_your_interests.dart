@@ -9,12 +9,13 @@ import 'package:upfler_mobile/features/profile/models/suggested_user.dart';
 import 'package:upfler_mobile/features/profile/models/user_search.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
 import 'package:upfler_mobile/features/social/providers/user_search_provider.dart';
-import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
+import 'package:upfler_mobile/features/social/widgets/social_follow_button.dart';
 
 const _searchDebounce = Duration(milliseconds: 350);
 const _searchMaxLength = 25;
@@ -88,23 +89,16 @@ class _UserSearchBoxState extends ConsumerState<_UserSearchBox> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final current = _current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s1_5,
       children: [
-        UiInput(
+        UiSearchInput(
           controller: _controller,
-          hint: 'Search people',
+          placeholder: 'Search people',
           size: UiInputSize.sm,
-          maxLength: _searchMaxLength,
           onChanged: _onChanged,
-          prefix: FaIcon(
-            FontAwesomeIcons.magnifyingGlass,
-            size: UiIconSize.sm,
-            color: ui.textMuted,
-          ),
         ),
         if (current.isNotEmpty) _results(current),
       ],
@@ -113,13 +107,29 @@ class _UserSearchBoxState extends ConsumerState<_UserSearchBox> {
 
   Widget _results(String current) {
     final ui = context.ui;
-    if (current != _term) return const _Notice('Searching...');
+    if (current != _term) {
+      return const UiEmptyState(
+        message: 'Searching...',
+        variant: UiEmptyStateVariant.compact,
+      );
+    }
     final results = ref.watch(userSearchProvider(_term));
     return results.when(
-      loading: () => const _Notice('Searching...'),
-      error: (_, _) => const _Notice('Could not search'),
+      loading: () => const UiEmptyState(
+        message: 'Searching...',
+        variant: UiEmptyStateVariant.compact,
+      ),
+      error: (_, _) => const UiEmptyState(
+        message: 'Could not search',
+        variant: UiEmptyStateVariant.compact,
+      ),
       data: (users) {
-        if (users.isEmpty) return const _Notice('No people found');
+        if (users.isEmpty) {
+          return const UiEmptyState(
+            message: 'No people found',
+            variant: UiEmptyStateVariant.compact,
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: UiSpace.s1_5,
@@ -153,8 +163,14 @@ class _SuggestedList extends ConsumerWidget {
     final ui = context.ui;
     final async = ref.watch(suggestedPeopleProvider);
     return async.when(
-      loading: () => const _Notice('Finding members...'),
-      error: (_, _) => const _Notice('Could not load members'),
+      loading: () => const UiEmptyState(
+        message: 'Finding members...',
+        variant: UiEmptyStateVariant.compact,
+      ),
+      error: (_, _) => const UiEmptyState(
+        message: 'Could not load members',
+        variant: UiEmptyStateVariant.compact,
+      ),
       data: (people) {
         if (people.users.isEmpty) {
           return UiEmptyState(
@@ -195,16 +211,12 @@ class _FollowToggle extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return UiFollowButton(
+    return SocialFollowButton(
       isFollowing: following,
       size: UiFollowButtonSize.xs,
-      onToggle: () => runSocialAction(
-        context,
-        () => ref
-            .read(suggestedPeopleProvider.notifier)
-            .toggleFollow(user.username),
-        failure: 'Could not update follow',
-      ),
+      onToggle: () => ref
+          .read(suggestedPeopleProvider.notifier)
+          .toggleFollow(user.username),
     );
   }
 }
@@ -280,24 +292,6 @@ class _PersonRow extends StatelessWidget {
           ),
           ?trailing,
         ],
-      ),
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: UiSpace.s3),
-      child: UiEmptyState(
-        message: text,
-        variant: UiEmptyStateVariant.compact,
-        messageColor: context.ui.textFaded,
       ),
     );
   }

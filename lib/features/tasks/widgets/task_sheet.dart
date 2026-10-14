@@ -11,10 +11,10 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_publishing_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 
 Future<void> showTaskSheet(BuildContext context, {Task? task}) {
   return showUiSheet<void>(
@@ -183,7 +183,7 @@ class _TaskFormState extends ConsumerState<TaskForm> {
                         padding: const EdgeInsets.all(UiSpace.s1),
                         child: FaIcon(
                           FontAwesomeIcons.xmark,
-                          size: 11,
+                          size: UiIconSize.sm,
                           color: ui.textMuted,
                         ),
                       ),
@@ -202,7 +202,7 @@ class _TaskFormState extends ConsumerState<TaskForm> {
               weight: UiWeight.semibold,
             ),
             const Spacer(),
-            UiPublishingToggle(
+            UiVisibilityToggle(
               value: _publishing,
               onChanged: (value) => setState(() => _publishing = value),
             ),

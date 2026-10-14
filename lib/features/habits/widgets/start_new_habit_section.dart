@@ -12,6 +12,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
+import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
 
 const _searchDebounce = Duration(milliseconds: 250);
 
@@ -67,15 +68,10 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s2_5,
       children: [
-        UiInput(
+        UiSearchInput(
           controller: _search,
           size: UiInputSize.sm,
-          hint: 'Search habits...',
-          prefix: FaIcon(
-            FontAwesomeIcons.magnifyingGlass,
-            size: UiIconSize.xs,
-            color: ui.textMuted,
-          ),
+          placeholder: 'Search habits...',
           onChanged: (_) => _scheduleQuery(),
         ),
         if (categories.hasValue && categoryOptions.length > 1)
