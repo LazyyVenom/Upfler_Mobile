@@ -126,4 +126,21 @@ void main() {
     );
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.5);
   });
+
+  testWidgets('a failing toggle is reported through onError', (tester) async {
+    final errors = <Object>[];
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiFollowButton(
+          isFollowing: false,
+          onToggle: () async => throw StateError('offline'),
+          onError: errors.add,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Follow'));
+    await tester.pumpAndSettle();
+    expect(errors, hasLength(1));
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -23,6 +23,7 @@ class UiBadge extends StatelessWidget {
     this.size = UiBadgeSize.sm,
     this.pill = false,
     this.icon,
+    this.tabular = false,
   });
 
   final String label;
@@ -30,6 +31,7 @@ class UiBadge extends StatelessWidget {
   final UiBadgeSize size;
   final bool pill;
   final Widget? icon;
+  final bool tabular;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +75,7 @@ class UiBadge extends StatelessWidget {
               color: colors.foreground,
               leading: UiLeading.none,
               tracking: spec.tracking,
+              tabular: tabular,
             ),
           ),
         ],

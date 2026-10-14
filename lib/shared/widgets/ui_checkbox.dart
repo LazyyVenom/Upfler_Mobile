@@ -12,18 +12,20 @@ class UiCheckbox extends StatelessWidget {
     this.onChanged,
     this.size = UiCheckboxSize.xs,
     this.semanticLabel,
+    this.readOnly = false,
   });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
   final UiCheckboxSize size;
   final String? semanticLabel;
+  final bool readOnly;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
     final spec = _UiCheckboxSpec.of(size);
-    final enabled = onChanged != null;
+    final enabled = onChanged != null && !readOnly;
 
     final box = AnimatedContainer(
       duration: UiMotion.fast,
@@ -42,11 +44,22 @@ class UiCheckbox extends StatelessWidget {
       child: value
           ? FaIcon(
               FontAwesomeIcons.check,
-              size: UiIconSize.xs,
+              size: spec.glyph,
               color: ui.accentContrast,
             )
           : null,
     );
+
+    final padded = Padding(padding: EdgeInsets.all(spec.hitInset), child: box);
+
+    if (readOnly) {
+      return Semantics(
+        checked: value,
+        readOnly: true,
+        label: semanticLabel,
+        child: padded,
+      );
+    }
 
     return Semantics(
       checked: value,
@@ -57,7 +70,7 @@ class UiCheckbox extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: enabled ? () => onChanged!(!value) : null,
-          child: Padding(padding: EdgeInsets.all(spec.hitInset), child: box),
+          child: padded,
         ),
       ),
     );
@@ -69,11 +82,13 @@ class _UiCheckboxSpec {
     required this.dimension,
     required this.radius,
     required this.hitInset,
+    required this.glyph,
   });
 
   final double dimension;
   final double radius;
   final double hitInset;
+  final double glyph;
 
   static _UiCheckboxSpec of(UiCheckboxSize size) {
     return switch (size) {
@@ -81,16 +96,19 @@ class _UiCheckboxSpec {
         dimension: 16,
         radius: UiRadius.md,
         hitInset: UiSpace.s2,
+        glyph: UiIconSize.micro,
       ),
       UiCheckboxSize.sm => const _UiCheckboxSpec(
         dimension: 20,
         radius: UiRadius.lg,
         hitInset: UiSpace.s1_5,
+        glyph: UiIconSize.xs,
       ),
       UiCheckboxSize.micro => const _UiCheckboxSpec(
         dimension: 14,
         radius: UiRadius.base,
         hitInset: UiSpace.s2_5,
+        glyph: UiIconSize.micro,
       ),
     };
   }

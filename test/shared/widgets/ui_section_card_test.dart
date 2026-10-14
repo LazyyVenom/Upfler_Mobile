@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 
 import 'widget_test_host.dart';
@@ -100,6 +101,28 @@ void main() {
         final heading = tester.widget<Text>(find.text('Danger Zone'));
         expect(heading.style?.color, ui.danger);
         expect(heading.style?.fontSize, UiTextSize.base.fontSize);
+      },
+    );
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'caption style renders uppercase heading and rows in $brightness',
+      (tester) async {
+        await tester.pumpWidget(
+          themedWidgetTestHost(
+            UiSectionCard.caption(
+              heading: 'Stats',
+              children: const [Text('Row one'), Text('Row two')],
+            ),
+            brightness: brightness,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('STATS'), findsOneWidget);
+        expect(find.text('Row one'), findsOneWidget);
+        expect(find.text('Row two'), findsOneWidget);
+        expect(find.byType(UiCard), findsOneWidget);
       },
     );
   }

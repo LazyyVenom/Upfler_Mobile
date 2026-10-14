@@ -22,7 +22,7 @@ const List<String> uiKitSections = [
   'Badges',
   'Cards',
   'Section card',
-  'Panel section',
+  'Caption section',
   'Stat tile',
   'Empty state',
   'List and menu rows',
@@ -136,7 +136,6 @@ class _UiKitScreenState extends State<UiKitScreen> {
   String _segment = 'week';
   String _underline = 'overview';
   PublishingType _visibility = PublishingType.public;
-  PublishingType _publishing = PublishingType.friends;
   int _segmentedTab = 0;
   int _pillTab = 0;
   int _underlineTab = 0;
@@ -443,6 +442,11 @@ class _UiKitScreenState extends State<UiKitScreen> {
                       onChanged: (value) => setState(() => _checkboxOn = value),
                     ),
                   const UiCheckbox(value: true),
+                  const UiCheckbox(
+                    value: true,
+                    readOnly: true,
+                    semanticLabel: 'Read-only done',
+                  ),
                 ],
               ),
             ]),
@@ -495,10 +499,6 @@ class _UiKitScreenState extends State<UiKitScreen> {
               UiVisibilityToggle(
                 value: _visibility,
                 onChanged: (value) => setState(() => _visibility = value),
-              ),
-              UiPublishingToggle(
-                value: _publishing,
-                onChanged: (value) => setState(() => _publishing = value),
               ),
             ]),
             _section('Underline tabs', [
@@ -570,6 +570,30 @@ class _UiKitScreenState extends State<UiKitScreen> {
                 children: [
                   UiTabCount(count: 5, active: true),
                   UiTabCount(count: 12),
+                ],
+              ),
+            ]),
+            _section('Status pills', [
+              const Wrap(
+                spacing: UiSpace.s2,
+                runSpacing: UiSpace.s2,
+                children: [
+                  UiBadge(
+                    label: 'Active',
+                    variant: UiBadgeVariant.success,
+                    pill: true,
+                  ),
+                  UiBadge(
+                    label: 'Paused',
+                    variant: UiBadgeVariant.warning,
+                    pill: true,
+                  ),
+                  UiBadge(
+                    label: 'Missed',
+                    variant: UiBadgeVariant.danger,
+                    pill: true,
+                  ),
+                  UiBadge(label: '0123456789', tabular: true),
                 ],
               ),
             ]),
@@ -667,10 +691,10 @@ class _UiKitScreenState extends State<UiKitScreen> {
                 child: UiText('Danger section body'),
               ),
             ]),
-            _section('Panel section', [
-              const UiPanelSection(
+            _section('Caption section', [
+              UiSectionCard.caption(
                 heading: 'Panel heading',
-                children: [
+                children: const [
                   UiText('First panel row'),
                   UiText('Second panel row'),
                 ],
@@ -762,12 +786,12 @@ class _UiKitScreenState extends State<UiKitScreen> {
               ),
               UiMenuRow(
                 label: 'Menu row',
-                icon: FontAwesomeIcons.pen,
+                icon: _icon(context, FontAwesomeIcons.pen),
                 onTap: () {},
               ),
               UiMenuRow(
                 label: 'Destructive menu row',
-                icon: FontAwesomeIcons.trash,
+                icon: _icon(context, FontAwesomeIcons.trash),
                 destructive: true,
                 onTap: () {},
               ),
@@ -993,7 +1017,6 @@ class _UiKitScreenState extends State<UiKitScreen> {
                   UiSkeleton(width: 40, height: 40, radius: UiRadius.full),
                 ],
               ),
-              const SizedBox(height: 160, child: UiPageSkeleton()),
             ]),
             _section('Pressable', [
               UiPressable(

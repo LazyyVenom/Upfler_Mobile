@@ -4,7 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../theme/ui.dart';
 import 'ui_button.dart';
 
-enum UiFollowButtonSize { xs, sm, md }
+enum UiFollowButtonSize { xs, md }
 
 const double _minWidth = 80;
 
@@ -14,12 +14,14 @@ class UiFollowButton extends StatefulWidget {
     required this.isFollowing,
     this.followsYou = false,
     this.onToggle,
-    this.size = UiFollowButtonSize.sm,
+    this.onError,
+    this.size = UiFollowButtonSize.xs,
   });
 
   final bool isFollowing;
   final bool followsYou;
   final Future<void> Function()? onToggle;
+  final ValueChanged<Object>? onError;
   final UiFollowButtonSize size;
 
   @override
@@ -36,6 +38,10 @@ class _UiFollowButtonState extends State<UiFollowButton> {
     setState(() => _loading = true);
     try {
       await widget.onToggle!();
+    } catch (error) {
+      final onError = widget.onError;
+      if (onError == null) rethrow;
+      onError(error);
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -69,7 +75,7 @@ class _UiFollowButtonState extends State<UiFollowButton> {
           foregroundColor: following ? ui.textMuted : ui.text,
           leftIcon: FaIcon(
             following ? FontAwesomeIcons.userCheck : FontAwesomeIcons.userPlus,
-            size: UiIconSize.sm,
+            size: UiIconSize.compact,
             color: ui.accent,
           ),
           onPressed: widget.onToggle == null ? null : _handleTap,

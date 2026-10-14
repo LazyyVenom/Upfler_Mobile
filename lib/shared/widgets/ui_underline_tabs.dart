@@ -36,21 +36,34 @@ class UiUnderlineTabs<T> extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: ui.border)),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: UiSpace.s1,
-          children: [
-            for (final tab in tabs)
-              _UiUnderlineTab(
-                tab: tab,
-                active: tab.value == activeValue,
-                small: isSmall,
-                onTap: onChanged == null ? null : () => onChanged!(tab.value),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = isSmall || constraints.maxWidth < UiBreakpoint.sm;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: constraints.maxWidth),
+              child: IntrinsicWidth(
+                child: Row(
+                  spacing: UiSpace.s1,
+                  children: [
+                    for (final tab in tabs)
+                      Flexible(
+                        child: _UiUnderlineTab(
+                          tab: tab,
+                          active: tab.value == activeValue,
+                          small: compact,
+                          onTap: onChanged == null
+                              ? null
+                              : () => onChanged!(tab.value),
+                        ),
+                      ),
+                  ],
+                ),
               ),
-          ],
-        ),
+            ),
+          );
+        },
       ),
     );
   }

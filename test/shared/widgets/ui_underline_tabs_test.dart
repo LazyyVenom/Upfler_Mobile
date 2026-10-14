@@ -86,4 +86,35 @@ void main() {
     await tester.tap(find.text('Open'));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('four labelled tabs with counts fit a 390px phone width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      themedWidgetTestHost(
+        SizedBox(
+          width: 390,
+          child: UiUnderlineTabs<String>(
+            activeValue: 'all',
+            onChanged: (_) {},
+            tabs: const [
+              UiUnderlineTab(value: 'all', label: 'All', count: 12),
+              UiUnderlineTab(value: 'today', label: 'Today', count: 4),
+              UiUnderlineTab(value: 'pending', label: 'Pending', count: 9),
+              UiUnderlineTab(value: 'completed', label: 'Completed', count: 3),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final scrollable = tester.widget<SingleChildScrollView>(
+      find.byType(SingleChildScrollView),
+    );
+    expect(scrollable.scrollDirection, Axis.horizontal);
+    await tester.dragFrom(const Offset(300, 20), const Offset(-200, 0));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('Completed'), findsOneWidget);
+  });
 }

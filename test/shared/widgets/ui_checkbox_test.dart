@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -89,5 +91,22 @@ void main() {
     final center = tester.getCenter(find.byType(AnimatedContainer));
     await tester.tapAt(center + const Offset(14, 0));
     expect(taps, 1);
+  });
+
+  testWidgets('read-only checkbox shows state without responding to taps', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      widgetTestHost(
+        const UiCheckbox(value: true, readOnly: true, semanticLabel: 'Done'),
+      ),
+    );
+    expect(find.byType(FaIcon), findsOneWidget);
+    expect(find.byType(GestureDetector), findsNothing);
+    final node = tester.getSemantics(find.bySemanticsLabel('Done'));
+    expect(node.flagsCollection.isChecked, ui.CheckedState.isTrue);
+    expect(node.flagsCollection.isReadOnly, isTrue);
+    semantics.dispose();
   });
 }
