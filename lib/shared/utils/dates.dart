@@ -40,21 +40,21 @@ String todayKey(String? timeZone, {DateTime? now}) {
   return dateKeyInTimeZone(now ?? DateTime.now(), timeZone);
 }
 
-DateTime _keyToUtc(String key) {
+DateTime parseDateKey(String key) {
   final parts = key.split('-').map(int.parse).toList();
   return DateTime.utc(parts[0], parts[1], parts[2]);
 }
 
 String shiftDateKey(String key, int days) {
-  return dateKey(_keyToUtc(key).add(Duration(days: days)));
+  return dateKey(parseDateKey(key).add(Duration(days: days)));
 }
 
 int daysBetweenKeys(String from, String to) {
-  return _keyToUtc(to).difference(_keyToUtc(from)).inDays;
+  return parseDateKey(to).difference(parseDateKey(from)).inDays;
 }
 
 DateTime endOfDayInTimeZone(String key, String? timeZone) {
-  final day = _keyToUtc(key);
+  final day = parseDateKey(key);
   return tz.TZDateTime(
     resolveTimeZone(timeZone),
     day.year,

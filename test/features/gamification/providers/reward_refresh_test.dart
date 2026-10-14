@@ -1,12 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/features/gamification/providers/reward_refresh.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
+import '../../../support/in_memory_token_storage.dart';
 
 const _me = {
   'email': 'demo@upfler.test',

@@ -1,4 +1,3 @@
-import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 
 const meJson = {
@@ -21,15 +20,6 @@ const meJson = {
 
 UserMe testUser([Map<String, dynamic> overrides = const {}]) {
   return UserMe.fromJson({...meJson, ...overrides});
-}
-
-class FakeSession extends SessionController {
-  FakeSession(this._user);
-
-  final UserMe _user;
-
-  @override
-  SessionState build() => SessionState.signedIn(_user);
 }
 
 String requestPath(String path) => Uri.parse(path).path;

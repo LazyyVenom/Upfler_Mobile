@@ -5,6 +5,7 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 
 import '../../support/fake_responder_adapter.dart';
+import '../../support/in_memory_token_storage.dart';
 import '../../support/test_app.dart';
 
 const _me = {

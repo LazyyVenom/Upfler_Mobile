@@ -71,11 +71,6 @@ Color heatmapCellColor(UiColors ui, DayCell cell) {
 double dayValueOf(HabitStats stats, String key) =>
     stats.days[key]?.value ?? stats.data[key] ?? 0;
 
-DateTime parseDateKey(String key) {
-  final parts = key.split('-').map(int.parse).toList();
-  return DateTime.utc(parts[0], parts[1], parts[2]);
-}
-
 List<List<HeatmapDay>> buildHeatmapWeeks(HabitStats stats) {
   final start = parseDateKey(stats.startDate);
   final end = parseDateKey(stats.endDate);

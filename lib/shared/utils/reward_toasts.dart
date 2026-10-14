@@ -22,26 +22,26 @@ void announceRewards(BuildContext context, RewardSummary? rewards) {
   final toast = UiToast.of(context);
   if (rewards.xp != 0) {
     toast.push(
-      icon: const FaIcon(FontAwesomeIcons.bolt),
+      icon: const FaIcon(FontAwesomeIcons.bolt, size: 12),
       text: '+${rewards.xp} XP',
     );
   }
   if (rewards.treats != 0) {
     toast.push(
-      icon: const FaIcon(FontAwesomeIcons.coins),
+      icon: const FaIcon(FontAwesomeIcons.coins, size: 12),
       text: '+${rewards.treats} treats',
     );
   }
   if (hasChest) {
     toast.push(
-      icon: const FaIcon(FontAwesomeIcons.boxOpen),
+      icon: const FaIcon(FontAwesomeIcons.boxOpen, size: 12),
       text: '$chestTier chest',
     );
   }
   final newLevel = rewards.newLevel;
   if (rewards.leveledUp && newLevel != null) {
     toast.push(
-      icon: const FaIcon(FontAwesomeIcons.trophy),
+      icon: const FaIcon(FontAwesomeIcons.trophy, size: 12),
       text: 'Level $newLevel',
     );
   }

@@ -6,11 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
-import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
 
 import '../../support/fake_responder_adapter.dart';
 import '../../support/test_app.dart';
+import '../../support/in_memory_token_storage.dart';
 
 final t0 = DateTime.utc(2026, 10, 14, 9).millisecondsSinceEpoch;
 
