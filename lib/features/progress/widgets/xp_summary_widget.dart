@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
 import 'package:upfler_mobile/features/gamification/widgets/xp_bar.dart';
-import 'package:upfler_mobile/features/progress/widgets/progress_section.dart';
 import 'package:upfler_mobile/features/progress/widgets/xp_trend_chart.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class XpSummaryWidget extends ConsumerWidget {
   const XpSummaryWidget({super.key});
@@ -18,13 +19,18 @@ class XpSummaryWidget extends ConsumerWidget {
     final xp = ref.watch(xpStatusProvider);
     final history = ref.watch(xpHistoryProvider);
     final level = xp.value?.level;
-    return ProgressSection(
+    return UiSectionCard(
       heading: 'Your Level',
       count: level == null || level == 0 ? null : 'Lvl $level',
       child: xp.when(
-        loading: () => _Text(text: 'Loading XP...', color: ui.textMuted),
-        error: (_, _) =>
-            _Text(text: 'Failed to load XP data', color: ui.textMuted),
+        loading: () => const UiEmptyState(
+          message: 'Loading XP...',
+          variant: UiEmptyStateVariant.compact,
+        ),
+        error: (_, _) => const UiEmptyState(
+          message: 'Failed to load XP data',
+          variant: UiEmptyStateVariant.compact,
+        ),
         data: (status) {
           if (status == null) return const SizedBox.shrink();
           return Column(
@@ -38,51 +44,43 @@ class XpSummaryWidget extends ConsumerWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: ui.accentMuted,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: UiRadius.brLg,
                       border: Border.all(
                         color: ui.accent.withValues(alpha: 0.2),
                       ),
                     ),
                     child: FaIcon(
                       FontAwesomeIcons.star,
-                      size: 14,
+                      size: UiIconSize.md,
                       color: ui.accent,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: UiSpace.s2_5),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        UiText(
                           status.levelName.isEmpty
                               ? status.tier
                               : status.levelName,
+                          size: UiTextSize.xs,
+                          weight: UiWeight.bold,
+                          color: ui.text,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: uiTextStyle(
-                            context,
-                            fontSize: 12,
-                            lineHeight: 16,
-                            color: ui.text,
-                            fontWeight: FontWeight.w700,
-                          ),
                         ),
-                        Text(
+                        UiText(
                           'Level ${status.level} · ${status.tier}',
-                          style: uiTextStyle(
-                            context,
-                            fontSize: 11,
-                            lineHeight: 14,
-                            color: ui.textMuted,
-                          ),
+                          size: UiTextSize.s11,
+                          color: ui.textMuted,
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: UiSpace.s3),
               XpBar(
                 level: status.level,
                 tier: status.tier,
@@ -92,54 +90,31 @@ class XpSummaryWidget extends ConsumerWidget {
                 isMaxLevel: status.isMaxLevel,
                 compact: true,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: UiSpace.s3),
               Row(
                 children: [
-                  Text(
+                  UiText(
                     'Total XP earned',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: ui.textMuted,
-                    ),
+                    size: UiTextSize.xs,
+                    color: ui.textMuted,
                   ),
                   const Spacer(),
-                  Text(
+                  UiText(
                     '${formatAmount(status.xp, maxFractionDigits: 0)} XP',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: ui.text,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    size: UiTextSize.xs,
+                    weight: UiWeight.bold,
+                    color: ui.text,
                   ),
                 ],
               ),
               if (history.value != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: UiSpace.s3),
                 XpTrendChart(values: history.value!.values.toList()),
               ],
             ],
           );
         },
       ),
-    );
-  }
-}
-
-class _Text extends StatelessWidget {
-  const _Text({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: uiTextStyle(context, fontSize: 12, lineHeight: 16, color: color),
     );
   }
 }

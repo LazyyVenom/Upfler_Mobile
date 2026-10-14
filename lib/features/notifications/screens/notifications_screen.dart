@@ -11,13 +11,14 @@ import 'package:upfler_mobile/features/notifications/providers/unread_count_prov
 import 'package:upfler_mobile/features/notifications/utils/notification_text.dart';
 import 'package:upfler_mobile/features/notifications/widgets/notification_row.dart';
 import 'package:upfler_mobile/features/you/widgets/notification_preferences_section.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
-import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_underline_tabs.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -105,7 +106,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  UiSpace.s4,
+                  UiSpace.s4,
+                  UiSpace.s4,
+                  0,
+                ),
                 sliver: SliverList.list(
                   children: [
                     UiPageHeader(
@@ -126,61 +132,48 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             variant: UiButtonVariant.outline,
                             leftIcon: FaIcon(
                               FontAwesomeIcons.checkDouble,
-                              size: 10,
+                              size: UiIconSize.xs,
                               color: ui.accent,
                             ),
                             onPressed: controller.markAllRead,
                           ),
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    UiTabs(
-                      variant: UiTabsVariant.underline,
-                      compact: true,
+                    const SizedBox(height: UiSpace.s3_5),
+                    UiUnderlineTabs<NotificationFilter>(
+                      size: UiUnderlineTabsSize.sm,
                       tabs: [
                         for (final filter in filters)
-                          UiTab(label: _filterLabel(filter)),
+                          UiUnderlineTab(
+                            value: filter,
+                            label: _filterLabel(filter),
+                          ),
                       ],
-                      selectedIndex: filters.indexOf(state.filter),
-                      onChanged: (index) =>
-                          controller.setFilter(filters[index]),
+                      activeValue: state.filter,
+                      onChanged: controller.setFilter,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: UiSpace.s3),
                   ],
                 ),
               ),
               if (state.error != null && state.items.isEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
                   sliver: SliverToBoxAdapter(
-                    child: UiCard(
-                      size: UiCardSize.lg,
-                      child: Column(
-                        spacing: 8,
-                        children: [
-                          Text(
-                            state.error!,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 12, color: ui.textMuted),
-                          ),
-                          UiButton(
-                            label: 'Retry',
-                            size: UiButtonSize.xs,
-                            variant: UiButtonVariant.outline,
-                            onPressed: controller.reload,
-                          ),
-                        ],
-                      ),
+                    child: UiEmptyState(
+                      message: state.error!,
+                      actionLabel: 'Retry',
+                      onAction: controller.reload,
                     ),
                   ),
                 )
               else if (state.items.isNotEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
                   sliver: SliverList.separated(
                     itemCount: state.items.length,
                     separatorBuilder: (context, index) =>
-                        const SizedBox(height: 6),
+                        const SizedBox(height: UiSpace.s1_5),
                     itemBuilder: (context, index) {
                       final item = state.items[index];
                       return NotificationRow(
@@ -197,58 +190,29 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
                   sliver: SliverToBoxAdapter(
-                    child: UiCard(
-                      size: UiCardSize.lg,
-                      child: Column(
-                        spacing: 8,
-                        children: [
-                          Container(
-                            width: 36,
-                            height: 36,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: ui.surfaceOverlay,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: ui.border),
-                            ),
-                            child: FaIcon(
-                              FontAwesomeIcons.bell,
-                              size: 14,
-                              color: ui.textMuted,
-                            ),
-                          ),
-                          Text(
-                            state.loading ? 'Loading' : 'No notifications',
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: ui.textHeading,
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: UiEmptyState(
+                      message: state.loading ? 'Loading' : 'No notifications',
+                      icon: FontAwesomeIcons.bell,
+                      messageColor: ui.textHeading,
                     ),
                   ),
                 ),
               if (state.loading && state.items.isNotEmpty)
-                SliverToBoxAdapter(
+                const SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Center(
-                      child: SizedBox.square(
-                        dimension: 16,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: ui.accent,
-                        ),
-                      ),
-                    ),
+                    padding: EdgeInsets.symmetric(vertical: UiSpace.s4),
+                    child: Center(child: UiSpinner(size: UiSpinnerSize.sm)),
                   ),
                 ),
               const SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, 24, 16, 24),
+                padding: EdgeInsets.fromLTRB(
+                  UiSpace.s4,
+                  UiSpace.s6,
+                  UiSpace.s4,
+                  UiSpace.s6,
+                ),
                 sliver: SliverToBoxAdapter(
                   child: NotificationPreferencesSection(),
                 ),

@@ -8,12 +8,14 @@ import 'package:upfler_mobile/features/progress/models/tracker_display.dart';
 import 'package:upfler_mobile/features/progress/providers/custom_progress_provider.dart';
 import 'package:upfler_mobile/features/progress/widgets/custom_progress_sheet.dart';
 import 'package:upfler_mobile/features/progress/widgets/log_custom_progress_sheet.dart';
-import 'package:upfler_mobile/features/progress/widgets/progress_section.dart';
 import 'package:upfler_mobile/features/progress/widgets/series_colors.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class ProgressBarsWidget extends ConsumerStatefulWidget {
@@ -56,33 +58,38 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
     final state = ref.watch(customProgressProvider);
     final items = state.items;
 
-    return ProgressSection(
+    return UiSectionCard(
       heading: 'Progress',
-      action: UiButton(
-        label: 'New',
-        variant: UiButtonVariant.outline,
-        size: UiButtonSize.xs,
-        leftIcon: FaIcon(FontAwesomeIcons.plus, size: 8, color: ui.accent),
-        onPressed: () => showCustomProgressSheet(context),
-      ),
+      actions: [
+        UiButton(
+          label: 'New',
+          variant: UiButtonVariant.outline,
+          size: UiButtonSize.xs,
+          leftIcon: FaIcon(
+            FontAwesomeIcons.plus,
+            size: UiIconSize.xs,
+            color: ui.accent,
+          ),
+          onPressed: () => showCustomProgressSheet(context),
+        ),
+      ],
       child: Builder(
         builder: (context) {
           if (state.loading && items.isEmpty) {
-            return _Note(text: 'Loading...', color: ui.textMuted);
+            return const UiEmptyState(
+              message: 'Loading...',
+              variant: UiEmptyStateVariant.compact,
+            );
           }
           if (state.error != null && items.isEmpty) {
             return Column(
               children: [
-                Text(
-                  state.error!,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.danger,
-                  ),
+                UiEmptyState(
+                  message: state.error!,
+                  messageColor: ui.danger,
+                  variant: UiEmptyStateVariant.compact,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: UiSpace.s2),
                 UiButton(
                   label: 'Retry',
                   variant: UiButtonVariant.outline,
@@ -96,17 +103,13 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
           if (items.isEmpty) {
             return Column(
               children: [
-                Text(
+                UiText(
                   'No progress trackers yet',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.semibold,
+                  color: ui.text,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: UiSpace.s2),
                 UiButton(
                   label: 'Create Tracker',
                   size: UiButtonSize.sm,
@@ -119,7 +122,7 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
             children: [
               for (final item in items)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: UiSpace.s2),
                   child: _TrackerRow(
                     item: item,
                     flashing: _justIncrementedId == item.id,
@@ -160,10 +163,10 @@ class _TrackerRow extends StatelessWidget {
     return UiPressable(
       onTap: onTap,
       builder: (context, _) => Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(UiSpace.s3),
         decoration: BoxDecoration(
           color: ui.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: UiRadius.brXl,
           border: Border.all(color: ui.border),
         ),
         child: Column(
@@ -172,54 +175,50 @@ class _TrackerRow extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  width: 6,
-                  height: 6,
+                  width: UiSpace.s1_5,
+                  height: UiSpace.s1_5,
                   decoration: BoxDecoration(
                     color: color,
                     shape: BoxShape.circle,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: UiSpace.s2),
                 Expanded(
-                  child: Text(
+                  child: UiText(
                     item.title,
+                    size: UiTextSize.xs,
+                    weight: UiWeight.semibold,
+                    color: ui.text,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: ui.text,
-                      fontWeight: FontWeight.w600,
-                    ),
                   ),
                 ),
                 if (completed) ...[
-                  const SizedBox(width: 6),
-                  FaIcon(FontAwesomeIcons.check, size: 9, color: ui.accent),
-                ],
-                const SizedBox(width: 8),
-                Text(
-                  display.percentageDisplay,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: trackerSeriesTextColor(ui, item.themeKey),
-                    fontWeight: FontWeight.w700,
+                  const SizedBox(width: UiSpace.s1_5),
+                  FaIcon(
+                    FontAwesomeIcons.check,
+                    size: UiIconSize.xs,
+                    color: ui.accent,
                   ),
+                ],
+                const SizedBox(width: UiSpace.s2),
+                UiText(
+                  display.percentageDisplay,
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
+                  color: trackerSeriesTextColor(ui, item.themeKey),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: UiSpace.s1_5),
                 UiPressable(
                   onTap: onQuickAdd,
                   builder: (context, _) => Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 3,
+                      horizontal: UiSpace.s1_5,
+                      vertical: UiSpace.s1,
                     ),
                     decoration: BoxDecoration(
                       color: flashing ? ui.accent : ui.surfaceOverlay,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: UiRadius.brMd,
                       border: Border.all(color: ui.border),
                     ),
                     child: Row(
@@ -227,19 +226,15 @@ class _TrackerRow extends StatelessWidget {
                       children: [
                         FaIcon(
                           FontAwesomeIcons.plus,
-                          size: 7,
+                          size: UiIconSize.xs,
                           color: flashing ? ui.accentContrast : ui.textMuted,
                         ),
-                        const SizedBox(width: 3),
-                        Text(
+                        const SizedBox(width: UiSpace.s1),
+                        UiText(
                           flashing ? 'Added!' : formatStep(step),
-                          style: uiTextStyle(
-                            context,
-                            fontSize: 10,
-                            lineHeight: 12,
-                            color: flashing ? ui.accentContrast : ui.text,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          size: UiTextSize.s10,
+                          weight: UiWeight.bold,
+                          color: flashing ? ui.accentContrast : ui.text,
                         ),
                       ],
                     ),
@@ -247,30 +242,22 @@ class _TrackerRow extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: UiSpace.s2),
             Row(
               children: [
                 Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: display.percentage / 100,
-                      minHeight: 6,
-                      backgroundColor: ui.surfaceOverlay,
-                      color: color,
-                    ),
+                  child: UiProgressCapsule(
+                    value: display.percentage,
+                    max: 100,
+                    size: UiProgressCapsuleSize.sm,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Text(
+                const SizedBox(width: UiSpace.s2_5),
+                UiText(
                   display.valueDisplay.isEmpty ? unit : display.valueDisplay,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 11,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  size: UiTextSize.s11,
+                  weight: UiWeight.medium,
+                  color: ui.textMuted,
                 ),
               ],
             ),
@@ -283,18 +270,3 @@ class _TrackerRow extends StatelessWidget {
 
 String formatStep(double step) =>
     step % 1 == 0 ? step.toInt().toString() : step.toString();
-
-class _Note extends StatelessWidget {
-  const _Note({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: uiTextStyle(context, fontSize: 12, lineHeight: 16, color: color),
-    );
-  }
-}

@@ -3,10 +3,9 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 const _chartHeight = 208.0;
 
@@ -20,19 +19,14 @@ class HabitTrendChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final unit = unitAbbreviation ?? '';
-    final labelStyle = uiTextStyle(
-      context,
-      fontSize: 10,
-      lineHeight: 12,
-      color: ui.textMuted,
-    );
+    final labelStyle = context.text(UiTextSize.s10, color: ui.textMuted);
     if (data.isEmpty) {
       return SizedBox(
         height: 192,
         child: Center(
           child: Text(
             'No logged data for this period.',
-            style: labelStyle.copyWith(fontSize: 12),
+            style: context.text(UiTextSize.xs, color: ui.textMuted),
           ),
         ),
       );
@@ -103,12 +97,10 @@ class HabitTrendChart extends StatelessWidget {
                   LineTooltipItem(
                     '${dateFormat.format(origin.add(Duration(days: spot.x.round())))}\n'
                     '${formatAmount(spot.y)}${unit.isEmpty ? '' : ' $unit'}',
-                    uiTextStyle(
-                      context,
-                      fontSize: 11,
-                      lineHeight: 14,
+                    context.text(
+                      UiTextSize.s11,
+                      weight: UiWeight.semibold,
                       color: ui.text,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
               ],

@@ -7,13 +7,13 @@ import 'package:upfler_mobile/features/treasure/widgets/card_album_view.dart';
 import 'package:upfler_mobile/features/treasure/widgets/chest_open_sheet.dart';
 import 'package:upfler_mobile/features/treasure/widgets/chest_view.dart';
 import 'package:upfler_mobile/features/treasure/widgets/treasure_info_panels.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class TreasureScreen extends ConsumerStatefulWidget {
@@ -52,7 +52,7 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
     }
     UiToast.of(context).push(
       text: '${tier.chestName} claimed',
-      icon: const FaIcon(FontAwesomeIcons.gift, size: 12),
+      icon: const FaIcon(FontAwesomeIcons.gift, size: UiIconSize.sm),
     );
   }
 
@@ -83,7 +83,12 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
           onRefresh: _load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s8,
+            ),
             children: [
               UiPageHeader(
                 title: 'Treasures',
@@ -92,26 +97,25 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
                     label: 'Daily Chest',
                     variant: UiButtonVariant.outline,
                     size: UiButtonSize.sm,
-                    leftIcon: const FaIcon(FontAwesomeIcons.gift, size: 13),
+                    leftIcon: const FaIcon(
+                      FontAwesomeIcons.gift,
+                      size: UiIconSize.md,
+                    ),
                     onPressed: treasure.canClaimDaily && !busy
                         ? _claimDaily
                         : null,
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               if (treasure.error != null && !_sheetOpen) ...[
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: UiText(
                         treasure.error!,
-                        style: uiTextStyle(
-                          context,
-                          fontSize: 12,
-                          lineHeight: 16,
-                          color: ui.danger,
-                        ),
+                        size: UiTextSize.xs,
+                        color: ui.danger,
                       ),
                     ),
                     UiButton(
@@ -122,7 +126,7 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: UiSpace.s3),
               ],
               UiTabs(
                 tabs: const [
@@ -133,7 +137,7 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
                 onChanged: (index) => setState(() => _tab = index),
                 variant: UiTabsVariant.segmented,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               if (_tab == 0)
                 _ChestsTab(
                   onOpen: _openChest,
@@ -141,7 +145,7 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
                 )
               else
                 const CardAlbumView(),
-              const SizedBox(height: 24),
+              const SizedBox(height: UiSpace.s6),
               const TreasureInfoPanels(),
             ],
           ),
@@ -168,14 +172,14 @@ class _ChestsTab extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
-            final tileWidth = (constraints.maxWidth - 12) / 2;
+            final tileWidth = (constraints.maxWidth - UiSpace.s3) / 2;
             return Wrap(
-              spacing: 12,
-              runSpacing: 12,
+              spacing: UiSpace.s3,
+              runSpacing: UiSpace.s3,
               children: [
                 for (final tier in ChestTier.values)
                   SizedBox(
@@ -202,19 +206,15 @@ class _ChestsTab extends ConsumerWidget {
                         children: [
                           FaIcon(
                             FontAwesomeIcons.lightbulb,
-                            size: 12,
+                            size: UiIconSize.sm,
                             color: ui.accent,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: UiSpace.s2),
                           Expanded(
-                            child: Text(
+                            child: UiText(
                               'Tip: Collect $requiredCount cards of any skin or pet to unlock it permanently.',
-                              style: uiTextStyle(
-                                context,
-                                fontSize: 12,
-                                lineHeight: 16,
-                                color: ui.textMuted,
-                              ),
+                              size: UiTextSize.xs,
+                              color: ui.textMuted,
                             ),
                           ),
                         ],
@@ -253,15 +253,15 @@ class _ChestTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(UiSpace.s3_5),
         decoration: BoxDecoration(
           color: ui.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: UiRadius.brXl2,
           border: Border.all(color: ui.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
+          spacing: UiSpace.s2,
           children: [
             Row(
               children: [
@@ -269,50 +269,37 @@ class _ChestTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      UiText(
                         tier.chestName,
+                        size: UiTextSize.sm,
+                        weight: UiWeight.bold,
+                        color: ui.textHeading,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: uiTextStyle(
-                          context,
-                          fontSize: 14,
-                          lineHeight: 20,
-                          color: ui.textHeading,
-                          fontWeight: FontWeight.w700,
-                        ),
                       ),
                       if (cardCount != null)
-                        Text(
+                        UiText(
                           '$cardCount cards',
-                          style: uiTextStyle(
-                            context,
-                            fontSize: 11,
-                            lineHeight: 16,
-                            color: ui.textMuted,
-                          ),
+                          size: UiTextSize.s11,
+                          color: ui.textMuted,
                         ),
                     ],
                   ),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 2,
+                    horizontal: UiSpace.s2_5,
+                    vertical: UiSpace.s0_5,
                   ),
                   decoration: BoxDecoration(
                     color: count > 0 ? ui.surfaceRaised : ui.surfaceInset,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: UiRadius.brLg,
                     border: Border.all(color: ui.border),
                   ),
-                  child: Text(
+                  child: UiText(
                     'x$count',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: count > 0 ? ui.text : ui.textMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    size: UiTextSize.xs,
+                    weight: UiWeight.bold,
+                    color: count > 0 ? ui.text : ui.textMuted,
                   ),
                 ),
               ],

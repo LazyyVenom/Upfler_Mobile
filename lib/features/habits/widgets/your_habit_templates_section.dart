@@ -6,9 +6,9 @@ import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_templates_provider.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_tile.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 
 class YourHabitTemplatesSection extends ConsumerWidget {
   const YourHabitTemplatesSection({super.key});
@@ -20,63 +20,42 @@ class YourHabitTemplatesSection extends ConsumerWidget {
     final items = mine.value ?? const [];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: UiSpace.s2_5,
       children: [
         UiButton(
           label: 'Create New Template',
           variant: UiButtonVariant.secondary,
           size: UiButtonSize.sm,
           fullWidth: true,
-          leftIcon: FaIcon(FontAwesomeIcons.plus, size: 10, color: ui.accent),
+          leftIcon: FaIcon(
+            FontAwesomeIcons.plus,
+            size: UiIconSize.xs,
+            color: ui.accent,
+          ),
           onPressed: () => context.push('/habits/create'),
         ),
         if (mine.hasError)
-          Text(
-            apiErrorMessage(mine.error!, 'Failed to load your templates'),
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
+          UiEmptyState(
+            message: apiErrorMessage(
+              mine.error!,
+              'Failed to load your templates',
             ),
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
           )
         else if (items.isEmpty && mine.isLoading)
-          Text(
-            'Loading...',
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.textMuted,
-            ),
+          const UiEmptyState(
+            message: 'Loading...',
+            variant: UiEmptyStateVariant.compact,
           )
         else if (items.isEmpty)
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              border: Border.all(color: ui.border),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(
-              spacing: 6,
-              children: [
-                FaIcon(FontAwesomeIcons.leaf, size: 12, color: ui.textMuted),
-                Text(
-                  'No custom templates created yet.',
-                  textAlign: TextAlign.center,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.textMuted,
-                  ),
-                ),
-              ],
-            ),
+          const UiEmptyState(
+            icon: FontAwesomeIcons.leaf,
+            message: 'No custom templates created yet.',
           )
         else
           Column(
-            spacing: 6,
+            spacing: UiSpace.s1_5,
             children: [
               for (final template in items)
                 HabitTemplateTile(

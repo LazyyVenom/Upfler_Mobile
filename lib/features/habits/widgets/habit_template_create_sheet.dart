@@ -7,12 +7,13 @@ import 'package:upfler_mobile/features/habits/models/habit_unit.dart';
 import 'package:upfler_mobile/features/profile/models/category.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_templates_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_validation.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_field_label.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 Future<void> showHabitTemplateCreateSheet(BuildContext context) {
   return showUiSheet<void>(
@@ -122,10 +123,10 @@ class _HabitTemplateCreateFormState
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: UiSpace.s3_5,
       children: [
         UiInput(controller: _name, label: 'Name:'),
-        _Labeled(
+        HabitFieldLabel(
           label: 'Category:',
           child: UiDropdown<String>(
             options: categoryOptions,
@@ -136,7 +137,7 @@ class _HabitTemplateCreateFormState
                 : null,
           ),
         ),
-        _Labeled(
+        HabitFieldLabel(
           label: 'Habit Type:',
           child: UiDropdown<HabitType>(
             options: _habitTypeOptions,
@@ -144,7 +145,7 @@ class _HabitTemplateCreateFormState
             onChanged: (value) => setState(() => _habitType = value),
           ),
         ),
-        _Labeled(
+        HabitFieldLabel(
           label: 'Unit:',
           child: UiDropdown<String>(
             options: unitOptions,
@@ -156,60 +157,23 @@ class _HabitTemplateCreateFormState
           ),
         ),
         if (optionsError)
-          _Message(
-            text: 'Failed to load categories and units',
-            color: ui.danger,
+          UiEmptyState(
+            message: 'Failed to load categories and units',
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
           ),
-        if (_error != null) _Message(text: _error!, color: ui.danger),
+        if (_error != null)
+          UiEmptyState(
+            message: _error!,
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
+          ),
         UiButton(
           label: 'Create',
           loading: _submitting,
           onPressed: optionsReady && !_submitting ? _submit : null,
         ),
       ],
-    );
-  }
-}
-
-class _Labeled extends StatelessWidget {
-  const _Labeled({required this.label, required this.child});
-
-  final String label;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
-      children: [
-        Text(
-          label,
-          style: uiTextStyle(
-            context,
-            fontSize: 14,
-            lineHeight: 20,
-            color: context.ui.textHeading,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        child,
-      ],
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: uiTextStyle(context, fontSize: 12, lineHeight: 16, color: color),
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
 const odometerDigitWidth = 56.0;
 const odometerDigitHeight = 80.0;
@@ -18,11 +18,11 @@ class OdometerDigit extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: ui.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: UiRadius.brXl2,
           border: Border.all(color: ui.border),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: UiRadius.brXl2,
           child: Stack(
             children: [
               Positioned(
@@ -42,14 +42,12 @@ class OdometerDigit extends StatelessWidget {
                           child: Center(
                             child: Text(
                               '$value',
-                              style: TextStyle(
-                                fontSize: 44,
-                                fontWeight: FontWeight.w800,
-                                height: 1,
+                              style: context.text(
+                                UiTextSize.xl5,
+                                weight: UiWeight.extrabold,
                                 color: ui.text,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                                leading: UiLeading.none,
+                                tabular: true,
                               ),
                             ),
                           ),

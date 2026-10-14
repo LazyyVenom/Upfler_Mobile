@@ -7,10 +7,10 @@ import 'package:upfler_mobile/features/social/providers/social_feed_provider.dar
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/features/social/widgets/more_from_user.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PostScreen extends ConsumerStatefulWidget {
   const PostScreen({super.key, required this.postId});
@@ -66,31 +66,31 @@ class _PostScreenState extends ConsumerState<PostScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              padding: const EdgeInsets.fromLTRB(
+                UiSpace.s3,
+                UiSpace.s2,
+                UiSpace.s3,
+                UiSpace.s2,
+              ),
               child: Row(
-                spacing: 8,
+                spacing: UiSpace.s2,
                 children: [
-                  UiPressable(
-                    onTap: () => _goBack(isSignedIn),
-                    builder: (context, pressed) => Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: FaIcon(
-                        FontAwesomeIcons.arrowLeft,
-                        size: 14,
-                        color: pressed ? ui.text : ui.textMuted,
-                      ),
+                  UiIconButton(
+                    icon: const FaIcon(
+                      FontAwesomeIcons.arrowLeft,
+                      size: UiIconSize.md,
                     ),
+                    semanticLabel: 'Back',
+                    variant: UiButtonVariant.ghost,
+                    size: UiButtonSize.xs,
+                    onPressed: () => _goBack(isSignedIn),
                   ),
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       'Post',
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 16,
-                        lineHeight: 22,
-                        color: ui.textHeading,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      size: UiTextSize.base,
+                      weight: UiWeight.bold,
+                      color: ui.textHeading,
                     ),
                   ),
                   if (!isSignedIn) ...[
@@ -111,7 +111,12 @@ class _PostScreenState extends ConsumerState<PostScreen> {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                padding: const EdgeInsets.fromLTRB(
+                  UiSpace.s4,
+                  UiSpace.s1,
+                  UiSpace.s4,
+                  UiSpace.s6,
+                ),
                 children: [
                   if (post != null) ...[
                     FeedPostCard(
@@ -120,7 +125,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       isDetail: true,
                       onDeleted: () => context.go(fallback),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: UiSpace.s4),
                     MoreFromUser(
                       username: post.author.username,
                       postId: post.id,
@@ -131,18 +136,11 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       onAction: () => context.go(fallback),
                     )
                   else
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 48),
-                      child: Center(
-                        child: Text(
-                          'Loading...',
-                          style: uiTextStyle(
-                            context,
-                            fontSize: 12,
-                            lineHeight: 16,
-                            color: ui.textMuted,
-                          ),
-                        ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: UiSpace.s12),
+                      child: UiEmptyState(
+                        message: 'Loading...',
+                        variant: UiEmptyStateVariant.compact,
                       ),
                     ),
                 ],
@@ -163,37 +161,10 @@ class _UnavailablePost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(40),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ui.border),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 12,
-        children: [
-          Text(
-            'This post is not available',
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: 14,
-              lineHeight: 20,
-              color: ui.textHeading,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          UiButton(
-            label: isSignedIn ? 'Go home' : 'Go to UpFler',
-            variant: UiButtonVariant.outline,
-            size: UiButtonSize.xs,
-            onPressed: onAction,
-          ),
-        ],
-      ),
+    return UiEmptyState(
+      message: 'This post is not available',
+      actionLabel: isSignedIn ? 'Go home' : 'Go to UpFler',
+      onAction: onAction,
     );
   }
 }

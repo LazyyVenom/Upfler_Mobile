@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_panel_section.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PetsInfoPanels extends StatelessWidget {
   const PetsInfoPanels({super.key});
@@ -12,9 +12,9 @@ class PetsInfoPanels extends StatelessWidget {
     final ui = context.ui;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
-        _PanelSection(
+        UiPanelSection(
           heading: 'Treats & Food Stash',
           children: [
             _InfoRow(
@@ -37,7 +37,7 @@ class PetsInfoPanels extends StatelessWidget {
             ),
           ],
         ),
-        _PanelSection(
+        UiPanelSection(
           heading: 'Evolution Stages',
           children: [
             _InfoRow(
@@ -63,7 +63,7 @@ class PetsInfoPanels extends StatelessWidget {
             ),
           ],
         ),
-        _PanelSection(
+        UiPanelSection(
           heading: 'Attribute Care System',
           children: [
             _CareRow(
@@ -97,43 +97,6 @@ class PetsInfoPanels extends StatelessWidget {
   }
 }
 
-class _PanelSection extends StatelessWidget {
-  const _PanelSection({required this.heading, required this.children});
-
-  final String heading;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        Text(
-          heading.toUpperCase(),
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textHeading,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
-          ),
-        ),
-        UiCard(
-          size: UiCardSize.sm,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
-            children: children,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.icon,
@@ -155,8 +118,8 @@ class _InfoRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FaIcon(icon, size: 12, color: iconColor),
-        const SizedBox(width: 10),
+        FaIcon(icon, size: UiIconSize.sm, color: iconColor),
+        const SizedBox(width: UiSpace.s2_5),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,39 +127,23 @@ class _InfoRow extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       title,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 11,
-                        lineHeight: 16,
-                        color: ui.text,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      size: UiTextSize.s11,
+                      weight: UiWeight.bold,
+                      color: ui.text,
                     ),
                   ),
                   if (trailing != null)
-                    Text(
+                    UiText(
                       trailing!,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 9,
-                        lineHeight: 12,
-                        color: ui.textMuted,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      size: UiTextSize.s9,
+                      weight: UiWeight.semibold,
+                      color: ui.textMuted,
                     ),
                 ],
               ),
-              Text(
-                subtitle,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 10,
-                  lineHeight: 14,
-                  color: ui.textMuted,
-                ),
-              ),
+              UiText(subtitle, size: UiTextSize.s10, color: ui.textMuted),
             ],
           ),
         ),
@@ -223,29 +170,17 @@ class _CareRow extends StatelessWidget {
     final ui = context.ui;
     return Row(
       children: [
-        FaIcon(icon, size: 12, color: iconColor),
-        const SizedBox(width: 10),
+        FaIcon(icon, size: UiIconSize.sm, color: iconColor),
+        const SizedBox(width: UiSpace.s2_5),
         Expanded(
-          child: Text(
+          child: UiText(
             title,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.text,
-              fontWeight: FontWeight.w600,
-            ),
+            size: UiTextSize.xs,
+            weight: UiWeight.semibold,
+            color: ui.text,
           ),
         ),
-        Text(
-          detail,
-          style: uiTextStyle(
-            context,
-            fontSize: 10,
-            lineHeight: 14,
-            color: ui.textMuted,
-          ),
-        ),
+        UiText(detail, size: UiTextSize.s10, color: ui.textMuted),
       ],
     );
   }

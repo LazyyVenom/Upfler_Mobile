@@ -12,11 +12,11 @@ import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/widgets/your_todays_tasks.dart';
 import 'package:upfler_mobile/shared/layout/app_shell.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
 const _loadMoreExtent = 400.0;
 const _rightColumnWidth = 320.0;
-const _gap = 16.0;
+const _gap = UiSpace.s4;
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -91,7 +91,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: const [
           SliverPadding(
-            padding: EdgeInsets.all(16),
+            padding: EdgeInsets.all(UiSpace.s4),
             sliver: SliverMainAxisGroup(
               slivers: [
                 SliverToBoxAdapter(
@@ -120,7 +120,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget _buildTablet(BuildContext context) {
     final ui = context.ui;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(UiSpace.s4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -134,7 +134,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: const [
                     SliverPadding(
-                      padding: EdgeInsets.all(16),
+                      padding: EdgeInsets.all(UiSpace.s4),
                       sliver: SliverMainAxisGroup(
                         slivers: [
                           SliverToBoxAdapter(child: AddPost()),
@@ -157,7 +157,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 onRefresh: _refresh,
                 child: const SingleChildScrollView(
                   physics: AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.all(UiSpace.s4),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: _gap,
@@ -189,10 +189,10 @@ class _Panel extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ui.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         border: Border.all(color: ui.border),
       ),
-      child: ClipRRect(borderRadius: BorderRadius.circular(16), child: child),
+      child: ClipRRect(borderRadius: UiRadius.brXl2, child: child),
     );
   }
 }

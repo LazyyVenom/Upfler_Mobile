@@ -9,12 +9,13 @@ import 'package:upfler_mobile/features/habits/widgets/habit_item.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_stories_tray.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_create_sheet.dart';
-import 'package:upfler_mobile/features/habits/widgets/habits_section_card.dart';
 import 'package:upfler_mobile/features/habits/widgets/start_new_habit_section.dart';
 import 'package:upfler_mobile/features/habits/widgets/your_habit_templates_section.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 enum _HabitFilter { all, daily, weekly, monthly }
 
@@ -90,18 +91,19 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
           onRefresh: () => ref.read(myHabitsProvider.notifier).refresh(),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s8,
+            ),
             children: [
-              Text(
+              UiText(
                 '$count Active ${count == 1 ? 'Habit' : 'Habits'}',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 16,
-                  color: ui.textMuted,
-                ),
+                size: UiTextSize.xs,
+                color: ui.textMuted,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: UiSpace.s3),
               if (all.isNotEmpty) ...[
                 HabitStoriesTray(
                   habits: all,
@@ -113,7 +115,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                     showHabitLogSheet(context, habit);
                   },
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: UiSpace.s2),
               ],
               UiTabs(
                 variant: UiTabsVariant.underline,
@@ -130,15 +132,15 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: UiSpace.s3),
               _buildList(context, habits, filtered),
-              const SizedBox(height: 16),
-              const HabitsSectionCard(
+              const SizedBox(height: UiSpace.s4),
+              const UiSectionCard(
                 heading: 'Start New Habit',
                 child: StartNewHabitSection(),
               ),
-              const SizedBox(height: 12),
-              const HabitsSectionCard(
+              const SizedBox(height: UiSpace.s3),
+              const UiSectionCard(
                 heading: 'Your Templates',
                 child: YourHabitTemplatesSection(),
               ),
@@ -156,63 +158,26 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
   ) {
     final ui = context.ui;
     if (habits.hasError) {
-      return Text(
-        apiErrorMessage(habits.error!, 'Failed to load habits'),
-        style: uiTextStyle(
-          context,
-          fontSize: 12,
-          lineHeight: 16,
-          color: ui.danger,
-        ),
+      return UiEmptyState(
+        message: apiErrorMessage(habits.error!, 'Failed to load habits'),
+        messageColor: ui.danger,
+        variant: UiEmptyStateVariant.compact,
       );
     }
     if (habits.isLoading && !habits.hasValue) {
-      return Text(
-        'Loading progress...',
-        style: uiTextStyle(
-          context,
-          fontSize: 12,
-          lineHeight: 16,
-          color: ui.textMuted,
-        ),
+      return const UiEmptyState(
+        message: 'Loading progress...',
+        variant: UiEmptyStateVariant.compact,
       );
     }
     if (filtered.isEmpty) {
-      return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          border: Border.all(color: ui.border),
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Column(
-          spacing: 6,
-          children: [
-            Text(
-              _emptyText(_filter),
-              style: uiTextStyle(
-                context,
-                fontSize: 13,
-                lineHeight: 18,
-                color: ui.text,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              'Choose a template below to start tracking this routine.',
-              textAlign: TextAlign.center,
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 16,
-                color: ui.textMuted,
-              ),
-            ),
-          ],
-        ),
+      return UiEmptyState(
+        message: _emptyText(_filter),
+        detail: 'Choose a template below to start tracking this routine.',
       );
     }
     return Column(
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
         for (final habit in filtered)
           HabitItem(key: ValueKey(habit.templateId), habit: habit),

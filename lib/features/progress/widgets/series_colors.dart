@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/features/progress/models/tracker_display.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
 Color habitSeriesColor(UiColors ui, int index) {
   return switch (index % 8) {

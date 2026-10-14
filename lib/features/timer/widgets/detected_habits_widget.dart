@@ -5,8 +5,9 @@ import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
-import 'package:upfler_mobile/features/timer/widgets/focus_empty_state.dart';
-import 'package:upfler_mobile/features/timer/widgets/focus_panel.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/features/timer/widgets/time_habit_tile.dart';
 
 class DetectedHabitsWidget extends ConsumerWidget {
@@ -24,9 +25,9 @@ class DetectedHabitsWidget extends ConsumerWidget {
 
     final Widget body;
     if (habitsAsync.isLoading && detected.isEmpty) {
-      body = const FocusEmptyState(message: 'Loading...');
+      body = const UiEmptyState(message: 'Loading...');
     } else if (detected.isEmpty) {
-      body = const FocusEmptyState(
+      body = const UiEmptyState(
         icon: FontAwesomeIcons.clock,
         message: 'No time-based habits detected.',
         detail: 'Add habits measured in minutes, hours, or seconds.',
@@ -34,7 +35,7 @@ class DetectedHabitsWidget extends ConsumerWidget {
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 6,
+        spacing: UiSpace.s1_5,
         children: [
           for (final habit in detected)
             TimeHabitTile(
@@ -51,7 +52,7 @@ class DetectedHabitsWidget extends ConsumerWidget {
       );
     }
 
-    return FocusPanel(
+    return UiSectionCard(
       heading: 'Focus Routines',
       count: detected.isEmpty ? null : '${detected.length}',
       child: body,

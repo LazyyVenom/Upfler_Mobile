@@ -4,11 +4,11 @@ import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/gamification/providers/reward_announcer.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/features/learnings/providers/learnings_provider.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 Future<void> showLearningFormSheet(BuildContext context, {Learning? editItem}) {
   return showUiSheet<void>(
@@ -103,13 +103,13 @@ class _LearningFormState extends ConsumerState<LearningForm> {
           hint: 'e.g. Distributed Consensus',
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.s3),
         UiInput(
           label: 'Category tag',
           controller: _category,
           hint: 'e.g. System Design, Health',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.s3),
         UiInput(
           label: 'Takeaway',
           controller: _takeaway,
@@ -119,18 +119,10 @@ class _LearningFormState extends ConsumerState<LearningForm> {
           onChanged: (_) => setState(() {}),
         ),
         if (_error != null) ...[
-          const SizedBox(height: 12),
-          Text(
-            _error!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
-            ),
-          ),
+          const SizedBox(height: UiSpace.s3),
+          UiText(_error!, size: UiTextSize.xs, color: ui.danger),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: UiSpace.s5),
         Row(
           children: [
             Expanded(
@@ -140,7 +132,7 @@ class _LearningFormState extends ConsumerState<LearningForm> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: UiSpace.s3),
             Expanded(
               child: UiButton(
                 label: 'Save Learning',

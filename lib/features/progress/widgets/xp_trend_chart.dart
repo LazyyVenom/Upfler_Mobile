@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
 class XpTrendChart extends StatelessWidget {
   const XpTrendChart({super.key, required this.values});
@@ -30,7 +30,7 @@ class XpTrendChart extends StatelessWidget {
                     toY: values[i].toDouble(),
                     width: 4,
                     color: values[i] > 0 ? ui.accent : ui.surfaceOverlay,
-                    borderRadius: BorderRadius.circular(2),
+                    borderRadius: UiRadius.brSm,
                   ),
                 ],
               ),

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/features/analytics/models/analytics_period.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 
@@ -43,8 +44,8 @@ class PeriodSelector extends StatelessWidget {
     ];
     final month = period.month;
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: UiSpace.s2,
+      runSpacing: UiSpace.s2,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         UiTabs(
