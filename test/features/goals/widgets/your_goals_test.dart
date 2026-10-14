@@ -85,7 +85,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Add goal'));
     await tester.pumpAndSettle();
-    expect(find.text('Add Goal'), findsWidgets);
+    expect(find.text('Add Goal'), findsNWidgets(2));
 
     await tester.enterText(find.byType(TextField).first, 'Read more');
     await tester.pump();

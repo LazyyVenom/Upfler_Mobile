@@ -67,7 +67,7 @@ void main() {
     gate.complete();
     await tester.pumpAndSettle();
 
-    expect(find.text('Ada Lovelace'), findsWidgets);
+    expect(find.text('Ada Lovelace'), findsNWidgets(3));
     expect(find.textContaining('12 Followers'), findsOneWidget);
     expect(find.textContaining('3 Following'), findsOneWidget);
     expect(find.text('@ada · United Kingdom'), findsOneWidget);

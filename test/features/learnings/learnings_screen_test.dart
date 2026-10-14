@@ -69,7 +69,7 @@ void main() {
 
     expect(find.text('Consensus'), findsOneWidget);
     expect(find.text('"Quorums overlap"'), findsOneWidget);
-    expect(find.text('#System Design'), findsWidgets);
+    expect(find.text('#System Design'), findsNWidgets(2));
   });
 
   testWidgets('shows an error message when loading fails', (tester) async {

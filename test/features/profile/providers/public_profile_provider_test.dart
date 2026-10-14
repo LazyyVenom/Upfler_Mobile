@@ -13,7 +13,7 @@ import '../support/profile_test_support.dart';
 
 ProviderContainer _container(FakeResponderAdapter adapter) {
   final dio = buildFakeDio(adapter);
-  return ProviderContainer(
+  return ProviderContainer.test(
     overrides: [
       currentUsernameProvider.overrideWithValue(demoUsername),
       profileRepositoryProvider.overrideWithValue(ProfileRepository(dio)),
@@ -37,7 +37,6 @@ void main() {
       ),
     );
     final container = _container(adapter);
-    addTearDown(container.dispose);
 
     final profile = await container.read(publicProfileProvider('ada').future);
 
@@ -58,7 +57,6 @@ void main() {
       return (200, publicProfileJson());
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     container.listen(publicProfileProvider('ada'), (_, _) {});
     await container.read(publicProfileProvider('ada').future);
 
@@ -85,7 +83,6 @@ void main() {
       return (200, publicProfileJson());
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     container.listen(publicProfileProvider('ada'), (_, _) {});
     await container.read(publicProfileProvider('ada').future);
 
@@ -107,7 +104,6 @@ void main() {
       return (200, publicProfileJson(youFollow: true, followers: 1));
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     container.listen(publicProfileProvider('ada'), (_, _) {});
     await container.read(publicProfileProvider('ada').future);
 
@@ -127,7 +123,6 @@ void main() {
       return (200, publicProfileJson(youFollow: true, followers: 0));
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     container.listen(publicProfileProvider('ada'), (_, _) {});
     await container.read(publicProfileProvider('ada').future);
 

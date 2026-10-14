@@ -11,6 +11,7 @@ import 'package:upfler_mobile/features/profile/models/user_me.dart';
 import 'package:upfler_mobile/features/you/models/profile_draft.dart';
 import 'package:upfler_mobile/features/you/providers/profile_appearance_provider.dart';
 import 'package:upfler_mobile/features/you/providers/you_actions_provider.dart';
+import 'package:upfler_mobile/features/auth/validation/auth_validation.dart';
 import 'package:upfler_mobile/features/you/utils/account_validation.dart';
 import 'package:upfler_mobile/features/you/utils/social_links.dart';
 import 'package:upfler_mobile/features/you/widgets/appearance_section.dart';

@@ -3,6 +3,7 @@ import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_stopwatch_provider.dart';
 
+import '../../../support/settle.dart';
 import '../focus_test_support.dart';
 
 void main() {
@@ -47,7 +48,7 @@ void main() {
       clock.now = t0 + 71 * 1000;
       stopwatch.pause();
       stopwatch.reset();
-      await settle();
+      await settleAsync();
 
       final posts = requestsTo(adapter, 'POST', '/focus/sessions');
       expect(posts, hasLength(1));
@@ -92,7 +93,7 @@ void main() {
       clock.now = t0 + 5 * 1000;
       stopwatch.pause();
       stopwatch.reset();
-      await settle();
+      await settleAsync();
 
       expect(requestsTo(adapter, 'POST', '/focus/sessions'), isEmpty);
       expect(c.read(focusStopwatchProvider).elapsedMs, 0);
@@ -121,7 +122,7 @@ void main() {
       expect(body['log_to_habit'], isTrue);
       expect(body['duration_seconds'], 90);
       expect(c.read(focusStopwatchProvider).elapsedMs, 0);
-      await settle();
+      await settleAsync();
     },
   );
 

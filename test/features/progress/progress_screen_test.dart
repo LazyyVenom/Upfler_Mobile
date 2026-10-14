@@ -55,6 +55,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Trackers are down'), findsOneWidget);
-    expect(find.text('Retry'), findsWidgets);
+    expect(find.text('Retry'), findsOneWidget);
   });
 }

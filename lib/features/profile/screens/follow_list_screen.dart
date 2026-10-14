@@ -101,14 +101,22 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
             const SizedBox(height: UiSpace.s3),
             Expanded(
               child: list.when(
-                loading: () => const _Notice(message: 'Loading...'),
-                error: (error, _) => _Notice(
+                loading: () => const UiEmptyState(
+                  message: 'Loading...',
+                  variant: UiEmptyStateVariant.compact,
+                ),
+                error: (error, _) => UiEmptyState(
                   message: apiErrorMessage(error, 'Failed to load users'),
-                  onRetry: () => ref.invalidate(followListProvider(_key)),
+                  variant: UiEmptyStateVariant.compact,
+                  actionLabel: 'Retry',
+                  onAction: () => ref.invalidate(followListProvider(_key)),
                 ),
                 data: (state) {
                   if (state.items.isEmpty) {
-                    return const _Notice(message: 'No users');
+                    return const UiEmptyState(
+                      message: 'No users',
+                      variant: UiEmptyStateVariant.compact,
+                    );
                   }
                   return RefreshIndicator(
                     color: ui.accent,
@@ -152,23 +160,6 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice({required this.message, this.onRetry});
-
-  final String message;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return UiEmptyState(
-      message: message,
-      variant: UiEmptyStateVariant.compact,
-      actionLabel: onRetry == null ? null : 'Retry',
-      onAction: onRetry,
     );
   }
 }

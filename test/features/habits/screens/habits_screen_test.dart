@@ -173,10 +173,10 @@ void main() {
     final adapter = _adapter(habits: [_water, _reading]);
     await _pump(tester, adapter);
 
-    expect(find.text('Water'), findsWidgets);
-    expect(find.text('Reading'), findsWidgets);
+    expect(find.text('Water'), findsOneWidget);
+    expect(find.text('Reading'), findsOneWidget);
     expect(find.text('2 Active Habits'), findsOneWidget);
-    expect(find.text('2/8 gl'), findsWidgets);
+    expect(find.text('2/8 gl'), findsNWidgets(2));
   });
 
   testWidgets('shows the empty state when there are no habits', (tester) async {

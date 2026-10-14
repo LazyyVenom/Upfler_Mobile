@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
-import 'package:upfler_mobile/features/profile/models/suggested_user.dart';
 import 'package:upfler_mobile/features/profile/models/user_search.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
 import 'package:upfler_mobile/features/social/providers/user_search_provider.dart';
@@ -113,13 +112,29 @@ class _UserSearchBoxState extends ConsumerState<_UserSearchBox> {
 
   Widget _results(String current) {
     final ui = context.ui;
-    if (current != _term) return const _Notice('Searching...');
+    if (current != _term) {
+      return const UiEmptyState(
+        message: 'Searching...',
+        variant: UiEmptyStateVariant.compact,
+      );
+    }
     final results = ref.watch(userSearchProvider(_term));
     return results.when(
-      loading: () => const _Notice('Searching...'),
-      error: (_, _) => const _Notice('Could not search'),
+      loading: () => const UiEmptyState(
+        message: 'Searching...',
+        variant: UiEmptyStateVariant.compact,
+      ),
+      error: (_, _) => const UiEmptyState(
+        message: 'Could not search',
+        variant: UiEmptyStateVariant.compact,
+      ),
       data: (users) {
-        if (users.isEmpty) return const _Notice('No people found');
+        if (users.isEmpty) {
+          return const UiEmptyState(
+            message: 'No people found',
+            variant: UiEmptyStateVariant.compact,
+          );
+        }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: UiSpace.s1_5,
@@ -153,8 +168,14 @@ class _SuggestedList extends ConsumerWidget {
     final ui = context.ui;
     final async = ref.watch(suggestedPeopleProvider);
     return async.when(
-      loading: () => const _Notice('Finding members...'),
-      error: (_, _) => const _Notice('Could not load members'),
+      loading: () => const UiEmptyState(
+        message: 'Finding members...',
+        variant: UiEmptyStateVariant.compact,
+      ),
+      error: (_, _) => const UiEmptyState(
+        message: 'Could not load members',
+        variant: UiEmptyStateVariant.compact,
+      ),
       data: (people) {
         if (people.users.isEmpty) {
           return UiEmptyState(
@@ -175,36 +196,21 @@ class _SuggestedList extends ConsumerWidget {
                 name: user.name,
                 avatarUrl: user.avatarUrl,
                 surface: ui.surface,
-                trailing: _FollowToggle(
-                  user: user,
-                  following: people.isFollowing(user.username),
+                trailing: UiFollowButton(
+                  isFollowing: people.isFollowing(user.username),
+                  size: UiFollowButtonSize.xs,
+                  onToggle: () => runSocialAction(
+                    context,
+                    () => ref
+                        .read(suggestedPeopleProvider.notifier)
+                        .toggleFollow(user.username),
+                    failure: 'Could not update follow',
+                  ),
                 ),
               ),
           ],
         );
       },
-    );
-  }
-}
-
-class _FollowToggle extends ConsumerWidget {
-  const _FollowToggle({required this.user, required this.following});
-
-  final SuggestedUser user;
-  final bool following;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return UiFollowButton(
-      isFollowing: following,
-      size: UiFollowButtonSize.xs,
-      onToggle: () => runSocialAction(
-        context,
-        () => ref
-            .read(suggestedPeopleProvider.notifier)
-            .toggleFollow(user.username),
-        failure: 'Could not update follow',
-      ),
     );
   }
 }
@@ -280,24 +286,6 @@ class _PersonRow extends StatelessWidget {
           ),
           ?trailing,
         ],
-      ),
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: UiSpace.s3),
-      child: UiEmptyState(
-        message: text,
-        variant: UiEmptyStateVariant.compact,
-        messageColor: context.ui.textFaded,
       ),
     );
   }

@@ -6,6 +6,7 @@ import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dar
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
 
+import '../../../support/settle.dart';
 import '../focus_test_support.dart';
 
 const _minute = 60 * 1000;
@@ -89,9 +90,9 @@ void main() {
 
     clock.now = t0 + 1500 * 1000;
     timer.tick();
-    await settle();
+    await settleAsync();
     timer.tick();
-    await settle();
+    await settleAsync();
 
     final posts = requestsTo(adapter, 'POST', '/focus/sessions');
     expect(posts, hasLength(1));
@@ -128,10 +129,10 @@ void main() {
       );
       await c.read(focusHabitsProvider.future);
       c.read(focusTimerProvider);
-      await settle();
+      await settleAsync();
       clock.now = t0 + 1500 * 1000;
       c.read(focusTimerProvider.notifier).tick();
-      await settle();
+      await settleAsync();
 
       final posts = requestsTo(adapter, 'POST', '/focus/sessions');
       expect(posts, hasLength(1));
@@ -163,7 +164,7 @@ void main() {
         },
       );
       c.read(focusTimerProvider);
-      await settle();
+      await settleAsync();
 
       final posts = requestsTo(adapter, 'POST', '/focus/sessions');
       expect(posts, hasLength(1));
@@ -190,7 +191,7 @@ void main() {
         },
       );
       c.read(focusTimerProvider);
-      await settle();
+      await settleAsync();
 
       final state = c.read(focusTimerProvider);
       expect(state.isRunning, isTrue);
@@ -222,21 +223,24 @@ void main() {
       final clientSessionId = c.read(focusTimerProvider).clientSessionId!;
       clock.now = t0 + 1500 * 1000;
       timer.tick();
-      await settle();
+      await settleAsync();
 
       final pending = c.read(focusSessionsProvider).pending;
       expect(pending.map((p) => p.clientSessionId), [clientSessionId]);
       expect(
         c
             .read(focusLocalStoreProvider)
-            .readPending(focusTestUsername)
+            .readPending(
+              focusTestUsername,
+              now: DateTime.fromMillisecondsSinceEpoch(t0, isUtc: true),
+            )
             .map((p) => p.clientSessionId),
         [clientSessionId],
       );
 
       fail = false;
       await c.read(focusSessionsProvider.notifier).retryPending();
-      await settle();
+      await settleAsync();
 
       expect(c.read(focusSessionsProvider).pending, isEmpty);
       final posts = requestsTo(adapter, 'POST', '/focus/sessions');
@@ -259,11 +263,16 @@ void main() {
       timer.start();
       clock.now = t0 + 1500 * 1000;
       timer.tick();
-      await settle();
+      await settleAsync();
 
       expect(c.read(focusSessionsProvider).pending, isEmpty);
       expect(
-        c.read(focusLocalStoreProvider).readPending(focusTestUsername),
+        c
+            .read(focusLocalStoreProvider)
+            .readPending(
+              focusTestUsername,
+              now: DateTime.fromMillisecondsSinceEpoch(t0, isUtc: true),
+            ),
         isEmpty,
       );
     },
@@ -276,7 +285,7 @@ void main() {
     await c.read(focusSessionsProvider.notifier).fetchSettings();
 
     c.read(focusTimerProvider.notifier).setCustomMinutes(40);
-    await settle();
+    await settleAsync();
 
     final state = c.read(focusTimerProvider);
     expect(state.durationMinutes, 40);

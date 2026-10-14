@@ -29,14 +29,12 @@ Map<String, dynamic> _page(List<Map<String, dynamic>> items) => {
 };
 
 ProviderContainer _container(FakeResponderAdapter adapter) {
-  final container = ProviderContainer(
+  return ProviderContainer.test(
     overrides: [
       dioProvider.overrideWithValue(buildFakeDio(adapter)),
       switchableUsername,
     ],
   );
-  addTearDown(container.dispose);
-  return container;
 }
 
 void main() {

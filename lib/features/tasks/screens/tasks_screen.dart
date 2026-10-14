@@ -135,7 +135,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   children: [for (final task in visible) TaskItem(task: task)],
                 )
               else if (showEmpty)
-                _EmptyState(filter: _filter),
+                _emptyStateFor(context, _filter),
               const SizedBox(height: UiSpace.s4),
               const TasksOverviewCard(),
               const SizedBox(height: UiSpace.s4),
@@ -148,28 +148,21 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.filter});
-
-  final _TaskFilter filter;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    final (FaIconData icon, Color color, String text) = switch (filter) {
-      _TaskFilter.completed => (
-        FontAwesomeIcons.circleCheck,
-        ui.success,
-        'No completed tasks',
-      ),
-      _TaskFilter.today => (FontAwesomeIcons.sun, ui.warning, 'No tasks today'),
-      _TaskFilter.pending => (
-        FontAwesomeIcons.listCheck,
-        ui.accent,
-        'No pending tasks',
-      ),
-      _TaskFilter.all => (FontAwesomeIcons.listCheck, ui.accent, 'No tasks'),
-    };
-    return UiEmptyState(message: text, icon: icon, iconColor: color);
-  }
+UiEmptyState _emptyStateFor(BuildContext context, _TaskFilter filter) {
+  final ui = context.ui;
+  final (FaIconData icon, Color color, String text) = switch (filter) {
+    _TaskFilter.completed => (
+      FontAwesomeIcons.circleCheck,
+      ui.success,
+      'No completed tasks',
+    ),
+    _TaskFilter.today => (FontAwesomeIcons.sun, ui.warning, 'No tasks today'),
+    _TaskFilter.pending => (
+      FontAwesomeIcons.listCheck,
+      ui.accent,
+      'No pending tasks',
+    ),
+    _TaskFilter.all => (FontAwesomeIcons.listCheck, ui.accent, 'No tasks'),
+  };
+  return UiEmptyState(message: text, icon: icon, iconColor: color);
 }

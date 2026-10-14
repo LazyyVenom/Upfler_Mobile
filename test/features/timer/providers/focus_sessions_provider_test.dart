@@ -4,6 +4,7 @@ import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 
+import '../../../support/settle.dart';
 import '../focus_test_support.dart';
 
 FocusSessionCreate _body(String clientSessionId) {
@@ -73,7 +74,7 @@ void main() {
     );
 
     await second.read(focusSessionsProvider.notifier).retryPending();
-    await settle();
+    await settleAsync();
 
     expect(second.read(focusSessionsProvider).pending, isEmpty);
     expect(
