@@ -4,8 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template.dart';
 import 'package:upfler_mobile/features/profile/utils/profile_habit_link.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -35,63 +35,54 @@ class ProfileTemplatesSection extends StatelessWidget {
               spacing: UiSpace.s2,
               children: [
                 for (final template in templates)
-                  UiPressable(
+                  UiCard(
                     onTap: () => context.push(
                       profileHabitPath(
                         template.id,
                         username: isOwner ? null : username,
                       ),
                     ),
-                    builder: (context, pressed) => Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(UiSpace.s2_5),
-                      decoration: BoxDecoration(
-                        color: pressed ? ui.hover : ui.surface,
-                        borderRadius: UiRadius.brXl,
-                        border: Border.all(color: ui.border),
-                      ),
-                      child: Row(
-                        spacing: UiSpace.s2_5,
-                        children: [
-                          Container(
-                            width: UiSpace.s6,
-                            height: UiSpace.s6,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: ui.surfaceRaised,
-                              borderRadius: UiRadius.brLg,
-                              border: Border.all(color: ui.border),
-                            ),
-                            child: FaIcon(
-                              FontAwesomeIcons.leaf,
-                              size: UiIconSize.sm,
-                              color: ui.accent,
-                            ),
+                    child: Row(
+                      spacing: UiSpace.s2_5,
+                      children: [
+                        Container(
+                          width: UiSpace.s6,
+                          height: UiSpace.s6,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: ui.surfaceRaised,
+                            borderRadius: UiRadius.brLg,
+                            border: Border.all(color: ui.border),
                           ),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                UiText(
-                                  template.name,
-                                  size: UiTextSize.sm,
-                                  weight: UiWeight.semibold,
-                                  color: ui.textHeading,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                UiText(
-                                  template.categoryName,
-                                  size: UiTextSize.s11,
-                                  color: ui.textMuted,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ],
-                            ),
+                          child: FaIcon(
+                            FontAwesomeIcons.leaf,
+                            size: UiIconSize.sm,
+                            color: ui.accent,
                           ),
-                        ],
-                      ),
+                        ),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              UiText(
+                                template.name,
+                                size: UiTextSize.sm,
+                                weight: UiWeight.semibold,
+                                color: ui.textHeading,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              UiText(
+                                template.categoryName,
+                                size: UiTextSize.s11,
+                                color: ui.textMuted,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
               ],

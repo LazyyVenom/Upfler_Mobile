@@ -9,6 +9,7 @@ import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PostAttachmentCard extends StatelessWidget {
@@ -71,7 +72,7 @@ class _HabitLogCard extends StatelessWidget {
                   maxLines: 1,
                 ),
               ),
-              if (streak > 0) _StreakTag(days: streak),
+              if (streak > 0) UiStreakBadge(streak: streak),
               const Spacer(),
               if (isComplete)
                 FaIcon(
@@ -247,30 +248,6 @@ class _TaskCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _StreakTag extends StatelessWidget {
-  const _StreakTag({required this.days});
-
-  final int days;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: UiSpace.s1,
-      children: [
-        FaIcon(FontAwesomeIcons.fire, size: UiIconSize.xs, color: ui.warning),
-        UiText(
-          '$days',
-          size: UiTextSize.s11,
-          weight: UiWeight.semibold,
-          color: ui.warning,
-        ),
-      ],
     );
   }
 }

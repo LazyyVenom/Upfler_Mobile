@@ -67,20 +67,14 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
         for (final post in visible)
           FeedPostCard(key: ValueKey(post.id), post: post),
         if (loading && visible.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: UiSpace.s6),
-            child: UiEmptyState(
-              message: 'Loading...',
-              variant: UiEmptyStateVariant.compact,
-            ),
+          const UiEmptyState(
+            message: 'Loading...',
+            variant: UiEmptyStateVariant.compact,
           )
         else if (!loading && error == null && visible.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: UiSpace.s6),
-            child: UiEmptyState(
-              message: 'No posts yet.',
-              variant: UiEmptyStateVariant.compact,
-            ),
+          const UiEmptyState(
+            message: 'No posts yet.',
+            variant: UiEmptyStateVariant.compact,
           ),
         if (error != null)
           Column(
@@ -102,12 +96,9 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
             ],
           ),
         if (loading && visible.isNotEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: UiSpace.s6),
-            child: UiEmptyState(
-              message: 'Loading...',
-              variant: UiEmptyStateVariant.compact,
-            ),
+          const UiEmptyState(
+            message: 'Loading...',
+            variant: UiEmptyStateVariant.compact,
           ),
       ],
     );

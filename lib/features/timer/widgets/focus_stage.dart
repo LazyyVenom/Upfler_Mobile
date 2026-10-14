@@ -96,7 +96,7 @@ class FocusStage extends ConsumerWidget {
                     minWidth: 170,
                     icon: FaIcon(
                       primaryIcon,
-                      size: 13,
+                      size: UiIconSize.md,
                       color: primaryTone == TimerPillTone.neutral
                           ? ui.text
                           : primaryTone == TimerPillTone.success
@@ -113,7 +113,7 @@ class FocusStage extends ConsumerWidget {
                       variant: UiButtonVariant.outline,
                       leftIcon: FaIcon(
                         FontAwesomeIcons.forward,
-                        size: 12,
+                        size: UiIconSize.sm,
                         color: ui.textMuted,
                       ),
                       onPressed: notifier.skipBreak,
@@ -162,22 +162,26 @@ class FocusStage extends ConsumerWidget {
                 ),
               ),
             ),
-            HabitAttachControl(
-              habits: habits,
-              selectedHabitId: timer.selectedHabitId,
-              onSelect: notifier.selectHabit,
-            ),
-            UiButton(
-              iconOnly: true,
-              variant: UiButtonVariant.outline,
-              size: UiButtonSize.sm,
-              semanticLabel: 'Timer settings',
-              leftIcon: FaIcon(
-                FontAwesomeIcons.gear,
-                size: 12,
-                color: ui.textMuted,
+            IntrinsicWidth(
+              child: HabitAttachControl(
+                habits: habits,
+                selectedHabitId: timer.selectedHabitId,
+                onSelect: notifier.selectHabit,
               ),
-              onPressed: () => showFocusSettingsSheet(context),
+            ),
+            IntrinsicWidth(
+              child: UiButton(
+                iconOnly: true,
+                variant: UiButtonVariant.outline,
+                size: UiButtonSize.md,
+                semanticLabel: 'Timer settings',
+                leftIcon: FaIcon(
+                  FontAwesomeIcons.gear,
+                  size: UiIconSize.md,
+                  color: ui.textMuted,
+                ),
+                onPressed: () => showFocusSettingsSheet(context),
+              ),
             ),
           ],
         ),

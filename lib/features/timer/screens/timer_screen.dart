@@ -63,7 +63,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
         final icon = notice.icon;
         toast.push(
           text: notice.text,
-          icon: icon == null ? null : FaIcon(icon, size: 12),
+          icon: icon == null ? null : FaIcon(icon, size: UiIconSize.sm),
         );
       }
       ref.read(focusNoticesProvider.notifier).consume();
@@ -100,11 +100,17 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                       tabs: const [
                         UiTab(
                           label: 'Timer',
-                          icon: FaIcon(FontAwesomeIcons.clock, size: 11),
+                          icon: FaIcon(
+                            FontAwesomeIcons.clock,
+                            size: UiIconSize.sm,
+                          ),
                         ),
                         UiTab(
                           label: 'Stopwatch',
-                          icon: FaIcon(FontAwesomeIcons.stopwatch, size: 11),
+                          icon: FaIcon(
+                            FontAwesomeIcons.stopwatch,
+                            size: UiIconSize.sm,
+                          ),
                         ),
                       ],
                       selectedIndex: _tab,

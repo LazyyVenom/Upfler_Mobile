@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/profile/models/follow_list_item.dart';
+import 'package:upfler_mobile/features/social/widgets/social_follow_button.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class FollowListRow extends StatelessWidget {
@@ -58,7 +58,7 @@ class FollowListRow extends StatelessWidget {
             ),
           ),
           if (!isSelf)
-            UiFollowButton(
+            SocialFollowButton(
               isFollowing: item.youFollow,
               followsYou: item.followsYou,
               onToggle: onToggleFollow,

@@ -14,7 +14,6 @@ import 'package:upfler_mobile/features/habits/widgets/habit_icon.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_target_form.dart';
 import 'package:upfler_mobile/features/habits/widgets/story_progress_ring.dart';
-import 'package:upfler_mobile/features/habits/widgets/streak_text.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -25,6 +24,7 @@ import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
+import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
@@ -70,7 +70,7 @@ class HabitItem extends ConsumerWidget {
           ClipboardData(text: '${Env.shareOrigin}/h/${habit.templateId}'),
         );
         if (context.mounted) {
-          UiToast.of(context).push(text: 'Link Copied!');
+          UiToast.of(context).push(text: 'Link copied');
         }
       case _HabitAction.edit:
         await _openEdit(context, ref);
@@ -178,7 +178,7 @@ class HabitItem extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    if (streak > 0) StreakText(streak: streak),
+                    if (streak > 0) UiStreakBadge(streak: streak),
                     UiPublishingBadge(type: habit.publishingType),
                   ],
                 ),

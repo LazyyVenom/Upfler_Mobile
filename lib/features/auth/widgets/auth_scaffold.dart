@@ -36,7 +36,7 @@ class AuthScaffold extends StatelessWidget {
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.symmetric(
             horizontal: UiSpace.s4,
-            vertical: UiSpace.s6,
+            vertical: UiSpace.s8,
           ),
           child: Center(
             child: ConstrainedBox(
@@ -61,9 +61,12 @@ class AuthScaffold extends StatelessWidget {
                               ? 'Log In with Google'
                               : 'Sign Up with Google',
                           variant: UiButtonVariant.outline,
-                          size: UiButtonSize.lg,
+                          size: UiButtonSize.md,
                           fullWidth: true,
-                          leftIcon: const FaIcon(FontAwesomeIcons.google),
+                          leftIcon: const FaIcon(
+                            FontAwesomeIcons.google,
+                            size: UiIconSize.lg,
+                          ),
                           loading: googleLoading,
                           onPressed: onGoogle,
                         ),
@@ -137,7 +140,7 @@ class _OrDivider extends StatelessWidget {
           'OR',
           size: UiTextSize.xs,
           weight: UiWeight.semibold,
-          tracking: UiTracking.widest,
+          tracking: UiTracking.wider,
           color: context.ui.textFaded,
         ),
         const Expanded(child: UiDivider()),

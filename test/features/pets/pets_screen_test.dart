@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/pets/screens/pets_screen.dart';
@@ -6,6 +7,7 @@ import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
+import '../auth/auth_fonts.dart';
 import '../../support/fake_responder_adapter.dart';
 import '../../support/test_app.dart';
 import '../treasure/treasure_fixtures.dart';
@@ -57,8 +59,12 @@ FakeResponderAdapter _adapter({
   });
 }
 
-Future<void> _mount(WidgetTester tester, FakeResponderAdapter adapter) async {
-  tester.view.physicalSize = const Size(800, 2400);
+Future<void> _mount(
+  WidgetTester tester,
+  FakeResponderAdapter adapter, {
+  double width = 800,
+}) async {
+  tester.view.physicalSize = Size(width, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   final overrides = await tester.runAsync(
@@ -175,5 +181,24 @@ void main() {
 
     expect(find.text('Sanctuary offline'), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
+  });
+  testWidgets('pets header actions wrap below the title at phone width', (
+    tester,
+  ) async {
+    await tester.runAsync(loadAuthFonts);
+    await _mount(tester, _adapter(), width: 390);
+
+    final title = find.text('Companions & Sanctuary');
+    final vault = find.text('Treasure Vault');
+    expect(title, findsOneWidget);
+    expect(vault, findsOneWidget);
+    expect(
+      tester.getTopLeft(vault).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
+    );
+    expect(
+      tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
+      isFalse,
+    );
   });
 }

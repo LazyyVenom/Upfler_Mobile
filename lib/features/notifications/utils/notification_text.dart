@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_response.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_type.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 
 String notificationText(NotificationResponse item) {
   final name = item.actor?.name ?? 'Someone';
@@ -28,7 +29,7 @@ String? notificationLink(NotificationResponse item) {
   };
 }
 
-String relativeTime(DateTime createdAt, DateTime now) {
+String relativeTime(DateTime createdAt, DateTime now, String timeZone) {
   final diffMinutes = now.difference(createdAt).inMinutes;
   if (diffMinutes < 1) {
     return 'now';
@@ -44,5 +45,5 @@ String relativeTime(DateTime createdAt, DateTime now) {
   if (diffDays < 7) {
     return '${diffDays}d ago';
   }
-  return DateFormat.yMd().format(createdAt.toLocal());
+  return DateFormat.yMd().format(inTimeZone(createdAt, timeZone));
 }

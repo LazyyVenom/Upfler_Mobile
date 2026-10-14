@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_field_label.dart';
@@ -10,7 +9,7 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 
 class HabitTargetValues {
   const HabitTargetValues({
@@ -23,12 +22,6 @@ class HabitTargetValues {
   final TargetType targetType;
   final PublishingType publishingType;
 }
-
-const _visibilityOptions = [
-  PublishingType.public,
-  PublishingType.friends,
-  PublishingType.private,
-];
 
 class HabitTargetForm extends StatefulWidget {
   const HabitTargetForm({
@@ -116,7 +109,6 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final visibilityIndex = _visibilityOptions.indexOf(_publishingType);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s4,
@@ -157,29 +149,9 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
         ),
         HabitFieldLabel(
           label: 'Visibility',
-          child: UiTabs(
-            variant: UiTabsVariant.segmented,
-            compact: true,
-            tabs: const [
-              UiTab(
-                label: 'Public',
-                icon: FaIcon(
-                  FontAwesomeIcons.earthAmericas,
-                  size: UiIconSize.xs,
-                ),
-              ),
-              UiTab(
-                label: 'Friends',
-                icon: FaIcon(FontAwesomeIcons.userGroup, size: UiIconSize.xs),
-              ),
-              UiTab(
-                label: 'Private',
-                icon: FaIcon(FontAwesomeIcons.lock, size: UiIconSize.xs),
-              ),
-            ],
-            selectedIndex: visibilityIndex,
-            onChanged: (index) =>
-                setState(() => _publishingType = _visibilityOptions[index]),
+          child: UiVisibilityToggle(
+            value: _publishingType,
+            onChanged: (value) => setState(() => _publishingType = value),
           ),
         ),
         if (_error != null)

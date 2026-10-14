@@ -8,7 +8,7 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_dates.dart';
-import 'package:upfler_mobile/features/tasks/widgets/task_list.dart';
+import 'package:upfler_mobile/features/tasks/widgets/task_item.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
@@ -117,7 +117,13 @@ class _YourTodaysTasksState extends ConsumerState<YourTodaysTasks> {
           if (state.error != null)
             UiText(state.error!, size: UiTextSize.xs, color: ui.danger),
           if (homeTasks.isNotEmpty)
-            TaskList(tasks: homeTasks)
+            Column(
+              spacing: UiSpace.s1_5,
+              children: [
+                for (final task in homeTasks)
+                  TaskItem(task: task, compact: true),
+              ],
+            )
           else if (!state.loading)
             DecoratedBox(
               decoration: BoxDecoration(
@@ -166,7 +172,10 @@ class _YourTodaysTasksState extends ConsumerState<YourTodaysTasks> {
                   size: UiButtonSize.xs,
                   loading: _submitting,
                   semanticLabel: 'Add task',
-                  leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 10),
+                  leftIcon: const FaIcon(
+                    FontAwesomeIcons.plus,
+                    size: UiIconSize.xs,
+                  ),
                   onPressed: _submit,
                 ),
             ],

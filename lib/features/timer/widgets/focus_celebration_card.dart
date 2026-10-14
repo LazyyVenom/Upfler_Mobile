@@ -41,7 +41,7 @@ class FocusCelebrationCard extends StatelessWidget {
             ),
             child: FaIcon(
               FontAwesomeIcons.circleCheck,
-              size: 16,
+              size: UiIconSize.lg,
               color: ui.success,
             ),
           ),
@@ -74,7 +74,7 @@ class FocusCelebrationCard extends StatelessWidget {
               padding: const EdgeInsets.all(UiSpace.s1),
               child: FaIcon(
                 FontAwesomeIcons.xmark,
-                size: 12,
+                size: UiIconSize.sm,
                 color: ui.textMuted,
               ),
             ),

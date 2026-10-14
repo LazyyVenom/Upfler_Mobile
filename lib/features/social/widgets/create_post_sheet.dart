@@ -3,8 +3,8 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
-import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/core/models/publishing_type.dart';
+import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/post_markdown_style.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_attachment_pickers.dart';
@@ -16,6 +16,7 @@ import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 
 Future<bool?> showCreatePostSheet(BuildContext context) {
   return showUiSheet<bool>(
@@ -309,9 +310,18 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
             runSpacing: UiSpace.s2,
             children: [
               for (var i = 0; i < _attachments.length; i++)
-                _AttachmentChip(
-                  attachment: _attachments[i],
-                  onRemove: () => setState(() => _attachments.removeAt(i)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 200),
+                  child: UiChip(
+                    label: _attachments[i].label,
+                    leadingIcon: FaIcon(
+                      _attachments[i].icon,
+                      size: UiIconSize.xs,
+                      color: _attachments[i].color,
+                    ),
+                    onRemove: () => setState(() => _attachments.removeAt(i)),
+                    removeLabel: 'Remove ${_attachments[i].label}',
+                  ),
                 ),
             ],
           ),
@@ -340,37 +350,9 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
                   color: ui.textMuted,
                 ),
                 Expanded(
-                  child: UiTabs(
-                    compact: true,
-                    tabs: const [
-                      UiTab(
-                        label: 'Public',
-                        icon: FaIcon(
-                          FontAwesomeIcons.globe,
-                          size: UiIconSize.sm,
-                        ),
-                      ),
-                      UiTab(
-                        label: 'Friends',
-                        icon: FaIcon(
-                          FontAwesomeIcons.userGroup,
-                          size: UiIconSize.sm,
-                        ),
-                      ),
-                      UiTab(
-                        label: 'Private',
-                        icon: FaIcon(
-                          FontAwesomeIcons.lock,
-                          size: UiIconSize.sm,
-                        ),
-                      ),
-                    ],
-                    selectedIndex: _publishing.index,
-                    onChanged: (index) => setState(() {
-                      _publishing = PublishingType.values.firstWhere(
-                        (type) => type.index == index,
-                      );
-                    }),
+                  child: UiVisibilityToggle(
+                    value: _publishing,
+                    onChanged: (value) => setState(() => _publishing = value),
                   ),
                 ),
               ],
@@ -400,30 +382,6 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
           ],
         );
       },
-    );
-  }
-}
-
-class _AttachmentChip extends StatelessWidget {
-  const _AttachmentChip({required this.attachment, required this.onRemove});
-
-  final DraftAttachment attachment;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 200),
-      child: UiChip(
-        label: attachment.label,
-        leadingIcon: FaIcon(
-          attachment.icon,
-          size: UiIconSize.xs,
-          color: attachment.color,
-        ),
-        onRemove: onRemove,
-        removeLabel: 'Remove ${attachment.label}',
-      ),
     );
   }
 }

@@ -14,11 +14,11 @@ import 'package:upfler_mobile/features/profile/widgets/profile_interests.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_templates_section.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
+import 'package:upfler_mobile/features/social/widgets/social_follow_button.dart';
 import 'package:upfler_mobile/features/social/widgets/user_posts_list.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 
 class UserScreen extends ConsumerStatefulWidget {
@@ -146,16 +146,13 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       final notifier = ref.read(
         publicProfileProvider(widget.username).notifier,
       );
-      return UiFollowButton(
+      return SocialFollowButton(
         isFollowing: data.youFollow,
         followsYou: data.followsYou,
-        onToggle: () => runSocialAction(
-          context,
-          data.youFollow ? notifier.unfollow : notifier.follow,
-          failure: data.youFollow
-              ? 'Could not unfollow user'
-              : 'Could not follow user',
-        ),
+        onToggle: data.youFollow ? notifier.unfollow : notifier.follow,
+        failure: data.youFollow
+            ? 'Could not unfollow user'
+            : 'Could not follow user',
       );
     }
     return Row(

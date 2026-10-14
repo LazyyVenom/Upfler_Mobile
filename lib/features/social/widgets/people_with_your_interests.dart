@@ -8,12 +8,13 @@ import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/profile/models/user_search.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
 import 'package:upfler_mobile/features/social/providers/user_search_provider.dart';
-import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
+import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 
 const _searchDebounce = Duration(milliseconds: 350);
 const _searchMaxLength = 25;
@@ -87,23 +88,16 @@ class _UserSearchBoxState extends ConsumerState<_UserSearchBox> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final current = _current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s1_5,
       children: [
-        UiInput(
+        UiSearchInput(
           controller: _controller,
-          hint: 'Search people',
+          placeholder: 'Search people',
           size: UiInputSize.sm,
-          maxLength: _searchMaxLength,
           onChanged: _onChanged,
-          prefix: FaIcon(
-            FontAwesomeIcons.magnifyingGlass,
-            size: UiIconSize.sm,
-            color: ui.textMuted,
-          ),
         ),
         if (current.isNotEmpty) _results(current),
       ],

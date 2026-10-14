@@ -24,7 +24,11 @@ class CelebrationRewards extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: UiSpace.s1,
             children: [
-              FaIcon(FontAwesomeIcons.bolt, size: 11, color: ui.textSecondary),
+              FaIcon(
+                FontAwesomeIcons.bolt,
+                size: UiIconSize.sm,
+                color: ui.textSecondary,
+              ),
               UiText(
                 '+${value.xp} XP',
                 size: UiTextSize.xs,
@@ -38,7 +42,11 @@ class CelebrationRewards extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: UiSpace.s1,
             children: [
-              FaIcon(FontAwesomeIcons.coins, size: 11, color: ui.textSecondary),
+              FaIcon(
+                FontAwesomeIcons.coins,
+                size: UiIconSize.sm,
+                color: ui.textSecondary,
+              ),
               UiText(
                 '+${value.treats}',
                 size: UiTextSize.xs,

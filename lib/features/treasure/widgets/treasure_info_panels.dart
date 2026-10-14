@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/treasure/models/chest_tier.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_list_row.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
@@ -118,7 +120,12 @@ class TreasureInfoPanels extends ConsumerWidget {
                     ),
                     const SizedBox(width: UiSpace.s2),
                     UiText(
-                      DateFormat('MMM d').format(opening.openedAt.toLocal()),
+                      DateFormat('MMM d').format(
+                        inTimeZone(
+                          opening.openedAt,
+                          ref.watch(profileTimeZoneProvider),
+                        ),
+                      ),
                       size: UiTextSize.s11,
                       color: ui.textFaded,
                     ),

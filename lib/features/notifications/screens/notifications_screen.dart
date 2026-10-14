@@ -124,21 +124,27 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               pill: true,
                             )
                           : null,
-                      actions: [
-                        if (unread > 0)
-                          UiButton(
-                            label: 'Mark all read',
-                            size: UiButtonSize.xs,
-                            variant: UiButtonVariant.outline,
-                            leftIcon: FaIcon(
-                              FontAwesomeIcons.checkDouble,
-                              size: UiIconSize.xs,
-                              color: ui.accent,
-                            ),
-                            onPressed: controller.markAllRead,
-                          ),
-                      ],
                     ),
+                    if (unread > 0)
+                      Wrap(
+                        spacing: UiSpace.s2,
+                        runSpacing: UiSpace.s2,
+                        children: [
+                          IntrinsicWidth(
+                            child: UiButton(
+                              label: 'Mark all read',
+                              size: UiButtonSize.xs,
+                              variant: UiButtonVariant.outline,
+                              leftIcon: FaIcon(
+                                FontAwesomeIcons.checkDouble,
+                                size: UiIconSize.xs,
+                                color: ui.accent,
+                              ),
+                              onPressed: controller.markAllRead,
+                            ),
+                          ),
+                        ],
+                      ),
                     const SizedBox(height: UiSpace.s3_5),
                     UiUnderlineTabs<NotificationFilter>(
                       size: UiUnderlineTabsSize.sm,

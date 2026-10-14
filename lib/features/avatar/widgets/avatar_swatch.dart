@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 
 final class AvatarSwatch extends StatelessWidget {
@@ -48,7 +48,7 @@ final class AvatarSwatch extends StatelessWidget {
                 ? Center(
                     child: FaIcon(
                       FontAwesomeIcons.lock,
-                      size: 8,
+                      size: UiIconSize.xs,
                       color: ui.textInverse,
                     ),
                   )

@@ -143,13 +143,9 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                           item: item,
                           isSelf: item.username == self,
                           onOpen: () => context.push('/u/${item.username}'),
-                          onToggleFollow: () => runSocialAction(
-                            context,
-                            () => ref
-                                .read(followListProvider(_key).notifier)
-                                .toggleFollow(item.username),
-                            failure: 'Could not update follow',
-                          ),
+                          onToggleFollow: () => ref
+                              .read(followListProvider(_key).notifier)
+                              .toggleFollow(item.username),
                         );
                       },
                     ),

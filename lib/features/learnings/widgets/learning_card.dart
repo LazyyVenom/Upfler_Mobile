@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
-class LearningCard extends StatelessWidget {
+class LearningCard extends ConsumerWidget {
   const LearningCard({
     super.key,
     required this.item,
@@ -21,8 +24,9 @@ class LearningCard extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ui = context.ui;
+    final timeZone = ref.watch(profileTimeZoneProvider);
     final category = item.category;
     return UiCard(
       child: Column(
@@ -53,7 +57,7 @@ class LearningCard extends StatelessWidget {
                   padding: const EdgeInsets.all(UiSpace.s1_5),
                   child: FaIcon(
                     FontAwesomeIcons.penToSquare,
-                    size: 13,
+                    size: UiIconSize.md,
                     color: ui.textMuted,
                   ),
                 ),
@@ -88,7 +92,7 @@ class LearningCard extends StatelessWidget {
           ),
           const SizedBox(height: UiSpace.s2),
           UiText(
-            'Saved ${DateFormat('MMM d, y').format(item.createdAt.toLocal())}',
+            'Saved ${DateFormat('MMM d, y').format(inTimeZone(item.createdAt, timeZone))}',
             size: UiTextSize.s11,
             color: ui.textFaded,
           ),

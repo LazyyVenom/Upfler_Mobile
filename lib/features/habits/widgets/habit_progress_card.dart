@@ -4,9 +4,9 @@ import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitProgressCard extends StatelessWidget {
@@ -54,13 +54,10 @@ class HabitProgressCard extends StatelessWidget {
                 ),
               ),
               if (habit.streak > 0)
-                UiBadge(
-                  label: '${habit.streak} streak',
-                  variant: UiBadgeVariant.warning,
-                  icon: const FaIcon(
-                    FontAwesomeIcons.fire,
-                    size: UiIconSize.sm,
-                  ),
+                UiStreakBadge(
+                  streak: habit.streak,
+                  size: UiStreakBadgeSize.md,
+                  variant: UiStreakBadgeVariant.pill,
                 ),
             ],
           ),

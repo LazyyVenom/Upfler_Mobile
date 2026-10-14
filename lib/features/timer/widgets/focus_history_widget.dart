@@ -163,7 +163,7 @@ class _HistoryRow extends StatelessWidget {
             ),
             child: FaIcon(
               isTimer ? FontAwesomeIcons.clock : FontAwesomeIcons.stopwatch,
-              size: 11,
+              size: UiIconSize.sm,
               color: isTimer ? ui.accent : ui.textSecondary,
             ),
           ),
@@ -198,7 +198,7 @@ class _HistoryRow extends StatelessWidget {
             semanticLabel: 'Delete record',
             leftIcon: FaIcon(
               FontAwesomeIcons.trash,
-              size: 10,
+              size: UiIconSize.xs,
               color: ui.textMuted,
             ),
             onPressed: onDelete,

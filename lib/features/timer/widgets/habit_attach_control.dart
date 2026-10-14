@@ -63,7 +63,7 @@ class HabitAttachControl extends StatelessWidget {
               variant: UiButtonVariant.ghost,
               leftIcon: FaIcon(
                 FontAwesomeIcons.xmark,
-                size: 10,
+                size: UiIconSize.xs,
                 color: ui.textMuted,
               ),
               semanticLabel: 'Detach habit',
@@ -79,7 +79,7 @@ class HabitAttachControl extends StatelessWidget {
       variant: UiButtonVariant.outline,
       leftIcon: FaIcon(
         FontAwesomeIcons.paperclip,
-        size: 11,
+        size: UiIconSize.sm,
         color: ui.textMuted,
       ),
       onPressed: () => _open(context),

@@ -70,7 +70,7 @@ class StoryProgressRing extends StatelessWidget {
                 alignment: Alignment.center,
                 child: FaIcon(
                   FontAwesomeIcons.check,
-                  size: 8,
+                  size: UiIconSize.xs,
                   color: ui.accentContrast,
                 ),
               ),

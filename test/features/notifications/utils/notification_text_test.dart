@@ -104,27 +104,27 @@ void main() {
 
     test('uses now, minutes, hours and days like the website', () {
       expect(
-        relativeTime(now.subtract(const Duration(seconds: 30)), now),
+        relativeTime(now.subtract(const Duration(seconds: 30)), now, 'UTC'),
         'now',
       );
       expect(
-        relativeTime(now.subtract(const Duration(minutes: 5)), now),
+        relativeTime(now.subtract(const Duration(minutes: 5)), now, 'UTC'),
         '5m ago',
       );
       expect(
-        relativeTime(now.subtract(const Duration(hours: 3)), now),
+        relativeTime(now.subtract(const Duration(hours: 3)), now, 'UTC'),
         '3h ago',
       );
       expect(
-        relativeTime(now.subtract(const Duration(days: 2)), now),
+        relativeTime(now.subtract(const Duration(days: 2)), now, 'UTC'),
         '2d ago',
       );
     });
 
     test('shows the calendar date after a week', () {
       final created = now.subtract(const Duration(days: 10));
-      expect(relativeTime(created, now), isNot(endsWith('ago')));
-      expect(relativeTime(created, now), isNotEmpty);
+      expect(relativeTime(created, now, 'UTC'), isNot(endsWith('ago')));
+      expect(relativeTime(created, now, 'UTC'), isNotEmpty);
     });
   });
 }

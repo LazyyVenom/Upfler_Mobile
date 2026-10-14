@@ -183,7 +183,7 @@ class _TaskFormState extends ConsumerState<TaskForm> {
                         padding: const EdgeInsets.all(UiSpace.s1),
                         child: FaIcon(
                           FontAwesomeIcons.xmark,
-                          size: 11,
+                          size: UiIconSize.sm,
                           color: ui.textMuted,
                         ),
                       ),

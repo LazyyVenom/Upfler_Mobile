@@ -83,14 +83,21 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
               UiSpace.s8,
             ),
             children: [
-              UiPageHeader(
-                title: 'Learnings',
-                actions: [
-                  UiButton(
-                    label: 'Add Learning',
-                    size: UiButtonSize.sm,
-                    leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 10),
-                    onPressed: () => showLearningFormSheet(context),
+              const UiPageHeader(title: 'Learnings'),
+              Wrap(
+                spacing: UiSpace.s2,
+                runSpacing: UiSpace.s2,
+                children: [
+                  IntrinsicWidth(
+                    child: UiButton(
+                      label: 'Add Learning',
+                      size: UiButtonSize.sm,
+                      leftIcon: const FaIcon(
+                        FontAwesomeIcons.plus,
+                        size: UiIconSize.xs,
+                      ),
+                      onPressed: () => showLearningFormSheet(context),
+                    ),
                   ),
                 ],
               ),

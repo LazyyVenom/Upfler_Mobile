@@ -387,7 +387,7 @@ class _ThemeSwatch extends StatelessWidget {
               child: selected
                   ? FaIcon(
                       FontAwesomeIcons.check,
-                      size: 10,
+                      size: UiIconSize.xs,
                       color: ui.accentContrast,
                     )
                   : null,

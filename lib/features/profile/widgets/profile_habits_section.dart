@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
-import 'package:upfler_mobile/features/habits/widgets/streak_text.dart';
 import 'package:upfler_mobile/features/profile/utils/profile_habit_link.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class ProfileHabitsSection extends StatelessWidget {
@@ -84,58 +85,49 @@ class _HabitProgressRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final unit = habit.unitAbbreviation ?? '';
-    return UiPressable(
+    return UiCard(
       onTap: () => context.push(
         profileHabitPath(habit.templateId, username: isOwner ? null : username),
       ),
-      builder: (context, pressed) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(UiSpace.s3),
-        decoration: BoxDecoration(
-          color: pressed ? ui.hover : ui.surface,
-          borderRadius: UiRadius.brXl,
-          border: Border.all(color: ui.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: UiSpace.s2,
-          children: [
-            Row(
-              spacing: UiSpace.s2,
-              children: [
-                Expanded(
-                  child: UiText(
-                    habit.name,
-                    size: UiTextSize.sm,
-                    weight: UiWeight.semibold,
-                    color: ui.textHeading,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: UiSpace.s2,
+        children: [
+          Row(
+            spacing: UiSpace.s2,
+            children: [
+              Expanded(
+                child: UiText(
+                  habit.name,
+                  size: UiTextSize.sm,
+                  weight: UiWeight.semibold,
+                  color: ui.textHeading,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                if (isOwner) UiPublishingBadge(type: habit.publishingType),
-                StreakText(streak: habit.streak),
-              ],
-            ),
-            Row(
-              spacing: UiSpace.s2,
-              children: [
-                Expanded(
-                  child: UiProgressCapsule(
-                    value: habit.value,
-                    max: habit.targetValue <= 0 ? 1 : habit.targetValue,
-                    size: UiProgressCapsuleSize.sm,
-                  ),
+              ),
+              if (isOwner) UiPublishingBadge(type: habit.publishingType),
+              UiStreakBadge(streak: habit.streak),
+            ],
+          ),
+          Row(
+            spacing: UiSpace.s2,
+            children: [
+              Expanded(
+                child: UiProgressCapsule(
+                  value: habit.value,
+                  max: habit.targetValue <= 0 ? 1 : habit.targetValue,
+                  size: UiProgressCapsuleSize.sm,
                 ),
-                UiText(
-                  '${habit.value} / ${habit.targetValue} $unit'.trim(),
-                  size: UiTextSize.s11,
-                  color: ui.textMuted,
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+              UiText(
+                '${habit.value} / ${habit.targetValue} $unit'.trim(),
+                size: UiTextSize.s11,
+                color: ui.textMuted,
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

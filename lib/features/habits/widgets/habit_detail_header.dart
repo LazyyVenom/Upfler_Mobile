@@ -6,6 +6,7 @@ import 'package:upfler_mobile/features/habits/utils/habit_icon_helper.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitDetailHeader extends StatelessWidget {
@@ -112,81 +113,36 @@ class HabitDetailHeader extends StatelessWidget {
             spacing: UiSpace.s2,
             children: [
               Expanded(
-                child: _DetailTile(
+                child: UiStatTile(
+                  tone: UiStatTileTone.raised,
+                  iconColor: ui.accent,
+                  valueSize: UiTextSize.sm,
                   icon: FontAwesomeIcons.layerGroup,
                   label: 'Category',
                   value: template.categoryName,
                 ),
               ),
               Expanded(
-                child: _DetailTile(
+                child: UiStatTile(
+                  tone: UiStatTileTone.raised,
+                  iconColor: ui.accent,
+                  valueSize: UiTextSize.sm,
                   icon: FontAwesomeIcons.ruler,
                   label: 'Unit of Measure',
                   value: '${template.unitName}$unitSuffix',
                 ),
               ),
               Expanded(
-                child: _DetailTile(
+                child: UiStatTile(
+                  tone: UiStatTileTone.raised,
+                  iconColor: ui.accent,
+                  valueSize: UiTextSize.sm,
                   icon: FontAwesomeIcons.shieldHalved,
                   label: 'Habit Type',
                   value: typeLabel,
                 ),
               ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _DetailTile extends StatelessWidget {
-  const _DetailTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  final FaIconData icon;
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      padding: const EdgeInsets.all(UiSpace.s3),
-      decoration: BoxDecoration(
-        color: ui.surfaceRaised,
-        borderRadius: UiRadius.brXl,
-        border: Border.all(color: ui.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: UiSpace.s1_5,
-        children: [
-          Row(
-            spacing: UiSpace.s1_5,
-            children: [
-              FaIcon(icon, size: UiIconSize.xs, color: ui.accent),
-              Expanded(
-                child: UiText(
-                  label,
-                  size: UiTextSize.s11,
-                  color: ui.textMuted,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          UiText(
-            value,
-            size: UiTextSize.sm,
-            weight: UiWeight.semibold,
-            color: ui.text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
