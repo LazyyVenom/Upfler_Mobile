@@ -4,10 +4,11 @@ import 'package:intl/intl.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/gamification/models/reward_event.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _sourceLabels = <String, String>{
   'TASK_COMPLETE': 'Task',
@@ -47,18 +48,25 @@ class RecentRewardsWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final ui = context.ui;
     final rewards = ref.watch(rewardHistoryProvider);
     final timeZone = ref.watch(profileTimeZoneProvider);
     return UiSectionCard(
       heading: 'Recent Rewards',
       child: rewards.when(
-        loading: () => _Message(text: 'Loading...', color: ui.textMuted),
-        error: (_, _) =>
-            _Message(text: 'Could not load rewards', color: ui.textMuted),
+        loading: () => const UiEmptyState(
+          message: 'Loading...',
+          variant: UiEmptyStateVariant.compact,
+        ),
+        error: (_, _) => const UiEmptyState(
+          message: 'Could not load rewards',
+          variant: UiEmptyStateVariant.compact,
+        ),
         data: (events) {
           if (events.isEmpty) {
-            return _Message(text: 'No rewards yet', color: ui.textMuted);
+            return const UiEmptyState(
+              message: 'No rewards yet',
+              variant: UiEmptyStateVariant.compact,
+            );
           }
           return Column(
             children: [
@@ -88,67 +96,35 @@ class _RewardRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: UiSpace.s1),
       child: Row(
         children: [
           Flexible(
-            child: Text(
+            child: UiText(
               _sourceLabels[event.sourceType] ?? event.sourceType,
+              size: UiTextSize.xs,
+              weight: UiWeight.medium,
+              color: ui.text,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.text,
-                fontWeight: FontWeight.w500,
-              ),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
+          const SizedBox(width: UiSpace.s2),
+          UiText(
             DateFormat('MMM d').format(inTimeZone(event.createdAt, timeZone)),
-            style: uiTextStyle(
-              context,
-              fontSize: 11,
-              lineHeight: 14,
-              color: ui.textFaded,
-            ),
+            size: UiTextSize.s11,
+            color: ui.textFaded,
           ),
           const Spacer(),
           Flexible(
-            child: Text(
+            child: UiText(
               rewardSummary(event),
-              textAlign: TextAlign.right,
+              size: UiTextSize.s11,
+              align: TextAlign.right,
+              color: ui.textMuted,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.textMuted,
-              ),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _Message extends StatelessWidget {
-  const _Message({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Text(
-        text,
-        style: uiTextStyle(context, fontSize: 12, lineHeight: 16, color: color),
       ),
     );
   }

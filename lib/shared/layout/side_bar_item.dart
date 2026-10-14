@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../theme/ui_colors.dart';
+import '../theme/ui.dart';
 import 'nav_count_badge.dart';
 
 class SideBarItem extends StatelessWidget {
@@ -34,26 +34,31 @@ class SideBarItem extends StatelessWidget {
         onTap: onTap,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(
+            horizontal: UiSpace.s3_5,
+            vertical: UiSpace.s2_5,
+          ),
           decoration: BoxDecoration(
             color: active ? ui.accent : null,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: UiRadius.brXl,
           ),
           child: Row(
             children: [
               SizedBox(
-                width: 18,
-                child: Center(child: FaIcon(icon, size: 16, color: foreground)),
+                width: UiIconSize.xl,
+                child: Center(
+                  child: FaIcon(icon, size: UiIconSize.lg, color: foreground),
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: UiSpace.s3),
               Expanded(
                 child: Text(
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                  style: context.text(
+                    UiTextSize.sm,
+                    weight: active ? UiWeight.semibold : UiWeight.medium,
                     color: foreground,
                   ),
                 ),

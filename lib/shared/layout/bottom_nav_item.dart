@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../theme/ui_colors.dart';
+import '../theme/ui.dart';
 
 class BottomNavItem extends StatelessWidget {
   const BottomNavItem({
@@ -33,15 +33,15 @@ class BottomNavItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              FaIcon(icon, size: 18, color: color),
-              const SizedBox(height: 4),
+              FaIcon(icon, size: UiIconSize.xl, color: color),
+              const SizedBox(height: UiSpace.s1),
               Text(
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                style: context.text(
+                  UiTextSize.s11,
+                  weight: active ? UiWeight.semibold : UiWeight.medium,
                   color: color,
                 ),
               ),

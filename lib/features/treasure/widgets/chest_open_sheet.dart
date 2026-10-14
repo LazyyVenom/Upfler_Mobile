@@ -9,9 +9,9 @@ import 'package:upfler_mobile/features/treasure/models/chest_tier.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 import 'package:upfler_mobile/features/treasure/widgets/chest_view.dart';
 import 'package:upfler_mobile/features/treasure/widgets/collectible_card_view.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 enum _OpenStage { ready, opening, revealing }
 
@@ -114,60 +114,51 @@ class _ChestOpenSheetState extends ConsumerState<ChestOpenSheet> {
 
     return Column(
       mainAxisSize: MainAxisSize.min,
-      spacing: 12,
+      spacing: UiSpace.s3,
       children: [
         Row(
           children: [
             Expanded(
-              child: Text(
+              child: UiText(
                 widget.tier.chestName,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 14,
-                  lineHeight: 20,
-                  color: ui.textHeading,
-                  fontWeight: FontWeight.w700,
-                ),
+                size: UiTextSize.sm,
+                weight: UiWeight.bold,
+                color: ui.textHeading,
               ),
             ),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s2_5,
+                vertical: UiSpace.s0_5,
+              ),
               decoration: BoxDecoration(
                 color: ui.surfaceRaised,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: UiRadius.brLg,
                 border: Border.all(color: ui.border),
               ),
-              child: Text(
+              child: UiText(
                 'x$available',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 16,
-                  color: ui.text,
-                  fontWeight: FontWeight.w700,
-                ),
+                size: UiTextSize.xs,
+                weight: UiWeight.bold,
+                color: ui.text,
               ),
             ),
           ],
         ),
         if (!revealing)
           Column(
-            spacing: 16,
+            spacing: UiSpace.s4,
             children: [
               GestureDetector(
                 onTap: _stage == _OpenStage.ready ? _startOpening : null,
                 child: ChestView(tier: widget.tier, state: _lid, size: 140),
               ),
               if (error != null)
-                Text(
+                UiText(
                   error,
-                  textAlign: TextAlign.center,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.danger,
-                  ),
+                  align: TextAlign.center,
+                  size: UiTextSize.xs,
+                  color: ui.danger,
                 ),
               UiButton(
                 label: _stage == _OpenStage.opening
@@ -195,35 +186,31 @@ class _ChestOpenSheetState extends ConsumerState<ChestOpenSheet> {
     final unlocks = result.newUnlocks.length;
 
     return Column(
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
         if (unlocks > 0 && allFlipped)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(UiSpace.s2),
             decoration: BoxDecoration(
               color: ui.success.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: UiRadius.brXl,
               border: Border.all(color: ui.success.withValues(alpha: 0.25)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 FaIcon(
                   FontAwesomeIcons.wandSparkles,
-                  size: 12,
+                  size: UiIconSize.sm,
                   color: ui.success,
                 ),
-                Text(
+                UiText(
                   '$unlocks New Item${unlocks > 1 ? 's' : ''} Unlocked!',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.success,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
+                  color: ui.success,
                 ),
               ],
             ),
@@ -236,37 +223,53 @@ class _ChestOpenSheetState extends ConsumerState<ChestOpenSheet> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _StepButton(
-              icon: FontAwesomeIcons.chevronLeft,
-              enabled: _activeIndex > 0,
-              onPressed: () => setState(() => _activeIndex -= 1),
+            UiButton(
+              iconOnly: true,
+              variant: UiButtonVariant.outline,
+              size: UiButtonSize.xs,
+              leftIcon: const FaIcon(
+                FontAwesomeIcons.chevronLeft,
+                size: UiIconSize.xs,
+              ),
+              onPressed: _activeIndex > 0
+                  ? () => setState(() => _activeIndex -= 1)
+                  : null,
+              semanticLabel: 'Previous card',
             ),
             Row(
-              spacing: 6,
+              spacing: UiSpace.s1_5,
               children: [
                 for (var idx = 0; idx < total; idx++)
                   GestureDetector(
                     onTap: () => setState(() => _activeIndex = idx),
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: idx == _activeIndex ? 16 : 6,
-                      height: 6,
+                      duration: UiMotion.normal,
+                      width: idx == _activeIndex ? UiSpace.s4 : UiSpace.s1_5,
+                      height: UiSpace.s1_5,
                       decoration: BoxDecoration(
                         color: idx == _activeIndex
                             ? ui.text
                             : _flipped.contains(idx)
                             ? ui.success.withValues(alpha: 0.8)
                             : ui.border,
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: UiRadius.brFull,
                       ),
                     ),
                   ),
               ],
             ),
-            _StepButton(
-              icon: FontAwesomeIcons.chevronRight,
-              enabled: _activeIndex < total - 1,
-              onPressed: () => setState(() => _activeIndex += 1),
+            UiButton(
+              iconOnly: true,
+              variant: UiButtonVariant.outline,
+              size: UiButtonSize.xs,
+              leftIcon: const FaIcon(
+                FontAwesomeIcons.chevronRight,
+                size: UiIconSize.xs,
+              ),
+              onPressed: _activeIndex < total - 1
+                  ? () => setState(() => _activeIndex += 1)
+                  : null,
+              semanticLabel: 'Next card',
             ),
           ],
         ),
@@ -347,29 +350,5 @@ class _ChestOpenSheetState extends ConsumerState<ChestOpenSheet> {
     }
     entries.sort((a, b) => a.zIndex.compareTo(b.zIndex));
     return [for (final entry in entries) entry.child];
-  }
-}
-
-class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.icon,
-    required this.enabled,
-    required this.onPressed,
-  });
-
-  final FaIconData icon;
-  final bool enabled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return UiButton(
-      iconOnly: true,
-      variant: UiButtonVariant.outline,
-      size: UiButtonSize.xs,
-      leftIcon: FaIcon(icon, size: 10),
-      onPressed: enabled ? onPressed : null,
-      semanticLabel: 'Step',
-    );
   }
 }

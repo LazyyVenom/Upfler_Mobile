@@ -3,9 +3,9 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/pets/models/pet_species.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const petAdoptTreatCost = 3;
 
@@ -36,45 +36,40 @@ class SpeciesAdoptCard extends StatelessWidget {
     final showCardProgress = !isStarter && species.unlockCardId != null;
 
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(UiSpace.s4),
       decoration: BoxDecoration(
         color: ui.surfaceInset,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         border: Border.all(color: ui.borderSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
           Row(
             children: [
               if (!isStarter && !unlocked) ...[
-                FaIcon(FontAwesomeIcons.lock, size: 11, color: ui.textMuted),
-                const SizedBox(width: 8),
+                FaIcon(
+                  FontAwesomeIcons.lock,
+                  size: UiIconSize.sm,
+                  color: ui.textMuted,
+                ),
+                const SizedBox(width: UiSpace.s2),
               ],
               Expanded(
-                child: Text(
+                child: UiText(
                   species.name,
+                  size: UiTextSize.sm,
+                  weight: UiWeight.semibold,
+                  color: ui.text,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: ui.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
               if (species.title != null)
-                Text(
+                UiText(
                   species.title!,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 10,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                  ),
+                  size: UiTextSize.s10,
+                  color: ui.textMuted,
                 ),
             ],
           ),
@@ -83,7 +78,7 @@ class SpeciesAdoptCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: ui.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: UiRadius.brXl,
               border: Border.all(color: ui.border),
             ),
             child: Opacity(
@@ -120,19 +115,14 @@ class SpeciesAdoptCard extends StatelessWidget {
             ),
           ),
           if (species.description != null)
-            Text(
+            UiText(
               species.description!,
+              size: UiTextSize.s11,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 16,
-                color: ui.textMuted,
-              ),
+              color: ui.textMuted,
             ),
           Column(
-            spacing: 6,
+            spacing: UiSpace.s1_5,
             children: [
               if (unlocked)
                 UiButton(
@@ -142,29 +132,28 @@ class SpeciesAdoptCard extends StatelessWidget {
                   fullWidth: true,
                   leftIcon: const FaIcon(
                     FontAwesomeIcons.wandSparkles,
-                    size: 11,
+                    size: UiIconSize.sm,
                   ),
                   onPressed: onSummon,
                 )
               else if (showCardProgress)
-                Text(
+                UiText(
                   cardsRequired != null
                       ? '$cardsOwned/$cardsRequired Cards'
                       : '$cardsOwned Cards',
-                  textAlign: TextAlign.center,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 10,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                  ),
+                  align: TextAlign.center,
+                  size: UiTextSize.s10,
+                  color: ui.textMuted,
                 ),
               UiButton(
                 label: 'Adopt ($petAdoptTreatCost Treats)',
                 variant: UiButtonVariant.dark,
                 size: UiButtonSize.sm,
                 fullWidth: true,
-                leftIcon: const FaIcon(FontAwesomeIcons.egg, size: 11),
+                leftIcon: const FaIcon(
+                  FontAwesomeIcons.egg,
+                  size: UiIconSize.sm,
+                ),
                 onPressed: canAdoptWithTreats ? onAdoptWithTreats : null,
               ),
             ],

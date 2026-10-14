@@ -13,10 +13,12 @@ import 'package:upfler_mobile/features/pets/widgets/pets_info_panels.dart';
 import 'package:upfler_mobile/features/pets/widgets/species_adopt_card.dart';
 import 'package:upfler_mobile/features/treasure/models/collectible_card.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_chip.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class PetsScreen extends ConsumerStatefulWidget {
@@ -51,7 +53,10 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     }
     final visit = await pets.recordDailyVisit();
     if (mounted && visit != null && visit.rewarded) {
-      _toast('+5 Bond', icon: const FaIcon(FontAwesomeIcons.heart, size: 12));
+      _toast(
+        '+5 Bond',
+        icon: const FaIcon(FontAwesomeIcons.heart, size: UiIconSize.sm),
+      );
       _notifyLevel(visit);
     }
   }
@@ -71,7 +76,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     if (action.leveledUp) {
       _toast(
         'Level ${action.pet.level}',
-        icon: const FaIcon(FontAwesomeIcons.trophy, size: 12),
+        icon: const FaIcon(FontAwesomeIcons.trophy, size: UiIconSize.sm),
       );
     }
   }
@@ -90,9 +95,15 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
       _toast('Resting, try again later');
       return;
     }
-    _toast('+5 Bond', icon: const FaIcon(FontAwesomeIcons.heart, size: 12));
+    _toast(
+      '+5 Bond',
+      icon: const FaIcon(FontAwesomeIcons.heart, size: UiIconSize.sm),
+    );
     if (action.treats > before) {
-      _toast('+1 treat', icon: const FaIcon(FontAwesomeIcons.coins, size: 12));
+      _toast(
+        '+1 treat',
+        icon: const FaIcon(FontAwesomeIcons.coins, size: UiIconSize.sm),
+      );
     }
     _notifyLevel(action);
   }
@@ -110,7 +121,10 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
       _toastError();
       return;
     }
-    _toast('+50 Pet XP', icon: const FaIcon(FontAwesomeIcons.heart, size: 12));
+    _toast(
+      '+50 Pet XP',
+      icon: const FaIcon(FontAwesomeIcons.heart, size: UiIconSize.sm),
+    );
     _notifyLevel(action);
   }
 
@@ -157,7 +171,12 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
           onRefresh: _load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s8,
+            ),
             children: [
               UiPageHeader(
                 title: 'Companions & Sanctuary',
@@ -166,13 +185,23 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
                     label: 'Treasure Vault',
                     variant: UiButtonVariant.accent,
                     size: UiButtonSize.sm,
-                    leftIcon: const FaIcon(FontAwesomeIcons.gem, size: 12),
+                    leftIcon: const FaIcon(
+                      FontAwesomeIcons.gem,
+                      size: UiIconSize.md,
+                    ),
                     onPressed: () => context.go('/treasures'),
                   ),
-                  _TreatsChip(treats: state.treats),
+                  UiChip(
+                    label: '${state.treats} Treats Available',
+                    leadingIcon: FaIcon(
+                      FontAwesomeIcons.drumstickBite,
+                      size: UiIconSize.sm,
+                      color: ui.warning,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               if (primary == null)
                 _NoPetsState(
                   loading: state.loading,
@@ -189,7 +218,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
                   onFeed: () => _feed(primary),
                   onRename: (nickname) => _rename(primary, nickname),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: UiSpace.s6),
                 _RosterSection(
                   pets: state.pets,
                   species: state.species,
@@ -201,7 +230,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
                   onAdoptWithTreats: (species) =>
                       _adopt(species, AdoptMethod.treats),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: UiSpace.s6),
               ],
               const PetsInfoPanels(),
             ],
@@ -221,42 +250,6 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
   }
 }
 
-class _TreatsChip extends StatelessWidget {
-  const _TreatsChip({required this.treats});
-
-  final int treats;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ui.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FaIcon(FontAwesomeIcons.drumstickBite, size: 13, color: ui.warning),
-          const SizedBox(width: 6),
-          Text(
-            '$treats Treats Available',
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.text,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _NoPetsState extends StatelessWidget {
   const _NoPetsState({
     required this.loading,
@@ -270,30 +263,15 @@ class _NoPetsState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Column(
-        spacing: 12,
-        children: [
-          Text(
-            loading ? 'Loading companions' : (error ?? 'No companions yet'),
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.textMuted,
-            ),
-          ),
-          if (!loading)
-            UiButton(
-              label: 'Retry',
-              variant: UiButtonVariant.outline,
-              size: UiButtonSize.sm,
-              onPressed: () => onRetry(),
-            ),
-        ],
+      padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
+      child: UiEmptyState(
+        message: loading
+            ? 'Loading companions'
+            : (error ?? 'No companions yet'),
+        variant: UiEmptyStateVariant.compact,
+        actionLabel: loading ? null : 'Retry',
+        onAction: loading ? null : () => onRetry(),
       ),
     );
   }
@@ -346,33 +324,25 @@ class _RosterSection extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 12,
+      spacing: UiSpace.s3,
       children: [
-        Text(
+        UiText(
           'YOUR SANCTUARY ROSTER (${pets.length}/$heading)',
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textHeading,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
-          ),
+          size: UiTextSize.xs,
+          weight: UiWeight.extrabold,
+          tracking: UiTracking.wider,
+          color: ui.textHeading,
         ),
-        Text(
+        UiText(
           'Switch your active companion or adopt new species',
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textMuted,
-          ),
+          size: UiTextSize.xs,
+          color: ui.textMuted,
         ),
         for (var i = 0; i < tiles.length; i += 2)
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
+              spacing: UiSpace.s3,
               children: [
                 Expanded(child: tiles[i]),
                 Expanded(

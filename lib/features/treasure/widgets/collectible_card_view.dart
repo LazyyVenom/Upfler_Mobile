@@ -7,8 +7,9 @@ import 'package:upfler_mobile/features/avatar/widgets/pixel_avatar.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/features/treasure/models/collectible_card.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 enum CollectibleCardSize { sm, md, lg }
 
@@ -107,10 +108,10 @@ class _CardFront extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final fontSize = switch (size) {
-      CollectibleCardSize.sm => 11.0,
-      CollectibleCardSize.md => 12.0,
-      CollectibleCardSize.lg => 14.0,
+    final nameSize = switch (size) {
+      CollectibleCardSize.sm => UiTextSize.s11,
+      CollectibleCardSize.md => UiTextSize.xs,
+      CollectibleCardSize.lg => UiTextSize.sm,
     };
     final artSize = switch (size) {
       CollectibleCardSize.sm => 64.0,
@@ -125,13 +126,13 @@ class _CardFront extends StatelessWidget {
     final required = card.requiredCount;
 
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(UiSpace.s2_5),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         border: Border.all(
           color: unlocked ? ui.success.withValues(alpha: 0.5) : ui.border,
-          width: 2,
+          width: UiBorder.thick,
         ),
       ),
       child: Column(
@@ -140,10 +141,13 @@ class _CardFront extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s2,
+                vertical: UiSpace.s0_5,
+              ),
               decoration: BoxDecoration(
                 color: ui.surface,
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: UiRadius.brMd,
                 border: Border.all(color: ui.border),
               ),
               child: Row(
@@ -153,30 +157,26 @@ class _CardFront extends StatelessWidget {
                     card.isPet
                         ? FontAwesomeIcons.paw
                         : FontAwesomeIcons.userTie,
-                    size: 9,
+                    size: UiIconSize.xs,
                     color: ui.accent,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
+                  const SizedBox(width: UiSpace.s1_5),
+                  UiText(
                     card.isPet ? 'Pets' : card.slotLabel,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 10,
-                      lineHeight: 14,
-                      color: ui.textSecondary,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    size: UiTextSize.s10,
+                    weight: UiWeight.semibold,
+                    color: ui.textSecondary,
                   ),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: UiSpace.s1_5),
           Expanded(
             child: Container(
               decoration: BoxDecoration(
                 color: ui.surfaceInset,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: UiRadius.brXl,
                 border: Border.all(color: ui.border),
               ),
               alignment: Alignment.center,
@@ -189,35 +189,25 @@ class _CardFront extends StatelessWidget {
                   : PixelAvatar(config: _avatarConfig(card), size: artSize),
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
+          const SizedBox(height: UiSpace.s1_5),
+          UiText(
             card.name,
+            size: nameSize,
+            weight: UiWeight.bold,
+            color: ui.textHeading,
+            align: TextAlign.center,
             maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: fontSize,
-              lineHeight: fontSize * 1.3,
-              color: ui.textHeading,
-              fontWeight: FontWeight.w700,
-            ),
           ),
-          Text(
+          UiText(
             card.perkSummary ?? card.description,
+            size: UiTextSize.s10,
+            color: ui.textMuted,
+            align: TextAlign.center,
             maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: 10,
-              lineHeight: 13,
-              color: ui.textMuted,
-            ),
           ),
-          const SizedBox(height: 6),
-          Divider(height: 1, color: ui.border),
-          const SizedBox(height: 6),
+          const SizedBox(height: UiSpace.s1_5),
+          const UiDivider(),
+          const SizedBox(height: UiSpace.s1_5),
           Row(
             children: [
               Expanded(
@@ -225,52 +215,43 @@ class _CardFront extends StatelessWidget {
                   children: [
                     FaIcon(
                       unlocked ? FontAwesomeIcons.check : FontAwesomeIcons.lock,
-                      size: 8,
+                      size: UiIconSize.xs,
                       color: unlocked ? ui.success : ui.textMuted,
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: UiSpace.s1),
                     Flexible(
-                      child: Text(
+                      child: UiText(
                         unlocked ? 'Ready to Equip' : 'Unlock Progress',
+                        size: UiTextSize.s10,
+                        weight: UiWeight.semibold,
+                        color: unlocked ? ui.success : ui.textMuted,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: uiTextStyle(
-                          context,
-                          fontSize: 10,
-                          lineHeight: 14,
-                          color: unlocked ? ui.success : ui.textMuted,
-                          fontWeight: FontWeight.w600,
-                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Text(
+              UiText(
                 '$count/$required',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 10,
-                  lineHeight: 14,
-                  color: unlocked ? ui.success : ui.accent,
-                  fontWeight: FontWeight.w700,
-                ),
+                size: UiTextSize.s10,
+                weight: UiWeight.bold,
+                color: unlocked ? ui.success : ui.accent,
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: UiSpace.s1),
           Row(
-            spacing: 4,
+            spacing: UiSpace.s1,
             children: [
               for (var step = 0; step < required; step++)
                 Expanded(
                   child: Container(
-                    height: 6,
+                    height: UiSpace.s1_5,
                     decoration: BoxDecoration(
                       color: count > step
                           ? (unlocked ? ui.success : ui.accent)
                           : ui.surfaceOverlay,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: UiRadius.brFull,
                     ),
                   ),
                 ),
@@ -299,14 +280,14 @@ class _CardBack extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ui.border, width: 2),
+        borderRadius: UiRadius.brXl2,
+        border: Border.all(color: ui.border, width: UiBorder.thick),
       ),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(UiSpace.s4),
         decoration: BoxDecoration(
           color: ui.surfaceInset,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: UiRadius.brXl2,
           border: Border.all(color: ui.border),
         ),
         child: FaIcon(FontAwesomeIcons.gem, size: 40, color: ui.accent),

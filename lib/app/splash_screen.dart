@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -13,23 +15,14 @@ class SplashScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
+            UiText(
               'UpFler',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                color: ui.textHeading,
-              ),
+              size: UiTextSize.xl3,
+              weight: UiWeight.extrabold,
+              color: ui.textHeading,
             ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: ui.accent,
-              ),
-            ),
+            const SizedBox(height: UiSpace.s4),
+            UiSpinner(size: UiSpinnerSize.md, color: ui.accent),
           ],
         ),
       ),
