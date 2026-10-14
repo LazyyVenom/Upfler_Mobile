@@ -30,8 +30,8 @@ Map<String, dynamic> _taskJson(
   'completed': completed,
   'publishing_type': 'PRIVATE',
   'end_time': endTime,
-  'created_at': '2026-10-14T09:00:00Z',
-  'completed_at': completed ? '2026-10-14T10:00:00Z' : null,
+  'created_at': '2026-01-05T09:00:00Z',
+  'completed_at': completed ? '2026-01-05T10:00:00Z' : null,
   'rewards': rewards,
 };
 

@@ -1,0 +1,344 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/bookmarks/data/bookmarks_repository.dart';
+import 'package:upfler_mobile/features/bookmarks/models/bookmark_target.dart';
+import 'package:upfler_mobile/features/social/data/social_repository.dart';
+import 'package:upfler_mobile/features/social/models/create_post_request.dart';
+import 'package:upfler_mobile/features/social/models/feed_filter.dart';
+import 'package:upfler_mobile/features/social/models/feed_post.dart';
+import 'package:upfler_mobile/features/social/models/reaction_helpers.dart';
+import 'package:upfler_mobile/features/social/models/reaction_type.dart';
+import 'package:upfler_mobile/features/social/providers/social_feed_state.dart';
+
+const socialFeedPageSize = 20;
+
+class SocialFeedNotifier extends Notifier<SocialFeedState> {
+  int _requestId = 0;
+  int _postRequestId = 0;
+  int _userPostsRequestId = 0;
+  int _userPostsSize = 0;
+  String? _userPostsExclude;
+  final Set<String> _reacting = {};
+  final Set<String> _bookmarking = {};
+
+  SocialRepository get _social => ref.read(socialRepositoryProvider);
+
+  @override
+  SocialFeedState build() {
+    ref.watch(currentUsernameProvider);
+    _requestId++;
+    _postRequestId++;
+    _userPostsRequestId++;
+    _reacting.clear();
+    _bookmarking.clear();
+    return const SocialFeedState();
+  }
+
+  Future<void> setFilter(FeedFilter filter) async {
+    state = state.copyWith(filter: filter, posts: const [], total: 0);
+    await fetchFeed(filter: filter);
+  }
+
+  Future<void> fetchFeed({FeedFilter? filter}) async {
+    final id = ++_requestId;
+    final current = filter ?? state.filter;
+    state = state.copyWith(loading: true, error: null);
+    try {
+      final page = await _social.fetchFeed(
+        filter: current,
+        size: socialFeedPageSize,
+      );
+      if (id != _requestId || state.filter != current) return;
+      state = state.copyWith(
+        posts: page.items,
+        total: page.total,
+        loading: false,
+      );
+    } catch (error) {
+      if (id != _requestId) return;
+      state = state.copyWith(
+        loading: false,
+        error: isCancelled(error)
+            ? null
+            : apiErrorMessage(error, 'Failed to load feed'),
+      );
+    }
+  }
+
+  Future<void> loadMore() async {
+    final snapshot = state;
+    if (snapshot.loading || snapshot.posts.length >= snapshot.total) return;
+    final id = ++_requestId;
+    state = state.copyWith(loading: true, error: null);
+    try {
+      final page = await _social.fetchFeed(
+        filter: snapshot.filter,
+        page: snapshot.posts.length ~/ socialFeedPageSize + 1,
+        size: socialFeedPageSize,
+      );
+      if (id != _requestId || state.filter != snapshot.filter) return;
+      final seen = {for (final post in state.posts) post.id};
+      state = state.copyWith(
+        posts: [
+          ...state.posts,
+          ...page.items.where((post) => !seen.contains(post.id)),
+        ],
+        total: page.total,
+        loading: false,
+      );
+    } catch (error) {
+      if (id != _requestId) return;
+      state = state.copyWith(
+        loading: false,
+        error: isCancelled(error)
+            ? null
+            : apiErrorMessage(error, 'Failed to load feed'),
+      );
+    }
+  }
+
+  Future<void> fetchPost(String postId) async {
+    final id = ++_postRequestId;
+    final cached = _findPost(postId);
+    state = state.copyWith(currentPost: cached, currentPostError: null);
+    try {
+      final post = await _social.fetchPost(postId);
+      if (id != _postRequestId) return;
+      state = state.copyWith(currentPost: post);
+    } catch (error) {
+      if (id != _postRequestId) return;
+      state = state.copyWith(
+        currentPost: null,
+        currentPostError: isCancelled(error)
+            ? null
+            : apiErrorMessage(error, 'Post not found'),
+      );
+    }
+  }
+
+  Future<void> fetchUserPosts(
+    String username, {
+    required int size,
+    String? excludePostId,
+  }) async {
+    final id = ++_userPostsRequestId;
+    _userPostsSize = size;
+    _userPostsExclude = excludePostId;
+    state = state.copyWith(
+      userPosts: const [],
+      userPostsKey: username,
+      userPostsTotal: 0,
+      userPostsLoading: true,
+      userPostsError: null,
+    );
+    try {
+      final page = await _social.fetchUserPosts(
+        username,
+        size: size,
+        excludePostId: excludePostId,
+      );
+      if (id != _userPostsRequestId) return;
+      state = state.copyWith(
+        userPosts: page.items,
+        userPostsTotal: page.total,
+        userPostsLoading: false,
+      );
+    } catch (error) {
+      if (id != _userPostsRequestId) return;
+      state = state.copyWith(
+        userPostsLoading: false,
+        userPostsError: isCancelled(error)
+            ? null
+            : apiErrorMessage(error, 'Failed to load posts'),
+      );
+    }
+  }
+
+  Future<void> loadMoreUserPosts() async {
+    final snapshot = state;
+    final username = snapshot.userPostsKey;
+    if (username == null ||
+        snapshot.userPostsLoading ||
+        snapshot.userPosts.length >= snapshot.userPostsTotal) {
+      return;
+    }
+    final id = ++_userPostsRequestId;
+    state = state.copyWith(userPostsLoading: true, userPostsError: null);
+    try {
+      final page = await _social.fetchUserPosts(
+        username,
+        page: snapshot.userPosts.length ~/ _userPostsSize + 1,
+        size: _userPostsSize,
+        excludePostId: _userPostsExclude,
+      );
+      if (id != _userPostsRequestId) return;
+      final seen = {for (final post in state.userPosts) post.id};
+      state = state.copyWith(
+        userPosts: [
+          ...state.userPosts,
+          ...page.items.where((post) => !seen.contains(post.id)),
+        ],
+        userPostsTotal: page.total,
+        userPostsLoading: false,
+      );
+    } catch (error) {
+      if (id != _userPostsRequestId) return;
+      state = state.copyWith(
+        userPostsLoading: false,
+        userPostsError: isCancelled(error)
+            ? null
+            : apiErrorMessage(error, 'Failed to load posts'),
+      );
+    }
+  }
+
+  Future<void> addPost(CreatePostRequest request) async {
+    final created = await _social.createPost(request);
+    state = state.copyWith(
+      posts: [created, ...state.posts],
+      total: state.total + 1,
+    );
+    if (state.loading) unawaited(fetchFeed());
+  }
+
+  Future<void> toggleReaction(String postId, ReactionType reaction) async {
+    if (_reacting.contains(postId)) return;
+    final original = _findPost(postId);
+    if (original == null) return;
+    _reacting.add(postId);
+    state = _mapPost(postId, (post) => _applyReaction(post, reaction));
+    try {
+      final result = await _social.toggleReaction(postId, reaction);
+      state = _mapPost(
+        postId,
+        (post) => post.copyWith(
+          reactions: result.reactions,
+          userReactions: result.userReactions,
+        ),
+      );
+    } catch (_) {
+      state = _mapPost(
+        postId,
+        (post) => post.copyWith(
+          reactions: original.reactions,
+          userReactions: original.userReactions,
+        ),
+      );
+      rethrow;
+    } finally {
+      _reacting.remove(postId);
+    }
+  }
+
+  Future<void> deletePost(String postId) async {
+    final index = state.posts.indexWhere((post) => post.id == postId);
+    final target = index == -1 ? null : state.posts[index];
+    if (target != null) {
+      state = state.copyWith(
+        posts: state.posts.where((post) => post.id != postId).toList(),
+        total: state.total > 0 ? state.total - 1 : 0,
+      );
+    }
+    try {
+      await _social.deletePost(postId);
+      final current = state.currentPost;
+      state = state.copyWith(
+        currentPost: current?.id == postId ? null : current,
+        userPosts: state.userPosts.where((post) => post.id != postId).toList(),
+      );
+      if (state.loading) unawaited(fetchFeed());
+    } catch (_) {
+      if (target != null && !state.posts.any((post) => post.id == postId)) {
+        final posts = [...state.posts];
+        posts.insert(index.clamp(0, posts.length), target);
+        state = state.copyWith(posts: posts, total: state.total + 1);
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> toggleBookmark(String postId) async {
+    if (_bookmarking.contains(postId)) return;
+    final target = _findPost(postId);
+    if (target == null) return;
+    _bookmarking.add(postId);
+    final next = !target.isBookmarked;
+    void apply(bool value) {
+      state = _mapPost(postId, (post) => post.copyWith(isBookmarked: value));
+    }
+
+    apply(next);
+    final bookmarks = ref.read(bookmarksRepositoryProvider);
+    try {
+      if (next) {
+        await bookmarks.addBookmark(BookmarkTarget.post, postId);
+      } else {
+        await bookmarks.removeBookmark(BookmarkTarget.post, postId);
+      }
+    } catch (_) {
+      apply(!next);
+      rethrow;
+    } finally {
+      _bookmarking.remove(postId);
+    }
+  }
+
+  FeedPost? _findPost(String postId) {
+    final current = state.currentPost;
+    if (current?.id == postId) return current;
+    for (final post in state.posts) {
+      if (post.id == postId) return post;
+    }
+    for (final post in state.userPosts) {
+      if (post.id == postId) return post;
+    }
+    return null;
+  }
+
+  SocialFeedState _mapPost(
+    String postId,
+    FeedPost Function(FeedPost post) update,
+  ) {
+    FeedPost apply(FeedPost post) => post.id == postId ? update(post) : post;
+    final current = state.currentPost;
+    return state.copyWith(
+      posts: [for (final post in state.posts) apply(post)],
+      userPosts: [for (final post in state.userPosts) apply(post)],
+      currentPost: current == null ? null : apply(current),
+    );
+  }
+}
+
+FeedPost _applyReaction(FeedPost post, ReactionType reaction) {
+  var reactions = post.reactions;
+  var userReactions = post.userReactions;
+  if (userReactions.isOn(reaction)) {
+    reactions = reactions.withCount(
+      reaction,
+      _decremented(reactions.countOf(reaction)),
+    );
+    userReactions = userReactions.withFlag(reaction, false);
+  } else {
+    for (final other in ReactionType.values) {
+      if (!userReactions.isOn(other)) continue;
+      reactions = reactions.withCount(
+        other,
+        _decremented(reactions.countOf(other)),
+      );
+      userReactions = userReactions.withFlag(other, false);
+    }
+    reactions = reactions.withCount(reaction, reactions.countOf(reaction) + 1);
+    userReactions = userReactions.withFlag(reaction, true);
+  }
+  return post.copyWith(reactions: reactions, userReactions: userReactions);
+}
+
+int _decremented(int count) => count > 1 ? count - 1 : 0;
+
+final socialFeedProvider =
+    NotifierProvider<SocialFeedNotifier, SocialFeedState>(
+      SocialFeedNotifier.new,
+    );

@@ -47,21 +47,23 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     isUtc: true,
   );
 
+  bool _stale(int startEpoch) => !ref.mounted || startEpoch != _epoch;
+
   Future<void> fetchSessions() async {
     final startEpoch = _epoch;
     state = state.copyWith(loading: true, sessionsError: null);
     await retryPending();
-    if (startEpoch != _epoch) {
+    if (_stale(startEpoch)) {
       return;
     }
     try {
       final sessions = await _repo.fetchSessions(limit: 100);
-      if (startEpoch != _epoch) {
+      if (_stale(startEpoch)) {
         return;
       }
       state = state.copyWith(sessions: sessions, loading: false);
     } on Object catch (error) {
-      if (startEpoch != _epoch) {
+      if (_stale(startEpoch)) {
         return;
       }
       state = state.copyWith(
@@ -77,7 +79,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     final startEpoch = _epoch;
     try {
       final settings = await _repo.fetchSettings();
-      if (startEpoch == _epoch) {
+      if (!_stale(startEpoch)) {
         state = state.copyWith(settings: settings);
       }
     } on Object {
@@ -86,6 +88,9 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
   }
 
   Future<void> fetchStats() async {
+    if (!ref.mounted) {
+      return;
+    }
     final startEpoch = _epoch;
     final seq = ++_statsSeq;
     final today = todayKey(ref.read(profileTimeZoneProvider));
@@ -95,12 +100,12 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
         fromDate: _dayOf(shiftDateKey(today, 1 - focusStatsDays)),
         toDate: _dayOf(today),
       );
-      if (startEpoch != _epoch || seq != _statsSeq) {
+      if (_stale(startEpoch) || seq != _statsSeq) {
         return;
       }
       state = state.copyWith(stats: stats, statsLoading: false);
     } on Object catch (error) {
-      if (startEpoch != _epoch || seq != _statsSeq) {
+      if (_stale(startEpoch) || seq != _statsSeq) {
         return;
       }
       state = state.copyWith(
@@ -118,7 +123,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     final startEpoch = _epoch;
     if (state.settings == null) {
       await fetchSettings();
-      if (startEpoch != _epoch) {
+      if (_stale(startEpoch)) {
         return;
       }
     }
@@ -135,12 +140,12 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     state = state.copyWith(settings: merged);
     try {
       final saved = await _putSettings(merged);
-      if (startEpoch != _epoch || seq != _settingsSeq) {
+      if (_stale(startEpoch) || seq != _settingsSeq) {
         return;
       }
       state = state.copyWith(settings: saved);
     } on Object {
-      if (startEpoch != _epoch || seq != _settingsSeq) {
+      if (_stale(startEpoch) || seq != _settingsSeq) {
         return;
       }
       state = state.copyWith(settings: previous);
@@ -158,7 +163,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     _inFlight.add(input.clientSessionId);
     try {
       final res = await _repo.createSession(input);
-      if (startEpoch != _epoch) {
+      if (_stale(startEpoch)) {
         return null;
       }
       _savePending(
@@ -176,7 +181,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
       _announceRewards(res.rewards);
       return res;
     } on Object catch (error) {
-      if (startEpoch != _epoch || isCancelled(error)) {
+      if (_stale(startEpoch) || isCancelled(error)) {
         return null;
       }
       if (statusOf(error) == 404 && input.templateId != null) {
@@ -214,7 +219,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
         _savePending(live);
       }
       for (final input in live) {
-        if (startEpoch != _epoch) {
+        if (_stale(startEpoch)) {
           return;
         }
         if (_inFlight.contains(input.clientSessionId)) {
@@ -230,13 +235,18 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
   Future<void> deleteSession(String id) async {
     try {
       await _repo.deleteSession(id);
+      if (!ref.mounted) {
+        return;
+      }
       state = state.copyWith(
         sessions: state.sessions.where((s) => s.id != id).toList(),
       );
       unawaited(fetchStats());
       ref.invalidate(focusHabitsProvider);
     } on Object {
-      _notify('Failed to delete session');
+      if (ref.mounted) {
+        _notify('Failed to delete session');
+      }
     }
   }
 
