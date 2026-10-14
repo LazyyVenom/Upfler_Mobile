@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/notifications/screens/notifications_screen.dart';
-import 'package:upfler_mobile/features/you/widgets/you_switch.dart';
+import 'package:upfler_mobile/shared/widgets/ui_switch.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -283,7 +283,7 @@ void main() {
     await _pumpScreen(tester, server);
 
     await _settle(tester);
-    await tester.tap(find.byType(YouSwitch));
+    await tester.tap(find.byType(UiSwitch));
     await _settle(tester);
 
     final patch = server

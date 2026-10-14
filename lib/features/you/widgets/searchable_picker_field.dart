@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_input.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PickerOption {
   const PickerOption({required this.value, required this.label});
@@ -39,17 +39,13 @@ class SearchablePickerField extends StatelessWidget {
     final shown = selectedLabel ?? (value.isEmpty ? placeholder : value);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 6,
+      spacing: UiSpace.s1_5,
       children: [
-        Text(
+        UiText(
           label,
-          style: uiTextStyle(
-            context,
-            fontSize: 14,
-            lineHeight: 20,
-            color: ui.textHeading,
-            fontWeight: FontWeight.w500,
-          ),
+          size: UiTextSize.sm,
+          weight: UiWeight.medium,
+          color: ui.textHeading,
         ),
         UiPressable(
           onTap: () async {
@@ -68,33 +64,29 @@ class SearchablePickerField extends StatelessWidget {
           },
           builder: (context, pressed) => Container(
             height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: UiSpace.s3_5),
             decoration: BoxDecoration(
               color: ui.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: UiRadius.brXl,
               border: Border.all(color: pressed ? ui.accent : ui.border),
             ),
             child: Row(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UiText(
                     shown,
+                    size: UiTextSize.sm,
+                    color: selectedLabel == null && value.isEmpty
+                        ? ui.textMuted
+                        : ui.text,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 14,
-                      lineHeight: 20,
-                      color: selectedLabel == null && value.isEmpty
-                          ? ui.textMuted
-                          : ui.text,
-                    ),
                   ),
                 ),
                 FaIcon(
                   FontAwesomeIcons.chevronDown,
-                  size: 12,
+                  size: UiIconSize.sm,
                   color: ui.textMuted,
                 ),
               ],
@@ -142,11 +134,11 @@ class _PickerListState extends State<_PickerList> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: UiSpace.s3,
       children: [
-        UiInput(
+        UiSearchInput(
           controller: _query,
-          hint: 'Search',
+          placeholder: 'Search',
           onChanged: (_) => setState(() {}),
         ),
         Flexible(
@@ -159,32 +151,25 @@ class _PickerListState extends State<_PickerList> {
               return UiPressable(
                 onTap: () => widget.onPicked(option.value),
                 builder: (context, pressed) => Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
-                  ),
+                  padding: const EdgeInsets.all(UiSpace.s3),
                   color: pressed ? ui.hover : null,
                   child: Row(
-                    spacing: 8,
+                    spacing: UiSpace.s2,
                     children: [
                       Expanded(
-                        child: Text(
+                        child: UiText(
                           option.label,
-                          style: uiTextStyle(
-                            context,
-                            fontSize: 14,
-                            lineHeight: 20,
-                            color: selected ? ui.accent : ui.text,
-                            fontWeight: selected
-                                ? FontWeight.w600
-                                : FontWeight.w400,
-                          ),
+                          size: UiTextSize.sm,
+                          weight: selected
+                              ? UiWeight.semibold
+                              : UiWeight.normal,
+                          color: selected ? ui.accent : ui.text,
                         ),
                       ),
                       if (selected)
                         FaIcon(
                           FontAwesomeIcons.check,
-                          size: 12,
+                          size: UiIconSize.sm,
                           color: ui.accent,
                         ),
                     ],

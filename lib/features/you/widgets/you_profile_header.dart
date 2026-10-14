@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 import 'package:upfler_mobile/features/you/widgets/you_avatar_area.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class YouProfileHeader extends StatelessWidget {
   const YouProfileHeader({super.key, required this.user});
@@ -19,47 +19,35 @@ class YouProfileHeader extends StatelessWidget {
     ].join(' ');
     final username = user.username;
     return Row(
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
         YouAvatarArea(user: user),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
+            spacing: UiSpace.s1,
             children: [
-              Text(
+              UiText(
                 fullName,
+                size: UiTextSize.xl,
+                weight: UiWeight.bold,
+                color: ui.textHeading,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 20,
-                  lineHeight: 28,
-                  color: ui.textHeading,
-                  fontWeight: FontWeight.w700,
-                ),
               ),
               if (username != null && username.isNotEmpty)
-                Text(
+                UiText(
                   '@$username',
+                  size: UiTextSize.sm,
+                  color: ui.textMuted,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: ui.textMuted,
-                  ),
                 ),
-              Text(
+              UiText(
                 '${formatAmount(user.xpPoints)} XP',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 16,
-                  color: ui.accent,
-                  fontWeight: FontWeight.w600,
-                ),
+                size: UiTextSize.xs,
+                weight: UiWeight.semibold,
+                color: ui.accent,
               ),
             ],
           ),

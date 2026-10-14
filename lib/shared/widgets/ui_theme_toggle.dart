@@ -7,7 +7,9 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'ui_pressable.dart';
 
 class UiThemeToggle extends ConsumerWidget {
-  const UiThemeToggle({super.key});
+  const UiThemeToggle({super.key, this.onChanged});
+
+  final ValueChanged<ThemeMode>? onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -19,7 +21,10 @@ class UiThemeToggle extends ConsumerWidget {
       button: true,
       label: isDark ? 'Switch to light mode' : 'Switch to dark mode',
       child: UiPressable(
-        onTap: () => ref.read(themeControllerProvider.notifier).toggle(),
+        onTap: () {
+          ref.read(themeControllerProvider.notifier).toggle();
+          onChanged?.call(ref.read(themeControllerProvider).mode);
+        },
         builder: (context, pressed) => DecoratedBox(
           decoration: BoxDecoration(
             color: pressed ? ui.hover : null,

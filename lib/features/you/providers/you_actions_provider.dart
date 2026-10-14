@@ -66,13 +66,23 @@ class YouActions {
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
-    final controller = _ref.read(themeControllerProvider.notifier);
     final previous = _ref.read(themeControllerProvider).mode;
     if (mode == previous) {
       return;
     }
+    _ref.read(themeControllerProvider.notifier).setMode(mode);
+    await persistThemeMode(mode, previous: previous);
+  }
+
+  Future<void> persistThemeMode(
+    ThemeMode mode, {
+    required ThemeMode previous,
+  }) async {
+    if (mode == previous) {
+      return;
+    }
+    final controller = _ref.read(themeControllerProvider.notifier);
     final account = _ref.read(currentUserProvider)?.email;
-    controller.setMode(mode);
     try {
       final user = await _profile.updateMe(
         UserPatch(
@@ -92,13 +102,23 @@ class YouActions {
   }
 
   Future<void> setAccent(AccentId accent) async {
-    final controller = _ref.read(themeControllerProvider.notifier);
     final previous = _ref.read(themeControllerProvider).accent;
     if (accent == previous) {
       return;
     }
+    _ref.read(themeControllerProvider.notifier).setAccent(accent);
+    await persistAccent(accent, previous: previous);
+  }
+
+  Future<void> persistAccent(
+    AccentId accent, {
+    required AccentId previous,
+  }) async {
+    if (accent == previous) {
+      return;
+    }
+    final controller = _ref.read(themeControllerProvider.notifier);
     final account = _ref.read(currentUserProvider)?.email;
-    controller.setAccent(accent);
     try {
       final user = await _profile.updateMe(
         UserPatch(accentColor: AccentColor.values.byName(accent.name)),

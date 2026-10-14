@@ -21,7 +21,7 @@ import 'package:upfler_mobile/features/you/widgets/password_section.dart';
 import 'package:upfler_mobile/features/you/widgets/profile_details_section.dart';
 import 'package:upfler_mobile/features/you/widgets/social_profiles_section.dart';
 import 'package:upfler_mobile/features/you/widgets/you_profile_header.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
@@ -52,11 +52,11 @@ class _YouLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.all(16),
+      padding: EdgeInsets.all(UiSpace.s4),
       child: Column(
         children: [
           UiSkeleton(height: 80),
-          SizedBox(height: 16),
+          SizedBox(height: UiSpace.s4),
           UiSkeleton(height: 240),
         ],
       ),
@@ -227,7 +227,7 @@ class _YouContentState extends ConsumerState<_YouContent> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
           child: UiPageHeader(
             title: 'You',
             actions: [
@@ -238,7 +238,7 @@ class _YouContentState extends ConsumerState<_YouContent> {
                 leftIcon: _saved
                     ? FaIcon(
                         FontAwesomeIcons.check,
-                        size: 12,
+                        size: UiIconSize.sm,
                         color: ui.success,
                       )
                     : null,
@@ -252,12 +252,17 @@ class _YouContentState extends ConsumerState<_YouContent> {
             color: ui.accent,
             onRefresh: () => ref.read(sessionProvider.notifier).refreshUser(),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              padding: const EdgeInsets.fromLTRB(
+                UiSpace.s4,
+                UiSpace.s4,
+                UiSpace.s4,
+                UiSpace.s8,
+              ),
               children: [
                 YouProfileHeader(user: user),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 const AvatarProfilePicker(),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 ProfileDetailsSection(
                   firstNameController: _firstName,
                   lastNameController: _lastName,
@@ -273,33 +278,33 @@ class _YouContentState extends ConsumerState<_YouContent> {
                   usernameAvailable: available,
                   onUsernameChanged: () => setState(() {}),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 const InterestsSection(),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 SocialProfilesSection(
                   githubController: _github,
                   twitterController: _twitter,
                   linkedinController: _linkedin,
                   websiteController: _website,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 const AppearanceSection(),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 const NotificationPreferencesSection(),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 const PasswordSection(),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 UiButton(
                   label: 'Log out',
                   variant: UiButtonVariant.outline,
                   fullWidth: true,
                   leftIcon: const FaIcon(
                     FontAwesomeIcons.arrowRightFromBracket,
-                    size: 12,
+                    size: UiIconSize.sm,
                   ),
                   onPressed: () => ref.read(youActionsProvider).logout(),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
                 const DangerZoneSection(),
               ],
             ),

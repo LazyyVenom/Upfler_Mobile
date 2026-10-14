@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class DeleteAccountSheet extends StatefulWidget {
   const DeleteAccountSheet({
@@ -70,53 +70,38 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
         Row(
-          spacing: 12,
+          spacing: UiSpace.s3,
           children: [
             FaIcon(
               FontAwesomeIcons.triangleExclamation,
               color: ui.danger,
-              size: 22,
+              size: UiIconSize.xl,
             ),
             Expanded(
-              child: Text(
+              child: UiText(
                 'This action is permanent and cannot be undone.',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 16,
-                  color: ui.textMuted,
-                ),
+                size: UiTextSize.xs,
+                color: ui.textMuted,
               ),
             ),
           ],
         ),
-        Text(
+        UiText(
           'Are you sure you want to delete your account? All your habits, streaks, XP achievements, and posted logs will be permanently wiped.',
-          style: uiTextStyle(
-            context,
-            fontSize: 14,
-            lineHeight: 22,
-            color: ui.text,
-          ),
+          size: UiTextSize.sm,
+          leading: UiLeading.relaxed,
+          color: ui.text,
         ),
         if (widget.hasPassword)
           UiInput(controller: _password, hint: 'Password', obscure: true),
         if (_error != null)
-          Text(
-            _error!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
-            ),
-          ),
+          UiText(_error!, size: UiTextSize.xs, color: ui.danger),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          spacing: 8,
+          spacing: UiSpace.s2,
           children: [
             UiButton(
               label: 'Cancel',
