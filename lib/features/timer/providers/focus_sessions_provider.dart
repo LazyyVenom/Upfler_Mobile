@@ -302,12 +302,12 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     if (rewards == null) {
       return;
     }
-    refreshAfterRewards(ref);
+    refreshAfterRewards(ref, rewards);
     final empty =
         rewards.xp == 0 &&
         rewards.treats == 0 &&
         rewards.petXp == 0 &&
-        rewards.chestTier == null &&
+        !rewards.hasChest &&
         !rewards.leveledUp;
     if (empty) {
       return;
@@ -319,7 +319,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     if (rewards.treats != 0) {
       notices.push('+${rewards.treats} treats', icon: FontAwesomeIcons.coins);
     }
-    if (rewards.chestTier != null) {
+    if (rewards.hasChest) {
       notices.push(
         '${rewards.chestTier} chest',
         icon: FontAwesomeIcons.boxOpen,

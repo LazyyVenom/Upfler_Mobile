@@ -9,15 +9,6 @@ void announceRewardsAndSyncXp(
   WidgetRef ref,
   RewardSummary? rewards,
 ) {
-  if (rewards != null && _hasReward(rewards)) {
-    announceRewards(context, rewards);
-  }
-  refreshAfterRewardsFromWidget(ref);
+  announceRewards(context, rewards);
+  refreshAfterRewardsFromWidget(ref, rewards);
 }
-
-bool _hasReward(RewardSummary rewards) =>
-    rewards.xp != 0 ||
-    rewards.treats != 0 ||
-    rewards.petXp != 0 ||
-    rewards.chestTier != null ||
-    rewards.leveledUp;
