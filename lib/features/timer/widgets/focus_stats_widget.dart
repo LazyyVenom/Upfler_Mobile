@@ -5,12 +5,13 @@ import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
-import 'package:upfler_mobile/features/timer/widgets/focus_empty_state.dart';
-import 'package:upfler_mobile/features/timer/widgets/focus_panel.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class FocusStatsWidget extends ConsumerWidget {
   const FocusStatsWidget({super.key});
@@ -27,16 +28,16 @@ class FocusStatsWidget extends ConsumerWidget {
     final timeZone = ref.watch(profileTimeZoneProvider);
 
     if (stats == null) {
-      return FocusPanel(
+      return UiSectionCard(
         heading: 'Focus Time',
         child: error != null && !loading
-            ? FocusEmptyState(
+            ? UiEmptyState(
                 message: error,
                 actionLabel: 'Retry',
                 onAction: () =>
                     ref.read(focusSessionsProvider.notifier).fetchStats(),
               )
-            : const FocusEmptyState(message: 'Loading...'),
+            : const UiEmptyState(message: 'Loading...'),
       );
     }
 
@@ -50,25 +51,27 @@ class FocusStatsWidget extends ConsumerWidget {
           (name: names[row.templateId]!, seconds: row.seconds),
     ]..sort((a, b) => b.seconds.compareTo(a.seconds));
 
-    return FocusPanel(
+    return UiSectionCard(
       heading: 'Focus Time',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
           Row(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               Expanded(
-                child: _StatTile(
+                child: UiStatTile(
                   label: 'Today',
                   value: formatDuration(todaySeconds),
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
                 ),
               ),
               Expanded(
-                child: _StatTile(
+                child: UiStatTile(
                   label: '$focusStatsDays days',
                   value: formatDuration(stats.totalSeconds),
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
                 ),
               ),
             ],
@@ -79,78 +82,23 @@ class FocusStatsWidget extends ConsumerWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       row.name,
+                      size: UiTextSize.xs,
+                      weight: UiWeight.bold,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 12,
-                        lineHeight: 16,
-                        color: ui.text,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      color: ui.text,
                     ),
                   ),
-                  Text(
+                  UiText(
                     formatDuration(row.seconds),
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 11,
-                      lineHeight: 14,
-                      color: ui.textMuted,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    size: UiTextSize.s11,
+                    weight: UiWeight.bold,
+                    color: ui.textMuted,
                   ),
                 ],
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: ui.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ui.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 2,
-        children: [
-          Text(
-            label,
-            style: uiTextStyle(
-              context,
-              fontSize: 11,
-              lineHeight: 14,
-              color: ui.textMuted,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          Text(
-            value,
-            style: uiTextStyle(
-              context,
-              fontSize: 16,
-              lineHeight: 22,
-              color: ui.text,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
         ],
       ),
     );

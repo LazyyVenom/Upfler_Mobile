@@ -4,9 +4,9 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class AddPost extends ConsumerWidget {
   const AddPost({super.key});
@@ -20,14 +20,14 @@ class AddPost extends ConsumerWidget {
       me?.lastName,
     ].where((part) => part != null && part.isNotEmpty).join(' ');
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(UiSpace.s3),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         border: Border.all(color: ui.border),
       ),
       child: Row(
-        spacing: 12,
+        spacing: UiSpace.s3,
         children: [
           UserAvatar(
             src: me?.avatarUrl,
@@ -41,26 +41,21 @@ class AddPost extends ConsumerWidget {
               builder: (context, pressed) => Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
+                  horizontal: UiSpace.s4,
+                  vertical: UiSpace.s2_5,
                 ),
                 decoration: BoxDecoration(
                   color: ui.surface,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: UiRadius.brXl,
                   border: Border.all(
                     color: pressed ? ui.borderBold : ui.border,
                   ),
                 ),
-                child: Text(
+                child: UiText(
                   'Share your progress, learnings, or milestone...',
+                  size: UiTextSize.sm,
+                  color: pressed ? ui.text : ui.textMuted,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: pressed ? ui.text : ui.textMuted,
-                  ),
                 ),
               ),
             ),

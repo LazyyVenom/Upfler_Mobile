@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
+import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _jarCapacity = 50;
 
@@ -36,62 +38,64 @@ class _JarCollection extends StatelessWidget {
     final ui = context.ui;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 20,
+      spacing: UiSpace.s5,
       children: [
-        Text(
+        UiText(
           'Every $_jarCapacity completed tasks seals a new jar into your collection.',
-          style: TextStyle(fontSize: 12, color: ui.textMuted),
+          size: UiTextSize.xs,
+          color: ui.textMuted,
         ),
         Row(
-          spacing: 12,
+          spacing: UiSpace.s3,
           children: [
             Expanded(
-              child: _StatBox(
+              child: UiStatTile(
                 label: 'Sealed Jars',
                 value: '$completedJars ${completedJars == 1 ? 'Jar' : 'Jars'}',
                 valueColor: ui.accent,
+                valueSize: UiTextSize.lg,
               ),
             ),
             Expanded(
-              child: _StatBox(
+              child: UiStatTile(
                 label: 'Total Tasks',
                 value:
                     '${formatAmount(totalCompleted, maxFractionDigits: 0)} Tasks',
                 valueColor: ui.text,
+                valueSize: UiTextSize.lg,
               ),
             ),
           ],
         ),
-        Text(
+        UiText(
           'COLLECTED JARS',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.8,
-            color: ui.textMuted,
-          ),
+          size: UiTextSize.s11,
+          weight: UiWeight.semibold,
+          tracking: UiTracking.wider,
+          color: ui.textMuted,
         ),
         if (completedJars == 0)
           DecoratedBox(
             decoration: BoxDecoration(
               color: ui.surfaceInset,
               border: Border.all(color: ui.border),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: UiRadius.brXl2,
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(UiSpace.s6),
               child: Column(
-                spacing: 8,
+                spacing: UiSpace.s2,
                 children: [
                   FaIcon(
                     FontAwesomeIcons.boxArchive,
-                    size: 20,
+                    size: UiIconSize.xl,
                     color: ui.textMuted,
                   ),
-                  Text(
+                  UiText(
                     'Your collection is waiting for its first sealed jar! Complete $_jarCapacity tasks to seal Jar #1.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: ui.textMuted),
+                    size: UiTextSize.xs,
+                    color: ui.textMuted,
+                    align: TextAlign.center,
                   ),
                 ],
               ),
@@ -99,8 +103,8 @@ class _JarCollection extends StatelessWidget {
           )
         else
           Wrap(
-            spacing: 12,
-            runSpacing: 12,
+            spacing: UiSpace.s3,
+            runSpacing: UiSpace.s3,
             children: [
               for (var jar = 1; jar <= completedJars; jar++)
                 _CollectedJar(number: jar),
@@ -120,48 +124,6 @@ class _JarCollection extends StatelessWidget {
   }
 }
 
-class _StatBox extends StatelessWidget {
-  const _StatBox({
-    required this.label,
-    required this.value,
-    required this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ui.surface,
-        border: Border.all(color: ui.border),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 2,
-          children: [
-            Text(label, style: TextStyle(fontSize: 11, color: ui.textMuted)),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: valueColor,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _CollectedJar extends StatelessWidget {
   const _CollectedJar({required this.number});
 
@@ -176,12 +138,12 @@ class _CollectedJar extends StatelessWidget {
         decoration: BoxDecoration(
           color: ui.surface,
           border: Border.all(color: ui.border),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: UiRadius.brXl2,
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(UiSpace.s3),
           child: Column(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               Container(
                 width: 52,
@@ -190,24 +152,18 @@ class _CollectedJar extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: ui.accent.withValues(alpha: 0.2),
                   border: Border.all(color: ui.accent.withValues(alpha: 0.4)),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: UiRadius.brLg,
                 ),
-                child: Text(
+                child: const UiText(
                   '/$_jarCapacity',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: ui.text,
-                  ),
+                  size: UiTextSize.s11,
+                  weight: UiWeight.semibold,
                 ),
               ),
-              Text(
+              UiText(
                 'Jar #$number',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: ui.text,
-                ),
+                size: UiTextSize.xs,
+                weight: UiWeight.bold,
               ),
             ],
           ),
