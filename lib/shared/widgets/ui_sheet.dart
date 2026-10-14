@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
-import '../theme/ui_colors.dart';
+import 'ui_pressable.dart';
+import 'ui_text.dart';
 
 Future<T?> showUiSheet<T>(
   BuildContext context, {
@@ -23,7 +25,7 @@ Future<T?> showUiSheet<T>(
     barrierColor: ui.scrim,
     constraints: BoxConstraints(maxHeight: maxHeight),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(UiRadius.xl2)),
     ),
     builder: (sheetContext) {
       final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
@@ -33,22 +35,25 @@ Future<T?> showUiSheet<T>(
         namesRoute: true,
         label: title,
         child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(24, 8, 24, 24 + bottomInset),
+          padding: EdgeInsets.fromLTRB(
+            UiSpace.s6,
+            UiSpace.s2,
+            UiSpace.s6,
+            UiSpace.s6 + bottomInset,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
-                spacing: 8,
+                spacing: UiSpace.s2,
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       title,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: ui.textHeading,
-                      ),
+                      size: UiTextSize.base,
+                      weight: UiWeight.semibold,
+                      color: ui.textHeading,
                     ),
                   ),
                   if (showCloseButton)
@@ -57,7 +62,7 @@ Future<T?> showUiSheet<T>(
                     ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               builder(sheetContext),
             ],
           ),
@@ -77,13 +82,25 @@ class _UiSheetCloseButton extends StatelessWidget {
     final ui = context.ui;
     return Tooltip(
       message: 'Close dialog',
-      child: InkWell(
-        onTap: onPressed,
-        hoverColor: ui.hover,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: FaIcon(FontAwesomeIcons.xmark, size: 20, color: ui.textMuted),
+      child: Semantics(
+        button: true,
+        label: 'Close dialog',
+        child: UiPressable(
+          onTap: onPressed,
+          builder: (context, pressed) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: pressed ? ui.hover : null,
+              borderRadius: UiRadius.brXl,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(UiSpace.s2),
+              child: FaIcon(
+                FontAwesomeIcons.xmark,
+                size: UiIconSize.xl,
+                color: pressed ? ui.text : ui.textMuted,
+              ),
+            ),
+          ),
         ),
       ),
     );

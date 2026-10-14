@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+
+import 'ui_pressable.dart';
+import 'ui_text.dart';
+
+const double _menuMinWidth = 128;
+
+class UiMenuItem {
+  const UiMenuItem({
+    required this.label,
+    this.icon,
+    this.onSelected,
+    this.destructive = false,
+    this.disabled = false,
+  });
+
+  final String label;
+  final Widget? icon;
+  final VoidCallback? onSelected;
+  final bool destructive;
+  final bool disabled;
+}
+
+Future<void> showUiMenu(
+  BuildContext context, {
+  required List<UiMenuItem> items,
+}) {
+  final ui = context.ui;
+  final anchor = context.findRenderObject() as RenderBox?;
+  final anchorRect = anchor == null
+      ? Offset.zero & Size.zero
+      : anchor.localToGlobal(Offset.zero) & anchor.size;
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Dismiss menu',
+    barrierColor: ui.scrim.withValues(alpha: 0),
+    transitionDuration: UiMotion.fast,
+    pageBuilder: (routeContext, animation, secondaryAnimation) =>
+        _UiMenuPanel(anchor: anchorRect, items: items),
+    transitionBuilder: (routeContext, animation, secondaryAnimation, child) =>
+        FadeTransition(
+          opacity: CurvedAnimation(parent: animation, curve: UiMotion.curve),
+          child: child,
+        ),
+  );
+}
+
+class _UiMenuPanel extends StatelessWidget {
+  const _UiMenuPanel({required this.anchor, required this.items});
+
+  final Rect anchor;
+  final List<UiMenuItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => Navigator.of(context).pop(),
+          ),
+        ),
+        Positioned(
+          top: anchor.bottom + UiSpace.s1,
+          right: screenWidth - anchor.right,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: _menuMinWidth),
+            child: IntrinsicWidth(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: ui.surface,
+                  borderRadius: UiRadius.brXl,
+                  border: Border.all(color: ui.border, width: UiBorder.width),
+                  boxShadow: UiShadow.md,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(UiSpace.s1),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: UiSpace.s0_5,
+                    children: [
+                      for (final item in items)
+                        _UiMenuRow(
+                          item: item,
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            item.onSelected?.call();
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _UiMenuRow extends StatelessWidget {
+  const _UiMenuRow({required this.item, required this.onTap});
+
+  final UiMenuItem item;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final enabled = !item.disabled;
+    final foreground = item.destructive ? ui.danger : ui.text;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: item.label,
+      child: UiPressable(
+        onTap: enabled ? onTap : null,
+        builder: (context, pressed) => Opacity(
+          opacity: enabled ? 1 : 0.4,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: pressed ? ui.hover : null,
+              borderRadius: UiRadius.brLg,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s2_5,
+                vertical: UiSpace.s1_5,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: UiSpace.s2,
+                children: [
+                  if (item.icon != null)
+                    IconTheme(
+                      data: IconThemeData(
+                        color: item.destructive ? ui.danger : ui.textMuted,
+                        size: UiIconSize.sm,
+                      ),
+                      child: item.icon!,
+                    ),
+                  UiText(
+                    item.label,
+                    size: UiTextSize.xs,
+                    weight: UiWeight.medium,
+                    color: foreground,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
