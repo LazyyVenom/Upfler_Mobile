@@ -11,17 +11,24 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
     return ref.read(learningsRepositoryProvider).fetchMine();
   }
 
+  bool _stillSignedInAs(String? username) =>
+      ref.mounted && ref.read(currentUsernameProvider) == username;
+
   Future<Learning> add(LearningCreate body) async {
+    final username = ref.read(currentUsernameProvider);
     final created = await ref.read(learningsRepositoryProvider).create(body);
+    if (!_stillSignedInAs(username)) return created;
     final current = state.value ?? const <Learning>[];
     state = AsyncData([created, ...current]);
     return created;
   }
 
   Future<Learning> edit(String id, LearningUpdate body) async {
+    final username = ref.read(currentUsernameProvider);
     final updated = await ref
         .read(learningsRepositoryProvider)
         .update(id, body);
+    if (!_stillSignedInAs(username)) return updated;
     final current = state.value ?? const <Learning>[];
     state = AsyncData([
       for (final item in current)
@@ -31,6 +38,7 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
   }
 
   Future<void> remove(String id) async {
+    final username = ref.read(currentUsernameProvider);
     final current = state.value ?? const <Learning>[];
     state = AsyncData([
       for (final item in current)
@@ -39,7 +47,9 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
     try {
       await ref.read(learningsRepositoryProvider).delete(id);
     } on Object {
-      state = AsyncData(current);
+      if (_stillSignedInAs(username)) {
+        state = AsyncData(current);
+      }
       rethrow;
     }
   }

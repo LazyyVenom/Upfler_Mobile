@@ -26,6 +26,9 @@ void main() {
         {
           'items': [_learningJson(category: page == 1 ? 'Finance' : null)],
           'total': 2,
+          'page': page,
+          'size': 100,
+          'pages': 2,
         },
       );
     });
@@ -50,6 +53,9 @@ void main() {
     final adapter = FakeResponderAdapter.json({
       'items': <Map<String, dynamic>>[],
       'total': 0,
+      'page': 1,
+      'size': 100,
+      'pages': 1,
     });
     final repo = LearningsRepository(buildFakeDio(adapter));
 
