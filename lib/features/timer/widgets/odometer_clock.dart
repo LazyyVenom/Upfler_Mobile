@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_digit.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
 class OdometerClock extends StatelessWidget {
   const OdometerClock({super.key, required this.totalSeconds});

@@ -3,11 +3,11 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/features/timer/widgets/time_habit_tile.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitAttachControl extends StatelessWidget {
   const HabitAttachControl({
@@ -29,31 +29,31 @@ class HabitAttachControl extends StatelessWidget {
         .firstOrNull;
     if (attached != null) {
       return Container(
-        padding: const EdgeInsets.only(left: 12, right: 4, top: 4, bottom: 4),
+        padding: const EdgeInsets.only(
+          left: UiSpace.s3,
+          right: UiSpace.s1,
+          top: UiSpace.s1,
+          bottom: UiSpace.s1,
+        ),
         decoration: BoxDecoration(
           color: ui.surface,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: UiRadius.brFull,
           border: Border.all(color: ui.accent.withValues(alpha: 0.4)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: 6,
+          spacing: UiSpace.s1_5,
           children: [
             UiPressable(
               onTap: () => _open(context),
               builder: (context, pressed) => ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 200),
-                child: Text(
+                child: UiText(
                   attached.name,
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.accent,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  color: ui.accent,
                 ),
               ),
             ),
@@ -122,31 +122,23 @@ class _HabitPickerBody extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
-        Text(
+        UiText(
           '${habits.length} available',
-          style: uiTextStyle(
-            context,
-            fontSize: 11,
-            lineHeight: 14,
-            color: ui.textMuted,
-            fontWeight: FontWeight.w600,
-          ),
+          size: UiTextSize.s11,
+          weight: UiWeight.semibold,
+          color: ui.textMuted,
         ),
         if (habits.isEmpty)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            child: Text(
+            padding: const EdgeInsets.symmetric(vertical: UiSpace.s4),
+            child: UiText(
               'No time-based habits found.',
-              textAlign: TextAlign.center,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.textMuted,
-                fontWeight: FontWeight.w500,
-              ),
+              size: UiTextSize.xs,
+              weight: UiWeight.medium,
+              color: ui.textMuted,
+              align: TextAlign.center,
             ),
           )
         else

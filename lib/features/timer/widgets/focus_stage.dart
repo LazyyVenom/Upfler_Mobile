@@ -12,8 +12,9 @@ import 'package:upfler_mobile/features/timer/widgets/focus_settings_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/habit_attach_control.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_clock.dart';
 import 'package:upfler_mobile/features/timer/widgets/timer_pill_button.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 
 const _customTabIndex = 3;
@@ -58,29 +59,35 @@ class FocusStage extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+          padding: const EdgeInsets.symmetric(
+            horizontal: UiSpace.s6,
+            vertical: UiSpace.s12,
+          ),
           decoration: BoxDecoration(
             color: ui.surfaceRaised,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: UiRadius.brXl3,
             border: Border.all(color: ui.border),
           ),
           child: Column(
-            spacing: 32,
+            spacing: UiSpace.s8,
             children: [
               OdometerClock(totalSeconds: timer.timeLeftSeconds),
-              _ProgressBar(
-                progress: progress,
-                color: isBreak ? ui.success : ui.accent,
-                track: ui.surfaceOverlay,
+              SizedBox(
+                width: 240,
+                child: UiProgressCapsule(
+                  value: progress,
+                  max: 1,
+                  size: UiProgressCapsuleSize.xs,
+                ),
               ),
               Wrap(
                 alignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 12,
+                spacing: UiSpace.s3,
+                runSpacing: UiSpace.s3,
                 children: [
                   TimerPillButton(
                     label: primaryLabel,
@@ -118,8 +125,8 @@ class FocusStage extends ConsumerWidget {
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 10,
-          runSpacing: 10,
+          spacing: UiSpace.s2_5,
+          runSpacing: UiSpace.s2_5,
           children: [
             Opacity(
               opacity: durationLocked ? 0.4 : 1,
@@ -179,45 +186,6 @@ class FocusStage extends ConsumerWidget {
             onDismiss: notifier.dismissCelebration,
           ),
       ],
-    );
-  }
-}
-
-class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({
-    required this.progress,
-    required this.color,
-    required this.track,
-  });
-
-  final double progress;
-  final Color color;
-  final Color track;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 240,
-      height: 4,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: track,
-          borderRadius: BorderRadius.circular(999),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(999),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: AnimatedFractionallySizedBox(
-              duration: const Duration(seconds: 1),
-              curve: Curves.linear,
-              widthFactor: progress,
-              heightFactor: 1,
-              child: ColoredBox(color: color),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }

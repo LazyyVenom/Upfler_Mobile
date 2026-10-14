@@ -7,15 +7,15 @@ import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
-import 'package:upfler_mobile/features/timer/widgets/focus_empty_state.dart';
-import 'package:upfler_mobile/features/timer/widgets/focus_panel.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 enum _HistoryFilter { all, timer, stopwatch }
 
@@ -50,16 +50,20 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
 
     final Widget body;
     if (records.isEmpty && loading) {
-      body = const UiSkeleton(width: double.infinity, height: 56, radius: 12);
+      body = const UiSkeleton(
+        width: double.infinity,
+        height: 56,
+        radius: UiRadius.xl,
+      );
     } else if (records.isEmpty && error != null) {
-      body = FocusEmptyState(
+      body = UiEmptyState(
         message: error,
         actionLabel: 'Retry',
         onAction: () =>
             ref.read(focusSessionsProvider.notifier).fetchSessions(),
       );
     } else if (filtered.isEmpty) {
-      body = FocusEmptyState(
+      body = UiEmptyState(
         icon: FontAwesomeIcons.clockRotateLeft,
         message: records.isEmpty
             ? 'No saved sessions yet.'
@@ -71,7 +75,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
+        spacing: UiSpace.s2,
         children: [
           for (final session in filtered)
             _HistoryRow(
@@ -88,12 +92,12 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
       );
     }
 
-    return FocusPanel(
+    return UiSectionCard(
       heading: 'Session History',
       count: records.isEmpty ? null : '${records.length}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
           if (records.isNotEmpty)
             Align(
@@ -146,7 +150,7 @@ class _HistoryRow extends StatelessWidget {
     return UiCard(
       size: UiCardSize.sm,
       child: Row(
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
           Container(
             width: 28,
@@ -154,7 +158,7 @@ class _HistoryRow extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: isTimer ? ui.accentMuted : ui.surfaceOverlay,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: UiRadius.brLg,
               border: Border.all(color: ui.border),
             ),
             child: FaIcon(
@@ -167,27 +171,18 @@ class _HistoryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UiText(
                   title,
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  color: ui.text,
                 ),
-                Text(
+                UiText(
                   formatTimeAgo(session.endedAt, DateTime.now(), timeZone),
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 10,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                    fontWeight: FontWeight.w500,
-                  ),
+                  size: UiTextSize.s10,
+                  weight: UiWeight.medium,
+                  color: ui.textMuted,
                 ),
               ],
             ),
