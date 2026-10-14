@@ -4,10 +4,11 @@ import 'package:upfler_mobile/features/analytics/utils/heatmap.dart';
 import 'package:upfler_mobile/features/analytics/widgets/heatmap_legend.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_stats.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const _monthNames = [
@@ -128,7 +129,7 @@ class _HabitMonthCalendarState extends State<HabitMonthCalendar> {
     final rows = <Widget>[
       for (var i = 0; i < slots.length; i += 7)
         Row(
-          spacing: 6,
+          spacing: UiSpace.s1_5,
           children: [
             for (final slot in slots.skip(i).take(7)) Expanded(child: slot),
           ],
@@ -141,108 +142,81 @@ class _HabitMonthCalendarState extends State<HabitMonthCalendar> {
         selectedDay = day;
       }
     }
-    final captionStyle = uiTextStyle(
-      context,
-      fontSize: 11,
-      lineHeight: 14,
-      color: ui.textMuted,
-    );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
+      spacing: UiSpace.s2_5,
       children: [
         Wrap(
-          spacing: 8,
-          runSpacing: 6,
+          spacing: UiSpace.s2,
+          runSpacing: UiSpace.s1_5,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
+            UiText(
               '${_monthNames[month - 1]} $year',
-              style: uiTextStyle(
-                context,
-                fontSize: 14,
-                lineHeight: 18,
-                color: ui.text,
-                fontWeight: FontWeight.w700,
-              ),
+              size: UiTextSize.sm,
+              weight: UiWeight.bold,
+              color: ui.text,
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: BoxDecoration(
-                color: ui.accentMuted,
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: ui.accent.withValues(alpha: 0.2)),
-              ),
-              child: Text(
-                '$completedCount / $elapsedCount Days ($completionRate%)',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 11,
-                  lineHeight: 14,
-                  color: ui.accent,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+            UiBadge(
+              label: '$completedCount / $elapsedCount Days ($completionRate%)',
+              variant: UiBadgeVariant.accentSubtle,
+              size: UiBadgeSize.xs,
+              pill: true,
             ),
             if (totalSum > 0)
               Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 4,
+                spacing: UiSpace.s1,
                 children: [
                   FaIcon(
                     FontAwesomeIcons.chartLine,
-                    size: 10,
+                    size: UiIconSize.xs,
                     color: ui.accent,
                   ),
-                  Text('Total:', style: captionStyle),
-                  Text(
+                  UiText('Total:', size: UiTextSize.s11, color: ui.textMuted),
+                  UiText(
                     '${formatAmount(totalSum)} $unit',
-                    style: captionStyle.copyWith(
-                      color: ui.text,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    size: UiTextSize.s11,
+                    weight: UiWeight.bold,
+                    color: ui.text,
                   ),
                 ],
               ),
           ],
         ),
         Row(
-          spacing: 6,
+          spacing: UiSpace.s1_5,
           children: [
             for (final label in _weekdayLabels)
               Expanded(
-                child: Text(
+                child: UiText(
                   label.toUpperCase(),
-                  textAlign: TextAlign.center,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 10,
-                    lineHeight: 12,
-                    color: ui.textMuted,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  size: UiTextSize.s10,
+                  weight: UiWeight.semibold,
+                  color: ui.textMuted,
+                  align: TextAlign.center,
                 ),
               ),
           ],
         ),
-        Column(spacing: 6, children: rows),
+        Column(spacing: UiSpace.s1_5, children: rows),
         Container(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: UiSpace.s2),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: ui.border)),
           ),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
+            spacing: UiSpace.s3,
+            runSpacing: UiSpace.s2,
             children: [
               const HeatmapLegend(),
               if (activeAverage > 0)
-                Text(
+                UiText(
                   'Avg on active days: ${formatAmount(activeAverage)} $unit',
-                  style: captionStyle,
+                  size: UiTextSize.s11,
+                  color: ui.textMuted,
                 ),
             ],
           ),
@@ -289,34 +263,34 @@ class _DaySlot extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s1_5),
           decoration: BoxDecoration(
             color: heatmapCellColor(ui, day.cell),
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: UiRadius.brLg,
             border: Border.all(
               color: day.isToday || selected ? ui.accent : ui.border,
-              width: day.isToday || selected ? 1.5 : 1,
+              width: day.isToday || selected ? UiBorder.thick : UiBorder.width,
             ),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              UiText(
                 '${day.dayNumber}',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 14,
-                  color: numberColor,
-                  fontWeight: FontWeight.w700,
-                ),
+                size: UiTextSize.xs,
+                weight: UiWeight.bold,
+                color: numberColor,
               ),
               if (day.isCompleted)
-                FaIcon(FontAwesomeIcons.check, size: 9, color: onFill)
+                FaIcon(
+                  FontAwesomeIcons.check,
+                  size: UiIconSize.xs,
+                  color: onFill,
+                )
               else if (day.isToday)
                 Container(
-                  width: 6,
-                  height: 6,
+                  width: UiSpace.s1_5,
+                  height: UiSpace.s1_5,
                   decoration: BoxDecoration(
                     color: ui.accent,
                     shape: BoxShape.circle,
@@ -342,22 +316,18 @@ class _FadedSlot extends StatelessWidget {
       opacity: 0.2,
       child: Container(
         height: 38,
-        padding: const EdgeInsets.symmetric(horizontal: 6),
+        padding: const EdgeInsets.symmetric(horizontal: UiSpace.s1_5),
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
           color: ui.surfaceRaised,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: UiRadius.brLg,
           border: Border.all(color: ui.border),
         ),
-        child: Text(
+        child: UiText(
           label,
-          style: uiTextStyle(
-            context,
-            fontSize: 10,
-            lineHeight: 12,
-            color: ui.textFaded,
-            fontWeight: FontWeight.w500,
-          ),
+          size: UiTextSize.s10,
+          weight: UiWeight.medium,
+          color: ui.textFaded,
         ),
       ),
     );

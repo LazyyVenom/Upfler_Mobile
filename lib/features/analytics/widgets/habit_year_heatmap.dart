@@ -3,13 +3,14 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/analytics/utils/heatmap.dart';
 import 'package:upfler_mobile/features/analytics/widgets/heatmap_legend.dart';
 import 'package:upfler_mobile/features/habits/models/habit_stats.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _cellSize = 13.0;
-const _cellGap = 3.0;
+const _cellGap = UiSpace.s1;
 const _step = _cellSize + _cellGap;
 const _labelWidth = 30.0;
 const _monthRowHeight = 22.0;
@@ -61,41 +62,34 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
         ? 'Year $startYear'
         : '$startYear – $endYear';
     final selected = _findDay(days, _selectedDate);
-    final captionStyle = uiTextStyle(
-      context,
-      fontSize: 11,
-      lineHeight: 14,
-      color: ui.textMuted,
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
+      spacing: UiSpace.s2_5,
       children: [
         Wrap(
-          spacing: 8,
-          runSpacing: 6,
+          spacing: UiSpace.s2,
+          runSpacing: UiSpace.s1_5,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
+            UiText(
               yearLabel,
-              style: uiTextStyle(
-                context,
-                fontSize: 14,
-                lineHeight: 18,
-                color: ui.text,
-                fontWeight: FontWeight.w700,
-              ),
+              size: UiTextSize.sm,
+              weight: UiWeight.bold,
+              color: ui.text,
             ),
-            _Pill(
+            UiBadge(
               label:
                   '${logged.length} / ${days.length} Days Logged ($completionRate%)',
+              variant: UiBadgeVariant.accentSubtle,
+              size: UiBadgeSize.xs,
+              pill: true,
             ),
           ],
         ),
         Wrap(
-          spacing: 12,
-          runSpacing: 4,
+          spacing: UiSpace.s3,
+          runSpacing: UiSpace.s1,
           children: [
             if (totalSum > 0)
               _Metric(
@@ -127,16 +121,12 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
                         child: Align(
                           alignment: Alignment.topRight,
                           child: Padding(
-                            padding: const EdgeInsets.only(right: 6),
-                            child: Text(
+                            padding: const EdgeInsets.only(right: UiSpace.s1_5),
+                            child: UiText(
                               _dayLabels[row] ?? '',
-                              style: uiTextStyle(
-                                context,
-                                fontSize: 9,
-                                lineHeight: 11,
-                                color: ui.textFaded,
-                                fontWeight: FontWeight.w500,
-                              ),
+                              size: UiTextSize.s9,
+                              weight: UiWeight.medium,
+                              color: ui.textFaded,
                             ),
                           ),
                         ),
@@ -156,15 +146,11 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
                         for (final marker in markers)
                           Positioned(
                             left: marker.weekIndex * _step,
-                            child: Text(
+                            child: UiText(
                               marker.label,
-                              style: uiTextStyle(
-                                context,
-                                fontSize: 10,
-                                lineHeight: 12,
-                                color: ui.textMuted,
-                                fontWeight: FontWeight.w600,
-                              ),
+                              size: UiTextSize.s10,
+                              weight: UiWeight.semibold,
+                              color: ui.textMuted,
                             ),
                           ),
                       ],
@@ -203,20 +189,20 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
           ),
         ),
         Container(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: UiSpace.s2),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: ui.border)),
           ),
           child: Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 12,
-            runSpacing: 8,
+            spacing: UiSpace.s3,
+            runSpacing: UiSpace.s2,
             children: [
               const HeatmapLegend(),
               Text.rich(
                 TextSpan(
-                  style: captionStyle,
+                  style: context.text(UiTextSize.s11, color: ui.textMuted),
                   children: [
                     if (activeAverage > 0)
                       TextSpan(
@@ -277,40 +263,11 @@ class _DayCellBox extends StatelessWidget {
         height: _cellSize,
         decoration: BoxDecoration(
           color: heatmapCellColor(ui, day.cell),
-          borderRadius: BorderRadius.circular(2.5),
+          borderRadius: UiRadius.brSm,
           border: Border.all(
             color: selected ? ui.accent : ui.border,
-            width: selected ? 1.5 : 1,
+            width: selected ? UiBorder.thick : UiBorder.width,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: ui.accentMuted,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: ui.accent.withValues(alpha: 0.2)),
-      ),
-      child: Text(
-        label,
-        style: uiTextStyle(
-          context,
-          fontSize: 11,
-          lineHeight: 14,
-          color: ui.accent,
-          fontWeight: FontWeight.w600,
         ),
       ),
     );
@@ -327,21 +284,17 @@ class _Metric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final style = uiTextStyle(
-      context,
-      fontSize: 11,
-      lineHeight: 14,
-      color: ui.textMuted,
-    );
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 4,
+      spacing: UiSpace.s1,
       children: [
-        FaIcon(icon, size: 10, color: ui.accent),
-        Text(label, style: style),
-        Text(
+        FaIcon(icon, size: UiIconSize.xs, color: ui.accent),
+        UiText(label, size: UiTextSize.s11, color: ui.textMuted),
+        UiText(
           value,
-          style: style.copyWith(color: ui.text, fontWeight: FontWeight.w700),
+          size: UiTextSize.s11,
+          weight: UiWeight.bold,
+          color: ui.text,
         ),
       ],
     );
