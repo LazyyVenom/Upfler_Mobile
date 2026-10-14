@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_response.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_type.dart';
@@ -9,7 +11,7 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
-class NotificationRow extends StatelessWidget {
+class NotificationRow extends ConsumerWidget {
   const NotificationRow({
     super.key,
     required this.item,
@@ -26,8 +28,9 @@ class NotificationRow extends StatelessWidget {
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ui = context.ui;
+    final timeZone = ref.watch(profileTimeZoneProvider);
     final textColor = item.read ? ui.textSecondary : ui.text;
     return UiCard(
       variant: item.read ? UiCardVariant.completed : UiCardVariant.standard,
@@ -62,7 +65,7 @@ class NotificationRow extends StatelessWidget {
                 ],
                 const SizedBox(width: UiSpace.s1_5),
                 UiText(
-                  relativeTime(item.createdAt, now),
+                  relativeTime(item.createdAt, now, timeZone),
                   size: UiTextSize.s11,
                   color: ui.textMuted,
                 ),

@@ -128,7 +128,12 @@ class FeedPostCard extends ConsumerWidget {
                               GestureDetector(
                                 onTap: () => context.push(postPath),
                                 child: UiText(
-                                  formatRelativePostTime(post.createdAt),
+                                  formatRelativePostTime(
+                                    post.createdAt,
+                                    timeZone: ref.watch(
+                                      profileTimeZoneProvider,
+                                    ),
+                                  ),
                                   size: UiTextSize.xs,
                                   color: ui.textMuted,
                                 ),
