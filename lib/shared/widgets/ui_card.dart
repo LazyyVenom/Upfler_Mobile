@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/ui_colors.dart';
+import '../theme/ui.dart';
 import 'ui_pressable.dart';
 
 enum UiCardVariant { standard, completed, highlighted }
@@ -33,18 +33,14 @@ class UiCard extends StatelessWidget {
         builder: (context, pressed) {
           final colors = _UiCardColors.of(ui, variant, pressed);
           return AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+            duration: UiMotion.normal,
+            curve: UiMotion.curve,
             padding: padding,
             decoration: BoxDecoration(
               color: colors.background,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: colors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: ui.scrim.withValues(alpha: 0.05),
-                  offset: const Offset(0, 1),
-                ),
-              ],
+              borderRadius: UiRadius.brXl,
+              border: Border.all(color: colors.border, width: UiBorder.width),
+              boxShadow: UiShadow.xs2,
             ),
             child: child,
           );
@@ -55,9 +51,18 @@ class UiCard extends StatelessWidget {
 
   static EdgeInsets _paddingFor(UiCardSize size) {
     return switch (size) {
-      UiCardSize.sm => const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      UiCardSize.md => const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      UiCardSize.lg => const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      UiCardSize.sm => const EdgeInsets.symmetric(
+        horizontal: UiSpace.s2_5,
+        vertical: UiSpace.s1_5,
+      ),
+      UiCardSize.md => const EdgeInsets.symmetric(
+        horizontal: UiSpace.s3,
+        vertical: UiSpace.s2,
+      ),
+      UiCardSize.lg => const EdgeInsets.symmetric(
+        horizontal: UiSpace.s3_5,
+        vertical: UiSpace.s2_5,
+      ),
     };
   }
 }

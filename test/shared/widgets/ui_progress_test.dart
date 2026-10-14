@@ -8,7 +8,7 @@ void main() {
   for (final brightness in Brightness.values) {
     testWidgets('renders every size in $brightness', (tester) async {
       await tester.pumpWidget(
-        widgetTestHost(
+        themedWidgetTestHost(
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -23,6 +23,25 @@ void main() {
       expect(find.byType(UiProgressCapsule), findsNWidgets(3));
     });
   }
+
+  testWidgets('heights match the website xs, sm and md capsules', (
+    tester,
+  ) async {
+    const expected = {
+      UiProgressCapsuleSize.xs: 4.0,
+      UiProgressCapsuleSize.sm: 6.0,
+      UiProgressCapsuleSize.md: 8.0,
+    };
+    for (final entry in expected.entries) {
+      await tester.pumpWidget(
+        themedWidgetTestHost(UiProgressCapsule(value: 40, size: entry.key)),
+      );
+      expect(
+        tester.getSize(find.byType(UiProgressCapsule)).height,
+        entry.value,
+      );
+    }
+  });
 
   testWidgets('bar width follows value over max and clamps', (tester) async {
     double barFactor() {
@@ -50,22 +69,5 @@ void main() {
       widgetTestHost(const UiProgressCapsule(value: 10, max: 0)),
     );
     expect(barFactor(), 0);
-  });
-
-  testWidgets('heights match the website capsule sizes', (tester) async {
-    const expected = {
-      UiProgressCapsuleSize.xs: 4.0,
-      UiProgressCapsuleSize.sm: 6.0,
-      UiProgressCapsuleSize.md: 8.0,
-    };
-    for (final entry in expected.entries) {
-      await tester.pumpWidget(
-        widgetTestHost(UiProgressCapsule(value: 1, size: entry.key)),
-      );
-      expect(
-        tester.getSize(find.byType(UiProgressCapsule)).height,
-        entry.value,
-      );
-    }
   });
 }
