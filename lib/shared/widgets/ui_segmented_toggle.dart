@@ -43,20 +43,23 @@ class UiSegmentedToggle<T> extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(UiSpace.s1),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: UiSpace.s1,
-          children: [
-            for (final option in options)
-              _UiSegment(
-                option: option,
-                active: option.value == activeValue,
-                spec: spec,
-                onTap: onChanged == null
-                    ? null
-                    : () => onChanged!(option.value),
-              ),
-          ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: UiSpace.s1,
+            children: [
+              for (final option in options)
+                _UiSegment(
+                  option: option,
+                  active: option.value == activeValue,
+                  spec: spec,
+                  onTap: onChanged == null
+                      ? null
+                      : () => onChanged!(option.value),
+                ),
+            ],
+          ),
         ),
       ),
     );

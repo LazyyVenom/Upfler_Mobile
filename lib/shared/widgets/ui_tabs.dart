@@ -60,18 +60,22 @@ class UiTabs extends StatelessWidget {
             ),
         ],
       ),
-      UiTabsVariant.pill => Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: UiSpace.s2,
-        children: [
-          for (var i = 0; i < tabs.length; i++)
-            _UiPillTab(
-              tab: tabs[i],
-              selected: i == selectedIndex,
-              compact: compact,
-              onTap: () => onChanged(i),
-            ),
-        ],
+      UiTabsVariant.pill => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: UiSpace.s2,
+          children: [
+            for (var i = 0; i < tabs.length; i++)
+              _UiPillTab(
+                tab: tabs[i],
+                selected: i == selectedIndex,
+                compact: compact,
+                onTap: () => onChanged(i),
+              ),
+          ],
+        ),
       ),
     };
   }
