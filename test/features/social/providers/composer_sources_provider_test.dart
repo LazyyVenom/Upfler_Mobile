@@ -5,6 +5,7 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/social/providers/composer_sources_provider.dart';
 
 import '../../../support/fake_responder_adapter.dart';
+import '../../../support/fake_session.dart';
 import '../../../support/test_app.dart';
 import '../../you/you_test_support.dart';
 
@@ -18,7 +19,9 @@ void main() {
       retry: (_, _) => null,
       overrides: [
         ...await testOverrides(adapter: adapter),
-        sessionProvider.overrideWith(() => FakeSession(testUser())),
+        sessionProvider.overrideWith(
+          () => FakeSession(SessionState.signedIn(testUser())),
+        ),
       ],
     );
     addTearDown(container.dispose);
