@@ -5,13 +5,14 @@ import 'package:upfler_mobile/features/treasure/models/collectible_card.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 import 'package:upfler_mobile/features/treasure/widgets/card_inspect_sheet.dart';
 import 'package:upfler_mobile/features/treasure/widgets/collectible_card_view.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 enum CardAlbumFilter { all, skin, pet, unlocked, inProgress }
 
@@ -85,15 +86,7 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
     final ui = context.ui;
     final treasure = ref.watch(treasureProvider);
     if (!treasure.loaded || !treasure.catalogLoaded) {
-      return Text(
-        'Loading...',
-        style: uiTextStyle(
-          context,
-          fontSize: 12,
-          lineHeight: 16,
-          color: ui.textMuted,
-        ),
-      );
+      return UiText('Loading...', size: UiTextSize.xs, color: ui.textMuted);
     }
 
     final cards = treasure.cards;
@@ -129,84 +122,60 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
         UiCard(
           size: UiCardSize.sm,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       'Card Album & Vault',
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 16,
-                        lineHeight: 24,
-                        color: ui.textHeading,
-                        fontWeight: FontWeight.w900,
-                      ),
+                      size: UiTextSize.base,
+                      weight: UiWeight.black,
+                      color: ui.textHeading,
                     ),
                   ),
-                  Text(
+                  UiText(
                     '$unlockedCount / $total Unlocked ($percent%)',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 10,
-                      lineHeight: 14,
-                      color: ui.accent,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    size: UiTextSize.s10,
+                    weight: UiWeight.extrabold,
+                    color: ui.accent,
                   ),
                 ],
               ),
               if (requiredCounts.length == 1)
-                Text(
+                UiText(
                   'Collect ${requiredCounts.first} cards of any skin or pet to unlock them permanently for your avatar and sanctuary.',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.textMuted,
-                  ),
+                  size: UiTextSize.xs,
+                  color: ui.textMuted,
                 ),
               Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       'Album Completion',
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 11,
-                        lineHeight: 16,
-                        color: ui.text,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      size: UiTextSize.s11,
+                      weight: UiWeight.bold,
+                      color: ui.text,
                     ),
                   ),
-                  Text(
+                  UiText(
                     '$percent%',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 11,
-                      lineHeight: 16,
-                      color: ui.accent,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    size: UiTextSize.s11,
+                    weight: UiWeight.bold,
+                    color: ui.accent,
                   ),
                 ],
               ),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: percent / 100,
-                  minHeight: 8,
-                  backgroundColor: ui.surfaceInset,
-                  valueColor: AlwaysStoppedAnimation<Color>(ui.accent),
-                ),
+              UiProgressCapsule(
+                value: percent,
+                max: 100,
+                size: UiProgressCapsuleSize.md,
               ),
             ],
           ),
@@ -215,11 +184,11 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
           size: UiCardSize.sm,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
+            spacing: UiSpace.s3,
             children: [
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
+                spacing: UiSpace.s1_5,
+                runSpacing: UiSpace.s1_5,
                 children: [
                   for (final filter in filters)
                     UiButton(
@@ -229,9 +198,15 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
                           : UiButtonVariant.outline,
                       size: UiButtonSize.xs,
                       leftIcon: filter.id == CardAlbumFilter.skin
-                          ? const FaIcon(FontAwesomeIcons.userTie, size: 10)
+                          ? const FaIcon(
+                              FontAwesomeIcons.userTie,
+                              size: UiIconSize.xs,
+                            )
                           : filter.id == CardAlbumFilter.pet
-                          ? const FaIcon(FontAwesomeIcons.paw, size: 10)
+                          ? const FaIcon(
+                              FontAwesomeIcons.paw,
+                              size: UiIconSize.xs,
+                            )
                           : null,
                       onPressed: () => setState(() => _filter = filter.id),
                     ),
@@ -243,13 +218,16 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
                 onChanged: (value) => setState(() => _query = value),
                 prefix: const FaIcon(
                   FontAwesomeIcons.magnifyingGlass,
-                  size: 12,
+                  size: UiIconSize.sm,
                 ),
               ),
               if (_filter != CardAlbumFilter.pet)
                 UiDropdown<String>(
                   compact: true,
-                  icon: const FaIcon(FontAwesomeIcons.filter, size: 10),
+                  icon: const FaIcon(
+                    FontAwesomeIcons.filter,
+                    size: UiIconSize.xs,
+                  ),
                   value: _slot,
                   options: [
                     const UiDropdownOption(value: 'all', label: 'All Slots'),
@@ -266,32 +244,24 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
             size: UiCardSize.lg,
             variant: UiCardVariant.standard,
             child: Column(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 FaIcon(
                   FontAwesomeIcons.magnifyingGlass,
-                  size: 24,
+                  size: UiIconSize.xl2,
                   color: ui.textMuted,
                 ),
-                Text(
+                UiText(
                   'No matching cards found',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: ui.textHeading,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.sm,
+                  weight: UiWeight.bold,
+                  color: ui.textHeading,
                 ),
-                Text(
+                UiText(
                   'Try adjusting your search keywords or filter settings.',
-                  textAlign: TextAlign.center,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.textMuted,
-                  ),
+                  align: TextAlign.center,
+                  size: UiTextSize.xs,
+                  color: ui.textMuted,
                 ),
               ],
             ),
@@ -299,10 +269,10 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
         else
           LayoutBuilder(
             builder: (context, constraints) {
-              final tileWidth = (constraints.maxWidth - 12) / 2;
+              final tileWidth = (constraints.maxWidth - UiSpace.s3) / 2;
               return Wrap(
-                spacing: 12,
-                runSpacing: 12,
+                spacing: UiSpace.s3,
+                runSpacing: UiSpace.s3,
                 children: [
                   for (final card in visible)
                     SizedBox(

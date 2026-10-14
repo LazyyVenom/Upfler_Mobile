@@ -3,10 +3,10 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/treasure/models/collectible_card.dart';
 import 'package:upfler_mobile/features/treasure/widgets/collectible_card_view.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class CardInspectSheet extends StatelessWidget {
   const CardInspectSheet({
@@ -31,7 +31,7 @@ class CardInspectSheet extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
         CollectibleCardView(
           card: card,
@@ -42,10 +42,13 @@ class CardInspectSheet extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(
+              horizontal: UiSpace.s2_5,
+              vertical: UiSpace.s1,
+            ),
             decoration: BoxDecoration(
               color: ui.surfaceInset,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: UiRadius.brFull,
               border: Border.all(color: ui.border),
             ),
             child: Row(
@@ -53,19 +56,15 @@ class CardInspectSheet extends StatelessWidget {
               children: [
                 FaIcon(
                   card.isPet ? FontAwesomeIcons.paw : FontAwesomeIcons.userTie,
-                  size: 11,
+                  size: UiIconSize.sm,
                   color: ui.accent,
                 ),
-                const SizedBox(width: 6),
-                Text(
+                const SizedBox(width: UiSpace.s1_5),
+                UiText(
                   card.isPet ? 'Pets' : 'Skin: ${card.slotLabel}',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.semibold,
+                  color: ui.textSecondary,
                 ),
               ],
             ),
@@ -73,27 +72,20 @@ class CardInspectSheet extends StatelessWidget {
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 6,
+          spacing: UiSpace.s1_5,
           children: [
-            Text(
+            UiText(
               card.name,
-              style: uiTextStyle(
-                context,
-                fontSize: 20,
-                lineHeight: 26,
-                color: ui.textHeading,
-                fontWeight: FontWeight.w900,
-              ),
+              size: UiTextSize.xl,
+              weight: UiWeight.black,
+              color: ui.textHeading,
             ),
             if (card.description.isNotEmpty)
-              Text(
+              UiText(
                 card.description,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 18,
-                  color: ui.textSecondary,
-                ),
+                size: UiTextSize.xs,
+                leading: UiLeading.normal,
+                color: ui.textSecondary,
               ),
           ],
         ),
@@ -108,7 +100,7 @@ class CardInspectSheet extends StatelessWidget {
           trailing: '$currentCount / ${card.requiredCount} Cards',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               UiProgressCapsule(
                 value: currentCount.clamp(0, card.requiredCount),
@@ -116,24 +108,20 @@ class CardInspectSheet extends StatelessWidget {
                 size: UiProgressCapsuleSize.sm,
               ),
               Row(
-                spacing: 6,
+                spacing: UiSpace.s1_5,
                 children: [
                   FaIcon(
                     isUnlocked ? FontAwesomeIcons.check : FontAwesomeIcons.lock,
-                    size: 11,
+                    size: UiIconSize.sm,
                     color: isUnlocked ? ui.success : ui.textMuted,
                   ),
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       isUnlocked
                           ? '${card.requiredCount} cards collected! This item is fully unlocked and ready to equip.'
                           : 'Collect $cardsNeeded more card${cardsNeeded > 1 ? 's' : ''} from Wooden, Iron, or Gold chests to unlock.',
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 11,
-                        lineHeight: 16,
-                        color: ui.textMuted,
-                      ),
+                      size: UiTextSize.s11,
+                      color: ui.textMuted,
                     ),
                   ),
                 ],
@@ -143,7 +131,7 @@ class CardInspectSheet extends StatelessWidget {
         ),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          spacing: 8,
+          spacing: UiSpace.s2,
           children: [
             UiButton(
               label: 'Close',
@@ -158,7 +146,10 @@ class CardInspectSheet extends StatelessWidget {
                     : 'Go to Avatar Studio',
                 variant: UiButtonVariant.dark,
                 size: UiButtonSize.sm,
-                leftIcon: const FaIcon(FontAwesomeIcons.check, size: 12),
+                leftIcon: const FaIcon(
+                  FontAwesomeIcons.check,
+                  size: UiIconSize.sm,
+                ),
                 onPressed: () {
                   final router = GoRouter.of(context);
                   Navigator.of(context).pop();
@@ -170,7 +161,10 @@ class CardInspectSheet extends StatelessWidget {
                 label: 'Find in Chests',
                 variant: UiButtonVariant.outline,
                 size: UiButtonSize.sm,
-                leftIcon: const FaIcon(FontAwesomeIcons.lock, size: 12),
+                leftIcon: const FaIcon(
+                  FontAwesomeIcons.lock,
+                  size: UiIconSize.sm,
+                ),
                 onPressed: () => Navigator.of(context).pop(),
               ),
           ],
@@ -200,57 +194,41 @@ class _InfoBox extends StatelessWidget {
     final ui = context.ui;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(UiSpace.s3),
       decoration: BoxDecoration(
         color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: UiRadius.brXl,
         border: Border.all(color: ui.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: UiSpace.s2,
         children: [
           Row(
             children: [
               if (icon != null) ...[
-                FaIcon(icon, size: 14, color: ui.textMuted),
-                const SizedBox(width: 8),
+                FaIcon(icon, size: UiIconSize.md, color: ui.textMuted),
+                const SizedBox(width: UiSpace.s2),
               ],
               Expanded(
-                child: Text(
+                child: UiText(
                   title,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
+                  color: ui.text,
                 ),
               ),
               if (trailing != null)
-                Text(
+                UiText(
                   trailing!,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
+                  color: ui.text,
                 ),
             ],
           ),
           if (body != null)
-            Text(
-              body!,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.textSecondary,
-              ),
-            ),
+            UiText(body!, size: UiTextSize.xs, color: ui.textSecondary),
           ?child,
         ],
       ),
