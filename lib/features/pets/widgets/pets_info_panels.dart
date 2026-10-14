@@ -14,95 +14,83 @@ class PetsInfoPanels extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: UiSpace.s4,
       children: [
-        UiSectionCard(
-          heading: 'Treats & Food Stash'.toUpperCase(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: UiSpace.s2,
-            children: [
-              _InfoRow(
-                icon: FontAwesomeIcons.circleCheck,
-                iconColor: ui.success,
-                title: 'Complete Tasks',
-                subtitle: '+1 Treat & +15 Pet XP per task',
-              ),
-              _InfoRow(
-                icon: FontAwesomeIcons.arrowTrendUp,
-                iconColor: ui.accent,
-                title: 'Log Daily Habits',
-                subtitle: '+2 Treats & +25 Pet XP per habit',
-              ),
-              _InfoRow(
-                icon: FontAwesomeIcons.stopwatch,
-                iconColor: ui.accent,
-                title: 'Finish Focus Sessions',
-                subtitle: '+2 Treats & +25 Pet XP per session',
-              ),
-            ],
-          ),
+        UiSectionCard.caption(
+          heading: 'Treats & Food Stash',
+          children: [
+            _InfoRow(
+              icon: FontAwesomeIcons.circleCheck,
+              iconColor: ui.success,
+              title: 'Complete Tasks',
+              subtitle: '+1 Treat & +15 Pet XP per task',
+            ),
+            _InfoRow(
+              icon: FontAwesomeIcons.arrowTrendUp,
+              iconColor: ui.accent,
+              title: 'Log Daily Habits',
+              subtitle: '+2 Treats & +25 Pet XP per habit',
+            ),
+            _InfoRow(
+              icon: FontAwesomeIcons.stopwatch,
+              iconColor: ui.accent,
+              title: 'Finish Focus Sessions',
+              subtitle: '+2 Treats & +25 Pet XP per session',
+            ),
+          ],
         ),
-        UiSectionCard(
-          heading: 'Evolution Stages'.toUpperCase(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: UiSpace.s2,
-            children: [
-              _InfoRow(
-                icon: FontAwesomeIcons.egg,
-                iconColor: ui.accent,
-                title: 'Baby Form',
-                subtitle: 'Cute hatchling/pup with basic bonding wiggles.',
-                trailing: 'Lvl 1 – 9',
-              ),
-              _InfoRow(
-                icon: FontAwesomeIcons.shieldHalved,
-                iconColor: ui.info,
-                title: 'Companion Form',
-                subtitle: 'Full-grown adult sprite.',
-                trailing: 'Lvl 10 – 24',
-              ),
-              _InfoRow(
-                icon: FontAwesomeIcons.crown,
-                iconColor: ui.accent,
-                title: 'Awakened Form',
-                subtitle: 'Celestial aura and particle halos.',
-                trailing: 'Lvl 25+',
-              ),
-            ],
-          ),
+        UiSectionCard.caption(
+          heading: 'Evolution Stages',
+          children: [
+            _InfoRow(
+              icon: FontAwesomeIcons.egg,
+              iconColor: ui.accent,
+              title: 'Baby Form',
+              subtitle: 'Cute hatchling/pup with basic bonding wiggles.',
+              trailing: 'Lvl 1 – 9',
+            ),
+            _InfoRow(
+              icon: FontAwesomeIcons.shieldHalved,
+              iconColor: ui.info,
+              title: 'Companion Form',
+              subtitle: 'Full-grown adult sprite.',
+              trailing: 'Lvl 10 – 24',
+            ),
+            _InfoRow(
+              icon: FontAwesomeIcons.crown,
+              iconColor: ui.accent,
+              title: 'Awakened Form',
+              subtitle: 'Celestial aura and particle halos.',
+              trailing: 'Lvl 25+',
+            ),
+          ],
         ),
-        UiSectionCard(
-          heading: 'Attribute Care System'.toUpperCase(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: UiSpace.s2,
-            children: [
-              _CareRow(
-                icon: FontAwesomeIcons.heart,
-                iconColor: ui.danger,
-                title: 'Bond',
-                detail: 'Daily Petting & Visits',
-              ),
-              _CareRow(
-                icon: FontAwesomeIcons.drumstickBite,
-                iconColor: ui.warning,
-                title: 'Vitality',
-                detail: 'Daily Food & Feeding',
-              ),
-              _CareRow(
-                icon: FontAwesomeIcons.brain,
-                iconColor: ui.info,
-                title: 'Wisdom',
-                detail: 'Completed Tasks',
-              ),
-              _CareRow(
-                icon: FontAwesomeIcons.wandSparkles,
-                iconColor: ui.accent,
-                title: 'Spirit',
-                detail: 'Habits & Focus Sessions',
-              ),
-            ],
-          ),
+        UiSectionCard.caption(
+          heading: 'Attribute Care System',
+          children: [
+            _CareRow(
+              icon: FontAwesomeIcons.heart,
+              iconColor: ui.danger,
+              title: 'Bond',
+              detail: 'Daily Petting & Visits',
+            ),
+            _CareRow(
+              icon: FontAwesomeIcons.drumstickBite,
+              iconColor: ui.warning,
+              title: 'Vitality',
+              detail: 'Daily Food & Feeding',
+            ),
+            _CareRow(
+              icon: FontAwesomeIcons.brain,
+              iconColor: ui.info,
+              title: 'Wisdom',
+              detail: 'Completed Tasks',
+            ),
+            _CareRow(
+              icon: FontAwesomeIcons.wandSparkles,
+              iconColor: ui.accent,
+              title: 'Spirit',
+              detail: 'Habits & Focus Sessions',
+            ),
+          ],
         ),
       ],
     );

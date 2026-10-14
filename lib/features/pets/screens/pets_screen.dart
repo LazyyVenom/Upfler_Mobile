@@ -325,7 +325,7 @@ class _RosterSection extends StatelessWidget {
         ),
     ];
     final heading = species.isEmpty ? pets.length : species.length;
-    final twoUp = MediaQuery.sizeOf(context).width >= UiBreakpoint.md;
+    final twoUp = MediaQuery.sizeOf(context).width >= UiBreakpoint.sm;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

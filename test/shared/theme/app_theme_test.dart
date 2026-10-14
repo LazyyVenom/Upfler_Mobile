@@ -30,7 +30,8 @@ void main() {
 
     expect(theme.appBarTheme.elevation, 0);
     expect(theme.appBarTheme.backgroundColor, ui.surface);
-    expect(theme.inputDecorationTheme.fillColor, ui.surfaceInset);
+    expect(theme.inputDecorationTheme.filled, isFalse);
+    expect(theme.inputDecorationTheme.border, InputBorder.none);
     expect(theme.bottomSheetTheme.backgroundColor, ui.surfaceRaised);
     expect(theme.dialogTheme.backgroundColor, ui.surfaceRaised);
     expect(theme.snackBarTheme.backgroundColor, ui.surfaceOverlay);

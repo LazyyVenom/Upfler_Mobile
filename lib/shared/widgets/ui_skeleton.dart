@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
-import 'ui_text.dart';
-
 class UiSkeleton extends StatelessWidget {
   const UiSkeleton({
     super.key,
@@ -24,25 +22,6 @@ class UiSkeleton extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.ui.surfaceOverlay,
           borderRadius: BorderRadius.circular(radius),
-        ),
-      ),
-    );
-  }
-}
-
-class UiPageSkeleton extends StatelessWidget {
-  const UiPageSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return ColoredBox(
-      color: ui.base,
-      child: SizedBox.expand(
-        child: Center(
-          child: _UiPulse(
-            child: UiText('Loading…', size: UiTextSize.sm, color: ui.textFaded),
-          ),
         ),
       ),
     );

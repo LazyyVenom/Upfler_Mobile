@@ -201,7 +201,7 @@ class _UiDropdownItem<T> extends StatelessWidget {
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: selected
-                  ? ui.accentMuted
+                  ? ui.accent.withValues(alpha: 0.12)
                   : pressed
                   ? ui.hover
                   : null,

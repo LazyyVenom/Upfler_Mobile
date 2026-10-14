@@ -9,7 +9,7 @@ class SocialFollowButton extends StatelessWidget {
     required this.onToggle,
     this.followsYou = false,
     this.failure = 'Could not update follow',
-    this.size = UiFollowButtonSize.sm,
+    this.size = UiFollowButtonSize.md,
   });
 
   final bool isFollowing;

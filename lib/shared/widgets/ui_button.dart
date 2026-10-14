@@ -32,7 +32,10 @@ class UiButton extends StatelessWidget {
     this.semanticLabel,
     this.foregroundColor,
     this.tint,
-  });
+  }) : assert(
+         !iconOnly || semanticLabel != null,
+         'iconOnly needs a semanticLabel',
+       );
 
   final String? label;
   final VoidCallback? onPressed;
@@ -119,13 +122,23 @@ class UiButton extends StatelessWidget {
       ],
     );
 
+    final hitArea = iconOnly
+        ? ConstrainedBox(
+            constraints: const BoxConstraints(
+              minWidth: UiSpace.s8,
+              minHeight: UiSpace.s8,
+            ),
+            child: Center(child: ringed),
+          )
+        : ringed;
+
     return Semantics(
       button: true,
       enabled: enabled,
       label: semanticLabel ?? label,
       child: SizedBox(
         width: fullWidth ? double.infinity : null,
-        child: Opacity(opacity: enabled ? 1 : 0.5, child: ringed),
+        child: Opacity(opacity: enabled ? 1 : 0.5, child: hitArea),
       ),
     );
   }

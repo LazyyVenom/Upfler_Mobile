@@ -29,24 +29,27 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= tabletBreakpoint) {
-          return _TabletShell(
+    return Material(
+      type: MaterialType.transparency,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth >= tabletBreakpoint) {
+            return _TabletShell(
+              location: location,
+              onNavigate: onNavigate,
+              unreadCount: unreadCount,
+              profile: profile,
+              child: child,
+            );
+          }
+          return _PhoneShell(
             location: location,
             onNavigate: onNavigate,
             unreadCount: unreadCount,
-            profile: profile,
             child: child,
           );
-        }
-        return _PhoneShell(
-          location: location,
-          onNavigate: onNavigate,
-          unreadCount: unreadCount,
-          child: child,
-        );
-      },
+        },
+      ),
     );
   }
 }

@@ -144,4 +144,24 @@ void main() {
     await tester.pump();
     expect(find.bySemanticsLabel('Hide password'), findsOneWidget);
   });
+
+  testWidgets('input draws exactly one border around the field', (
+    tester,
+  ) async {
+    await tester.pumpWidget(widgetTestHost(const UiInput(hint: 'Search')));
+    final field = tester.widget<TextField>(find.byType(TextField));
+    final decoration = field.decoration!;
+    expect(decoration.border, InputBorder.none);
+    expect(decoration.enabledBorder, InputBorder.none);
+    expect(decoration.focusedBorder, InputBorder.none);
+    expect(decoration.filled, isFalse);
+    expect(decoration.contentPadding, EdgeInsets.zero);
+    final boxes = tester.widgetList<AnimatedContainer>(
+      find.descendant(
+        of: find.byType(UiInput),
+        matching: find.byType(AnimatedContainer),
+      ),
+    );
+    expect(boxes, hasLength(1));
+  });
 }

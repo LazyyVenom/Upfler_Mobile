@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
 
 MarkdownStyleSheet postMarkdownStyle(BuildContext context) {
   final ui = context.ui;
@@ -47,10 +47,6 @@ MarkdownStyleSheet postMarkdownStyle(BuildContext context) {
 Widget postCheckbox(BuildContext context, bool value) {
   return Padding(
     padding: const EdgeInsets.only(right: UiSpace.s1_5),
-    child: FaIcon(
-      value ? FontAwesomeIcons.squareCheck : FontAwesomeIcons.square,
-      size: UiIconSize.sm,
-      color: context.ui.accent,
-    ),
+    child: UiCheckbox(value: value, readOnly: true),
   );
 }

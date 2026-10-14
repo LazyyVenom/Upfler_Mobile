@@ -46,8 +46,7 @@ enum UiLeading {
   tight(1.25),
   snug(1.375),
   normal(1.5),
-  relaxed(1.625),
-  loose(2);
+  relaxed(1.625);
 
   const UiLeading(this.factor);
 
@@ -86,7 +85,7 @@ TextStyle uiTextStyleOf({
     color: color,
     fontStyle: italic ? FontStyle.italic : FontStyle.normal,
     fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
-    decoration: decoration,
+    decoration: decoration ?? TextDecoration.none,
     decorationColor: color,
   );
 }
