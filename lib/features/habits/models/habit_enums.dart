@@ -11,6 +11,3 @@ enum TargetType { daily, weekly, monthly }
 
 @JsonEnum(fieldRename: FieldRename.screamingSnake)
 enum HabitType { positive, negative, neutral }
-
-@JsonEnum(fieldRename: FieldRename.screamingSnake)
-enum PublishingType { private, public, friends }

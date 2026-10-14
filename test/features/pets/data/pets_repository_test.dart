@@ -4,7 +4,7 @@ import 'package:upfler_mobile/features/pets/models/adopt_method.dart';
 import 'package:upfler_mobile/features/pets/models/adopt_pet_request.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 
-import '../../../support/fake_dio.dart';
+import '../../../support/fake_responder_adapter.dart';
 
 const _petId = '5b0c1d2e-3f4a-4b5c-8d6e-7f8091a2b3c4';
 
@@ -50,12 +50,12 @@ Map<String, dynamic> _actionJson({bool leveledUp = false}) => {
 void main() {
   group('PetsRepository', () {
     test('fetchMe calls GET /pets/me and parses the roster', () async {
-      final adapter = FakeAdapter({
+      final adapter = FakeResponderAdapter.json({
         'pets': [_petJson],
         'treats': 35,
         'visited_today': false,
       });
-      final repo = PetsRepository(fakeDio(adapter));
+      final repo = PetsRepository(buildFakeDio(adapter));
 
       final me = await repo.fetchMe();
 
@@ -68,7 +68,7 @@ void main() {
     });
 
     test('fetchSpecies calls GET /pets/species and parses species', () async {
-      final adapter = FakeAdapter([
+      final adapter = FakeResponderAdapter.json([
         {
           'id': 'fox',
           'name': 'Fox',
@@ -90,7 +90,7 @@ void main() {
           'is_unlocked': false,
         },
       ]);
-      final repo = PetsRepository(fakeDio(adapter));
+      final repo = PetsRepository(buildFakeDio(adapter));
 
       final species = await repo.fetchSpecies();
 
@@ -108,8 +108,8 @@ void main() {
     });
 
     test('adopt posts species, nickname and method to /pets', () async {
-      final adapter = FakeAdapter(_petJson);
-      final repo = PetsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_petJson);
+      final repo = PetsRepository(buildFakeDio(adapter));
 
       final pet = await repo.adopt(
         const AdoptPetRequest(
@@ -132,8 +132,8 @@ void main() {
     test(
       'adopt omits nickname when not provided and sends CARDS method',
       () async {
-        final adapter = FakeAdapter(_petJson);
-        final repo = PetsRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json(_petJson);
+        final repo = PetsRepository(buildFakeDio(adapter));
 
         await repo.adopt(
           const AdoptPetRequest(speciesId: 'fox', method: AdoptMethod.cards),
@@ -144,8 +144,8 @@ void main() {
     );
 
     test('rename patches /pets/{id} with the nickname body', () async {
-      final adapter = FakeAdapter(_petJson);
-      final repo = PetsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_petJson);
+      final repo = PetsRepository(buildFakeDio(adapter));
 
       final pet = await repo.rename(_petId, 'Rusty');
 
@@ -156,8 +156,8 @@ void main() {
     });
 
     test('makePrimary posts to /pets/{id}/primary', () async {
-      final adapter = FakeAdapter(_petJson);
-      final repo = PetsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_petJson);
+      final repo = PetsRepository(buildFakeDio(adapter));
 
       final pet = await repo.makePrimary(_petId);
 
@@ -168,8 +168,8 @@ void main() {
     });
 
     test('feed posts to /pets/{id}/feed and parses the action', () async {
-      final adapter = FakeAdapter(_actionJson(leveledUp: true));
-      final repo = PetsRepository(fakeDio(adapter));
+      final adapter = FakeResponderAdapter.json(_actionJson(leveledUp: true));
+      final repo = PetsRepository(buildFakeDio(adapter));
 
       final action = await repo.feed(_petId);
 
@@ -184,8 +184,8 @@ void main() {
     test(
       'interact posts to /pets/{id}/interact and parses the action',
       () async {
-        final adapter = FakeAdapter(_actionJson());
-        final repo = PetsRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json(_actionJson());
+        final repo = PetsRepository(buildFakeDio(adapter));
 
         final action = await repo.interact(_petId);
 
@@ -199,8 +199,8 @@ void main() {
     test(
       'dailyVisit posts to /pets/daily-visit and parses the action',
       () async {
-        final adapter = FakeAdapter(_actionJson());
-        final repo = PetsRepository(fakeDio(adapter));
+        final adapter = FakeResponderAdapter.json(_actionJson());
+        final repo = PetsRepository(buildFakeDio(adapter));
 
         final action = await repo.dailyVisit();
 

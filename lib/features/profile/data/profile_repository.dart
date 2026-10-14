@@ -33,6 +33,14 @@ class ProfileRepository {
     return UserMe.fromJson(res.data!);
   }
 
+  Future<UserMe> updateMeFields(Map<String, Object?> fields) async {
+    final res = await _dio.patch<Map<String, dynamic>>(
+      Endpoints.me,
+      data: fields,
+    );
+    return UserMe.fromJson(res.data!);
+  }
+
   Future<void> deleteMe({String? password}) async {
     await _dio.delete<void>(Endpoints.me, data: {'password': ?password});
   }

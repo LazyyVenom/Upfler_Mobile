@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/app/router.dart';
+import 'package:upfler_mobile/features/you/providers/profile_appearance_provider.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
@@ -9,6 +10,7 @@ class UpflerApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(profileAppearanceSyncProvider);
     final settings = ref.watch(themeControllerProvider);
     return MaterialApp.router(
       title: 'UpFler',
