@@ -7,8 +7,8 @@ import 'package:upfler_mobile/features/timer/providers/focus_stopwatch_provider.
 import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart';
 import 'package:upfler_mobile/features/timer/widgets/habit_attach_control.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_clock.dart';
-import 'package:upfler_mobile/features/timer/widgets/timer_pill_button.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 
 const _minLogSeconds = 60;
 const _minSaveSeconds = 10;
@@ -53,35 +53,35 @@ class StopwatchStage extends ConsumerWidget {
                 spacing: UiSpace.s3,
                 runSpacing: UiSpace.s3,
                 children: [
-                  TimerPillButton(
+                  UiButton(
                     label: watch.isRunning
                         ? 'Pause'
                         : elapsed > 0
                         ? 'Resume'
                         : 'Start',
-                    tone: watch.isRunning
-                        ? TimerPillTone.neutral
-                        : TimerPillTone.accent,
+                    variant: watch.isRunning
+                        ? UiButtonVariant.outline
+                        : UiButtonVariant.accent,
+                    shape: UiButtonShape.pill,
                     minWidth: 170,
-                    icon: FaIcon(
+                    leftIcon: FaIcon(
                       watch.isRunning
                           ? FontAwesomeIcons.pause
                           : FontAwesomeIcons.play,
                       size: UiIconSize.md,
-                      color: watch.isRunning ? ui.text : ui.accentContrast,
                     ),
                     onPressed: watch.isRunning
                         ? notifier.pause
                         : notifier.start,
                   ),
                   if (canReset)
-                    TimerPillButton(
+                    UiButton(
                       label: 'Reset',
-                      tone: TimerPillTone.neutral,
-                      icon: FaIcon(
+                      variant: UiButtonVariant.outline,
+                      shape: UiButtonShape.pill,
+                      leftIcon: const FaIcon(
                         FontAwesomeIcons.rotateLeft,
                         size: UiIconSize.sm,
-                        color: ui.text,
                       ),
                       onPressed: notifier.reset,
                     ),
@@ -104,26 +104,26 @@ class StopwatchStage extends ConsumerWidget {
             if (!watch.isRunning &&
                 elapsed >= _minLogSeconds &&
                 attached != null)
-              TimerPillButton(
+              UiButton(
                 label: 'Finish & Log ${elapsed ~/ 60}m',
-                tone: TimerPillTone.success,
-                icon: FaIcon(
+                variant: UiButtonVariant.success,
+                shape: UiButtonShape.pill,
+                leftIcon: const FaIcon(
                   FontAwesomeIcons.check,
                   size: UiIconSize.sm,
-                  color: ui.textInverse,
                 ),
                 onPressed: notifier.logAndReset,
               ),
             if (!watch.isRunning &&
                 elapsed >= _minSaveSeconds &&
                 selectedId == null)
-              TimerPillButton(
+              UiButton(
                 label: 'Save Session',
-                tone: TimerPillTone.accent,
-                icon: FaIcon(
+                variant: UiButtonVariant.accent,
+                shape: UiButtonShape.pill,
+                leftIcon: const FaIcon(
                   FontAwesomeIcons.check,
                   size: UiIconSize.sm,
-                  color: ui.accentContrast,
                 ),
                 onPressed: notifier.reset,
               ),

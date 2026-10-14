@@ -130,18 +130,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                         spacing: UiSpace.s2,
                         runSpacing: UiSpace.s2,
                         children: [
-                          IntrinsicWidth(
-                            child: UiButton(
-                              label: 'Mark all read',
-                              size: UiButtonSize.xs,
-                              variant: UiButtonVariant.outline,
-                              leftIcon: FaIcon(
-                                FontAwesomeIcons.checkDouble,
-                                size: UiIconSize.xs,
-                                color: ui.accent,
-                              ),
-                              onPressed: controller.markAllRead,
+                          UiButton(
+                            label: 'Mark all read',
+                            size: UiButtonSize.xs,
+                            variant: UiButtonVariant.outline,
+                            leftIcon: FaIcon(
+                              FontAwesomeIcons.checkDouble,
+                              size: UiIconSize.xs,
+                              color: ui.accent,
                             ),
+                            onPressed: controller.markAllRead,
                           ),
                         ],
                       ),
