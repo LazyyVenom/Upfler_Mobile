@@ -120,6 +120,7 @@ void main() {
         const UiButton(
           label: 'Close',
           iconOnly: true,
+          semanticLabel: 'Close',
           leftIcon: FaIcon(FontAwesomeIcons.xmark),
         ),
       ),
@@ -320,4 +321,27 @@ void main() {
       },
     );
   }
+
+  testWidgets('iconOnly keeps a 32px minimum tap target', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        const UiButton(
+          iconOnly: true,
+          size: UiButtonSize.xs,
+          semanticLabel: 'Close',
+          leftIcon: FaIcon(FontAwesomeIcons.xmark, size: UiIconSize.xs),
+        ),
+      ),
+    );
+    final size = tester.getSize(find.byType(UiButton));
+    expect(size.width, greaterThanOrEqualTo(UiSpace.s8));
+    expect(size.height, greaterThanOrEqualTo(UiSpace.s8));
+  });
+
+  test('iconOnly requires a semantic label', () {
+    expect(
+      () => UiButton(iconOnly: true, leftIcon: const SizedBox()),
+      throwsAssertionError,
+    );
+  });
 }

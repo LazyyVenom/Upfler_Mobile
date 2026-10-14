@@ -20,7 +20,7 @@ import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
-import 'package:upfler_mobile/shared/widgets/ui_list_row.dart';
+import 'package:upfler_mobile/shared/widgets/ui_menu.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
@@ -43,17 +43,17 @@ class HabitItem extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           UiMenuRow(
-            icon: FontAwesomeIcons.shareNodes,
+            icon: const FaIcon(FontAwesomeIcons.shareNodes),
             label: 'Share Habit',
             onTap: () => Navigator.of(sheetContext).pop(_HabitAction.share),
           ),
           UiMenuRow(
-            icon: FontAwesomeIcons.penToSquare,
+            icon: const FaIcon(FontAwesomeIcons.penToSquare),
             label: 'Edit Habit',
             onTap: () => Navigator.of(sheetContext).pop(_HabitAction.edit),
           ),
           UiMenuRow(
-            icon: FontAwesomeIcons.trashCan,
+            icon: const FaIcon(FontAwesomeIcons.trashCan),
             label: 'Delete Habit',
             destructive: true,
             onTap: () => Navigator.of(sheetContext).pop(_HabitAction.delete),

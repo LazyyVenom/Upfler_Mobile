@@ -87,6 +87,6 @@ void main() {
       FontAwesomeIcons.userGroup.data,
       FontAwesomeIcons.lock.data,
     ]);
-    expect(icons.map((icon) => icon.size), [11, 11, 10]);
+    expect(icons.map((icon) => icon.size), [11, 11, 11]);
   });
 }

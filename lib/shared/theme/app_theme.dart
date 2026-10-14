@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'ui_colors.dart';
+import 'ui_tokens.dart';
 import 'ui_typography.dart';
 
 ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
-  final shape8 = RoundedRectangleBorder(borderRadius: BorderRadius.circular(8));
-  final border = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(8),
-    borderSide: BorderSide(color: ui.border),
-  );
+  const shape8 = RoundedRectangleBorder(borderRadius: UiRadius.brLg);
 
   return ThemeData(
     brightness: brightness,
@@ -35,7 +32,7 @@ ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
         fontFamily: uiFontFamily,
-        fontSize: 18,
+        fontSize: UiTextSize.lg.fontSize,
         fontWeight: FontWeight.w600,
         color: ui.text,
       ),
@@ -43,16 +40,12 @@ ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
     dividerColor: ui.border,
     dividerTheme: DividerThemeData(color: ui.border, thickness: 1, space: 1),
     inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: ui.surfaceInset,
+      filled: false,
       hintStyle: TextStyle(color: ui.textFaded),
-      border: border,
-      enabledBorder: border,
-      disabledBorder: border,
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: BorderSide(color: ui.accent),
-      ),
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      disabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -76,13 +69,13 @@ ThemeData buildAppTheme(UiColors ui, Brightness brightness) {
       modalBackgroundColor: ui.surfaceRaised,
       surfaceTintColor: ui.surfaceRaised,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(UiRadius.xl2)),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: ui.surfaceRaised,
       surfaceTintColor: ui.surfaceRaised,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: const RoundedRectangleBorder(borderRadius: UiRadius.brXl2),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: ui.surfaceOverlay,
@@ -137,7 +130,7 @@ TextTheme _textTheme(UiColors ui) {
       color: ui.textHeading,
     ),
     titleMedium: base.titleMedium!.copyWith(
-      fontSize: 18,
+      fontSize: UiTextSize.lg.fontSize,
       fontWeight: FontWeight.w600,
       color: ui.textHeading,
     ),

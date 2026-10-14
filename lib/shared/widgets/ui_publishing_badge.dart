@@ -42,7 +42,7 @@ class UiPublishingBadge extends StatelessWidget {
           padding: const EdgeInsets.all(UiSpace.s1),
           child: FaIcon(
             isFriends ? FontAwesomeIcons.userGroup : FontAwesomeIcons.lock,
-            size: 11,
+            size: UiIconSize.compact,
             color: color,
           ),
         ),
@@ -51,16 +51,16 @@ class UiPublishingBadge extends StatelessWidget {
   }
 
   static Widget _muted(PublishingType type, UiColors ui) {
-    final (icon, label, size) = switch (type) {
-      PublishingType.public => (FontAwesomeIcons.earthAmericas, 'Public', 11.0),
-      PublishingType.friends => (FontAwesomeIcons.userGroup, 'Friends', 11.0),
-      PublishingType.private => (FontAwesomeIcons.lock, 'Private', 10.0),
+    final (icon, label) = switch (type) {
+      PublishingType.public => (FontAwesomeIcons.earthAmericas, 'Public'),
+      PublishingType.friends => (FontAwesomeIcons.userGroup, 'Friends'),
+      PublishingType.private => (FontAwesomeIcons.lock, 'Private'),
     };
     return Tooltip(
       message: label,
       child: Padding(
         padding: const EdgeInsets.all(UiSpace.s1),
-        child: FaIcon(icon, size: size, color: ui.textMuted),
+        child: FaIcon(icon, size: UiIconSize.compact, color: ui.textMuted),
       ),
     );
   }

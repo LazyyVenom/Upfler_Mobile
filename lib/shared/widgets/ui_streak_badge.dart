@@ -113,7 +113,7 @@ class _UiStreakSpec {
       ),
       UiStreakBadgeSize.sm => const _UiStreakSpec(
         textSize: UiTextSize.s11,
-        iconSize: 11,
+        iconSize: UiIconSize.compact,
         gap: UiSpace.s0_5,
       ),
       UiStreakBadgeSize.md => const _UiStreakSpec(

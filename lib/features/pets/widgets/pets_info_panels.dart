@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/widgets/ui_panel_section.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PetsInfoPanels extends StatelessWidget {
@@ -14,7 +14,7 @@ class PetsInfoPanels extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: UiSpace.s4,
       children: [
-        UiPanelSection(
+        UiSectionCard.caption(
           heading: 'Treats & Food Stash',
           children: [
             _InfoRow(
@@ -37,7 +37,7 @@ class PetsInfoPanels extends StatelessWidget {
             ),
           ],
         ),
-        UiPanelSection(
+        UiSectionCard.caption(
           heading: 'Evolution Stages',
           children: [
             _InfoRow(
@@ -63,7 +63,7 @@ class PetsInfoPanels extends StatelessWidget {
             ),
           ],
         ),
-        UiPanelSection(
+        UiSectionCard.caption(
           heading: 'Attribute Care System',
           children: [
             _CareRow(

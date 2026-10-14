@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../theme/ui.dart';
+import 'ui_card.dart';
 
 enum UiSectionTone { neutral, danger }
 
@@ -14,7 +15,33 @@ class UiSectionCard extends StatelessWidget {
     this.count,
     this.actions = const <Widget>[],
     this.tone = UiSectionTone.neutral,
-  });
+  }) : _captioned = false;
+
+  const UiSectionCard._captioned({
+    super.key,
+    required this.heading,
+    required this.child,
+  }) : icon = null,
+       count = null,
+       actions = const <Widget>[],
+       tone = UiSectionTone.neutral,
+       _captioned = true;
+
+  factory UiSectionCard.caption({
+    Key? key,
+    required String heading,
+    required List<Widget> children,
+  }) {
+    return UiSectionCard._captioned(
+      key: key,
+      heading: heading,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: UiSpace.s2,
+        children: children,
+      ),
+    );
+  }
 
   final String heading;
   final FaIconData? icon;
@@ -22,10 +49,29 @@ class UiSectionCard extends StatelessWidget {
   final List<Widget> actions;
   final Widget child;
   final UiSectionTone tone;
+  final bool _captioned;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    if (_captioned) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: UiSpace.s2_5,
+        children: [
+          Text(
+            heading.toUpperCase(),
+            style: context.text(
+              UiTextSize.xs,
+              weight: UiWeight.extrabold,
+              color: ui.textHeading,
+              tracking: UiTracking.wider,
+            ),
+          ),
+          UiCard(size: UiCardSize.sm, child: child),
+        ],
+      );
+    }
     final danger = tone == UiSectionTone.danger;
     final tint = danger ? ui.danger : ui.textMuted;
     final headingColor = danger ? ui.danger : ui.textHeading;

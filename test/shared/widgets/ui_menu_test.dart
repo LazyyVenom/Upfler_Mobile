@@ -165,4 +165,40 @@ void main() {
     expect(menuRect.top, greaterThanOrEqualTo(0));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'menu row fires onTap, is a labelled button and dims without onTap',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      var taps = 0;
+      await tester.pumpWidget(
+        themedWidgetTestHost(UiMenuRow(label: 'Edit', onTap: () => taps++)),
+      );
+      final node = tester.getSemantics(find.byType(UiMenuRow));
+      expect(node.label, 'Edit');
+      expect(node.flagsCollection.isButton, isTrue);
+      await tester.tap(find.text('Edit'));
+      expect(taps, 1);
+
+      await tester.pumpWidget(
+        themedWidgetTestHost(const UiMenuRow(label: 'Locked')),
+      );
+      final dimmed = tester.widget<Opacity>(
+        find.ancestor(of: find.text('Locked'), matching: find.byType(Opacity)),
+      );
+      expect(dimmed.opacity, 0.4);
+      semantics.dispose();
+    },
+  );
+
+  testWidgets('menu row text uses the xs medium website size', (tester) async {
+    await tester.pumpWidget(
+      themedWidgetTestHost(
+        UiMenuRow(label: 'Delete', destructive: true, onTap: () {}),
+      ),
+    );
+    final text = tester.widget<Text>(find.text('Delete'));
+    expect(text.style!.fontSize, 12);
+    expect(text.style!.fontWeight, FontWeight.w500);
+  });
 }

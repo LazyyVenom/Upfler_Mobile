@@ -86,8 +86,11 @@ class _UiMenuPanel extends StatelessWidget {
                     spacing: UiSpace.s0_5,
                     children: [
                       for (final item in items)
-                        _UiMenuRow(
-                          item: item,
+                        UiMenuRow(
+                          label: item.label,
+                          icon: item.icon,
+                          destructive: item.destructive,
+                          disabled: item.disabled,
                           onTap: () {
                             Navigator.of(context).pop();
                             item.onSelected?.call();
@@ -127,28 +130,42 @@ class _UiMenuLayout extends SingleChildLayoutDelegate {
       oldDelegate.anchor != anchor;
 }
 
-class _UiMenuRow extends StatelessWidget {
-  const _UiMenuRow({required this.item, required this.onTap});
+class UiMenuRow extends StatelessWidget {
+  const UiMenuRow({
+    super.key,
+    required this.label,
+    this.icon,
+    this.onTap,
+    this.destructive = false,
+    this.disabled = false,
+  });
 
-  final UiMenuItem item;
-  final VoidCallback onTap;
+  final String label;
+  final Widget? icon;
+  final VoidCallback? onTap;
+  final bool destructive;
+  final bool disabled;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final enabled = !item.disabled;
-    final foreground = item.destructive ? ui.danger : ui.text;
+    final enabled = onTap != null && !disabled;
+    final foreground = destructive ? ui.danger : ui.text;
+    final pressedColor = destructive
+        ? ui.danger.withValues(alpha: 0.1)
+        : ui.hover;
     return Semantics(
       button: true,
       enabled: enabled,
-      label: item.label,
+      label: label,
+      excludeSemantics: true,
       child: UiPressable(
         onTap: enabled ? onTap : null,
         builder: (context, pressed) => Opacity(
           opacity: enabled ? 1 : 0.4,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: pressed ? ui.hover : null,
+              color: pressed ? pressedColor : null,
               borderRadius: UiRadius.brLg,
             ),
             child: Padding(
@@ -160,16 +177,16 @@ class _UiMenuRow extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: UiSpace.s2,
                 children: [
-                  if (item.icon != null)
+                  if (icon != null)
                     IconTheme(
                       data: IconThemeData(
-                        color: item.destructive ? ui.danger : ui.textMuted,
+                        color: destructive ? ui.danger : ui.textMuted,
                         size: UiIconSize.sm,
                       ),
-                      child: item.icon!,
+                      child: icon!,
                     ),
                   UiText(
-                    item.label,
+                    label,
                     size: UiTextSize.xs,
                     weight: UiWeight.medium,
                     color: foreground,

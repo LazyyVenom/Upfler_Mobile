@@ -46,6 +46,8 @@ abstract final class UiRadius {
 }
 
 abstract final class UiIconSize {
+  static const double micro = 9;
+  static const double compact = 11;
   static const double xs = 10;
   static const double sm = 12;
   static const double md = 14;
@@ -62,12 +64,10 @@ abstract final class UiBorder {
 abstract final class UiMotion {
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration normal = Duration(milliseconds: 200);
-  static const Duration slow = Duration(milliseconds: 300);
   static const Curve curve = Cubic(0.4, 0, 0.2, 1);
 }
 
 abstract final class UiShadow {
-  static const List<BoxShadow> none = [];
   static const List<BoxShadow> xs2 = [
     BoxShadow(color: Color(0x0D000000), offset: Offset(0, 1)),
   ];
@@ -115,7 +115,4 @@ abstract final class UiShadow {
 
 abstract final class UiBreakpoint {
   static const double sm = 640;
-  static const double md = 768;
-  static const double tablet = 840;
-  static const double lg = 1024;
 }
