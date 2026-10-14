@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 const _postShareOrigin = 'https://upfler.com';
@@ -33,7 +34,7 @@ Future<void> copyPostLink(BuildContext context, String postId) async {
     await Clipboard.setData(ClipboardData(text: postShareUrl(postId)));
     toast.push(
       text: 'Link copied',
-      icon: const FaIcon(FontAwesomeIcons.link, size: 11),
+      icon: const FaIcon(FontAwesomeIcons.link, size: UiIconSize.sm),
     );
   } catch (_) {
     toast.push(text: 'Could not copy link');

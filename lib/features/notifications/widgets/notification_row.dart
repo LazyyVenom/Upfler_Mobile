@@ -4,10 +4,10 @@ import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_response.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_type.dart';
 import 'package:upfler_mobile/features/notifications/utils/notification_text.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class NotificationRow extends StatelessWidget {
   const NotificationRow({
@@ -36,59 +36,57 @@ class NotificationRow extends StatelessWidget {
       child: Row(
         children: [
           _Leading(item: item),
-          const SizedBox(width: 10),
+          const SizedBox(width: UiSpace.s2_5),
           Expanded(
             child: Row(
               children: [
                 Flexible(
-                  child: Text(
+                  child: UiText(
                     notificationText(item),
+                    size: UiTextSize.xs,
+                    weight: item.read ? UiWeight.medium : UiWeight.semibold,
+                    color: textColor,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: textColor,
-                      fontWeight: item.read ? FontWeight.w500 : FontWeight.w600,
-                    ),
                   ),
                 ),
                 if (!item.read) ...[
-                  const SizedBox(width: 6),
+                  const SizedBox(width: UiSpace.s1_5),
                   Container(
-                    width: 6,
-                    height: 6,
+                    width: UiSpace.s1_5,
+                    height: UiSpace.s1_5,
                     decoration: BoxDecoration(
                       color: ui.accent,
                       shape: BoxShape.circle,
                     ),
                   ),
                 ],
-                const SizedBox(width: 6),
-                Text(
+                const SizedBox(width: UiSpace.s1_5),
+                UiText(
                   relativeTime(item.createdAt, now),
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 11,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                  ),
+                  size: UiTextSize.s11,
+                  color: ui.textMuted,
                 ),
               ],
             ),
           ),
-          _RowAction(
-            label: item.read ? 'Mark as unread' : 'Mark as read',
-            icon: item.read
-                ? FontAwesomeIcons.envelope
-                : FontAwesomeIcons.envelopeOpen,
-            onTap: onToggleRead,
+          UiIconButton(
+            icon: FaIcon(
+              item.read
+                  ? FontAwesomeIcons.envelope
+                  : FontAwesomeIcons.envelopeOpen,
+              size: UiIconSize.xs,
+            ),
+            semanticLabel: item.read ? 'Mark as unread' : 'Mark as read',
+            variant: UiButtonVariant.ghost,
+            size: UiButtonSize.xs,
+            onPressed: onToggleRead,
           ),
-          _RowAction(
-            label: 'Delete notification',
-            icon: FontAwesomeIcons.trash,
-            onTap: onDelete,
+          UiIconButton(
+            icon: const FaIcon(FontAwesomeIcons.trash, size: UiIconSize.xs),
+            semanticLabel: 'Delete notification',
+            variant: UiButtonVariant.ghost,
+            size: UiButtonSize.xs,
+            onPressed: onDelete,
           ),
         ],
       ),
@@ -108,19 +106,19 @@ class _Leading extends StatelessWidget {
     final actor = item.actor;
     if (actor == null) {
       return Container(
-        width: 32,
-        height: 32,
+        width: UiSpace.s8,
+        height: UiSpace.s8,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: ui.surfaceOverlay,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: UiRadius.brLg,
           border: Border.all(color: ui.border),
         ),
-        child: FaIcon(typeIcon, size: 11, color: ui.textMuted),
+        child: FaIcon(typeIcon, size: UiIconSize.xs, color: ui.textMuted),
       );
     }
     return SizedBox.square(
-      dimension: 32,
+      dimension: UiSpace.s8,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -131,48 +129,21 @@ class _Leading extends StatelessWidget {
             size: AvatarSize.sm,
           ),
           Positioned(
-            right: -2,
-            bottom: -2,
+            right: -UiSpace.s0_5,
+            bottom: -UiSpace.s0_5,
             child: Container(
-              width: 14,
-              height: 14,
+              width: UiSpace.s3_5,
+              height: UiSpace.s3_5,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: ui.surface,
                 shape: BoxShape.circle,
                 border: Border.all(color: ui.border),
               ),
-              child: FaIcon(typeIcon, size: 7, color: ui.textMuted),
+              child: FaIcon(typeIcon, size: UiIconSize.xs, color: ui.textMuted),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RowAction extends StatelessWidget {
-  const _RowAction({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final FaIconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: UiPressable(
-        onTap: onTap,
-        builder: (context, pressed) => Padding(
-          padding: const EdgeInsets.all(6),
-          child: FaIcon(icon, size: 10, color: context.ui.textMuted),
-        ),
       ),
     );
   }
