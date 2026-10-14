@@ -344,4 +344,97 @@ void main() {
       throwsAssertionError,
     );
   });
+
+  testWidgets('sizes to its content inside a Wrap', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        SizedBox(
+          width: 400,
+          child: Wrap(
+            children: [
+              UiButton(label: 'Save', onPressed: () {}),
+              UiButton(
+                iconOnly: true,
+                semanticLabel: 'Close',
+                leftIcon: const FaIcon(FontAwesomeIcons.xmark),
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final buttons = find.byType(UiButton);
+    expect(tester.getSize(buttons.first).width, lessThan(120));
+    expect(tester.getSize(buttons.last).width, lessThan(60));
+  });
+
+  testWidgets('pill shape keeps the website padding and full radius', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiButton(
+          label: 'Start',
+          shape: UiButtonShape.pill,
+          variant: UiButtonVariant.accent,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final container = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(
+      container.padding,
+      const EdgeInsets.symmetric(horizontal: 40, vertical: 14),
+    );
+    expect(
+      (container.decoration as BoxDecoration).borderRadius,
+      BorderRadius.circular(UiRadius.full),
+    );
+    expect(
+      tester.widget<Text>(find.text('Start')).style?.fontWeight,
+      FontWeight.w700,
+    );
+  });
+
+  testWidgets('minWidth reserves the width of a pill button', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiButton(
+          label: 'Start',
+          shape: UiButtonShape.pill,
+          minWidth: 170,
+          onPressed: () {},
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(UiButton)).width, 170);
+  });
+
+  testWidgets('success variant uses the success tone with inverse text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiButton(
+          label: 'Finish',
+          variant: UiButtonVariant.success,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final ui = UiColors.light();
+    final decoration =
+        tester
+                .widget<AnimatedContainer>(find.byType(AnimatedContainer).first)
+                .decoration!
+            as BoxDecoration;
+    expect(decoration.color, ui.success);
+    expect(
+      tester.widget<Text>(find.text('Finish')).style?.color,
+      ui.textInverse,
+    );
+  });
 }

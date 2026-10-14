@@ -95,19 +95,17 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
                 spacing: UiSpace.s2,
                 runSpacing: UiSpace.s2,
                 children: [
-                  IntrinsicWidth(
-                    child: UiButton(
-                      label: 'Daily Chest',
-                      variant: UiButtonVariant.outline,
-                      size: UiButtonSize.sm,
-                      leftIcon: const FaIcon(
-                        FontAwesomeIcons.gift,
-                        size: UiIconSize.md,
-                      ),
-                      onPressed: treasure.canClaimDaily && !busy
-                          ? _claimDaily
-                          : null,
+                  UiButton(
+                    label: 'Daily Chest',
+                    variant: UiButtonVariant.outline,
+                    size: UiButtonSize.sm,
+                    leftIcon: const FaIcon(
+                      FontAwesomeIcons.gift,
+                      size: UiIconSize.md,
                     ),
+                    onPressed: treasure.canClaimDaily && !busy
+                        ? _claimDaily
+                        : null,
                   ),
                 ],
               ),

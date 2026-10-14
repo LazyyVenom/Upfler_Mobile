@@ -383,6 +383,49 @@ class _UiKitScreenState extends State<UiKitScreen> {
                   ],
                 ),
               UiButton(label: 'Full width', fullWidth: true, onPressed: () {}),
+              _caption(context, 'pill'),
+              Wrap(
+                spacing: UiSpace.s2,
+                runSpacing: UiSpace.s2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  UiButton(
+                    label: 'Start',
+                    shape: UiButtonShape.pill,
+                    variant: UiButtonVariant.accent,
+                    minWidth: 170,
+                    leftIcon: _icon(context, FontAwesomeIcons.play),
+                    onPressed: () {},
+                  ),
+                  UiButton(
+                    label: 'Pause',
+                    shape: UiButtonShape.pill,
+                    variant: UiButtonVariant.outline,
+                    minWidth: 170,
+                    leftIcon: _icon(context, FontAwesomeIcons.pause),
+                    onPressed: () {},
+                  ),
+                  UiButton(
+                    label: 'Start Break',
+                    shape: UiButtonShape.pill,
+                    variant: UiButtonVariant.success,
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+              _caption(context, 'sizes to content in a wrap'),
+              Wrap(
+                spacing: UiSpace.s2,
+                runSpacing: UiSpace.s2,
+                children: [
+                  UiButton(label: 'Content sized', onPressed: () {}),
+                  UiButton(
+                    label: 'Content sized',
+                    variant: UiButtonVariant.outline,
+                    onPressed: () {},
+                  ),
+                ],
+              ),
               UiButton(
                 label: 'Tinted active',
                 variant: UiButtonVariant.outline,

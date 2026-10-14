@@ -183,17 +183,15 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
                 spacing: UiSpace.s2,
                 runSpacing: UiSpace.s2,
                 children: [
-                  IntrinsicWidth(
-                    child: UiButton(
-                      label: 'Treasure Vault',
-                      variant: UiButtonVariant.accent,
-                      size: UiButtonSize.sm,
-                      leftIcon: const FaIcon(
-                        FontAwesomeIcons.gem,
-                        size: UiIconSize.md,
-                      ),
-                      onPressed: () => context.go('/treasures'),
+                  UiButton(
+                    label: 'Treasure Vault',
+                    variant: UiButtonVariant.accent,
+                    size: UiButtonSize.sm,
+                    leftIcon: const FaIcon(
+                      FontAwesomeIcons.gem,
+                      size: UiIconSize.md,
                     ),
+                    onPressed: () => context.go('/treasures'),
                   ),
                   UiChip(
                     label: '${state.treats} Treats Available',
