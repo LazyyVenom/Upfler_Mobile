@@ -44,7 +44,9 @@ class HabitLogsController extends AsyncNotifier<List<HabitLogListItem>> {
   }
 
   Future<void> remove(String logId) async {
+    final user = ref.read(currentUsernameProvider);
     await ref.read(habitLogsRepositoryProvider).remove(logId);
+    if (!ref.isCurrentUser(user)) return;
     final current = state.value ?? const <HabitLogListItem>[];
     state = AsyncData([
       for (final log in current)

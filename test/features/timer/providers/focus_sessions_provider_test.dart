@@ -19,6 +19,34 @@ FocusSessionCreate _body(String clientSessionId) {
 void main() {
   ensureBinding();
 
+  test('queued sessions of another account are not loaded', () async {
+    final c = await focusContainer(
+      adapter: focusAdapter(),
+      clock: FakeClock(t0),
+      storedValues: {
+        focusPendingStorageKeyFor('someone-else'): encodeJson([
+          {
+            'kind': 'STOPWATCH',
+            'mode': 'FOCUS',
+            'duration_seconds': 30,
+            'started_at': DateTime.fromMillisecondsSinceEpoch(
+              t0,
+              isUtc: true,
+            ).toIso8601String(),
+            'ended_at': DateTime.fromMillisecondsSinceEpoch(
+              t0 + 30 * 1000,
+              isUtc: true,
+            ).toIso8601String(),
+            'completed': true,
+            'log_to_habit': false,
+            'client_session_id': 'other-account',
+          },
+        ]),
+      },
+    );
+    expect(c.read(focusSessionsProvider).pending, isEmpty);
+  });
+
   test('a queued session survives a restart and drains on retry', () async {
     final clock = FakeClock(t0);
     final failing = focusAdapter(postSession: (_) => (503, {'detail': 'down'}));
@@ -64,7 +92,7 @@ void main() {
       adapter: focusAdapter(),
       clock: clock,
       storedValues: {
-        focusPendingStorageKey: encodeJson([
+        focusPendingStorageKeyFor(focusTestUsername): encodeJson([
           {
             'kind': 'STOPWATCH',
             'mode': 'FOCUS',

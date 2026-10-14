@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/gamification/models/reward_event.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
 import 'package:upfler_mobile/features/progress/widgets/progress_section.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 const _sourceLabels = <String, String>{
@@ -47,6 +49,7 @@ class RecentRewardsWidget extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ui = context.ui;
     final rewards = ref.watch(rewardHistoryProvider);
+    final timeZone = ref.watch(profileTimeZoneProvider);
     return ProgressSection(
       heading: 'Recent Rewards',
       child: rewards.when(
@@ -65,6 +68,7 @@ class RecentRewardsWidget extends ConsumerWidget {
                     '${event.sourceType}:${event.sourceId}:${event.createdAt}',
                   ),
                   event: event,
+                  timeZone: timeZone,
                 ),
             ],
           );
@@ -75,9 +79,10 @@ class RecentRewardsWidget extends ConsumerWidget {
 }
 
 class _RewardRow extends StatelessWidget {
-  const _RewardRow({super.key, required this.event});
+  const _RewardRow({super.key, required this.event, required this.timeZone});
 
   final RewardEvent event;
+  final String timeZone;
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +107,7 @@ class _RewardRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            DateFormat('MMM d').format(event.createdAt.toLocal()),
+            DateFormat('MMM d').format(inTimeZone(event.createdAt, timeZone)),
             style: uiTextStyle(
               context,
               fontSize: 11,

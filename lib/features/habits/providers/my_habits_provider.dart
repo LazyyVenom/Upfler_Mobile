@@ -18,9 +18,12 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
   }
 
   Future<void> refresh() async {
-    state = await AsyncValue.guard(
+    final user = ref.read(currentUsernameProvider);
+    final next = await AsyncValue.guard(
       () => ref.read(habitsRepositoryProvider).fetchMine(),
     );
+    if (!ref.isCurrentUser(user)) return;
+    state = next;
   }
 
   Future<void> take(TakeHabitRequest request) async {
@@ -29,7 +32,9 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
   }
 
   Future<void> remove(String templateId) async {
+    final user = ref.read(currentUsernameProvider);
     await ref.read(habitsRepositoryProvider).remove(templateId);
+    if (!ref.isCurrentUser(user)) return;
     final current = state.value;
     if (current != null) {
       state = AsyncData([
@@ -40,16 +45,20 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
   }
 
   Future<HabitLogResponse> logProgress(HabitLogCreate request) async {
+    final user = ref.read(currentUsernameProvider);
     final response = await ref
         .read(habitLogsRepositoryProvider)
         .create(request);
+    if (!ref.isCurrentUser(user)) return response;
     ref.invalidate(habitLogsForDayProvider);
     await refresh();
     return response;
   }
 
   Future<void> removeLog(String logId) async {
+    final user = ref.read(currentUsernameProvider);
     await ref.read(habitLogsRepositoryProvider).remove(logId);
+    if (!ref.isCurrentUser(user)) return;
     ref.invalidate(habitLogsForDayProvider);
     await refresh();
   }

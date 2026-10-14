@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/models/reward_summary.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/gamification/providers/reward_refresh.dart';
 import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
 import 'package:upfler_mobile/features/timer/data/focus_repository.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
@@ -25,18 +26,24 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
   int _settingsSeq = 0;
   int _statsSeq = 0;
   bool _retrying = false;
+  String? _username;
   final Set<String> _inFlight = {};
 
   @override
   FocusSessionsState build() {
-    ref.watch(currentUsernameProvider);
+    final username = ref.watch(currentUsernameProvider);
+    _username = username;
     _epoch++;
     _settingsSeq++;
     _statsSeq++;
     _retrying = false;
     _inFlight.clear();
     return FocusSessionsState(
-      pending: ref.read(focusLocalStoreProvider).readPending(now: _nowUtc),
+      pending: username == null
+          ? const []
+          : ref
+                .read(focusLocalStoreProvider)
+                .readPending(username, now: _nowUtc),
     );
   }
 
@@ -233,9 +240,10 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
   }
 
   Future<void> deleteSession(String id) async {
+    final startEpoch = _epoch;
     try {
       await _repo.deleteSession(id);
-      if (!ref.mounted) {
+      if (_stale(startEpoch)) {
         return;
       }
       state = state.copyWith(
@@ -244,7 +252,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
       unawaited(fetchStats());
       ref.invalidate(focusHabitsProvider);
     } on Object {
-      if (ref.mounted) {
+      if (!_stale(startEpoch)) {
         _notify('Failed to delete session');
       }
     }
@@ -263,7 +271,13 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
 
   void _savePending(List<FocusSessionCreate> pending) {
     state = state.copyWith(pending: pending);
-    unawaited(ref.read(focusLocalStoreProvider).writePending(pending));
+    final username = _username;
+    if (username == null) {
+      return;
+    }
+    unawaited(
+      ref.read(focusLocalStoreProvider).writePending(username, pending),
+    );
   }
 
   String? _habitStillOwned(String? id) {
@@ -288,6 +302,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     if (rewards == null) {
       return;
     }
+    refreshAfterRewards(ref);
     final empty =
         rewards.xp == 0 &&
         rewards.treats == 0 &&

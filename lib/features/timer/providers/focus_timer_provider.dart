@@ -21,16 +21,13 @@ const _maxCustomMinutes = 180;
 
 class FocusTimerController extends Notifier<FocusTimerState> {
   Timer? _ticker;
-  bool _disposed = false;
+  int _epoch = 0;
 
   @override
   FocusTimerState build() {
     ref.watch(currentUsernameProvider);
-    _disposed = false;
-    ref.onDispose(() {
-      _disposed = true;
-      _stopTicker();
-    });
+    _epoch++;
+    ref.onDispose(_stopTicker);
     ref.listen(focusSessionsProvider.select((s) => s.settings), (_, settings) {
       if (settings != null) {
         _applySettings(settings);
@@ -149,7 +146,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
   }
 
   void _resume() {
-    if (_disposed || !state.isRunning) {
+    if (!ref.mounted || !state.isRunning) {
       return;
     }
     _startTicker();
@@ -204,10 +201,11 @@ class FocusTimerController extends Notifier<FocusTimerState> {
   }
 
   Future<void> _record(FocusSessionCreate body) async {
+    final epoch = _epoch;
     final res = await ref
         .read(focusSessionsProvider.notifier)
         .recordSession(body);
-    if (res == null || _disposed) {
+    if (res == null || !ref.mounted || epoch != _epoch) {
       return;
     }
     final celebration = buildCelebration(res, _habits);
