@@ -107,7 +107,7 @@ class _HabitProgressRow extends StatelessWidget {
                 ),
               ),
               if (isOwner) UiPublishingBadge(type: habit.publishingType),
-              UiStreakBadge(streak: habit.streak),
+              UiStreakBadge(streak: habit.streak, size: UiStreakBadgeSize.xs),
             ],
           ),
           Row(

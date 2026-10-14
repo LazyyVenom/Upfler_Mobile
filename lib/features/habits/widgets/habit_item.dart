@@ -178,7 +178,8 @@ class HabitItem extends ConsumerWidget {
                         ),
                       ),
                     ),
-                    if (streak > 0) UiStreakBadge(streak: streak),
+                    if (streak > 0)
+                      UiStreakBadge(streak: streak, size: UiStreakBadgeSize.xs),
                     UiPublishingBadge(type: habit.publishingType),
                   ],
                 ),

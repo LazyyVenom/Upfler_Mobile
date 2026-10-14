@@ -11,7 +11,6 @@ import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart
 import 'package:upfler_mobile/features/timer/widgets/focus_settings_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/habit_attach_control.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_clock.dart';
-import 'package:upfler_mobile/features/timer/widgets/timer_pill_button.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
@@ -41,11 +40,11 @@ class FocusStage extends ConsumerWidget {
     final presetIndex = focusPresetMinutes.indexOf(timer.durationMinutes);
 
     final String primaryLabel;
-    final TimerPillTone primaryTone;
+    final UiButtonVariant primaryVariant;
     final FaIconData primaryIcon;
     if (timer.isRunning) {
       primaryLabel = 'Pause';
-      primaryTone = TimerPillTone.neutral;
+      primaryVariant = UiButtonVariant.outline;
       primaryIcon = FontAwesomeIcons.pause;
     } else {
       primaryLabel = isBreak
@@ -53,7 +52,9 @@ class FocusStage extends ConsumerWidget {
           : isStarted
           ? 'Resume'
           : 'Start';
-      primaryTone = isBreak ? TimerPillTone.success : TimerPillTone.accent;
+      primaryVariant = isBreak
+          ? UiButtonVariant.success
+          : UiButtonVariant.accent;
       primaryIcon = FontAwesomeIcons.play;
     }
 
@@ -90,19 +91,12 @@ class FocusStage extends ConsumerWidget {
                 spacing: UiSpace.s3,
                 runSpacing: UiSpace.s3,
                 children: [
-                  TimerPillButton(
+                  UiButton(
                     label: primaryLabel,
-                    tone: primaryTone,
+                    variant: primaryVariant,
+                    shape: UiButtonShape.pill,
                     minWidth: 170,
-                    icon: FaIcon(
-                      primaryIcon,
-                      size: UiIconSize.md,
-                      color: primaryTone == TimerPillTone.neutral
-                          ? ui.text
-                          : primaryTone == TimerPillTone.success
-                          ? ui.textInverse
-                          : ui.accentContrast,
-                    ),
+                    leftIcon: FaIcon(primaryIcon, size: UiIconSize.md),
                     onPressed: timer.isRunning
                         ? notifier.pause
                         : notifier.start,
@@ -169,19 +163,17 @@ class FocusStage extends ConsumerWidget {
                 onSelect: notifier.selectHabit,
               ),
             ),
-            IntrinsicWidth(
-              child: UiButton(
-                iconOnly: true,
-                variant: UiButtonVariant.outline,
-                size: UiButtonSize.md,
-                semanticLabel: 'Timer settings',
-                leftIcon: FaIcon(
-                  FontAwesomeIcons.gear,
-                  size: UiIconSize.md,
-                  color: ui.textMuted,
-                ),
-                onPressed: () => showFocusSettingsSheet(context),
+            UiButton(
+              iconOnly: true,
+              variant: UiButtonVariant.outline,
+              size: UiButtonSize.md,
+              semanticLabel: 'Timer settings',
+              leftIcon: FaIcon(
+                FontAwesomeIcons.gear,
+                size: UiIconSize.md,
+                color: ui.textMuted,
               ),
+              onPressed: () => showFocusSettingsSheet(context),
             ),
           ],
         ),
