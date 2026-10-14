@@ -1,0 +1,329 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
+import 'package:upfler_mobile/features/timer/models/focus_session.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
+
+import '../focus_test_support.dart';
+
+const _minute = 60 * 1000;
+
+Map<String, dynamic> _completionBody({
+  required String clientSessionId,
+  required int startMs,
+  int durationSeconds = 1500,
+  String? templateId,
+  bool logToHabit = false,
+}) {
+  final endMs = startMs + durationSeconds * 1000;
+  return {
+    'kind': 'TIMER',
+    'mode': 'FOCUS',
+    'template_id': templateId,
+    'planned_seconds': durationSeconds,
+    'duration_seconds': durationSeconds,
+    'started_at': DateTime.fromMillisecondsSinceEpoch(
+      startMs,
+      isUtc: true,
+    ).toIso8601String(),
+    'ended_at': DateTime.fromMillisecondsSinceEpoch(
+      endMs,
+      isUtc: true,
+    ).toIso8601String(),
+    'completed': true,
+    'log_to_habit': logToHabit,
+    'client_session_id': clientSessionId,
+  };
+}
+
+void main() {
+  ensureBinding();
+
+  test('countdown is computed from timestamps, not tick counts', () async {
+    final clock = FakeClock(t0);
+    final c = await focusContainer(adapter: focusAdapter(), clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    expect(c.read(focusTimerProvider).timeLeftSeconds, 1500);
+
+    clock.now = t0 + 10 * 1000;
+    timer.tick();
+    expect(c.read(focusTimerProvider).timeLeftSeconds, 1490);
+
+    clock.now = t0 + 10 * _minute;
+    timer.tick();
+    expect(c.read(focusTimerProvider).timeLeftSeconds, 1500 - 600);
+    timer.pause();
+  });
+
+  test('pause keeps the remaining time and resume continues from it', () async {
+    final clock = FakeClock(t0);
+    final c = await focusContainer(adapter: focusAdapter(), clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    clock.now = t0 + 100 * 1000;
+    timer.pause();
+    expect(c.read(focusTimerProvider).isRunning, isFalse);
+    expect(c.read(focusTimerProvider).timeLeftSeconds, 1400);
+
+    clock.now = t0 + 500 * 1000;
+    timer.start();
+    clock.now = t0 + 510 * 1000;
+    timer.tick();
+    expect(c.read(focusTimerProvider).timeLeftSeconds, 1390);
+    timer.pause();
+  });
+
+  test('completion posts one session body with the stable client id', () async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    final clientSessionId = c.read(focusTimerProvider).clientSessionId!;
+
+    clock.now = t0 + 1500 * 1000;
+    timer.tick();
+    await settle();
+    timer.tick();
+    await settle();
+
+    final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+    expect(posts, hasLength(1));
+    expect(
+      posts.single.data,
+      _completionBody(clientSessionId: clientSessionId, startMs: t0),
+    );
+
+    final state = c.read(focusTimerProvider);
+    expect(state.mode, FocusMode.shortBreak);
+    expect(state.durationMinutes, 5);
+    expect(state.timeLeftSeconds, 300);
+    expect(state.sessionsCompleted, 1);
+    expect(state.isRunning, isFalse);
+    expect(state.clientSessionId, isNull);
+  });
+
+  test(
+    'completion logs to the attached habit only when auto log is on',
+    () async {
+      final clock = FakeClock(t0);
+      final adapter = focusAdapter(habits: [habitJson()]);
+      final c = await focusContainer(
+        adapter: adapter,
+        clock: clock,
+        storedValues: {
+          focusTimerStorageKey: _timerJson(
+            targetEndTime: t0 + 1500 * 1000,
+            clientSessionId: 'cid-habit',
+            selectedHabitId: habitTemplateId,
+            autoLog: true,
+          ),
+        },
+      );
+      await c.read(focusHabitsProvider.future);
+      c.read(focusTimerProvider);
+      await settle();
+      clock.now = t0 + 1500 * 1000;
+      c.read(focusTimerProvider.notifier).tick();
+      await settle();
+
+      final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+      expect(posts, hasLength(1));
+      expect(
+        posts.single.data,
+        _completionBody(
+          clientSessionId: 'cid-habit',
+          startMs: t0,
+          templateId: habitTemplateId,
+          logToHabit: true,
+        ),
+      );
+    },
+  );
+
+  test(
+    'restart after the end time completes the run from stored timestamps',
+    () async {
+      final clock = FakeClock(t0 + 1600 * 1000);
+      final adapter = focusAdapter();
+      final c = await focusContainer(
+        adapter: adapter,
+        clock: clock,
+        storedValues: {
+          focusTimerStorageKey: _timerJson(
+            targetEndTime: t0 + 1500 * 1000,
+            clientSessionId: 'cid-restart',
+          ),
+        },
+      );
+      c.read(focusTimerProvider);
+      await settle();
+
+      final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+      expect(posts, hasLength(1));
+      expect(
+        posts.single.data,
+        _completionBody(clientSessionId: 'cid-restart', startMs: t0),
+      );
+      expect(c.read(focusTimerProvider).mode, FocusMode.shortBreak);
+    },
+  );
+
+  test(
+    'restart mid-run resumes the countdown from the stored end time',
+    () async {
+      final clock = FakeClock(t0 + 2 * _minute);
+      final c = await focusContainer(
+        adapter: focusAdapter(),
+        clock: clock,
+        storedValues: {
+          focusTimerStorageKey: _timerJson(
+            targetEndTime: t0 + 10 * _minute,
+            clientSessionId: 'cid-running',
+          ),
+        },
+      );
+      c.read(focusTimerProvider);
+      await settle();
+
+      final state = c.read(focusTimerProvider);
+      expect(state.isRunning, isTrue);
+      expect(state.timeLeftSeconds, 8 * 60);
+      c.read(focusTimerProvider.notifier).pause();
+    },
+  );
+
+  test(
+    'a failed completion stays in the pending queue and is retried once',
+    () async {
+      final clock = FakeClock(t0);
+      var fail = true;
+      final adapter = focusAdapter(
+        postSession: (options) {
+          if (fail) {
+            return (500, {'detail': 'boom'});
+          }
+          return (
+            201,
+            sessionFromRequest(Map<String, dynamic>.from(options.data as Map)),
+          );
+        },
+      );
+      final c = await focusContainer(adapter: adapter, clock: clock);
+      final timer = c.read(focusTimerProvider.notifier);
+
+      timer.start();
+      final clientSessionId = c.read(focusTimerProvider).clientSessionId!;
+      clock.now = t0 + 1500 * 1000;
+      timer.tick();
+      await settle();
+
+      final pending = c.read(focusSessionsProvider).pending;
+      expect(pending.map((p) => p.clientSessionId), [clientSessionId]);
+      expect(
+        c
+            .read(focusLocalStoreProvider)
+            .readPending()
+            .map((p) => p.clientSessionId),
+        [clientSessionId],
+      );
+
+      fail = false;
+      await c.read(focusSessionsProvider.notifier).retryPending();
+      await settle();
+
+      expect(c.read(focusSessionsProvider).pending, isEmpty);
+      final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+      expect(posts, hasLength(2));
+      expect(posts.map((p) => (p.data as Map)['client_session_id']).toSet(), {
+        clientSessionId,
+      });
+    },
+  );
+
+  test(
+    'a permanent rejection drops the session from the pending queue',
+    () async {
+      final clock = FakeClock(t0);
+      final c = await focusContainer(
+        adapter: focusAdapter(postSession: (_) => (422, {'detail': 'bad'})),
+        clock: clock,
+      );
+      final timer = c.read(focusTimerProvider.notifier);
+      timer.start();
+      clock.now = t0 + 1500 * 1000;
+      timer.tick();
+      await settle();
+
+      expect(c.read(focusSessionsProvider).pending, isEmpty);
+      expect(c.read(focusLocalStoreProvider).readPending(), isEmpty);
+    },
+  );
+
+  test('custom minutes reset the idle timer and save focus_minutes', () async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: clock);
+    await c.read(focusSessionsProvider.notifier).fetchSettings();
+
+    c.read(focusTimerProvider.notifier).setCustomMinutes(40);
+    await settle();
+
+    final state = c.read(focusTimerProvider);
+    expect(state.durationMinutes, 40);
+    expect(state.timeLeftSeconds, 2400);
+
+    final puts = requestsTo(adapter, 'PUT', '/focus/settings');
+    expect(puts, hasLength(1));
+    expect(puts.single.data, {...defaultSettingsJson, 'focus_minutes': 40});
+    expect(c.read(focusSessionsProvider).settings?.focusMinutes, 40);
+  });
+
+  test('a failed settings save rolls back and reports it', () async {
+    final clock = FakeClock(t0);
+    final c = await focusContainer(
+      adapter: focusAdapter(putSettings: (_) => (500, {'detail': 'x'})),
+      clock: clock,
+    );
+    await c.read(focusSessionsProvider.notifier).fetchSettings();
+
+    await c
+        .read(focusSessionsProvider.notifier)
+        .saveSettings((s) => s.copyWith(longBreakMinutes: 30));
+
+    expect(c.read(focusSessionsProvider).settings?.longBreakMinutes, 15);
+    expect(
+      c.read(focusNoticesProvider).map((n) => n.text),
+      contains('Failed to save settings'),
+    );
+  });
+}
+
+String _timerJson({
+  required int targetEndTime,
+  required String clientSessionId,
+  String? selectedHabitId,
+  bool autoLog = true,
+}) {
+  return encodeJson({
+    'mode': 'FOCUS',
+    'durationMinutes': 25,
+    'timeLeftSeconds': 0,
+    'isRunning': true,
+    'targetEndTime': targetEndTime,
+    'sessionsCompleted': 0,
+    'sessionStartedAt': DateTime.fromMillisecondsSinceEpoch(
+      targetEndTime - 1500 * 1000,
+      isUtc: true,
+    ).toIso8601String(),
+    'clientSessionId': clientSessionId,
+    'selectedHabitId': selectedHabitId,
+    'autoLogOnComplete': autoLog,
+  });
+}
