@@ -8,7 +8,7 @@ import 'package:upfler_mobile/features/habits/habits_routes.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
-import 'package:upfler_mobile/shared/utils/dates.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 import '../../../support/settle.dart';
 import '../../../support/fake_responder_adapter.dart';
@@ -19,8 +19,9 @@ import '../../../support/test_app.dart';
 const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
 const _logId = 'log-1';
 
-final _year = DateTime.now().toUtc().year;
-final _month = DateTime.now().toUtc().month;
+final _now = DateTime.utc(2026, 10, 14, 12);
+const _year = 2026;
+const _month = 10;
 final _monthPadded = _month.toString().padLeft(2, '0');
 
 const _templateJson = {
@@ -115,6 +116,7 @@ Future<void> _pumpDetail(
     ProviderScope(
       overrides: [
         ...overrides,
+        clockProvider.overrideWithValue(() => _now),
         sessionProvider.overrideWith(
           () => FakeSession(
             signedIn
@@ -191,7 +193,7 @@ void main() {
       (r) => r.path == '/habits/logs',
     );
     expect(logsRequest.queryParameters['template_id'], _templateId);
-    expect(logsRequest.queryParameters['to_date'], todayKey('UTC'));
+    expect(logsRequest.queryParameters['to_date'], '2026-10-14');
   });
 
   testWidgets('viewing another user habit uses the public processed endpoint', (

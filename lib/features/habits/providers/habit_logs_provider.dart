@@ -3,6 +3,7 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
 typedef HabitLogDayQuery = ({String templateId, String date});
@@ -33,7 +34,7 @@ class HabitLogsController extends AsyncNotifier<List<HabitLogListItem>> {
     if (username == null) {
       return const [];
     }
-    final today = todayKey(timeZone);
+    final today = todayKey(timeZone, now: ref.watch(clockProvider)());
     return ref
         .read(habitLogsRepositoryProvider)
         .fetch(

@@ -8,6 +8,7 @@ import 'package:upfler_mobile/features/notifications/screens/notifications_scree
 import 'package:upfler_mobile/shared/widgets/ui_switch.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../../support/settle.dart';
@@ -99,6 +100,8 @@ class _Server {
   }
 }
 
+final _now = DateTime.utc(2026, 10, 14, 12);
+
 Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
   final overrides = await tester.runAsync(
     () => testOverrides(adapter: server.adapter),
@@ -122,6 +125,7 @@ Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
       overrides: [
         ...?overrides,
         currentUsernameProvider.overrideWithValue('me'),
+        clockProvider.overrideWithValue(() => _now),
       ],
       child: MaterialApp.router(
         theme: themeFor(Brightness.light, AccentId.indigo),
