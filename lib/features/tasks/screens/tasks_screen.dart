@@ -9,8 +9,10 @@ import 'package:upfler_mobile/features/tasks/widgets/task_item.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_jar.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_quick_add.dart';
 import 'package:upfler_mobile/features/tasks/widgets/tasks_overview_card.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 enum _TaskFilter { all, today, pending, completed }
 
@@ -71,10 +73,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           color: ui.accent,
           onRefresh: _refresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s6,
+            ),
             children: [
               const TaskQuickAdd(),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               UiTabs(
                 variant: UiTabsVariant.underline,
                 selectedIndex: _tabs.indexWhere((t) => t.$1 == _filter),
@@ -95,14 +102,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: UiSpace.s3),
               if (state.loading && tasks.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(
+                  padding: const EdgeInsets.symmetric(vertical: UiSpace.s6),
+                  child: UiText(
                     'Loading tasks...',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 13, color: ui.textMuted),
+                    size: UiTextSize.sm,
+                    color: ui.textMuted,
+                    align: TextAlign.center,
                   ),
                 ),
               if (state.error != null)
@@ -110,26 +118,27 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   decoration: BoxDecoration(
                     color: ui.danger.withValues(alpha: 0.1),
                     border: Border.all(color: ui.danger.withValues(alpha: 0.3)),
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: UiRadius.brXl,
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(
+                    padding: const EdgeInsets.all(UiSpace.s3),
+                    child: UiText(
                       state.error!,
-                      style: TextStyle(fontSize: 13, color: ui.danger),
+                      size: UiTextSize.sm,
+                      color: ui.danger,
                     ),
                   ),
                 ),
               if (visible.isNotEmpty)
                 Column(
-                  spacing: 8,
+                  spacing: UiSpace.s2,
                   children: [for (final task in visible) TaskItem(task: task)],
                 )
               else if (showEmpty)
                 _EmptyState(filter: _filter),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               const TasksOverviewCard(),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               const TaskJar(),
             ],
           ),
@@ -161,40 +170,6 @@ class _EmptyState extends StatelessWidget {
       ),
       _TaskFilter.all => (FontAwesomeIcons.listCheck, ui.accent, 'No tasks'),
     };
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ui.surfaceRaised,
-        border: Border.all(color: ui.border),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 16),
-        child: Column(
-          spacing: 12,
-          children: [
-            DecoratedBox(
-              decoration: BoxDecoration(
-                color: ui.surface,
-                border: Border.all(color: ui.border),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: FaIcon(icon, size: 18, color: color),
-              ),
-            ),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: ui.text,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return UiEmptyState(message: text, icon: icon, iconColor: color);
   }
 }

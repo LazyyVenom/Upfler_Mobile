@@ -6,10 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_jar_collection.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _jarCapacity = 50;
 
@@ -172,14 +173,17 @@ class _TaskJarState extends ConsumerState<TaskJar>
                       size: 11,
                       color: _highlighted ? ui.accent : ui.textMuted,
                     ),
-                    AnimatedDefaultTextStyle(
-                      duration: const Duration(milliseconds: 500),
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: _highlighted ? ui.accent : ui.textMuted,
+                    TweenAnimationBuilder<Color?>(
+                      tween: ColorTween(
+                        end: _highlighted ? ui.accent : ui.textMuted,
                       ),
-                      child: Text('Collection ($collectionCount)'),
+                      duration: const Duration(milliseconds: 500),
+                      builder: (context, color, _) => UiText(
+                        'Collection ($collectionCount)',
+                        size: UiTextSize.s11,
+                        weight: UiWeight.semibold,
+                        color: color,
+                      ),
                     ),
                   ],
                 ),
@@ -241,18 +245,18 @@ class _JarBody extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const _Lid(width: 96, height: 6, radius: 999),
-          const _Lid(width: 80, height: 8, radius: 4),
+          const _Lid(width: 96, height: 6, radius: UiRadius.full),
+          const _Lid(width: 80, height: 8, radius: UiRadius.base),
           Container(
             width: 112,
             height: 104,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: ui.surface,
-              border: Border.all(color: ui.border, width: 2),
+              border: Border.all(color: ui.border, width: UiBorder.thick),
               borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(6),
-                bottom: Radius.circular(16),
+                top: Radius.circular(UiRadius.md),
+                bottom: Radius.circular(UiRadius.xl2),
               ),
             ),
             child: Stack(
@@ -289,31 +293,24 @@ class _JarBody extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.baseline,
                         textBaseline: TextBaseline.alphabetic,
                         children: [
-                          Text(
+                          UiText(
                             '$tasksInJar',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: ui.text,
-                            ),
+                            size: UiTextSize.base,
+                            weight: UiWeight.bold,
                           ),
-                          Text(
+                          UiText(
                             '/$_jarCapacity',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: ui.textMuted,
-                            ),
+                            size: UiTextSize.s11,
+                            weight: UiWeight.semibold,
+                            color: ui.textMuted,
                           ),
                         ],
                       ),
-                      Text(
+                      UiText(
                         '$fillPercent%',
-                        style: TextStyle(
-                          fontSize: 9,
-                          fontWeight: FontWeight.w600,
-                          color: ui.textMuted,
-                        ),
+                        size: UiTextSize.s9,
+                        weight: UiWeight.semibold,
+                        color: ui.textMuted,
                       ),
                     ],
                   ),
@@ -321,7 +318,7 @@ class _JarBody extends StatelessWidget {
               ],
             ),
           ),
-          const _Lid(width: 88, height: 2, radius: 999),
+          const _Lid(width: 88, height: 2, radius: UiRadius.full),
         ],
       ),
     );
@@ -385,7 +382,7 @@ class _Lid extends StatelessWidget {
       height: height,
       decoration: BoxDecoration(
         color: ui.surface,
-        border: Border.all(color: ui.border, width: 2),
+        border: Border.all(color: ui.border, width: UiBorder.thick),
         borderRadius: BorderRadius.circular(radius),
       ),
     );

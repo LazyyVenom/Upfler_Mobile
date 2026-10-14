@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/timer/models/session_celebration.dart';
 import 'package:upfler_mobile/features/timer/widgets/celebration_rewards.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class FocusCelebrationCard extends StatelessWidget {
   const FocusCelebrationCard({
@@ -21,15 +21,15 @@ class FocusCelebrationCard extends StatelessWidget {
     final ui = context.ui;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(UiSpace.s4),
       decoration: BoxDecoration(
         color: ui.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         border: Border.all(color: ui.border),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
+        spacing: UiSpace.s3,
         children: [
           Container(
             width: 32,
@@ -37,7 +37,7 @@ class FocusCelebrationCard extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: ui.success.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: UiRadius.brXl,
             ),
             child: FaIcon(
               FontAwesomeIcons.circleCheck,
@@ -48,30 +48,21 @@ class FocusCelebrationCard extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
+              spacing: UiSpace.s0_5,
               children: [
-                Text(
+                UiText(
                   'Session Completed',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: ui.textHeading,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.sm,
+                  weight: UiWeight.bold,
+                  color: ui.textHeading,
                 ),
-                Text(
+                UiText(
                   '${celebration.formattedAmount} to ${celebration.habitName}',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.semibold,
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding: const EdgeInsets.only(top: UiSpace.s1),
                   child: CelebrationRewards(rewards: celebration.rewards),
                 ),
               ],
@@ -80,7 +71,7 @@ class FocusCelebrationCard extends StatelessWidget {
           UiPressable(
             onTap: onDismiss,
             builder: (context, pressed) => Padding(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(UiSpace.s1),
               child: FaIcon(
                 FontAwesomeIcons.xmark,
                 size: 12,

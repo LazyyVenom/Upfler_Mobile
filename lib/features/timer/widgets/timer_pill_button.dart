@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 enum TimerPillTone { accent, success, neutral }
 
@@ -37,27 +37,26 @@ class TimerPillButton extends StatelessWidget {
           duration: const Duration(milliseconds: 120),
           child: Container(
             constraints: BoxConstraints(minWidth: minWidth),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+              horizontal: UiSpace.s10,
+              vertical: UiSpace.s3_5,
+            ),
             decoration: BoxDecoration(
               color: background,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: UiRadius.brFull,
               border: border == null ? null : Border.all(color: border),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 10,
+              spacing: UiSpace.s2_5,
               children: [
                 ?icon,
-                Text(
+                UiText(
                   label,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 20,
-                    color: foreground,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  size: UiTextSize.sm,
+                  weight: UiWeight.bold,
+                  color: foreground,
                 ),
               ],
             ),

@@ -10,10 +10,10 @@ import 'package:upfler_mobile/features/timer/widgets/focus_history_widget.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stage.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stats_widget.dart';
 import 'package:upfler_mobile/features/timer/widgets/stopwatch_stage.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class TimerScreen extends ConsumerStatefulWidget {
@@ -86,7 +86,12 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
           color: ui.accent,
           onRefresh: _refresh,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s8,
+            ),
             children: [
               Row(
                 children: [
@@ -106,31 +111,27 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                       onChanged: (index) => setState(() => _tab = index),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: UiSpace.s3),
                   Flexible(
-                    child: Text(
+                    child: UiText(
                       sessionsToday > 0
                           ? '$sessionsToday ${sessionsToday == 1 ? 'Session' : 'Sessions'} Today'
                           : 'Focus & Flow',
-                      textAlign: TextAlign.end,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 12,
-                        lineHeight: 16,
-                        color: ui.textMuted,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      size: UiTextSize.xs,
+                      weight: UiWeight.medium,
+                      color: ui.textMuted,
+                      align: TextAlign.end,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               if (_tab == 0) const FocusStage() else const StopwatchStage(),
-              const SizedBox(height: 24),
+              const SizedBox(height: UiSpace.s6),
               const FocusStatsWidget(),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               const FocusHistoryWidget(),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               const DetectedHabitsWidget(),
             ],
           ),

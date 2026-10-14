@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/features/timer/models/focus_settings.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 Future<void> showFocusSettingsSheet(BuildContext context) {
   return showUiSheet<void>(
@@ -57,7 +57,6 @@ class _FocusSettingsFormState extends ConsumerState<FocusSettingsForm> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final shortBreak = _valueOf(_shortBreak, 1, 60);
     final longBreak = _valueOf(_longBreak, 1, 60);
     final interval = _valueOf(_interval, 2, 12);
@@ -65,7 +64,7 @@ class _FocusSettingsFormState extends ConsumerState<FocusSettingsForm> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: UiSpace.s3_5,
       children: [
         UiInput(
           controller: _shortBreak,
@@ -87,16 +86,11 @@ class _FocusSettingsFormState extends ConsumerState<FocusSettingsForm> {
         ),
         Row(
           children: [
-            Expanded(
-              child: Text(
+            const Expanded(
+              child: UiText(
                 'Log to attached habit',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 13,
-                  lineHeight: 18,
-                  color: ui.text,
-                  fontWeight: FontWeight.w600,
-                ),
+                size: UiTextSize.sm,
+                weight: UiWeight.semibold,
               ),
             ),
             UiCheckbox(

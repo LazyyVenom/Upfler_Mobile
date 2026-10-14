@@ -4,11 +4,12 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/goals/models/goal.dart';
 import 'package:upfler_mobile/features/goals/providers/goals_provider.dart';
 import 'package:upfler_mobile/features/goals/widgets/goal_sheet.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class YourGoals extends ConsumerStatefulWidget {
   const YourGoals({super.key});
@@ -36,31 +37,37 @@ class _YourGoalsState extends ConsumerState<YourGoals> {
 
     final Widget body;
     if (state.loading) {
-      body = Text(
+      body = UiText(
         'Loading goals...',
-        style: TextStyle(fontSize: 12, color: ui.textFaded),
+        size: UiTextSize.xs,
+        color: ui.textFaded,
       );
     } else if (state.error != null) {
-      body = Text(
-        state.error!,
-        style: TextStyle(fontSize: 12, color: ui.danger),
-      );
+      body = UiText(state.error!, size: UiTextSize.xs, color: ui.danger);
     } else if (goals.isEmpty) {
       body = DecoratedBox(
         decoration: BoxDecoration(
           color: ui.surface.withValues(alpha: 0.6),
           border: Border.all(color: ui.border.withValues(alpha: 0.7)),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: UiRadius.brXl,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: UiSpace.s3,
+            vertical: UiSpace.s2,
+          ),
           child: Row(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
-              FaIcon(FontAwesomeIcons.trophy, size: 11, color: ui.accent),
-              Text(
+              FaIcon(
+                FontAwesomeIcons.trophy,
+                size: UiIconSize.xs,
+                color: ui.accent,
+              ),
+              UiText(
                 'No long-term goals set',
-                style: TextStyle(fontSize: 12, color: ui.textMuted),
+                size: UiTextSize.xs,
+                color: ui.textMuted,
               ),
             ],
           ),
@@ -68,7 +75,7 @@ class _YourGoalsState extends ConsumerState<YourGoals> {
       );
     } else {
       body = Column(
-        spacing: 6,
+        spacing: UiSpace.s1_5,
         children: [
           for (final goal in goals)
             _GoalRow(
@@ -89,10 +96,10 @@ class _YourGoalsState extends ConsumerState<YourGoals> {
           child: UiPressable(
             onTap: () => showGoalSheet(context),
             builder: (context, pressed) => Padding(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(UiSpace.s1),
               child: FaIcon(
                 FontAwesomeIcons.plus,
-                size: 11,
+                size: UiIconSize.xs,
                 color: ui.textMuted,
               ),
             ),
@@ -127,10 +134,10 @@ class _GoalRowState extends State<_GoalRow> {
     return UiCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
+        spacing: UiSpace.s1_5,
         children: [
           Row(
-            spacing: 6,
+            spacing: UiSpace.s1_5,
             children: [
               Expanded(
                 child: UiPressable(
@@ -138,23 +145,19 @@ class _GoalRowState extends State<_GoalRow> {
                       ? () => setState(() => _expanded = !_expanded)
                       : null,
                   builder: (context, pressed) => Row(
-                    spacing: 10,
+                    spacing: UiSpace.s2_5,
                     children: [
                       FaIcon(
                         FontAwesomeIcons.trophy,
-                        size: 12,
+                        size: UiIconSize.sm,
                         color: ui.accent,
                       ),
                       Flexible(
-                        child: Text(
+                        child: UiText(
                           goal.title,
+                          size: UiTextSize.xs,
+                          weight: UiWeight.semibold,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: ui.text,
-                          ),
                         ),
                       ),
                     ],
@@ -167,10 +170,10 @@ class _GoalRowState extends State<_GoalRow> {
                 child: UiPressable(
                   onTap: widget.onEdit,
                   builder: (context, pressed) => Padding(
-                    padding: const EdgeInsets.all(4),
+                    padding: const EdgeInsets.all(UiSpace.s1),
                     child: FaIcon(
                       FontAwesomeIcons.penToSquare,
-                      size: 11,
+                      size: UiIconSize.xs,
                       color: ui.textMuted,
                     ),
                   ),
@@ -180,24 +183,25 @@ class _GoalRowState extends State<_GoalRow> {
           ),
           if (_expanded)
             Padding(
-              padding: const EdgeInsets.only(left: 22),
+              padding: const EdgeInsets.only(
+                left: UiSpace.s2_5 + UiIconSize.sm,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 4,
+                spacing: UiSpace.s1,
                 children: [
                   if ((goal.description ?? '').isNotEmpty)
-                    Text(
+                    UiText(
                       goal.description!,
-                      style: TextStyle(fontSize: 12, color: ui.textSecondary),
+                      size: UiTextSize.xs,
+                      color: ui.textSecondary,
                     ),
                   if ((goal.quote ?? '').isNotEmpty)
-                    Text(
+                    UiText(
                       '"${goal.quote}"',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontStyle: FontStyle.italic,
-                        color: ui.textMuted,
-                      ),
+                      size: UiTextSize.xs,
+                      italic: true,
+                      color: ui.textMuted,
                     ),
                 ],
               ),

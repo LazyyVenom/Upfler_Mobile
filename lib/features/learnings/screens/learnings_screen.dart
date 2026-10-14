@@ -6,12 +6,12 @@ import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/features/learnings/providers/learnings_provider.dart';
 import 'package:upfler_mobile/features/learnings/widgets/learning_card.dart';
 import 'package:upfler_mobile/features/learnings/widgets/learning_form_sheet.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class LearningsScreen extends ConsumerStatefulWidget {
@@ -76,7 +76,12 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s8,
+            ),
             children: [
               UiPageHeader(
                 title: 'Learnings',
@@ -89,7 +94,7 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: UiSpace.s4),
               if (categories.isNotEmpty) ...[
                 UiTabs(
                   tabs: tabs,
@@ -99,7 +104,7 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
                   variant: UiTabsVariant.underline,
                   compact: true,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: UiSpace.s4),
               ],
               _body(context, learnings, filtered),
             ],
@@ -117,16 +122,12 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
     final ui = context.ui;
     if (learnings.isLoading && !learnings.hasValue) {
       return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 48),
+        padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
         child: Center(
-          child: Text(
+          child: UiText(
             'Loading learnings...',
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.textMuted,
-            ),
+            size: UiTextSize.xs,
+            color: ui.textMuted,
           ),
         ),
       );
@@ -134,16 +135,12 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
     if (learnings.hasError && !learnings.hasValue) {
       return Column(
         children: [
-          Text(
+          UiText(
             apiErrorMessage(learnings.error!, 'Failed to fetch learnings'),
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.textMuted,
-            ),
+            size: UiTextSize.xs,
+            color: ui.textMuted,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: UiSpace.s2),
           UiButton(
             label: 'Retry',
             variant: UiButtonVariant.outline,
@@ -155,38 +152,34 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
     }
     if (filtered.isEmpty) {
       return Container(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.all(UiSpace.s10),
         decoration: BoxDecoration(
           color: ui.surfaceRaised,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: UiRadius.brXl2,
           border: Border.all(color: ui.border),
         ),
         child: Column(
           children: [
-            FaIcon(FontAwesomeIcons.lightbulb, size: 20, color: ui.textMuted),
-            const SizedBox(height: 12),
-            Text(
+            FaIcon(
+              FontAwesomeIcons.lightbulb,
+              size: UiIconSize.xl,
+              color: ui.textMuted,
+            ),
+            const SizedBox(height: UiSpace.s3),
+            UiText(
               'No learnings recorded yet',
-              style: uiTextStyle(
-                context,
-                fontSize: 14,
-                lineHeight: 18,
-                color: ui.textHeading,
-                fontWeight: FontWeight.w700,
-              ),
+              size: UiTextSize.sm,
+              weight: UiWeight.semibold,
+              color: ui.textHeading,
             ),
-            const SizedBox(height: 4),
-            Text(
+            const SizedBox(height: UiSpace.s1),
+            UiText(
               'Capture insights and takeaways as you study, work, and build habits. You can also attach them directly to your social posts!',
-              textAlign: TextAlign.center,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.textMuted,
-              ),
+              size: UiTextSize.xs,
+              color: ui.textMuted,
+              align: TextAlign.center,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: UiSpace.s4),
             UiButton(
               label: 'Record First Learning',
               size: UiButtonSize.sm,
@@ -200,7 +193,7 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
       children: [
         for (final item in filtered)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: UiSpace.s2_5),
             child: LearningCard(
               item: item,
               onEdit: () => showLearningFormSheet(context, editItem: item),
