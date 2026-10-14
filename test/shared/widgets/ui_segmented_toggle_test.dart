@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_publishing_toggle.dart';
+import 'package:upfler_mobile/shared/widgets/ui_segmented_toggle.dart';
+import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
+
+import 'widget_test_host.dart';
+
+const _options = [
+  UiSegmentedOption(value: 'day', label: 'Day'),
+  UiSegmentedOption(
+    value: 'week',
+    label: 'Week',
+    icon: FaIcon(FontAwesomeIcons.calendarWeek),
+  ),
+  UiSegmentedOption(value: 'month', label: 'Month'),
+];
+
+void main() {
+  for (final brightness in Brightness.values) {
+    for (final size in UiSegmentedSize.values) {
+      testWidgets('renders ${size.name} in $brightness', (tester) async {
+        await tester.pumpWidget(
+          themedHost(
+            UiSegmentedToggle<String>(
+              options: _options,
+              activeValue: 'week',
+              onChanged: (_) {},
+              size: size,
+            ),
+            brightness,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        for (final option in _options) {
+          expect(find.text(option.label), findsOneWidget);
+        }
+      });
+    }
+  }
+
+  testWidgets('tap reports the option value', (tester) async {
+    final reported = <String>[];
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiSegmentedToggle<String>(
+          options: _options,
+          activeValue: 'day',
+          onChanged: reported.add,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Month'));
+    expect(reported, ['month']);
+  });
+
+  testWidgets('active segment fills with the bold token and is selected', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiSegmentedToggle<String>(
+          options: _options,
+          activeValue: 'day',
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    final ui = UiColors.light();
+    final active = tester.widget<AnimatedContainer>(
+      find
+          .ancestor(
+            of: find.text('Day'),
+            matching: find.byType(AnimatedContainer),
+          )
+          .first,
+    );
+    expect((active.decoration as BoxDecoration).color, ui.bold);
+    final inactive = tester.widget<AnimatedContainer>(
+      find
+          .ancestor(
+            of: find.text('Week'),
+            matching: find.byType(AnimatedContainer),
+          )
+          .first,
+    );
+    expect((inactive.decoration as BoxDecoration).color, isNull);
+  });
+
+  testWidgets('null onChanged blocks taps', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        const UiSegmentedToggle<String>(options: _options, activeValue: 'day'),
+      ),
+    );
+    await tester.tap(find.text('Week'));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('visibility toggle renders in $brightness', (tester) async {
+      await tester.pumpWidget(
+        themedHost(
+          UiVisibilityToggle(value: PublishingType.friends, onChanged: (_) {}),
+          brightness,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('Public'), findsOneWidget);
+      expect(find.text('Friends'), findsOneWidget);
+      expect(find.text('Private'), findsOneWidget);
+      expect(find.byType(FaIcon), findsNWidgets(3));
+    });
+  }
+
+  testWidgets('visibility toggle reports the tapped publishing type', (
+    tester,
+  ) async {
+    PublishingType? reported;
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiVisibilityToggle(
+          value: PublishingType.public,
+          onChanged: (value) => reported = value,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Private'));
+    expect(reported, PublishingType.private);
+  });
+
+  testWidgets('publishing toggle delegates to the visibility toggle', (
+    tester,
+  ) async {
+    PublishingType? reported;
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiPublishingToggle(
+          value: PublishingType.public,
+          onChanged: (value) => reported = value,
+        ),
+      ),
+    );
+    await tester.tap(find.text('Friends'));
+    expect(reported, PublishingType.friends);
+  });
+}
