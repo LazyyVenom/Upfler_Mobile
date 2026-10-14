@@ -229,7 +229,7 @@ void main() {
       expect(
         c
             .read(focusLocalStoreProvider)
-            .readPending()
+            .readPending(focusTestUsername)
             .map((p) => p.clientSessionId),
         [clientSessionId],
       );
@@ -262,7 +262,10 @@ void main() {
       await settle();
 
       expect(c.read(focusSessionsProvider).pending, isEmpty);
-      expect(c.read(focusLocalStoreProvider).readPending(), isEmpty);
+      expect(
+        c.read(focusLocalStoreProvider).readPending(focusTestUsername),
+        isEmpty,
+      );
     },
   );
 

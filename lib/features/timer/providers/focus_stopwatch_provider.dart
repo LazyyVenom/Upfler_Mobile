@@ -19,16 +19,13 @@ const _minRecordSeconds = 10;
 
 class FocusStopwatchController extends Notifier<FocusStopwatchState> {
   Timer? _ticker;
-  bool _disposed = false;
+  int _epoch = 0;
 
   @override
   FocusStopwatchState build() {
     ref.watch(currentUsernameProvider);
-    _disposed = false;
-    ref.onDispose(() {
-      _disposed = true;
-      _stopTicker();
-    });
+    _epoch++;
+    ref.onDispose(_stopTicker);
     ref.listen(focusHabitsProvider, (_, next) {
       final habits = next.value;
       final selected = state.selectedHabitId;
@@ -104,8 +101,9 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
         session.clientSessionId == null) {
       return;
     }
+    final epoch = _epoch;
     final res = await _record(session, logToHabit: session.templateId != null);
-    if (res == null || _disposed) {
+    if (res == null || !ref.mounted || epoch != _epoch) {
       return;
     }
     final celebration = buildCelebration(res, _habits);
@@ -134,7 +132,7 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
   }
 
   void _resume() {
-    if (_disposed || !state.isRunning) {
+    if (!ref.mounted || !state.isRunning) {
       return;
     }
     _startTicker();

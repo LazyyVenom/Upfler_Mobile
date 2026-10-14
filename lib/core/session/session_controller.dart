@@ -52,6 +52,8 @@ class SessionController extends Notifier<SessionState> {
   Future<void> _restore() async {
     final access = await _storage.readAccess();
     if (access == null || access.isEmpty) {
+      await _clearSession();
+      if (!ref.mounted) return;
       state = const SessionState.signedOut();
       return;
     }
@@ -61,15 +63,23 @@ class SessionController extends Notifier<SessionState> {
   Future<void> _loadUser() async {
     try {
       final me = await ref.read(profileRepositoryProvider).fetchMe();
+      if (!ref.mounted) return;
       state = SessionState.signedIn(me);
     } on Object catch (error) {
+      if (!ref.mounted) return;
       if (isCancelled(error) || statusOf(error) == 401) {
-        await _storage.clear();
+        await _clearSession();
+        if (!ref.mounted) return;
         state = const SessionState.signedOut();
       } else {
         state = SessionState.signedIn(state.user);
       }
     }
+  }
+
+  Future<void> _clearSession() async {
+    await _storage.clear();
+    await resetUserScopedState();
   }
 
   Future<void> _signIn(Token token) async {
@@ -108,8 +118,8 @@ class SessionController extends Notifier<SessionState> {
 
   Future<void> logout() async {
     ref.read(apiClientProvider).resetAuthState();
-    await _storage.clear();
-    await resetUserScopedState();
+    await _clearSession();
+    if (!ref.mounted) return;
     state = const SessionState.signedOut();
   }
 
@@ -135,6 +145,11 @@ final currentUsernameProvider = Provider<String?>(
     sessionProvider.select((s) => s.isSignedIn ? s.user?.username : null),
   ),
 );
+
+extension CurrentUserGuard on Ref {
+  bool isCurrentUser(String? username) =>
+      mounted && read(currentUsernameProvider) == username;
+}
 
 final profileTimeZoneProvider = Provider<String>(
   (ref) => ref.watch(sessionProvider.select((s) => s.user?.timezone ?? 'UTC')),

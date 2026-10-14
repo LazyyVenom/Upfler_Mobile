@@ -10,6 +10,7 @@ import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart
 
 import '../../support/fake_responder_adapter.dart';
 import '../../support/test_app.dart';
+import '../../support/in_memory_token_storage.dart';
 
 final t0 = DateTime.utc(2026, 10, 14, 9).millisecondsSinceEpoch;
 
@@ -70,6 +71,16 @@ Map<String, dynamic> sessionFromRequest(
   };
 }
 
+const focusTestUsername = 'demo';
+
+const _me = {
+  'email': 'demo@upfler.test',
+  'username': focusTestUsername,
+  'first_name': 'Demo',
+  'xp_points': 0,
+  'timezone': 'UTC',
+};
+
 FakeResponderAdapter focusAdapter({
   (int, Object?) Function(RequestOptions options)? postSession,
   (int, Object?) Function(RequestOptions options)? putSettings,
@@ -92,6 +103,9 @@ FakeResponderAdapter focusAdapter({
         return putSettings(options);
       }
       return (200, options.data);
+    }
+    if (method == 'GET' && path == '/users/me') {
+      return (200, _me);
     }
     if (method == 'GET' && path == '/focus/settings') {
       return (200, defaultSettingsJson);
@@ -123,7 +137,10 @@ Future<ProviderContainer> focusContainer({
   required FakeClock clock,
   Map<String, String> storedValues = const {},
 }) async {
-  final overrides = await testOverrides(adapter: adapter);
+  final overrides = await testOverrides(
+    adapter: adapter,
+    storage: InMemoryTokenStorage(access: 'a', refresh: 'r'),
+  );
   final prefs = await SharedPreferences.getInstance();
   for (final entry in storedValues.entries) {
     await prefs.setString(entry.key, entry.value);
@@ -137,17 +154,11 @@ Future<ProviderContainer> focusContainer({
   return container;
 }
 
-const _focusStorageKeys = [
-  'upfler-focus-timer',
-  'upfler-focus-stopwatch',
-  'upfler-focus-pending',
-];
-
 Future<Map<String, String>> focusStoredValues() async {
   final prefs = await SharedPreferences.getInstance();
   return {
-    for (final key in _focusStorageKeys)
-      if (prefs.getString(key) != null) key: prefs.getString(key)!,
+    for (final key in prefs.getKeys())
+      if (key.startsWith('upfler-focus-')) key: prefs.getString(key)!,
   };
 }
 

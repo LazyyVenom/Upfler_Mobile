@@ -8,7 +8,3 @@ String formatRelativePostTime(DateTime createdAt, {DateTime? now}) {
   if (diff.inDays < 7) return '${diff.inDays}d ago';
   return DateFormat.MMMd().format(createdAt.toLocal());
 }
-
-String formatExactPostTime(DateTime createdAt) {
-  return DateFormat.yMMMd().add_jm().format(createdAt.toLocal());
-}

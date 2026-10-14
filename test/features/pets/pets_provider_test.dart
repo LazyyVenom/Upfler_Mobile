@@ -83,7 +83,10 @@ void main() {
 
       final action = await notifier.feed('pet-ember');
 
-      expect(action, isNotNull);
+      expect(action?.treats, 4);
+      expect(action?.rewarded, isTrue);
+      expect(action?.leveledUp, isFalse);
+      expect(action?.pet.vitality, 90);
       expect(adapter.requests.last.method, 'POST');
       final state = container.read(petsProvider);
       expect(state.treats, 4);

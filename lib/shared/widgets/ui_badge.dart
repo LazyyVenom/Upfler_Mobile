@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/ui_colors.dart';
-import 'ui_text_style.dart';
+import '../theme/ui.dart';
 
 enum UiBadgeVariant {
   neutral,
@@ -37,30 +36,19 @@ class UiBadge extends StatelessWidget {
     final ui = context.ui;
     final spec = _UiBadgeSpec.of(size);
     final colors = _UiBadgeColors.of(ui, variant);
-    final textStyle = uiTextStyle(
-      context,
-      fontSize: spec.fontSize,
-      lineHeight: spec.fontSize,
-      color: colors.foreground,
-      fontWeight: colors.fontWeight ?? spec.fontWeight,
-      letterSpacing: spec.letterSpacing,
-    );
 
     return Container(
       height: spec.height,
       padding: EdgeInsets.symmetric(horizontal: spec.paddingX),
       decoration: BoxDecoration(
         color: colors.background,
-        borderRadius: BorderRadius.circular(pill ? 999 : spec.radius),
+        borderRadius: pill
+            ? UiRadius.brFull
+            : BorderRadius.circular(spec.radius),
         border: colors.border == null
             ? null
-            : Border.all(color: colors.border!),
-        boxShadow: [
-          BoxShadow(
-            color: ui.scrim.withValues(alpha: 0.05),
-            offset: const Offset(0, 1),
-          ),
-        ],
+            : Border.all(color: colors.border!, width: UiBorder.width),
+        boxShadow: UiShadow.xs2,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -75,7 +63,18 @@ class UiBadge extends StatelessWidget {
             ),
             SizedBox(width: spec.gap),
           ],
-          Text(label, style: textStyle, maxLines: 1, softWrap: false),
+          Text(
+            label,
+            maxLines: 1,
+            softWrap: false,
+            style: context.text(
+              spec.textSize,
+              weight: colors.weight ?? spec.weight,
+              color: colors.foreground,
+              leading: UiLeading.none,
+              tracking: spec.tracking,
+            ),
+          ),
         ],
       ),
     );
@@ -86,18 +85,18 @@ class _UiBadgeSpec {
   const _UiBadgeSpec({
     required this.height,
     required this.paddingX,
-    required this.fontSize,
-    required this.fontWeight,
-    required this.letterSpacing,
+    required this.textSize,
+    required this.weight,
+    required this.tracking,
     required this.gap,
     required this.radius,
   });
 
   final double height;
   final double paddingX;
-  final double fontSize;
-  final FontWeight fontWeight;
-  final double? letterSpacing;
+  final UiTextSize textSize;
+  final UiWeight weight;
+  final UiTracking tracking;
   final double gap;
   final double radius;
 
@@ -105,30 +104,30 @@ class _UiBadgeSpec {
     return switch (size) {
       UiBadgeSize.xs => const _UiBadgeSpec(
         height: 20,
-        paddingX: 8,
-        fontSize: 10,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.25,
-        gap: 6,
-        radius: 6,
+        paddingX: UiSpace.s2,
+        textSize: UiTextSize.s10,
+        weight: UiWeight.medium,
+        tracking: UiTracking.tight,
+        gap: UiSpace.s1_5,
+        radius: UiRadius.md,
       ),
       UiBadgeSize.sm => const _UiBadgeSpec(
         height: 24,
-        paddingX: 10,
-        fontSize: 11,
-        fontWeight: FontWeight.w500,
-        letterSpacing: -0.275,
-        gap: 6,
-        radius: 6,
+        paddingX: UiSpace.s2_5,
+        textSize: UiTextSize.s11,
+        weight: UiWeight.medium,
+        tracking: UiTracking.tight,
+        gap: UiSpace.s1_5,
+        radius: UiRadius.md,
       ),
       UiBadgeSize.md => const _UiBadgeSpec(
         height: 28,
-        paddingX: 12,
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        letterSpacing: null,
-        gap: 8,
-        radius: 8,
+        paddingX: UiSpace.s3,
+        textSize: UiTextSize.xs,
+        weight: UiWeight.semibold,
+        tracking: UiTracking.normal,
+        gap: UiSpace.s2,
+        radius: UiRadius.lg,
       ),
     };
   }
@@ -139,13 +138,13 @@ class _UiBadgeColors {
     required this.background,
     required this.foreground,
     this.border,
-    this.fontWeight,
+    this.weight,
   });
 
   final Color background;
   final Color foreground;
   final Color? border;
-  final FontWeight? fontWeight;
+  final UiWeight? weight;
 
   static _UiBadgeColors of(UiColors ui, UiBadgeVariant variant) {
     final quietBackground = ui.surfaceOverlay.withValues(alpha: 0.85);
@@ -164,17 +163,17 @@ class _UiBadgeColors {
         background: quietBackground,
         foreground: ui.text,
         border: quietBorder,
-        fontWeight: FontWeight.w500,
+        weight: UiWeight.medium,
       ),
       UiBadgeVariant.accent => _UiBadgeColors(
         background: ui.accent,
         foreground: ui.accentContrast,
-        fontWeight: FontWeight.w600,
+        weight: UiWeight.semibold,
       ),
       UiBadgeVariant.bold => _UiBadgeColors(
         background: ui.bold,
         foreground: ui.textInverse,
-        fontWeight: FontWeight.w600,
+        weight: UiWeight.semibold,
       ),
     };
   }
