@@ -4,6 +4,9 @@ import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 
 import 'test_app.dart';
 
+import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+
 void main() {
   testWidgets('renders title, subtitle, badge and actions', (tester) async {
     await tester.pumpWidget(
@@ -32,4 +35,23 @@ void main() {
     expect(find.text('Feed'), findsOneWidget);
     expect(find.byType(TextButton), findsNothing);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('title is lg bold heading text in $brightness', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          brightness: brightness,
+          home: const UiPageHeader(title: 'Habits', subtitle: 'Routines'),
+        ),
+      );
+      final title = tester.widget<Text>(find.text('Habits'));
+      expect(title.style?.fontSize, 18);
+      expect(title.style?.fontWeight, FontWeight.w700);
+      expect(
+        title.style?.color,
+        uiColorsFor(brightness, AccentId.indigo).textHeading,
+      );
+      expect(tester.widget<Text>(find.text('Routines')).style?.fontSize, 14);
+    });
+  }
 }

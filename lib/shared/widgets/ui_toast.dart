@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
-import '../theme/ui_colors.dart';
+import 'ui_text.dart';
 
 const _toastDuration = Duration(milliseconds: 2500);
-const _transitionDuration = Duration(milliseconds: 180);
-const _slideOffset = 12.0;
 
 class UiToastHost extends StatefulWidget {
   const UiToastHost({super.key, required this.child});
@@ -39,13 +38,13 @@ class _UiToastHostState extends State<UiToastHost> {
         children: [
           widget.child,
           Positioned(
-            right: 16,
-            bottom: 16,
+            right: UiSpace.s4,
+            bottom: UiSpace.s4,
             child: IgnorePointer(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: 8,
+                spacing: UiSpace.s2,
                 children: [
                   for (final toast in _toasts)
                     _UiToastTile(
@@ -119,7 +118,7 @@ class _UiToastTileState extends State<_UiToastTile>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: _transitionDuration,
+    duration: UiMotion.normal,
   );
   late final Timer _timer;
 
@@ -152,7 +151,7 @@ class _UiToastTileState extends State<_UiToastTile>
         return Opacity(
           opacity: t,
           child: Transform.translate(
-            offset: Offset(0, (1 - t) * _slideOffset),
+            offset: Offset(0, (1 - t) * UiSpace.s3),
             child: child,
           ),
         );
@@ -160,36 +159,31 @@ class _UiToastTileState extends State<_UiToastTile>
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: ui.surfaceOverlay,
-          border: Border.all(color: ui.border),
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: ui.scrim.withValues(alpha: 0.08),
-              blurRadius: 2,
-              offset: const Offset(0, 1),
-            ),
-          ],
+          border: Border.all(color: ui.border, width: UiBorder.width),
+          borderRadius: UiRadius.brXl,
+          boxShadow: UiShadow.xs2,
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: UiSpace.s3,
+            vertical: UiSpace.s2,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               if (widget.icon != null)
                 IconTheme(
-                  data: IconThemeData(color: ui.textMuted, size: 14),
+                  data: IconThemeData(color: ui.textMuted, size: UiIconSize.md),
                   child: widget.icon!,
                 ),
               Flexible(
-                child: Text(
+                child: UiText(
                   widget.text,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: ui.text,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  size: UiTextSize.xs,
+                  weight: UiWeight.medium,
+                  color: ui.text,
+                  tabular: true,
                 ),
               ),
             ],

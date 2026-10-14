@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
-import '../theme/ui_colors.dart';
+import 'ui_text.dart';
 
 class UiPageHeader extends StatelessWidget {
   const UiPageHeader({
@@ -21,12 +22,14 @@ class UiPageHeader extends StatelessWidget {
     final ui = context.ui;
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: ui.border)),
+        border: Border(
+          bottom: BorderSide(color: ui.border, width: UiBorder.width),
+        ),
       ),
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.only(bottom: UiSpace.s3),
         child: Row(
-          spacing: 12,
+          spacing: UiSpace.s3,
           children: [
             Expanded(
               child: Column(
@@ -34,18 +37,15 @@ class UiPageHeader extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    spacing: 8,
+                    spacing: UiSpace.s2,
                     children: [
                       Flexible(
-                        child: Text(
+                        child: UiText(
                           title,
+                          size: UiTextSize.lg,
+                          weight: UiWeight.bold,
+                          color: ui.textHeading,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: ui.textHeading,
-                          ),
                         ),
                       ),
                       ?badge,
@@ -53,10 +53,11 @@ class UiPageHeader extends StatelessWidget {
                   ),
                   if (subtitle != null)
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
+                      padding: const EdgeInsets.only(top: UiSpace.s0_5),
+                      child: UiText(
                         subtitle!,
-                        style: TextStyle(fontSize: 14, color: ui.textMuted),
+                        size: UiTextSize.sm,
+                        color: ui.textMuted,
                       ),
                     ),
                 ],
@@ -65,7 +66,7 @@ class UiPageHeader extends StatelessWidget {
             if (actions.isNotEmpty)
               Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 8,
+                spacing: UiSpace.s2,
                 children: actions,
               ),
           ],

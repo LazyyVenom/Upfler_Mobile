@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
-import '../theme/ui_colors.dart';
+import 'ui_pressable.dart';
+import 'ui_text.dart';
+
+const double _listMaxHeight = 240;
 
 class UiDropdownOption<T> {
   const UiDropdownOption({
@@ -42,78 +46,121 @@ class UiDropdown<T> extends StatelessWidget {
         .where((option) => option.value == value)
         .firstOrNull;
     final enabled = onChanged != null;
+    final textSize = compact ? UiTextSize.xs : UiTextSize.sm;
 
     return MenuAnchor(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(ui.surface),
-        elevation: const WidgetStatePropertyAll(0),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
+        surfaceTintColor: WidgetStatePropertyAll(ui.surface),
+        shadowColor: WidgetStatePropertyAll(ui.scrim),
+        elevation: const WidgetStatePropertyAll(UiSpace.s1),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(UiSpace.s1)),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: ui.border),
+            borderRadius: UiRadius.brXl,
+            side: BorderSide(color: ui.border, width: UiBorder.width),
           ),
         ),
       ),
       menuChildren: [
-        for (final option in options)
-          _UiDropdownItem<T>(
-            option: option,
-            selected: option.value == value,
-            onSelected: onChanged,
-            compact: compact,
-          ),
-      ],
-      builder: (context, controller, _) {
-        final isOpen = controller.isOpen;
-        return GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: enabled
-              ? () => isOpen ? controller.close() : controller.open()
-              : null,
-          child: Opacity(
-            opacity: enabled ? 1 : 0.5,
-            child: Container(
-              padding: compact
-                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
-                  : const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: ui.surface,
-                border: Border.all(color: isOpen ? ui.borderBold : ui.border),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                spacing: 10,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: _listMaxHeight),
+          child: SingleChildScrollView(
+            primary: false,
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (icon != null)
-                    IconTheme(
-                      data: IconThemeData(
-                        color: ui.textMuted,
-                        size: compact ? 12 : 14,
-                      ),
-                      child: icon!,
+                  for (final option in options)
+                    _UiDropdownItem<T>(
+                      option: option,
+                      selected: option.value == value,
+                      onSelected: onChanged,
+                      compact: compact,
                     ),
-                  if (selected?.icon != null) selected!.icon!,
-                  Expanded(
-                    child: Text(
-                      selected?.label ?? placeholder,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: compact ? 12 : 14,
-                        fontWeight: FontWeight.w500,
-                        color: ui.text,
-                      ),
-                    ),
-                  ),
-                  FaIcon(
-                    FontAwesomeIcons.chevronDown,
-                    size: compact ? 10 : 12,
-                    color: ui.textMuted,
-                  ),
                 ],
               ),
             ),
+          ),
+        ),
+      ],
+      builder: (context, controller, _) {
+        final isOpen = controller.isOpen;
+        return Semantics(
+          button: true,
+          enabled: enabled,
+          expanded: isOpen,
+          child: UiPressable(
+            onTap: enabled
+                ? () => isOpen ? controller.close() : controller.open()
+                : null,
+            builder: (context, pressed) {
+              final borderColor = isOpen || pressed ? ui.borderBold : ui.border;
+              return Opacity(
+                opacity: enabled ? 1 : 0.5,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: UiSpace.s8),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: ui.surface,
+                      borderRadius: UiRadius.brXl,
+                      border: Border.all(
+                        color: borderColor,
+                        width: UiBorder.width,
+                      ),
+                      boxShadow: [
+                        ...UiShadow.xs,
+                        if (isOpen)
+                          BoxShadow(
+                            color: ui.borderBold,
+                            spreadRadius: UiBorder.width,
+                          ),
+                      ],
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: compact ? UiSpace.s2_5 : UiSpace.s3_5,
+                        vertical: compact ? UiSpace.s1_5 : UiSpace.s2,
+                      ),
+                      child: Row(
+                        spacing: UiSpace.s2_5,
+                        children: [
+                          if (icon != null)
+                            IconTheme(
+                              data: IconThemeData(
+                                color: ui.textMuted,
+                                size: compact ? UiIconSize.sm : UiIconSize.md,
+                              ),
+                              child: icon!,
+                            ),
+                          if (selected?.icon != null) selected!.icon!,
+                          Expanded(
+                            child: UiText(
+                              selected?.label ?? placeholder,
+                              size: textSize,
+                              weight: UiWeight.medium,
+                              color: ui.text,
+                              maxLines: 1,
+                            ),
+                          ),
+                          AnimatedRotation(
+                            turns: isOpen ? 0.5 : 0,
+                            duration: UiMotion.normal,
+                            curve: UiMotion.curve,
+                            child: FaIcon(
+                              FontAwesomeIcons.chevronDown,
+                              size: compact ? UiIconSize.xs : UiIconSize.sm,
+                              color: ui.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
         );
       },
@@ -138,39 +185,54 @@ class _UiDropdownItem<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final enabled = !option.disabled && onSelected != null;
-    return MenuItemButton(
-      onPressed: enabled ? () => onSelected!(option.value) : null,
-      style: ButtonStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
-        padding: WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 4 : 6),
-        ),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        ),
-        backgroundColor: WidgetStatePropertyAll(
-          selected ? ui.accentMuted : ui.surface,
-        ),
-        overlayColor: WidgetStatePropertyAll(ui.hover),
-      ),
-      child: Opacity(
-        opacity: option.disabled ? 0.4 : 1,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            if (option.icon != null) option.icon!,
-            Text(
-              option.label,
-              style: TextStyle(
-                fontSize: compact ? 12 : 14,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                color: selected ? ui.accent : ui.text,
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: enabled,
+      child: UiPressable(
+        onTap: enabled
+            ? () {
+                MenuController.maybeOf(context)?.close();
+                onSelected!(option.value);
+              }
+            : null,
+        builder: (context, pressed) => Opacity(
+          opacity: option.disabled ? 0.4 : 1,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: selected
+                  ? ui.accentMuted
+                  : pressed
+                  ? ui.hover
+                  : null,
+              borderRadius: UiRadius.brLg,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s3,
+                vertical: UiSpace.s1_5,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: UiSpace.s2,
+                children: [
+                  if (option.icon != null) option.icon!,
+                  UiText(
+                    option.label,
+                    size: compact ? UiTextSize.xs : UiTextSize.sm,
+                    weight: selected ? UiWeight.semibold : UiWeight.normal,
+                    color: selected ? ui.accent : ui.text,
+                  ),
+                  if (selected)
+                    FaIcon(
+                      FontAwesomeIcons.check,
+                      size: UiIconSize.sm,
+                      color: ui.accent,
+                    ),
+                ],
               ),
             ),
-            if (selected)
-              FaIcon(FontAwesomeIcons.check, size: 12, color: ui.accent),
-          ],
+          ),
         ),
       ),
     );

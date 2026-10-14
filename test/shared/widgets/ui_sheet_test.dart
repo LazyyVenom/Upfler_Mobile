@@ -62,4 +62,54 @@ void main() {
     await tester.pumpAndSettle();
     expect(result, 'chosen');
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('sheet builds in $brightness with title and close target', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        testApp(
+          brightness: brightness,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showUiSheet<void>(
+                context,
+                title: 'Edit habit',
+                builder: (_) => const Text('Sheet body'),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.text('Edit habit')).style?.fontSize, 16);
+      final close = tester.getSize(find.byTooltip('Close dialog'));
+      expect(close.width, greaterThanOrEqualTo(32));
+      expect(close.height, greaterThanOrEqualTo(32));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('sheet without close button hides it', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showUiSheet<void>(
+              context,
+              title: 'Locked',
+              showCloseButton: false,
+              builder: (_) => const Text('Body'),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Close dialog'), findsNothing);
+  });
 }
