@@ -250,6 +250,7 @@ class _TrackerRow extends StatelessWidget {
                     value: display.percentage,
                     max: 100,
                     size: UiProgressCapsuleSize.sm,
+                    color: color,
                   ),
                 ),
                 const SizedBox(width: UiSpace.s2_5),

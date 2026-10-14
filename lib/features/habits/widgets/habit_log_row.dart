@@ -31,7 +31,7 @@ class HabitLogRow extends StatelessWidget {
     final note = log.logNote;
     return UiListRow(
       leading: SizedBox(
-        width: 56,
+        width: UiSpace.s14,
         child: Text(
           date,
           style: context.text(UiTextSize.xs, color: ui.textMuted),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/ui_colors.dart';
+import '../theme/ui_tokens.dart';
 
-enum UiProgressCapsuleSize { xs, sm, md }
+enum UiProgressCapsuleSize { xs, sm, md, lg }
 
 class UiProgressCapsule extends StatelessWidget {
   const UiProgressCapsule({
@@ -10,11 +11,15 @@ class UiProgressCapsule extends StatelessWidget {
     required this.value,
     this.max = 100,
     this.size = UiProgressCapsuleSize.xs,
+    this.color,
+    this.bordered = false,
   });
 
   final num value;
   final num max;
   final UiProgressCapsuleSize size;
+  final Color? color;
+  final bool bordered;
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +35,13 @@ class UiProgressCapsule extends StatelessWidget {
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: ui.surfaceOverlay.withValues(alpha: 0.8),
+          color: bordered
+              ? ui.surfaceInset
+              : ui.surfaceOverlay.withValues(alpha: 0.8),
           borderRadius: radius,
+          border: bordered
+              ? Border.all(color: ui.border, width: UiBorder.width)
+              : null,
         ),
         child: ClipRRect(
           borderRadius: radius,
@@ -42,7 +52,10 @@ class UiProgressCapsule extends StatelessWidget {
             widthFactor: percent,
             heightFactor: 1,
             child: DecoratedBox(
-              decoration: BoxDecoration(color: ui.accent, borderRadius: radius),
+              decoration: BoxDecoration(
+                color: color ?? ui.accent,
+                borderRadius: radius,
+              ),
             ),
           ),
         ),
@@ -55,6 +68,7 @@ class UiProgressCapsule extends StatelessWidget {
       UiProgressCapsuleSize.xs => 4,
       UiProgressCapsuleSize.sm => 6,
       UiProgressCapsuleSize.md => 8,
+      UiProgressCapsuleSize.lg => 10,
     };
   }
 }

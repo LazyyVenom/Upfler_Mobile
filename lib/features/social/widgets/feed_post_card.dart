@@ -361,7 +361,8 @@ class _ReactionButton extends StatelessWidget {
       label: '$count',
       variant: UiButtonVariant.outline,
       size: UiButtonSize.sm,
-      foregroundColor: active ? style.color : ui.textMuted,
+      foregroundColor: active ? null : ui.textMuted,
+      tint: active ? style.color : null,
       leftIcon: FaIcon(style.icon, size: UiIconSize.sm),
       onPressed: onTap,
     );

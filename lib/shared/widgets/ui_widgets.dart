@@ -17,6 +17,7 @@ export 'ui_page_header.dart';
 export 'ui_panel_section.dart';
 export 'ui_pressable.dart';
 export 'ui_progress.dart';
+export 'ui_progress_ring.dart';
 export 'ui_publishing_badge.dart';
 export 'ui_publishing_toggle.dart';
 export 'ui_search_input.dart';

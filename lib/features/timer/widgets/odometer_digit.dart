@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
-const odometerDigitWidth = 56.0;
-const odometerDigitHeight = 80.0;
+const odometerDigitWidth = UiSpace.s14;
+const odometerDigitHeight = UiSpace.s20;
 
 class OdometerDigit extends StatelessWidget {
   const OdometerDigit({super.key, required this.digit});

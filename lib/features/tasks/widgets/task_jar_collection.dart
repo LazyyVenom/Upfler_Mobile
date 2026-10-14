@@ -133,7 +133,7 @@ class _CollectedJar extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return SizedBox(
-      width: 96,
+      width: UiSpace.s24,
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: ui.surface,

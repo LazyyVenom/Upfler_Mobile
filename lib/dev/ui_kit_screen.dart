@@ -384,6 +384,12 @@ class _UiKitScreenState extends State<UiKitScreen> {
                   ],
                 ),
               UiButton(label: 'Full width', fullWidth: true, onPressed: () {}),
+              UiButton(
+                label: 'Tinted active',
+                variant: UiButtonVariant.outline,
+                tint: ui.success,
+                onPressed: () {},
+              ),
             ]),
             _section('Follow button', [
               Wrap(
@@ -456,6 +462,12 @@ class _UiKitScreenState extends State<UiKitScreen> {
                     onTap: () {},
                   ),
                   const UiChip(label: 'Disabled', disabled: true),
+                  UiChip(
+                    label: 'Rounded',
+                    shape: UiChipShape.rounded,
+                    onTap: () {},
+                  ),
+                  UiChip(label: 'Removable', onRemove: () {}),
                 ],
               ),
             ]),
@@ -648,6 +660,12 @@ class _UiKitScreenState extends State<UiKitScreen> {
                 ],
                 child: const UiText('Section card body'),
               ),
+              const UiSectionCard(
+                tone: UiSectionTone.danger,
+                heading: 'Danger Zone',
+                icon: FontAwesomeIcons.triangleExclamation,
+                child: UiText('Danger section body'),
+              ),
             ]),
             _section('Panel section', [
               const UiPanelSection(
@@ -686,6 +704,19 @@ class _UiKitScreenState extends State<UiKitScreen> {
                       valueColor: ui.accent,
                     ),
                   ),
+                  SizedBox(
+                    width: 170,
+                    child: UiStatTile(
+                      label: 'Icon above',
+                      value: '42',
+                      subLabel: 'Sub label',
+                      icon: FontAwesomeIcons.heart,
+                      iconColor: ui.danger,
+                      layout: UiStatTileLayout.iconAbove,
+                      align: UiStatTileAlign.center,
+                      subLabelSize: UiTextSize.xs,
+                    ),
+                  ),
                 ],
               ),
             ]),
@@ -696,6 +727,15 @@ class _UiKitScreenState extends State<UiKitScreen> {
                 icon: FontAwesomeIcons.inbox,
                 actionLabel: 'Add habit',
                 onAction: () {},
+              ),
+              UiEmptyState(
+                message: 'Nothing posted yet',
+                detail: 'Share your first update.',
+                icon: FontAwesomeIcons.compass,
+                actionLabel: 'Share update',
+                actionIcon: FontAwesomeIcons.plus,
+                onAction: () {},
+                variant: UiEmptyStateVariant.hero,
               ),
               const UiEmptyState(
                 message: 'No results',
@@ -762,6 +802,29 @@ class _UiKitScreenState extends State<UiKitScreen> {
                 UiProgressCapsule(value: 40, size: size),
               const UiProgressCapsule(value: 100),
               const UiProgressCapsule(value: 4, max: 10),
+              UiProgressCapsule(
+                value: 60,
+                size: UiProgressCapsuleSize.md,
+                color: ui.seriesEmerald,
+              ),
+              const UiProgressCapsule(
+                value: 60,
+                size: UiProgressCapsuleSize.lg,
+                bordered: true,
+              ),
+              Row(
+                spacing: UiSpace.s3,
+                children: [
+                  UiProgressRing(value: 25, color: ui.accent),
+                  UiProgressRing(
+                    value: 75,
+                    size: 48,
+                    stroke: UiBorder.thick,
+                    color: ui.success,
+                    child: const UiText('75%', size: UiTextSize.xs),
+                  ),
+                ],
+              ),
             ]),
             _section('Inputs', [
               UiInput(
@@ -833,6 +896,29 @@ class _UiKitScreenState extends State<UiKitScreen> {
                         'Sheet body',
                         color: sheetContext.ui.textMuted,
                       ),
+                    ),
+                  ),
+                  UiButton(
+                    label: 'Untitled sheet',
+                    variant: UiButtonVariant.outline,
+                    onPressed: () => showUiSheet<void>(
+                      context,
+                      showCloseButton: false,
+                      builder: (sheetContext) => UiText(
+                        'Sheet without a header',
+                        color: sheetContext.ui.textMuted,
+                      ),
+                    ),
+                  ),
+                  UiButton(
+                    label: 'Full height sheet',
+                    variant: UiButtonVariant.outline,
+                    onPressed: () => showUiSheet<void>(
+                      context,
+                      title: 'Full height',
+                      fullHeight: true,
+                      builder: (sheetContext) =>
+                          const UiText('Full height body'),
                     ),
                   ),
                   UiButton(

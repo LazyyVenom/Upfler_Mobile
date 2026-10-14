@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/progress/models/multi_habit_analytics.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress_ring.dart';
 import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
 
 class MultiHabitKpiBar extends StatelessWidget {
@@ -15,15 +16,11 @@ class MultiHabitKpiBar extends StatelessWidget {
     return Column(
       children: [
         UiStatTile(
-          leading: SizedBox.square(
-            dimension: 36,
-            child: CircularProgressIndicator(
-              value: data.overallTodayRate / 100,
-              strokeWidth: UiBorder.thick + UiBorder.width,
-              strokeCap: StrokeCap.round,
-              backgroundColor: ui.surfaceOverlay,
-              color: ui.accent,
-            ),
+          leading: UiProgressRing(
+            value: data.overallTodayRate,
+            size: 36,
+            color: ui.accent,
+            track: ui.surfaceOverlay,
           ),
           label: "Today's Routine",
           value:

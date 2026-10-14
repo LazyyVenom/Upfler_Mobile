@@ -7,13 +7,14 @@ import 'ui_text.dart';
 
 Future<T?> showUiSheet<T>(
   BuildContext context, {
-  required String title,
+  String? title,
   required WidgetBuilder builder,
   bool showCloseButton = true,
   bool isDismissible = true,
+  bool fullHeight = false,
 }) {
   final ui = context.ui;
-  final maxHeight = MediaQuery.sizeOf(context).height * 0.9;
+  final screenHeight = MediaQuery.sizeOf(context).height;
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
@@ -23,53 +24,88 @@ Future<T?> showUiSheet<T>(
     showDragHandle: true,
     backgroundColor: ui.surface,
     barrierColor: ui.scrim,
-    constraints: BoxConstraints(maxHeight: maxHeight),
+    constraints: BoxConstraints(
+      maxHeight: fullHeight ? screenHeight : screenHeight * 0.9,
+    ),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(UiRadius.xl2)),
     ),
     builder: (sheetContext) {
       final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
+      final header = title == null && !showCloseButton
+          ? null
+          : _UiSheetHeader(
+              title: title,
+              showCloseButton: showCloseButton,
+              onClose: () => Navigator.of(sheetContext).pop(),
+            );
       return Semantics(
         scopesRoute: true,
         explicitChildNodes: true,
         namesRoute: true,
         label: title,
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(
-            UiSpace.s6,
-            UiSpace.s2,
-            UiSpace.s6,
-            UiSpace.s6 + bottomInset,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                spacing: UiSpace.s2,
+        child: fullHeight
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: UiText(
-                      title,
-                      size: UiTextSize.base,
-                      weight: UiWeight.semibold,
-                      color: ui.textHeading,
-                    ),
-                  ),
-                  if (showCloseButton)
-                    _UiSheetCloseButton(
-                      onPressed: () => Navigator.of(sheetContext).pop(),
-                    ),
+                  ?header,
+                  Expanded(child: builder(sheetContext)),
                 ],
+              )
+            : SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  UiSpace.s6,
+                  UiSpace.s2,
+                  UiSpace.s6,
+                  UiSpace.s6 + bottomInset,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ?header,
+                    if (header != null) const SizedBox(height: UiSpace.s4),
+                    builder(sheetContext),
+                  ],
+                ),
               ),
-              const SizedBox(height: UiSpace.s4),
-              builder(sheetContext),
-            ],
-          ),
-        ),
       );
     },
   );
+}
+
+class _UiSheetHeader extends StatelessWidget {
+  const _UiSheetHeader({
+    required this.title,
+    required this.showCloseButton,
+    required this.onClose,
+  });
+
+  final String? title;
+  final bool showCloseButton;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final heading = title;
+    return Row(
+      spacing: UiSpace.s2,
+      children: [
+        Expanded(
+          child: heading == null
+              ? const SizedBox.shrink()
+              : UiText(
+                  heading,
+                  size: UiTextSize.base,
+                  weight: UiWeight.semibold,
+                  color: ui.textHeading,
+                ),
+        ),
+        if (showCloseButton) _UiSheetCloseButton(onPressed: onClose),
+      ],
+    );
+  }
 }
 
 class _UiSheetCloseButton extends StatelessWidget {

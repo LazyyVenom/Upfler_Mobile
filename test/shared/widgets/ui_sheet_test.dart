@@ -4,6 +4,8 @@ import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 
 import 'test_app.dart';
 
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+
 void main() {
   testWidgets('sheet opens with title and body and closes via close button', (
     tester,
@@ -112,4 +114,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip('Close dialog'), findsNothing);
   });
+
+  testWidgets('sheet without a title or close button renders only the body', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        home: Builder(
+          builder: (context) => UiButton(
+            label: 'open',
+            onPressed: () => showUiSheet<void>(
+              context,
+              showCloseButton: false,
+              builder: (_) => const Text('Body only'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Body only'), findsOneWidget);
+    expect(find.byTooltip('Close dialog'), findsNothing);
+  });
+
+  testWidgets(
+    'full height sheet fills the screen height and keeps the header',
+    (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          home: Builder(
+            builder: (context) => UiButton(
+              label: 'open',
+              onPressed: () => showUiSheet<void>(
+                context,
+                title: 'Studio',
+                fullHeight: true,
+                builder: (_) => const SizedBox.expand(child: Text('Editor')),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Studio'), findsOneWidget);
+      expect(find.text('Editor'), findsOneWidget);
+      expect(find.byTooltip('Close dialog'), findsOneWidget);
+    },
+  );
 }

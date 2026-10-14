@@ -7,6 +7,8 @@ enum UiStatTileTone { surface, raised, inset }
 
 enum UiStatTileAlign { start, center }
 
+enum UiStatTileLayout { inline, iconAbove }
+
 class UiStatTile extends StatelessWidget {
   const UiStatTile({
     super.key,
@@ -22,6 +24,8 @@ class UiStatTile extends StatelessWidget {
     this.labelSize = UiTextSize.s11,
     this.tone = UiStatTileTone.surface,
     this.align = UiStatTileAlign.start,
+    this.layout = UiStatTileLayout.inline,
+    this.subLabelSize = UiTextSize.s11,
     this.padding = const EdgeInsets.all(UiSpace.s3),
     this.spacing = UiSpace.s0_5,
   });
@@ -38,6 +42,8 @@ class UiStatTile extends StatelessWidget {
   final UiTextSize labelSize;
   final UiStatTileTone tone;
   final UiStatTileAlign align;
+  final UiStatTileLayout layout;
+  final UiTextSize subLabelSize;
   final EdgeInsetsGeometry padding;
   final double spacing;
 
@@ -64,15 +70,23 @@ class UiStatTile extends StatelessWidget {
       style: labelStyle,
     );
 
-    final labelRow = icon == null
+    final iconAbove = icon != null && layout == UiStatTileLayout.iconAbove;
+    final iconWidget = icon == null
+        ? null
+        : iconBox
+        ? _IconBox(icon: icon!, color: tint)
+        : FaIcon(
+            icon!,
+            size: iconAbove ? UiIconSize.md : UiIconSize.xs,
+            color: tint,
+          );
+    final labelRow = icon == null || iconAbove
         ? labelText
         : Row(
             mainAxisSize: MainAxisSize.min,
             spacing: iconBox ? UiSpace.s2 : UiSpace.s1_5,
             children: [
-              iconBox
-                  ? _IconBox(icon: icon!, color: tint)
-                  : FaIcon(icon, size: UiIconSize.xs, color: tint),
+              iconWidget!,
               Flexible(child: labelText),
             ],
           );
@@ -82,6 +96,7 @@ class UiStatTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: spacing,
       children: [
+        if (iconAbove) iconWidget!,
         labelRow,
         Text(
           value,
@@ -102,7 +117,7 @@ class UiStatTile extends StatelessWidget {
             textAlign: textAlign,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: context.text(UiTextSize.s11, color: ui.textFaded),
+            style: context.text(subLabelSize, color: ui.textFaded),
           ),
       ],
     );

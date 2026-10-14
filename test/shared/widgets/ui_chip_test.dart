@@ -100,4 +100,44 @@ void main() {
       greaterThanOrEqualTo(32),
     );
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'rounded chip uses the lg radius and remove fires only its own tap in $brightness',
+      (tester) async {
+        var taps = 0;
+        var removed = 0;
+        await tester.pumpWidget(
+          themedHost(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                UiChip(
+                  label: 'Rounded',
+                  shape: UiChipShape.rounded,
+                  onTap: () => taps++,
+                ),
+                UiChip(
+                  label: 'Removable',
+                  onTap: () => taps++,
+                  onRemove: () => removed++,
+                  removeLabel: 'Remove Removable',
+                ),
+              ],
+            ),
+            brightness,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final rounded = _pillDecoration(tester);
+        expect(rounded.borderRadius, UiRadius.brLg);
+        await tester.tap(find.text('Removable'));
+        expect(taps, 1);
+        expect(removed, 0);
+        await tester.tap(find.bySemanticsLabel('Remove Removable'));
+        expect(removed, 1);
+        expect(taps, 1);
+      },
+    );
+  }
 }

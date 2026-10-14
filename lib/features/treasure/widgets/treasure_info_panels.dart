@@ -54,6 +54,7 @@ class TreasureInfoPanels extends ConsumerWidget {
               value: percent,
               max: 100,
               size: UiProgressCapsuleSize.md,
+              bordered: true,
             ),
             Row(
               spacing: UiSpace.s2,

@@ -22,7 +22,7 @@ class HabitTrendChart extends StatelessWidget {
     final labelStyle = context.text(UiTextSize.s10, color: ui.textMuted);
     if (data.isEmpty) {
       return SizedBox(
-        height: 192,
+        height: UiSpace.s48,
         child: Center(
           child: Text(
             'No logged data for this period.',

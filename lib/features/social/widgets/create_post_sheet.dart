@@ -277,6 +277,7 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
                       color: _picker == picker ? null : color,
                     ),
                     selected: _picker == picker,
+                    shape: UiChipShape.rounded,
                     onTap: () => _togglePicker(picker),
                   ),
               ],
@@ -411,30 +412,18 @@ class _AttachmentChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: UiSpace.s1,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 200),
-          child: UiChip(
-            label: attachment.label,
-            leadingIcon: FaIcon(
-              attachment.icon,
-              size: UiIconSize.xs,
-              color: attachment.color,
-            ),
-          ),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 200),
+      child: UiChip(
+        label: attachment.label,
+        leadingIcon: FaIcon(
+          attachment.icon,
+          size: UiIconSize.xs,
+          color: attachment.color,
         ),
-        UiButton(
-          iconOnly: true,
-          variant: UiButtonVariant.ghost,
-          size: UiButtonSize.xs,
-          semanticLabel: 'Remove ${attachment.label}',
-          leftIcon: const FaIcon(FontAwesomeIcons.xmark, size: UiIconSize.xs),
-          onPressed: onRemove,
-        ),
-      ],
+        onRemove: onRemove,
+        removeLabel: 'Remove ${attachment.label}',
+      ),
     );
   }
 }

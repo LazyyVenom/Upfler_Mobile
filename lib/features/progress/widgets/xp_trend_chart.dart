@@ -12,7 +12,7 @@ class XpTrendChart extends StatelessWidget {
     final ui = context.ui;
     final maxValue = values.fold<int>(0, (max, v) => v > max ? v : max);
     return SizedBox(
-      height: 128,
+      height: UiSpace.s32,
       child: BarChart(
         BarChartData(
           alignment: BarChartAlignment.spaceBetween,

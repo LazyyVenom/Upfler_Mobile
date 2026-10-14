@@ -59,7 +59,7 @@ class _StoryItem extends StatelessWidget {
     final isComplete = percent >= 100;
     final unit = habit.unitAbbreviation ?? '';
     return SizedBox(
-      width: 64,
+      width: UiSpace.s16,
       child: Column(
         spacing: UiSpace.s1_5,
         children: [

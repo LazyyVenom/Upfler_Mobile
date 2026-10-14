@@ -105,7 +105,8 @@ class CardInspectSheet extends StatelessWidget {
               UiProgressCapsule(
                 value: currentCount.clamp(0, card.requiredCount),
                 max: card.requiredCount,
-                size: UiProgressCapsuleSize.sm,
+                size: UiProgressCapsuleSize.md,
+                bordered: true,
               ),
               Row(
                 spacing: UiSpace.s1_5,

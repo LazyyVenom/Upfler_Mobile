@@ -62,7 +62,7 @@ class PeriodSelector extends StatelessWidget {
           compact: true,
         ),
         SizedBox(
-          width: 112,
+          width: UiSpace.s28,
           child: UiDropdown<int>(
             options: [
               for (final year in years)
@@ -84,7 +84,7 @@ class PeriodSelector extends StatelessWidget {
         ),
         if (month != null)
           SizedBox(
-            width: 112,
+            width: UiSpace.s28,
             child: UiDropdown<int>(
               options: [
                 for (final m in months)

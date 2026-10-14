@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../theme/ui.dart';
 import 'ui_pressable.dart';
+
+enum UiChipShape { pill, rounded }
 
 class UiChip extends StatelessWidget {
   const UiChip({
@@ -11,6 +14,9 @@ class UiChip extends StatelessWidget {
     this.selected = false,
     this.onTap,
     this.disabled = false,
+    this.shape = UiChipShape.pill,
+    this.onRemove,
+    this.removeLabel = 'Remove',
   });
 
   final String label;
@@ -18,11 +24,15 @@ class UiChip extends StatelessWidget {
   final bool selected;
   final VoidCallback? onTap;
   final bool disabled;
+  final UiChipShape shape;
+  final VoidCallback? onRemove;
+  final String removeLabel;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
     final enabled = !disabled && onTap != null;
+    final rounded = shape == UiChipShape.rounded;
 
     return Semantics(
       button: true,
@@ -48,9 +58,9 @@ class UiChip extends StatelessWidget {
             return AnimatedContainer(
               duration: UiMotion.fast,
               curve: UiMotion.curve,
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: UiSpace.s3,
-                vertical: UiSpace.s2,
+                vertical: rounded ? UiSpace.s1_5 : UiSpace.s2,
               ),
               decoration: BoxDecoration(
                 color: selected
@@ -58,7 +68,7 @@ class UiChip extends StatelessWidget {
                     : pressed
                     ? ui.hover
                     : ui.surface,
-                borderRadius: UiRadius.brFull,
+                borderRadius: rounded ? UiRadius.brLg : UiRadius.brFull,
                 border: selected ? null : Border.all(color: ui.border),
               ),
               child: Row(
@@ -71,6 +81,22 @@ class UiChip extends StatelessWidget {
                       child: icon,
                     ),
                   text,
+                  if (onRemove != null)
+                    Semantics(
+                      button: true,
+                      label: removeLabel,
+                      child: UiPressable(
+                        onTap: disabled ? null : onRemove,
+                        builder: (context, removePressed) => Padding(
+                          padding: const EdgeInsets.all(UiSpace.s2_5),
+                          child: FaIcon(
+                            FontAwesomeIcons.xmark,
+                            size: UiIconSize.sm,
+                            color: removePressed ? ui.text : foreground,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             );

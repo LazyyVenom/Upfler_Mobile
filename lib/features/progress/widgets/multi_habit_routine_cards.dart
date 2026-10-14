@@ -116,6 +116,7 @@ class _RoutineCard extends StatelessWidget {
                   value: row.periodValue,
                   max: row.targetValue,
                   size: UiProgressCapsuleSize.sm,
+                  color: color,
                 ),
               ),
               const SizedBox(width: UiSpace.s2_5),

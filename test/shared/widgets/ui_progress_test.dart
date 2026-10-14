@@ -4,6 +4,9 @@ import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 
 import 'widget_test_host.dart';
 
+import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui_tokens.dart';
+
 void main() {
   for (final brightness in Brightness.values) {
     testWidgets('renders every size in $brightness', (tester) async {
@@ -20,7 +23,10 @@ void main() {
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.byType(UiProgressCapsule), findsNWidgets(3));
+      expect(
+        find.byType(UiProgressCapsule),
+        findsNWidgets(UiProgressCapsuleSize.values.length),
+      );
     });
   }
 
@@ -69,5 +75,68 @@ void main() {
       widgetTestHost(const UiProgressCapsule(value: 10, max: 0)),
     );
     expect(barFactor(), 0);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'fill takes the series color and bordered track is inset in $brightness',
+      (tester) async {
+        await tester.pumpWidget(
+          themedWidgetTestHost(
+            const UiProgressCapsule(
+              value: 40,
+              color: Color(0xFF123456),
+              bordered: true,
+            ),
+            brightness: brightness,
+          ),
+        );
+        final ui = brightness == Brightness.dark
+            ? UiColors.dark()
+            : UiColors.light();
+        final fill = tester.widget<DecoratedBox>(
+          find.descendant(
+            of: find.byType(AnimatedFractionallySizedBox),
+            matching: find.byType(DecoratedBox),
+          ),
+        );
+        expect(
+          (fill.decoration as BoxDecoration).color,
+          const Color(0xFF123456),
+        );
+        final track = tester.widget<DecoratedBox>(
+          find
+              .descendant(
+                of: find.byType(UiProgressCapsule),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        final decoration = track.decoration as BoxDecoration;
+        expect(decoration.color, ui.surfaceInset);
+        expect(
+          decoration.border,
+          Border.all(color: ui.border, width: UiBorder.width),
+        );
+      },
+    );
+  }
+
+  testWidgets('lg capsule is 10px high and fills with accent by default', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      themedWidgetTestHost(
+        const UiProgressCapsule(value: 40, size: UiProgressCapsuleSize.lg),
+      ),
+    );
+    expect(tester.getSize(find.byType(UiProgressCapsule)).height, 10);
+    final fill = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(AnimatedFractionallySizedBox),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    expect((fill.decoration as BoxDecoration).color, UiColors.light().accent);
   });
 }

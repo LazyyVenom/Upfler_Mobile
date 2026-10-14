@@ -22,24 +22,18 @@ import 'package:upfler_mobile/features/avatar/widgets/pixel_avatar.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 Future<void> showAvatarStudio(BuildContext context) {
-  final ui = context.ui;
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    backgroundColor: ui.surface,
-    barrierColor: ui.scrim,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(UiRadius.xl2)),
-    ),
-    builder: (_) => const SizedBox.expand(child: AvatarStudioSheet()),
+  return showUiSheet<void>(
+    context,
+    showCloseButton: false,
+    fullHeight: true,
+    builder: (_) => const AvatarStudioSheet(),
   );
 }
 
