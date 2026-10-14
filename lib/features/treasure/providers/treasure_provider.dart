@@ -8,16 +8,7 @@ import 'package:upfler_mobile/features/treasure/models/chest_opening.dart';
 import 'package:upfler_mobile/features/treasure/models/chest_opening_result.dart';
 import 'package:upfler_mobile/features/treasure/models/chest_tier.dart';
 import 'package:upfler_mobile/features/treasure/models/collectible_card.dart';
-
-final class TreasureStats {
-  const TreasureStats({
-    required this.totalChestsOpened,
-    required this.totalCardsCollected,
-  });
-
-  final int totalChestsOpened;
-  final int totalCardsCollected;
-}
+import 'package:upfler_mobile/features/treasure/models/treasure_me.dart';
 
 final class TreasureState {
   const TreasureState({
@@ -185,10 +176,7 @@ final class TreasureController extends Notifier<TreasureState> {
         chestCounts: data.chestCounts,
         cardCounts: data.cardCounts,
         unlockedCardIds: data.unlockedCardIds,
-        stats: TreasureStats(
-          totalChestsOpened: data.stats.totalChestsOpened,
-          totalCardsCollected: data.stats.totalCardsCollected,
-        ),
+        stats: data.stats,
         canClaimDaily: data.canClaimDaily,
         loading: false,
         loaded: true,
