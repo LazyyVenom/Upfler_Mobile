@@ -24,9 +24,6 @@ class _UserFeedState extends ConsumerState<UserFeed> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(socialFeedProvider.notifier).fetchFeed();
-    });
   }
 
   @override
@@ -46,10 +43,7 @@ class _UserFeedState extends ConsumerState<UserFeed> {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final state = ref.watch(socialFeedProvider);
     final notifier = ref.read(socialFeedProvider.notifier);
-    final posts = state.posts;
-    final hasMore = posts.length < state.total;
 
     return RefreshIndicator(
       color: ui.accent,
@@ -57,59 +51,87 @@ class _UserFeedState extends ConsumerState<UserFeed> {
       child: CustomScrollView(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(
-            child: UiTabs(
-              variant: UiTabsVariant.underline,
-              tabs: const [
-                UiTab(label: 'All'),
-                UiTab(label: 'Interests'),
-                UiTab(label: 'Following'),
-                UiTab(label: 'My Logs'),
-              ],
-              selectedIndex: FeedFilter.values.indexOf(state.filter),
-              onChanged: (index) =>
-                  notifier.setFilter(FeedFilter.values[index]),
-            ),
-          ),
-          const SliverToBoxAdapter(child: SizedBox(height: 16)),
-          if (state.loading && posts.isEmpty)
-            const SliverToBoxAdapter(
-              child: _CenteredText('Loading social feed...'),
-            )
-          else if (state.error != null && posts.isEmpty)
-            SliverToBoxAdapter(
-              child: _ErrorBox(
-                message: state.error!,
-                onRetry: () => notifier.fetchFeed(),
-              ),
-            )
-          else if (posts.isNotEmpty)
-            SliverList.separated(
-              itemCount: posts.length + (hasMore && state.loading ? 1 : 0),
-              separatorBuilder: (_, _) => const SizedBox(height: 16),
-              itemBuilder: (context, index) {
-                if (index >= posts.length) {
-                  return const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Center(
-                      child: SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                    ),
-                  );
-                }
-                final post = posts[index];
-                return FeedPostCard(key: ValueKey(post.id), post: post);
-              },
-            )
-          else
-            SliverToBoxAdapter(child: _EmptyFeed(filter: state.filter)),
-          const SliverToBoxAdapter(child: SizedBox(height: 24)),
-        ],
+        slivers: const [UserFeedSlivers()],
       ),
+    );
+  }
+}
+
+class UserFeedSlivers extends ConsumerStatefulWidget {
+  const UserFeedSlivers({super.key});
+
+  @override
+  ConsumerState<UserFeedSlivers> createState() => _UserFeedSliversState();
+}
+
+class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(socialFeedProvider.notifier).fetchFeed();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = ref.watch(socialFeedProvider);
+    final notifier = ref.read(socialFeedProvider.notifier);
+    final posts = state.posts;
+    final hasMore = posts.length < state.total;
+
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: UiTabs(
+            variant: UiTabsVariant.underline,
+            tabs: const [
+              UiTab(label: 'All'),
+              UiTab(label: 'Interests'),
+              UiTab(label: 'Following'),
+              UiTab(label: 'My Logs'),
+            ],
+            selectedIndex: FeedFilter.values.indexOf(state.filter),
+            onChanged: (index) => notifier.setFilter(FeedFilter.values[index]),
+          ),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        if (state.loading && posts.isEmpty)
+          const SliverToBoxAdapter(
+            child: _CenteredText('Loading social feed...'),
+          )
+        else if (state.error != null && posts.isEmpty)
+          SliverToBoxAdapter(
+            child: _ErrorBox(
+              message: state.error!,
+              onRetry: () => notifier.fetchFeed(),
+            ),
+          )
+        else if (posts.isNotEmpty)
+          SliverList.separated(
+            itemCount: posts.length + (hasMore && state.loading ? 1 : 0),
+            separatorBuilder: (_, _) => const SizedBox(height: 16),
+            itemBuilder: (context, index) {
+              if (index >= posts.length) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Center(
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  ),
+                );
+              }
+              final post = posts[index];
+              return FeedPostCard(key: ValueKey(post.id), post: post);
+            },
+          )
+        else
+          SliverToBoxAdapter(child: _EmptyFeed(filter: state.filter)),
+        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+      ],
     );
   }
 }
