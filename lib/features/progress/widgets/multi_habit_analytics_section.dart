@@ -18,9 +18,11 @@ class MultiHabitAnalyticsSection extends ConsumerWidget {
     final analytics = ref.watch(multiHabitAnalyticsProvider);
     return analytics.when(
       loading: () => const _Loading(),
-      error: (error, _) => _Error(
+      error: (error, _) => UiEmptyState(
         message: apiErrorMessage(error, 'Failed to load habit analytics'),
-        onRetry: () => ref.invalidate(multiHabitAnalyticsProvider),
+        messageColor: context.ui.danger,
+        actionLabel: 'Retry',
+        onAction: () => ref.invalidate(multiHabitAnalyticsProvider),
       ),
       data: (data) {
         if (data.rows.isEmpty) {
@@ -58,24 +60,6 @@ class _Loading extends StatelessWidget {
         SizedBox(height: UiSpace.s3),
         UiSkeleton(height: 240, radius: UiRadius.xl2),
       ],
-    );
-  }
-}
-
-class _Error extends StatelessWidget {
-  const _Error({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return UiEmptyState(
-      message: message,
-      messageColor: ui.danger,
-      actionLabel: 'Retry',
-      onAction: onRetry,
     );
   }
 }

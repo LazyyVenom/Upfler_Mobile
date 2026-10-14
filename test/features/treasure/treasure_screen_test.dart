@@ -152,7 +152,7 @@ void main() {
       expect(find.byType(CollectibleCardView), findsWidgets);
       await _tap(tester, find.byType(CollectibleCardView).last);
       await _wait(tester, 50);
-      expect(find.text('Rosy Anime Blush'), findsWidgets);
+      expect(find.text('Rosy Anime Blush'), findsOneWidget);
     },
   );
 
@@ -181,6 +181,6 @@ void main() {
     expect(find.text('Card Album & Vault'), findsOneWidget);
     expect(find.text('All Cards (2)'), findsOneWidget);
     expect(find.text('Pet Cards (1)'), findsOneWidget);
-    expect(find.text('Rosy Anime Blush'), findsWidgets);
+    expect(find.text('Rosy Anime Blush'), findsOneWidget);
   });
 }

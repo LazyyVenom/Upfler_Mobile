@@ -102,7 +102,7 @@ void main() {
     final request = adapter.requests.lastWhere((r) => r.method == 'POST');
     expect(request.path, '/social/posts/post-1/react');
     expect(request.data, {'reaction_type': 'FIRE'});
-    expect(find.text('1'), findsWidgets);
+    expect(find.text('1'), findsNWidgets(2));
   });
 
   testWidgets('signed out hides bookmarking and sends reactions to login', (

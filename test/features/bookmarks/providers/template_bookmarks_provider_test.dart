@@ -20,7 +20,7 @@ Map<String, dynamic> _item(String targetId) => {
 };
 
 ProviderContainer _container(FakeResponderAdapter adapter) {
-  final container = ProviderContainer(
+  return ProviderContainer.test(
     overrides: [
       bookmarksRepositoryProvider.overrideWithValue(
         BookmarksRepository(buildFakeDio(adapter)),
@@ -28,8 +28,6 @@ ProviderContainer _container(FakeResponderAdapter adapter) {
       currentUsernameProvider.overrideWithValue(demoUsername),
     ],
   );
-  addTearDown(container.dispose);
-  return container;
 }
 
 void main() {

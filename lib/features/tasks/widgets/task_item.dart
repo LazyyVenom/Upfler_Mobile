@@ -65,7 +65,22 @@ class TaskItem extends ConsumerWidget {
               ],
             ),
           ),
-          if (!compact && status != null) _DueBadge(status: status),
+          if (!compact && status != null)
+            UiBadge(
+              label: status.label,
+              variant: status.isCompleted
+                  ? UiBadgeVariant.neutral
+                  : status.isOverdue
+                  ? UiBadgeVariant.danger
+                  : status.isToday
+                  ? UiBadgeVariant.accentSubtle
+                  : UiBadgeVariant.neutral,
+              size: UiBadgeSize.sm,
+              icon: const FaIcon(
+                FontAwesomeIcons.calendarDays,
+                size: UiIconSize.xs,
+              ),
+            ),
           if (!compact)
             UiPublishingBadge(type: task.publishingType, muted: true),
           if (!compact)
@@ -103,29 +118,6 @@ class TaskItem extends ConsumerWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-class _DueBadge extends StatelessWidget {
-  const _DueBadge({required this.status});
-
-  final DueDateStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final variant = status.isCompleted
-        ? UiBadgeVariant.neutral
-        : status.isOverdue
-        ? UiBadgeVariant.danger
-        : status.isToday
-        ? UiBadgeVariant.accentSubtle
-        : UiBadgeVariant.neutral;
-    return UiBadge(
-      label: status.label,
-      variant: variant,
-      size: UiBadgeSize.sm,
-      icon: const FaIcon(FontAwesomeIcons.calendarDays, size: UiIconSize.xs),
     );
   }
 }

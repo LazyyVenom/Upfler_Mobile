@@ -3,12 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
-const _postShareOrigin = 'https://upfler.com';
-
-String postShareUrl(String postId) => '$_postShareOrigin/p/$postId';
+String postShareUrl(String postId) => '${Env.shareOrigin}/p/$postId';
 
 void goToLogin(BuildContext context) {
   final from = GoRouterState.of(context).uri.toString();

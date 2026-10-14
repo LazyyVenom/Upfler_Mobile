@@ -1,16 +1,13 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/app/router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 
 void main() {
-  test('ui kit route is registered only in debug builds', () {
-    final routes = devRoutes();
-    expect(routes.length, kDebugMode ? 1 : 0);
-    if (kDebugMode) {
-      expect((routes.single as GoRoute).path, '/dev/ui-kit');
-    }
+  test('enabled builds register the ui kit route', () {
+    final routes = devRoutes(enabled: true);
+    expect(routes.length, 1);
+    expect((routes.single as GoRoute).path, '/dev/ui-kit');
   });
 
   test('disabled builds register no dev routes', () {

@@ -8,7 +8,9 @@ import 'package:upfler_mobile/features/habits/habits_routes.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 
+import '../../../support/settle.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/fake_session.dart';
 
@@ -127,13 +129,7 @@ Future<void> _pumpDetail(
       ),
     ),
   );
-  await _settle(tester);
-}
-
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 20; i++) {
-    await tester.pump(const Duration(milliseconds: 50));
-  }
+  await settleWidgets(tester);
 }
 
 FakeResponderAdapter _ownAdapter({
@@ -177,7 +173,7 @@ void main() {
     final adapter = _ownAdapter();
     await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
 
-    expect(find.text('Drink water'), findsWidgets);
+    expect(find.text('Drink water'), findsNWidgets(2));
     expect(find.text('Your Current Progress'), findsOneWidget);
     expect(find.text('Recent Logs'), findsOneWidget);
     expect(find.text('Morning'), findsOneWidget);
@@ -195,7 +191,7 @@ void main() {
       (r) => r.path == '/habits/logs',
     );
     expect(logsRequest.queryParameters['template_id'], _templateId);
-    expect(logsRequest.queryParameters['to_date'], isA<String>());
+    expect(logsRequest.queryParameters['to_date'], todayKey('UTC'));
   });
 
   testWidgets('viewing another user habit uses the public processed endpoint', (
@@ -238,7 +234,7 @@ void main() {
         .length;
 
     await tester.tap(find.text('Month'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     final monthRequests = adapter.requests.where(
       (r) =>
@@ -324,7 +320,7 @@ void main() {
 
     expect(find.text('Morning'), findsOneWidget);
     await tester.tap(find.byWidgetPredicate(_isDeleteLogButton).first);
-    await _settle(tester);
+    await settleWidgets(tester);
 
     expect(deleted, ['/habits/logs/$_logId']);
     expect(find.text('Morning'), findsNothing);
@@ -346,7 +342,7 @@ void main() {
       signedIn: false,
     );
 
-    expect(find.text('Drink water'), findsWidgets);
+    expect(find.text('Drink water'), findsNWidgets(2));
     expect(find.text('Longest Streak'), findsNothing);
     expect(adapter.requests.any((r) => r.path.endsWith('/stats')), isFalse);
   });

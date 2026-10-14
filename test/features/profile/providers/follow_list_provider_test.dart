@@ -12,7 +12,7 @@ import '../support/profile_test_support.dart';
 const _key = (username: 'ada', mode: FollowListMode.followers);
 
 ProviderContainer _container(FakeResponderAdapter adapter) {
-  return ProviderContainer(
+  return ProviderContainer.test(
     overrides: [
       currentUsernameProvider.overrideWithValue(demoUsername),
       followRepositoryProvider.overrideWithValue(
@@ -32,7 +32,6 @@ void main() {
       return (200, pageJson(items, total: 2, page: page, size: 1));
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     container.listen(followListProvider(_key), (_, _) {});
 
     final first = await container.read(followListProvider(_key).future);
@@ -62,7 +61,6 @@ void main() {
       );
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     container.listen(followListProvider(_key), (_, _) {});
     final notifier = container.read(followListProvider(_key).notifier);
     await container.read(followListProvider(_key).future);
@@ -82,7 +80,6 @@ void main() {
       return (200, pageJson([followItemJson(username: 'linus')]));
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     container.listen(followListProvider(_key), (_, _) {});
     final notifier = container.read(followListProvider(_key).notifier);
     await container.read(followListProvider(_key).future);

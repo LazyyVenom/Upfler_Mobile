@@ -18,7 +18,7 @@ Map<String, dynamic> _goalJson(String id) => {
 };
 
 ProviderContainer _container(FakeResponderAdapter adapter) {
-  return ProviderContainer(
+  return ProviderContainer.test(
     overrides: [
       currentUsernameProvider.overrideWithValue('anubhav'),
       goalsRepositoryProvider.overrideWithValue(
@@ -44,7 +44,6 @@ void main() {
       );
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
 
     await container.read(goalsProvider.notifier).fetch();
 
@@ -76,7 +75,6 @@ void main() {
       }
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     final controller = container.read(goalsProvider.notifier);
     await controller.fetch();
 

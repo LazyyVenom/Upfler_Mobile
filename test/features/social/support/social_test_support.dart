@@ -40,10 +40,7 @@ Map<String, dynamic> postJson({
     'title': title,
     'content': content,
     'publishing_type': publishingType,
-    'created_at': DateTime.now()
-        .toUtc()
-        .subtract(const Duration(hours: 3))
-        .toIso8601String(),
+    'created_at': '2026-10-14T09:00:00Z',
     'updated_at': null,
     'attachments': attachments,
     'author': {

@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../auth/auth_fonts.dart';
+import '../../../support/settle.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/in_memory_token_storage.dart';
 import '../focus_test_support.dart';
@@ -43,16 +44,7 @@ Future<void> _pumpScreen(
       ),
     ),
   );
-  await _settle(tester);
-}
-
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 40; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 2)),
-    );
-    await tester.pump(const Duration(milliseconds: 1));
-  }
+  await settleWidgets(tester);
 }
 
 Map<String, dynamic> _savedSession() {
@@ -126,7 +118,7 @@ void main() {
     await _pumpScreen(tester, focusAdapter(getSessions: (_) => (500, null)));
 
     expect(find.text('Failed to load sessions'), findsOneWidget);
-    expect(find.text('Retry'), findsWidgets);
+    expect(find.text('Retry'), findsOneWidget);
   });
 
   testWidgets('start then pause switches the primary control', (tester) async {
@@ -164,7 +156,7 @@ void main() {
 
     expect(find.text('Focus Session'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Delete record'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     final deletes = requestsTo(adapter, 'DELETE', '/focus/sessions/sess-saved');
     expect(deletes, hasLength(1));

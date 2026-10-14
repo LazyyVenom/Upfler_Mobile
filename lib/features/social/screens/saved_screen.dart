@@ -167,7 +167,13 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
   Widget _buildBody(BuildContext context) {
     final ui = context.ui;
     if (_loading) {
-      return const _Centered('Loading...');
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: UiSpace.s10),
+        child: UiEmptyState(
+          message: 'Loading...',
+          variant: UiEmptyStateVariant.compact,
+        ),
+      );
     }
     if (_items.isEmpty) {
       return UiEmptyState(
@@ -284,20 +290,6 @@ class _SavedRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Centered extends StatelessWidget {
-  const _Centered(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: UiSpace.s10),
-      child: UiEmptyState(message: text, variant: UiEmptyStateVariant.compact),
     );
   }
 }

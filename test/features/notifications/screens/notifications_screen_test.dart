@@ -10,6 +10,7 @@ import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
+import '../../../support/settle.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
 
@@ -27,10 +28,7 @@ Map<String, dynamic> _notif({
   'entity_id': entityId,
   'payload': null,
   'read': read,
-  'created_at': DateTime.now()
-      .toUtc()
-      .subtract(const Duration(minutes: 5))
-      .toIso8601String(),
+  'created_at': '2026-10-14T09:00:00Z',
   'actor': {'username': 'ravi', 'name': name, 'avatar_url': null},
 };
 
@@ -101,12 +99,6 @@ class _Server {
   }
 }
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 20; i++) {
-    await tester.pump(const Duration(milliseconds: 10));
-  }
-}
-
 Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
   final overrides = await tester.runAsync(
     () => testOverrides(adapter: server.adapter),
@@ -138,7 +130,7 @@ Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
       ),
     ),
   );
-  await _settle(tester);
+  await settleWidgets(tester);
 }
 
 void main() {
@@ -195,7 +187,7 @@ void main() {
     server.listStatus = 200;
     server.items = [_notif(id: 'a')];
     await tester.tap(find.text('Retry'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     expect(server.where('GET', '/notifications'), hasLength(2));
     expect(find.text('Ravi K followed you'), findsOneWidget);
@@ -206,7 +198,7 @@ void main() {
     await _pumpScreen(tester, server);
 
     await tester.tap(find.text('Unread'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     final last = server.where('GET', '/notifications').last;
     expect(last.queryParameters['unread_only'], true);
@@ -220,7 +212,7 @@ void main() {
     await _pumpScreen(tester, server);
 
     await tester.tap(find.bySemanticsLabel('Mark as read'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     final patch = server.where('PATCH', '/notifications/a').single;
     expect(patch.data, {'read': true});
@@ -232,7 +224,7 @@ void main() {
     await _pumpScreen(tester, server);
 
     await tester.tap(find.text('Mark all read'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     expect(server.where('POST', '/notifications/read-all'), hasLength(1));
     expect(find.text('Mark all read'), findsNothing);
@@ -243,7 +235,7 @@ void main() {
     await _pumpScreen(tester, server);
 
     await tester.tap(find.bySemanticsLabel('Delete notification'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     expect(server.where('DELETE', '/notifications/a'), hasLength(1));
     expect(find.text('No notifications'), findsOneWidget);
@@ -257,7 +249,7 @@ void main() {
     await _pumpScreen(tester, server);
 
     await tester.tap(find.bySemanticsLabel('Delete notification'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     expect(find.text('Ravi K followed you'), findsOneWidget);
     expect(find.text('Could not delete notification'), findsOneWidget);
@@ -270,7 +262,7 @@ void main() {
     await _pumpScreen(tester, server);
 
     await tester.tap(find.text('Ravi K followed you'));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     expect(server.where('PATCH', '/notifications/a'), hasLength(1));
     expect(find.text('profile ravi'), findsOneWidget);
@@ -282,9 +274,9 @@ void main() {
     final server = _Server(items: []);
     await _pumpScreen(tester, server);
 
-    await _settle(tester);
+    await settleWidgets(tester);
     await tester.tap(find.byType(UiSwitch));
-    await _settle(tester);
+    await settleWidgets(tester);
 
     final patch = server
         .where('PATCH', '/users/me/notification-preferences')

@@ -31,7 +31,7 @@ Map<String, dynamic> _page(List<Map<String, dynamic>> items) => {
 };
 
 ProviderContainer _container(FakeResponderAdapter adapter) {
-  return ProviderContainer(
+  return ProviderContainer.test(
     overrides: [
       currentUsernameProvider.overrideWithValue('anubhav'),
       tasksRepositoryProvider.overrideWithValue(
@@ -50,7 +50,6 @@ void main() {
       return (200, _page([_taskJson('a'), _taskJson('b', completed: true)]));
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     final controller = container.read(tasksProvider.notifier);
 
     await controller.fetch();
@@ -91,7 +90,6 @@ void main() {
         return (200, _page([_taskJson('a')]));
       });
       final container = _container(adapter);
-      addTearDown(container.dispose);
       final controller = container.read(tasksProvider.notifier);
       await controller.fetch();
       await controller.fetchStats();
@@ -117,7 +115,6 @@ void main() {
       return (200, _page([_taskJson('a')]));
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     final controller = container.read(tasksProvider.notifier);
     await controller.fetch();
     await controller.fetchStats();
@@ -143,7 +140,6 @@ void main() {
         return (200, _page([_taskJson('a'), _taskJson('b')]));
       });
       final container = _container(adapter);
-      addTearDown(container.dispose);
       final controller = container.read(tasksProvider.notifier);
       await controller.fetch();
       await controller.fetchStats();
@@ -167,7 +163,6 @@ void main() {
       return (200, _page([]));
     });
     final container = _container(adapter);
-    addTearDown(container.dispose);
     final controller = container.read(tasksProvider.notifier);
     await controller.fetchStats();
 

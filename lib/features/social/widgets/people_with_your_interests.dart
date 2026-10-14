@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
-import 'package:upfler_mobile/features/profile/models/suggested_user.dart';
 import 'package:upfler_mobile/features/profile/models/user_search.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
 import 'package:upfler_mobile/features/social/providers/user_search_provider.dart';
@@ -15,7 +14,7 @@ import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
-import 'package:upfler_mobile/features/social/widgets/social_follow_button.dart';
+import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 
 const _searchDebounce = Duration(milliseconds: 350);
 const _searchMaxLength = 25;
@@ -191,32 +190,21 @@ class _SuggestedList extends ConsumerWidget {
                 name: user.name,
                 avatarUrl: user.avatarUrl,
                 surface: ui.surface,
-                trailing: _FollowToggle(
-                  user: user,
-                  following: people.isFollowing(user.username),
+                trailing: UiFollowButton(
+                  isFollowing: people.isFollowing(user.username),
+                  size: UiFollowButtonSize.xs,
+                  onToggle: () => runSocialAction(
+                    context,
+                    () => ref
+                        .read(suggestedPeopleProvider.notifier)
+                        .toggleFollow(user.username),
+                    failure: 'Could not update follow',
+                  ),
                 ),
               ),
           ],
         );
       },
-    );
-  }
-}
-
-class _FollowToggle extends ConsumerWidget {
-  const _FollowToggle({required this.user, required this.following});
-
-  final SuggestedUser user;
-  final bool following;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return SocialFollowButton(
-      isFollowing: following,
-      size: UiFollowButtonSize.xs,
-      onToggle: () => ref
-          .read(suggestedPeopleProvider.notifier)
-          .toggleFollow(user.username),
     );
   }
 }

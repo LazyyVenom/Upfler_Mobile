@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/gamification/providers/reward_refresh.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
 
+import '../../../support/settle.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
 import '../../../support/in_memory_token_storage.dart';
@@ -23,12 +24,6 @@ final _probe = Provider<void Function()>(
       () => refreshAfterRewards(ref),
 );
 
-Future<void> _settle() async {
-  for (var i = 0; i < 20; i++) {
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-  }
-}
-
 Future<ProviderContainer> _signedInContainer(
   FakeResponderAdapter adapter,
 ) async {
@@ -43,7 +38,7 @@ Future<ProviderContainer> _signedInContainer(
     ..listen(xpStatusProvider, (_, _) {})
     ..listen(xpHistoryProvider, (_, _) {})
     ..listen(rewardHistoryProvider, (_, _) {});
-  await _settle();
+  await settleAsync();
   return container;
 }
 
@@ -63,7 +58,7 @@ void main() {
     final before = {for (final p in _refreshedPaths) p: _count(adapter, p)};
 
     container.read(_probe)();
-    await _settle();
+    await settleAsync();
 
     for (final path in _refreshedPaths) {
       expect(_count(adapter, path), before[path]! + 1, reason: path);
@@ -102,13 +97,13 @@ void main() {
           ),
         ),
       );
-      await _settle();
+      await settleAsync();
     });
     final before = {for (final p in _refreshedPaths) p: _count(adapter, p)};
 
     await tester.runAsync(() async {
       await tester.tap(find.text('reward'));
-      await _settle();
+      await settleAsync();
     });
 
     for (final path in _refreshedPaths) {

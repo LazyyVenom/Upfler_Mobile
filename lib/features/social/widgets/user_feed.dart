@@ -98,7 +98,13 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
         const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s4)),
         if (state.loading && posts.isEmpty)
           const SliverToBoxAdapter(
-            child: _CenteredText('Loading social feed...'),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: UiSpace.s12),
+              child: UiEmptyState(
+                message: 'Loading social feed...',
+                variant: UiEmptyStateVariant.compact,
+              ),
+            ),
           )
         else if (state.error != null && posts.isEmpty)
           SliverToBoxAdapter(
@@ -127,20 +133,6 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
           SliverToBoxAdapter(child: _EmptyFeed(filter: state.filter)),
         const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s6)),
       ],
-    );
-  }
-}
-
-class _CenteredText extends StatelessWidget {
-  const _CenteredText(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
-      child: UiEmptyState(message: text, variant: UiEmptyStateVariant.compact),
     );
   }
 }

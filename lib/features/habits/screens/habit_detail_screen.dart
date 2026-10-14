@@ -16,6 +16,7 @@ import 'package:upfler_mobile/features/habits/widgets/habit_detail_header.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_history_log_list.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_progress_card.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_stats_section.dart';
+import 'package:upfler_mobile/features/habits/widgets/template_bookmark_button.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -56,7 +57,13 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            _TopBar(title: templateValue?.name ?? 'Habit', onBack: _goBack),
+            _TopBar(
+              title: templateValue?.name ?? 'Habit',
+              onBack: _goBack,
+              trailing: templateValue == null
+                  ? null
+                  : TemplateBookmarkButton(templateId: widget.habitId),
+            ),
             Expanded(
               child: RefreshIndicator(
                 color: ui.accent,
@@ -242,10 +249,11 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, required this.onBack});
+  const _TopBar({required this.title, required this.onBack, this.trailing});
 
   final String title;
   final VoidCallback onBack;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -285,6 +293,7 @@ class _TopBar extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          ?trailing,
         ],
       ),
     );
