@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class LearningCard extends StatelessWidget {
   const LearningCard({
@@ -32,19 +32,15 @@ class LearningCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+                  spacing: UiSpace.s2,
+                  runSpacing: UiSpace.s1,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Text(
+                    UiText(
                       item.title,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 15,
-                        lineHeight: 20,
-                        color: ui.textHeading,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      size: UiTextSize.sm,
+                      weight: UiWeight.semibold,
+                      color: ui.textHeading,
                     ),
                     if (category != null && category.isNotEmpty)
                       UiBadge(label: '#$category', size: UiBadgeSize.xs),
@@ -54,7 +50,7 @@ class LearningCard extends StatelessWidget {
               UiPressable(
                 onTap: onEdit,
                 builder: (context, _) => Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(UiSpace.s1_5),
                   child: FaIcon(
                     FontAwesomeIcons.penToSquare,
                     size: 13,
@@ -65,41 +61,36 @@ class LearningCard extends StatelessWidget {
               UiPressable(
                 onTap: onDelete,
                 builder: (context, _) => Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(UiSpace.s1_5),
                   child: FaIcon(
                     FontAwesomeIcons.trash,
-                    size: 12,
+                    size: UiIconSize.sm,
                     color: ui.textMuted,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: UiSpace.s2),
           Container(
-            padding: const EdgeInsets.only(left: 12),
+            padding: const EdgeInsets.only(left: UiSpace.s3),
             decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: ui.borderBold, width: 2)),
-            ),
-            child: Text(
-              '"${item.takeaway}"',
-              style: uiTextStyle(
-                context,
-                fontSize: 13,
-                lineHeight: 20,
-                color: ui.textSecondary,
+              border: Border(
+                left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Saved ${DateFormat('MMM d, y').format(item.createdAt.toLocal())}',
-            style: uiTextStyle(
-              context,
-              fontSize: 11,
-              lineHeight: 14,
-              color: ui.textFaded,
+            child: UiText(
+              '"${item.takeaway}"',
+              size: UiTextSize.xs,
+              italic: true,
+              color: ui.textSecondary,
             ),
+          ),
+          const SizedBox(height: UiSpace.s2),
+          UiText(
+            'Saved ${DateFormat('MMM d, y').format(item.createdAt.toLocal())}',
+            size: UiTextSize.s11,
+            color: ui.textFaded,
           ),
         ],
       ),

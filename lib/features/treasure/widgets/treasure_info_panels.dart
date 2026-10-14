@@ -5,9 +5,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/treasure/models/chest_tier.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_list_row.dart';
+import 'package:upfler_mobile/shared/widgets/ui_panel_section.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class TreasureInfoPanels extends ConsumerWidget {
   const TreasureInfoPanels({super.key});
@@ -24,286 +27,151 @@ class TreasureInfoPanels extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 16,
+      spacing: UiSpace.s4,
       children: [
-        _PanelSection(
+        UiPanelSection(
           heading: 'Collection Progress',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 12,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Unlocked Items',
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 12,
-                        lineHeight: 16,
-                        color: ui.text,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    '$unlocked / $total ($percent%)',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: ui.accent,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ],
-              ),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: percent / 100,
-                  minHeight: 8,
-                  backgroundColor: ui.surfaceInset,
-                  valueColor: AlwaysStoppedAnimation<Color>(ui.accent),
-                ),
-              ),
-              Row(
-                spacing: 8,
-                children: [
-                  _StatTile(
-                    value: '${treasure.stats.totalChestsOpened}',
-                    label: 'Chests Opened',
-                  ),
-                  _StatTile(
-                    value: '${treasure.stats.totalCardsCollected}',
-                    label: 'Cards Drawn',
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-        if (treasure.history.isNotEmpty)
-          _PanelSection(
-            heading: 'Recent Openings',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 8,
+          children: [
+            Row(
               children: [
-                for (final opening in treasure.history)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${opening.tier.chestName}  ',
-                                style: uiTextStyle(
-                                  context,
-                                  fontSize: 12,
-                                  lineHeight: 16,
-                                  color: ui.text,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              TextSpan(
-                                text: opening.drawn
-                                    .map((d) => d.card.name)
-                                    .join(', '),
-                                style: uiTextStyle(
-                                  context,
-                                  fontSize: 11,
-                                  lineHeight: 16,
-                                  color: ui.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        DateFormat('MMM d').format(opening.openedAt.toLocal()),
-                        style: uiTextStyle(
-                          context,
-                          fontSize: 11,
-                          lineHeight: 16,
-                          color: ui.textFaded,
-                        ),
-                      ),
-                    ],
+                Expanded(
+                  child: UiText(
+                    'Unlocked Items',
+                    size: UiTextSize.xs,
+                    weight: UiWeight.bold,
+                    color: ui.text,
                   ),
+                ),
+                UiText(
+                  '$unlocked / $total ($percent%)',
+                  size: UiTextSize.xs,
+                  weight: UiWeight.black,
+                  color: ui.accent,
+                ),
               ],
             ),
-          ),
-        _PanelSection(
-          heading: 'Equip & Welcome',
-          child: Column(
-            spacing: 8,
+            UiProgressCapsule(
+              value: percent,
+              max: 100,
+              size: UiProgressCapsuleSize.md,
+            ),
+            Row(
+              spacing: UiSpace.s2,
+              children: [
+                Expanded(
+                  child: UiStatTile(
+                    value: '${treasure.stats.totalChestsOpened}',
+                    label: 'Chests Opened',
+                    valueSize: UiTextSize.sm,
+                    labelSize: UiTextSize.s10,
+                    tone: UiStatTileTone.inset,
+                    padding: const EdgeInsets.all(UiSpace.s2),
+                  ),
+                ),
+                Expanded(
+                  child: UiStatTile(
+                    value: '${treasure.stats.totalCardsCollected}',
+                    label: 'Cards Drawn',
+                    valueSize: UiTextSize.sm,
+                    labelSize: UiTextSize.s10,
+                    tone: UiStatTileTone.inset,
+                    padding: const EdgeInsets.all(UiSpace.s2),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        if (treasure.history.isNotEmpty)
+          UiPanelSection(
+            heading: 'Recent Openings',
             children: [
-              _LinkRow(
-                icon: FontAwesomeIcons.userTie,
-                title: 'Avatar Studio',
-                subtitle: 'Equip unlocked skins',
-                onTap: () => context.go('/you?studio=1'),
-              ),
-              _LinkRow(
-                icon: FontAwesomeIcons.paw,
-                title: 'Pet Sanctuary',
-                subtitle: 'Summon pet companions',
-                onTap: () => context.go('/pets'),
-              ),
+              for (final opening in treasure.history)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '${opening.tier.chestName}  ',
+                              style: context.text(
+                                UiTextSize.xs,
+                                weight: UiWeight.semibold,
+                                color: ui.text,
+                              ),
+                            ),
+                            TextSpan(
+                              text: opening.drawn
+                                  .map((d) => d.card.name)
+                                  .join(', '),
+                              style: context.text(
+                                UiTextSize.s11,
+                                color: ui.textMuted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: UiSpace.s2),
+                    UiText(
+                      DateFormat('MMM d').format(opening.openedAt.toLocal()),
+                      size: UiTextSize.s11,
+                      color: ui.textFaded,
+                    ),
+                  ],
+                ),
             ],
           ),
-        ),
-      ],
-    );
-  }
-}
-
-class _PanelSection extends StatelessWidget {
-  const _PanelSection({required this.heading, required this.child});
-
-  final String heading;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
-      children: [
-        Text(
-          heading.toUpperCase(),
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textHeading,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
-          ),
-        ),
-        UiCard(size: UiCardSize.sm, child: child),
-      ],
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  const _StatTile({required this.value, required this.label});
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: ui.surfaceInset,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
+        UiPanelSection(
+          heading: 'Equip & Welcome',
           children: [
-            Text(
-              value,
-              style: uiTextStyle(
-                context,
-                fontSize: 14,
-                lineHeight: 20,
-                color: ui.text,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            Text(
-              label,
-              style: uiTextStyle(
-                context,
-                fontSize: 10,
-                lineHeight: 14,
+            UiListRow(
+              leading: const _LinkIcon(icon: FontAwesomeIcons.userTie),
+              title: 'Avatar Studio',
+              subtitle: 'Equip unlocked skins',
+              trailing: FaIcon(
+                FontAwesomeIcons.arrowRight,
+                size: UiIconSize.sm,
                 color: ui.textMuted,
               ),
+              onTap: () => context.go('/you?studio=1'),
+            ),
+            UiListRow(
+              leading: const _LinkIcon(icon: FontAwesomeIcons.paw),
+              title: 'Pet Sanctuary',
+              subtitle: 'Summon pet companions',
+              trailing: FaIcon(
+                FontAwesomeIcons.arrowRight,
+                size: UiIconSize.sm,
+                color: ui.textMuted,
+              ),
+              onTap: () => context.go('/pets'),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }
 
-class _LinkRow extends StatelessWidget {
-  const _LinkRow({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+class _LinkIcon extends StatelessWidget {
+  const _LinkIcon({required this.icon});
 
   final FaIconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: ui.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: ui.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: ui.surfaceInset,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: FaIcon(icon, size: 13, color: ui.accent),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: ui.text,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 10,
-                      lineHeight: 14,
-                      color: ui.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            FaIcon(FontAwesomeIcons.arrowRight, size: 11, color: ui.textMuted),
-          ],
-        ),
+    return Container(
+      padding: const EdgeInsets.all(UiSpace.s2),
+      decoration: BoxDecoration(
+        color: ui.surfaceInset,
+        borderRadius: UiRadius.brLg,
       ),
+      child: FaIcon(icon, size: UiIconSize.md, color: ui.accent),
     );
   }
 }

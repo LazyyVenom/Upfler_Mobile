@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 
 enum StoryRingSize { sm, md, lg }
@@ -61,8 +61,8 @@ class StoryProgressRing extends StatelessWidget {
               right: -2,
               bottom: -2,
               child: Container(
-                width: 16,
-                height: 16,
+                width: UiSpace.s4,
+                height: UiSpace.s4,
                 decoration: BoxDecoration(
                   color: ui.accent,
                   shape: BoxShape.circle,
@@ -86,7 +86,7 @@ class StoryProgressRing extends StatelessWidget {
       onTap: onTap,
       builder: (context, pressed) => AnimatedScale(
         scale: pressed ? 0.95 : 1,
-        duration: const Duration(milliseconds: 150),
+        duration: UiMotion.fast,
         child: ring,
       ),
     );

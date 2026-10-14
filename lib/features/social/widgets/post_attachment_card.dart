@@ -4,12 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/social/models/attachment_type.dart';
 import 'package:upfler_mobile/features/social/models/post_attachment.dart';
 import 'package:upfler_mobile/features/social/models/post_snapshot.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PostAttachmentCard extends StatelessWidget {
   const PostAttachmentCard({super.key, required this.attachment});
@@ -44,17 +44,12 @@ class _HabitLogCard extends StatelessWidget {
     final unit = snapshot?.unit ?? '';
     final streak = snapshot?.streakDays ?? 0;
 
-    final amount = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
+    final amount = context.text(
+      UiTextSize.xs,
+      weight: UiWeight.semibold,
       color: ui.text,
     );
-    final muted = uiTextStyle(
-      context,
-      fontSize: 12,
-      lineHeight: 16,
-      color: ui.textMuted,
-    );
+    final muted = context.text(UiTextSize.xs, color: ui.textMuted);
 
     return UiCard(
       size: UiCardSize.sm,
@@ -62,33 +57,32 @@ class _HabitLogCard extends StatelessWidget {
       onTap: () => _open(context, habitId == null ? '/habits' : '/h/$habitId'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: UiSpace.s2,
         children: [
           Row(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
               Flexible(
-                child: Text(
+                child: UiText(
                   name,
+                  size: UiTextSize.xs,
+                  weight: UiWeight.semibold,
+                  color: ui.text,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
               if (streak > 0) _StreakTag(days: streak),
               const Spacer(),
               if (isComplete)
-                FaIcon(FontAwesomeIcons.check, size: 10, color: ui.accent),
+                FaIcon(
+                  FontAwesomeIcons.check,
+                  size: UiIconSize.xs,
+                  color: ui.accent,
+                ),
             ],
           ),
           Row(
-            spacing: 10,
+            spacing: UiSpace.s2_5,
             children: [
               Expanded(
                 child: UiProgressCapsule(
@@ -136,24 +130,23 @@ class _LearningCard extends StatelessWidget {
       onTap: () => _open(context, '/learnings'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 6,
+        spacing: UiSpace.s1_5,
         children: [
           Row(
-            spacing: 8,
+            spacing: UiSpace.s2,
             children: [
-              FaIcon(FontAwesomeIcons.lightbulb, size: 12, color: ui.accent),
+              FaIcon(
+                FontAwesomeIcons.lightbulb,
+                size: UiIconSize.sm,
+                color: ui.accent,
+              ),
               Expanded(
-                child: Text(
+                child: UiText(
                   _nonEmpty(snapshot?.title) ?? 'Key Principle',
+                  size: UiTextSize.xs,
+                  weight: UiWeight.semibold,
+                  color: ui.text,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
               if (category != null)
@@ -165,18 +158,18 @@ class _LearningCard extends StatelessWidget {
             ],
           ),
           Container(
-            padding: const EdgeInsets.only(left: 10),
+            padding: const EdgeInsets.only(left: UiSpace.s2_5),
             decoration: BoxDecoration(
-              border: Border(left: BorderSide(color: ui.borderBold, width: 2)),
+              border: Border(
+                left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
+              ),
             ),
-            child: Text(
+            child: UiText(
               '"${snapshot?.takeaway ?? ''}"',
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 18,
-                color: ui.textSecondary,
-              ).copyWith(fontStyle: FontStyle.italic),
+              size: UiTextSize.xs,
+              leading: UiLeading.normal,
+              italic: true,
+              color: ui.textSecondary,
             ),
           ),
         ],
@@ -197,21 +190,20 @@ class _GoalCard extends StatelessWidget {
       size: UiCardSize.sm,
       onTap: () => _open(context, '/you'),
       child: Row(
-        spacing: 8,
+        spacing: UiSpace.s2,
         children: [
-          FaIcon(FontAwesomeIcons.trophy, size: 12, color: ui.accent),
+          FaIcon(
+            FontAwesomeIcons.trophy,
+            size: UiIconSize.sm,
+            color: ui.accent,
+          ),
           Expanded(
-            child: Text(
+            child: UiText(
               _nonEmpty(snapshot?.title) ?? 'Goal Milestone',
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+              color: ui.text,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.text,
-                fontWeight: FontWeight.w600,
-              ),
             ),
           ),
           const UiBadge(
@@ -237,21 +229,20 @@ class _TaskCard extends StatelessWidget {
       size: UiCardSize.sm,
       onTap: () => _open(context, '/tasks'),
       child: Row(
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
-          FaIcon(FontAwesomeIcons.squareCheck, size: 13, color: ui.accent),
+          FaIcon(
+            FontAwesomeIcons.squareCheck,
+            size: UiIconSize.md,
+            color: ui.accent,
+          ),
           Expanded(
-            child: Text(
+            child: UiText(
               _nonEmpty(snapshot?.title) ?? 'Completed Task',
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+              color: ui.text,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.text,
-                fontWeight: FontWeight.w600,
-              ),
             ),
           ),
         ],
@@ -270,18 +261,14 @@ class _StreakTag extends StatelessWidget {
     final ui = context.ui;
     return Row(
       mainAxisSize: MainAxisSize.min,
-      spacing: 3,
+      spacing: UiSpace.s1,
       children: [
-        FaIcon(FontAwesomeIcons.fire, size: 10, color: ui.warning),
-        Text(
+        FaIcon(FontAwesomeIcons.fire, size: UiIconSize.xs, color: ui.warning),
+        UiText(
           '$days',
-          style: uiTextStyle(
-            context,
-            fontSize: 11,
-            lineHeight: 14,
-            color: ui.warning,
-            fontWeight: FontWeight.w600,
-          ),
+          size: UiTextSize.s11,
+          weight: UiWeight.semibold,
+          color: ui.warning,
         ),
       ],
     );

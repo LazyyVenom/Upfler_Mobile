@@ -92,6 +92,54 @@ void main() {
     );
   });
 
+  test('persistThemeMode saves a mode the toggle already applied', () async {
+    final adapter = FakeResponderAdapter(
+      (options) => (200, {...meJson, 'theme': 'light'}),
+    );
+    final container = await _container(adapter);
+    container.read(themeControllerProvider.notifier).setMode(ThemeMode.light);
+
+    await container
+        .read(youActionsProvider)
+        .persistThemeMode(ThemeMode.light, previous: ThemeMode.dark);
+
+    expect(adapter.requests.single.data, {'theme': 'light'});
+    expect(container.read(themeControllerProvider).mode, ThemeMode.light);
+  });
+
+  test(
+    'persistThemeMode rolls back to the previous mode when saving fails',
+    () async {
+      final adapter = FakeResponderAdapter((_) => (500, {'detail': 'boom'}));
+      final container = await _container(adapter);
+      container.read(themeControllerProvider.notifier).setMode(ThemeMode.light);
+
+      await expectLater(
+        container
+            .read(youActionsProvider)
+            .persistThemeMode(ThemeMode.light, previous: ThemeMode.dark),
+        throwsA(anything),
+      );
+
+      expect(container.read(themeControllerProvider).mode, ThemeMode.dark);
+    },
+  );
+
+  test('persistAccent saves an accent the picker already applied', () async {
+    final adapter = FakeResponderAdapter(
+      (_) => (200, {...meJson, 'accent_color': 'rose'}),
+    );
+    final container = await _container(adapter);
+    container.read(themeControllerProvider.notifier).setAccent(AccentId.rose);
+
+    await container
+        .read(youActionsProvider)
+        .persistAccent(AccentId.rose, previous: AccentId.indigo);
+
+    expect(adapter.requests.single.data, {'accent_color': 'rose'});
+    expect(container.read(themeControllerProvider).accent, AccentId.rose);
+  });
+
   test(
     'saveProfile sends only changed fields and clears blanks with null',
     () async {

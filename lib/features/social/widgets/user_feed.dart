@@ -5,10 +5,10 @@ import 'package:upfler_mobile/features/social/models/feed_filter.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 class UserFeed extends ConsumerStatefulWidget {
   const UserFeed({super.key});
@@ -95,33 +95,28 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
             onChanged: (index) => notifier.setFilter(FeedFilter.values[index]),
           ),
         ),
-        const SliverToBoxAdapter(child: SizedBox(height: 16)),
+        const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s4)),
         if (state.loading && posts.isEmpty)
           const SliverToBoxAdapter(
             child: _CenteredText('Loading social feed...'),
           )
         else if (state.error != null && posts.isEmpty)
           SliverToBoxAdapter(
-            child: _ErrorBox(
+            child: UiEmptyState(
               message: state.error!,
-              onRetry: () => notifier.fetchFeed(),
+              actionLabel: 'Retry',
+              onAction: () => notifier.fetchFeed(),
             ),
           )
         else if (posts.isNotEmpty)
           SliverList.separated(
             itemCount: posts.length + (hasMore && state.loading ? 1 : 0),
-            separatorBuilder: (_, _) => const SizedBox(height: 16),
+            separatorBuilder: (_, _) => const SizedBox(height: UiSpace.s4),
             itemBuilder: (context, index) {
               if (index >= posts.length) {
                 return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Center(
-                    child: SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
+                  padding: EdgeInsets.symmetric(vertical: UiSpace.s2),
+                  child: Center(child: UiSpinner(size: UiSpinnerSize.md)),
                 );
               }
               final post = posts[index];
@@ -130,7 +125,7 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
           )
         else
           SliverToBoxAdapter(child: _EmptyFeed(filter: state.filter)),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
+        const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s6)),
       ],
     );
   }
@@ -144,61 +139,8 @@ class _CenteredText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48),
-      child: Center(
-        child: Text(
-          text,
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: context.ui.textMuted,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorBox extends StatelessWidget {
-  const _ErrorBox({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: ui.surface.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ui.borderSubtle),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.textMuted,
-            ),
-          ),
-          UiButton(
-            label: 'Retry',
-            variant: UiButtonVariant.outline,
-            size: UiButtonSize.xs,
-            onPressed: onRetry,
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
+      child: UiEmptyState(message: text, variant: UiEmptyStateVariant.compact),
     );
   }
 }
@@ -210,7 +152,6 @@ class _EmptyFeed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final title = switch (filter) {
       FeedFilter.myLogs => "You haven't posted any updates yet",
       FeedFilter.interests => 'No posts in your interests yet',
@@ -219,62 +160,12 @@ class _EmptyFeed extends StatelessWidget {
     final subtitle = filter == FeedFilter.myLogs
         ? 'Share your first habit achievement, key learning, or daily progress update!'
         : 'Be the first to share an achievement or follow creators to populate your feed.';
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: ui.surfaceRaised,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: ui.border),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 12,
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: ui.surface,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: ui.border),
-            ),
-            child: Center(
-              child: FaIcon(
-                FontAwesomeIcons.compass,
-                size: 22,
-                color: ui.textMuted,
-              ),
-            ),
-          ),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: 16,
-              lineHeight: 22,
-              color: ui.textHeading,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: 14,
-              lineHeight: 20,
-              color: ui.textMuted,
-            ),
-          ),
-          UiButton(
-            label: 'Share First Update',
-            leftIcon: const FaIcon(FontAwesomeIcons.plus, size: 12),
-            onPressed: () => showCreatePostSheet(context),
-          ),
-        ],
-      ),
+    return UiEmptyState(
+      message: title,
+      detail: subtitle,
+      icon: FontAwesomeIcons.compass,
+      actionLabel: 'Share First Update',
+      onAction: () => showCreatePostSheet(context),
     );
   }
 }

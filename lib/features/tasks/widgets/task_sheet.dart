@@ -7,13 +7,14 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_dates.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 Future<void> showTaskSheet(BuildContext context, {Task? task}) {
   return showUiSheet<void>(
@@ -138,50 +139,48 @@ class _TaskFormState extends ConsumerState<TaskForm> {
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),
         ),
-        const SizedBox(height: 16),
-        Text(
+        const SizedBox(height: UiSpace.s4),
+        const UiText(
           'Due Date',
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: ui.text,
-          ),
+          size: UiTextSize.xs,
+          weight: UiWeight.semibold,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: UiSpace.s1_5),
         UiPressable(
           onTap: _pickDate,
           builder: (context, pressed) => DecoratedBox(
             decoration: BoxDecoration(
               color: ui.surfaceRaised,
               border: Border.all(color: ui.border),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: UiRadius.brXl,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s3_5,
+                vertical: UiSpace.s2_5,
+              ),
               child: Row(
                 children: [
                   FaIcon(
                     FontAwesomeIcons.calendarDays,
-                    size: 12,
+                    size: UiIconSize.sm,
                     color: ui.textMuted,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: UiSpace.s2),
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       key == null
                           ? 'No due date'
                           : dueLabelForKey(key, timeZone),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: key == null ? ui.textMuted : ui.text,
-                      ),
+                      size: UiTextSize.xs,
+                      color: key == null ? ui.textMuted : ui.text,
                     ),
                   ),
                   if (key != null)
                     UiPressable(
                       onTap: () => setState(() => _dueKey = null),
                       builder: (context, pressed) => Padding(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(UiSpace.s1),
                         child: FaIcon(
                           FontAwesomeIcons.xmark,
                           size: 11,
@@ -194,16 +193,13 @@ class _TaskFormState extends ConsumerState<TaskForm> {
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         Row(
           children: [
-            Text(
+            const UiText(
               'Visibility',
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: ui.text,
-              ),
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
             ),
             const Spacer(),
             UiPublishingToggle(
@@ -213,13 +209,13 @@ class _TaskFormState extends ConsumerState<TaskForm> {
           ],
         ),
         if (_error != null) ...[
-          const SizedBox(height: 12),
-          Text(_error!, style: TextStyle(fontSize: 12, color: ui.danger)),
+          const SizedBox(height: UiSpace.s3),
+          UiText(_error!, size: UiTextSize.xs, color: ui.danger),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
-          spacing: 8,
+          spacing: UiSpace.s2,
           children: [
             UiButton(
               label: 'Cancel',

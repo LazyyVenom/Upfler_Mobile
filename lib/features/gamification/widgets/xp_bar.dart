@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class XpBar extends StatelessWidget {
   const XpBar({
@@ -47,32 +47,23 @@ class XpBar extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: UiText(
                   '$tier (LVL $level)',
+                  size: UiTextSize.xs,
+                  weight: UiWeight.medium,
+                  color: ui.textSecondary,
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.textSecondary,
-                    fontWeight: FontWeight.w500,
-                  ),
                 ),
               ),
-              Text(
+              UiText(
                 label,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 11,
-                  lineHeight: 14,
-                  color: ui.textMuted,
-                  fontWeight: FontWeight.w500,
-                ),
+                size: UiTextSize.s11,
+                weight: UiWeight.medium,
+                color: ui.textMuted,
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: UiSpace.s1_5),
           UiProgressCapsule(value: value, max: max),
         ],
       );
@@ -87,29 +78,17 @@ class XpBar extends StatelessWidget {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Expanded(
-              child: Text(
+              child: UiText(
                 '${levelName?.isNotEmpty == true ? levelName : tier} · LVL $level',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 16,
-                  color: ui.textSecondary,
-                  fontWeight: FontWeight.w500,
-                ),
+                size: UiTextSize.xs,
+                weight: UiWeight.medium,
+                color: ui.textSecondary,
               ),
             ),
-            Text(
-              label,
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.textMuted,
-              ),
-            ),
+            UiText(label, size: UiTextSize.s11, color: ui.textMuted),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: UiSpace.s1_5),
         UiProgressCapsule(
           value: value,
           max: max,

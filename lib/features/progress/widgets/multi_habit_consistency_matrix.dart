@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/progress/models/multi_habit_analytics.dart';
-import 'package:upfler_mobile/features/progress/widgets/progress_section.dart';
 import 'package:upfler_mobile/features/progress/widgets/series_colors.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _nameWidth = 150.0;
 const _cellSize = 28.0;
-const _cellGap = 6.0;
+const _cellGap = UiSpace.s1_5;
 const _columns = 10;
 const _matrixWidth =
-    _nameWidth + 8 + _columns * _cellSize + (_columns - 1) * _cellGap;
+    _nameWidth + UiSpace.s2 + _columns * _cellSize + (_columns - 1) * _cellGap;
 
 class MultiHabitConsistencyMatrix extends StatefulWidget {
   const MultiHabitConsistencyMatrix({super.key, required this.data});
@@ -33,7 +34,7 @@ class _MultiHabitConsistencyMatrixState
     final ui = context.ui;
     final data = widget.data;
     final selected = _selected;
-    return ProgressSection(
+    return UiSectionCard(
       heading: 'Consistency Matrix',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,38 +57,33 @@ class _MultiHabitConsistencyMatrixState
                         _selected = (row: row, day: day);
                       }),
                     ),
-                  const Divider(height: 16),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: UiSpace.s2),
+                    child: UiDivider(),
+                  ),
                   _SynergyRow(data: data),
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: UiSpace.s2_5),
           if (selected != null)
-            Text(
+            UiText(
               '${selected.row.name} · ${selected.day.date} · '
               '${formatAmount(selected.day.value)}/'
               '${formatAmount(selected.day.target)} '
               '${selected.row.unit} (${selected.day.percentage}%)',
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.text,
-                fontWeight: FontWeight.w600,
-              ),
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+              color: ui.text,
             )
           else
-            Text(
+            UiText(
               'Tap a cell to see the day details.',
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.textMuted,
-              ),
+              size: UiTextSize.s11,
+              color: ui.textMuted,
             ),
-          const SizedBox(height: 10),
+          const SizedBox(height: UiSpace.s2_5),
           const _Legend(),
         ],
       ),
@@ -105,20 +101,16 @@ class _HeaderRow extends StatelessWidget {
     final ui = context.ui;
     final days = data.dailySynergy;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: UiSpace.s1_5),
       child: Row(
         children: [
           SizedBox(
-            width: _nameWidth + 8,
-            child: Text(
+            width: _nameWidth + UiSpace.s2,
+            child: UiText(
               'Habit',
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+              color: ui.textMuted,
             ),
           ),
           for (var i = 0; i < days.length; i++) ...[
@@ -155,7 +147,7 @@ class _DayHeader extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: isToday ? ui.accentMuted : null,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: UiRadius.brMd,
         border: isToday
             ? Border.all(color: ui.accent.withValues(alpha: 0.3))
             : null,
@@ -164,24 +156,16 @@ class _DayHeader extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          UiText(
             dayOfWeek,
-            style: uiTextStyle(
-              context,
-              fontSize: 8,
-              lineHeight: 9,
-              color: isToday ? ui.accent : ui.textMuted,
-            ),
+            size: UiTextSize.s8,
+            color: isToday ? ui.accent : ui.textMuted,
           ),
-          Text(
+          UiText(
             dayNumber,
-            style: uiTextStyle(
-              context,
-              fontSize: 9,
-              lineHeight: 11,
-              color: isToday ? ui.accent : ui.textMuted,
-              fontWeight: FontWeight.w700,
-            ),
+            size: UiTextSize.s9,
+            weight: UiWeight.bold,
+            color: isToday ? ui.accent : ui.textMuted,
           ),
         ],
       ),
@@ -205,22 +189,18 @@ class _HabitRow extends StatelessWidget {
     final ui = context.ui;
     final color = habitSeriesColor(ui, row.colorIndex);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: UiSpace.s1_5),
       child: Row(
         children: [
           SizedBox(
-            width: _nameWidth + 8,
-            child: Text(
+            width: _nameWidth + UiSpace.s2,
+            child: UiText(
               row.name,
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+              color: ui.text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.text,
-                fontWeight: FontWeight.w600,
-              ),
             ),
           ),
           for (var i = 0; i < row.days.length; i++) ...[
@@ -270,25 +250,25 @@ class _DayCell extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: background,
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: UiRadius.brMd,
           border: selected
-              ? Border.all(color: ui.accent, width: 1.5)
+              ? Border.all(color: ui.accent, width: UiBorder.thick)
               : isPartial
               ? Border.all(color: color.withValues(alpha: 0.3))
               : null,
         ),
         child: day.isCompleted
-            ? FaIcon(FontAwesomeIcons.check, size: 10, color: foreground)
+            ? FaIcon(
+                FontAwesomeIcons.check,
+                size: UiIconSize.xs,
+                color: foreground,
+              )
             : isPartial
-            ? Text(
+            ? UiText(
                 '${day.percentage}%',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 8,
-                  lineHeight: 10,
-                  color: foreground,
-                  fontWeight: FontWeight.w700,
-                ),
+                size: UiTextSize.s8,
+                weight: UiWeight.bold,
+                color: foreground,
               )
             : null,
       ),
@@ -307,22 +287,22 @@ class _SynergyRow extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: _nameWidth + 8,
+          width: _nameWidth + UiSpace.s2,
           child: Row(
             children: [
-              FaIcon(FontAwesomeIcons.fire, size: 12, color: ui.textMuted),
-              const SizedBox(width: 6),
+              FaIcon(
+                FontAwesomeIcons.fire,
+                size: UiIconSize.sm,
+                color: ui.textMuted,
+              ),
+              const SizedBox(width: UiSpace.s1_5),
               Flexible(
-                child: Text(
+                child: UiText(
                   'Routine Synergy',
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
+                  color: ui.text,
                   overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.text,
-                    fontWeight: FontWeight.w700,
-                  ),
                 ),
               ),
             ],
@@ -371,20 +351,20 @@ class _SynergyCell extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: UiRadius.brMd,
         border: border,
       ),
       child: summary.isPerfectDay
-          ? FaIcon(FontAwesomeIcons.fire, size: 9, color: foreground)
-          : Text(
+          ? FaIcon(
+              FontAwesomeIcons.fire,
+              size: UiIconSize.xs,
+              color: foreground,
+            )
+          : UiText(
               '${summary.completedCount}/${summary.totalHabits}',
-              style: uiTextStyle(
-                context,
-                fontSize: 8,
-                lineHeight: 10,
-                color: foreground,
-                fontWeight: FontWeight.w700,
-              ),
+              size: UiTextSize.s8,
+              weight: UiWeight.bold,
+              color: foreground,
             ),
     );
   }
@@ -397,8 +377,8 @@ class _Legend extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return Wrap(
-      spacing: 14,
-      runSpacing: 6,
+      spacing: UiSpace.s3_5,
+      runSpacing: UiSpace.s1_5,
       children: [
         _LegendItem(label: 'Empty', background: ui.surfaceOverlay),
         _LegendItem(label: 'Partial', background: ui.accentMuted),
@@ -407,7 +387,7 @@ class _Legend extends StatelessWidget {
           background: ui.accent,
           icon: FaIcon(
             FontAwesomeIcons.check,
-            size: 6,
+            size: UiIconSize.xs,
             color: ui.accentContrast,
           ),
         ),
@@ -416,7 +396,7 @@ class _Legend extends StatelessWidget {
           background: ui.accent,
           icon: FaIcon(
             FontAwesomeIcons.fire,
-            size: 7,
+            size: UiIconSize.xs,
             color: ui.accentContrast,
           ),
         ),
@@ -439,26 +419,18 @@ class _LegendItem extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 12,
-          height: 12,
+          width: UiSpace.s3,
+          height: UiSpace.s3,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: UiRadius.brBase,
             border: Border.all(color: ui.border),
           ),
           child: icon,
         ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: uiTextStyle(
-            context,
-            fontSize: 11,
-            lineHeight: 14,
-            color: ui.textMuted,
-          ),
-        ),
+        const SizedBox(width: UiSpace.s1_5),
+        UiText(label, size: UiTextSize.s11, color: ui.textMuted),
       ],
     );
   }

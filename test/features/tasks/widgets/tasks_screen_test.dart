@@ -7,6 +7,7 @@ import 'package:upfler_mobile/features/tasks/widgets/task_jar.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
+import 'package:upfler_mobile/shared/widgets/ui_list_row.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
@@ -270,5 +271,53 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Jar Collection'), findsOneWidget);
     expect(find.text('Jar #1'), findsOneWidget);
+  });
+
+  testWidgets('public tasks show the globe visibility marker', (tester) async {
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/tasks/me/stats') {
+        return (200, {'completed_total': 0, 'open_total': 1});
+      }
+      return (
+        200,
+        _page([
+          {..._taskJson('a', 'Share plan'), 'publishing_type': 'PUBLIC'},
+        ]),
+      );
+    });
+    await _pumpScreen(tester, adapter);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Share plan'), findsOneWidget);
+    expect(find.byTooltip('Public'), findsOneWidget);
+  });
+
+  testWidgets('quick add sends the due date picked from the due options', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'POST') {
+        return (201, _taskJson('new', 'Pay rent', endTime: _due));
+      }
+      if (options.path == '/tasks/me/stats') {
+        return (200, {'completed_total': 0, 'open_total': 0});
+      }
+      return (200, _page([]));
+    });
+    await _pumpScreen(tester, adapter);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'Pay rent');
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Set due date'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(UiMenuRow, 'Tomorrow'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    final post = adapter.requests.firstWhere((r) => r.method == 'POST');
+    expect(post.data, containsPair('title', 'Pay rent'));
+    expect((post.data as Map<String, dynamic>)['end_time'], isNotNull);
   });
 }
