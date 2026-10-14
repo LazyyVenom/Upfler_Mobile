@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 
 import 'widget_test_host.dart';
+
+BoxDecoration _decorationOf(WidgetTester tester, Finder finder) {
+  return tester
+          .widget<AnimatedContainer>(
+            find
+                .descendant(
+                  of: finder,
+                  matching: find.byType(AnimatedContainer),
+                )
+                .first,
+          )
+          .decoration!
+      as BoxDecoration;
+}
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -12,7 +26,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        widgetTestHost(
+        themedHost(
           SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -25,10 +39,17 @@ void main() {
                       size: size,
                       onPressed: () {},
                     ),
+                for (final size in UiButtonSize.values)
+                  UiIconButton(
+                    icon: const FaIcon(FontAwesomeIcons.xmark),
+                    semanticLabel: 'close-${size.name}',
+                    size: size,
+                    onPressed: () {},
+                  ),
               ],
             ),
           ),
-          brightness: brightness,
+          brightness,
         ),
       );
       expect(tester.takeException(), isNull);
@@ -37,6 +58,7 @@ void main() {
           expect(find.text('${variant.name}-${size.name}'), findsOneWidget);
         }
       }
+      expect(find.byType(FaIcon), findsNWidgets(UiButtonSize.values.length));
     });
   }
 
@@ -156,5 +178,109 @@ void main() {
           (widget.decoration as BoxDecoration).border?.top.width == 2,
     );
     expect(ring, findsOneWidget);
+  });
+
+  testWidgets('md matches the website padding, radius and type', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      widgetTestHost(UiButton(label: 'Save', onPressed: () {})),
+    );
+    final container = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(
+      container.padding,
+      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    );
+    expect(
+      (container.decoration as BoxDecoration).borderRadius,
+      BorderRadius.circular(UiRadius.xl),
+    );
+    final text = tester.widget<Text>(find.text('Save'));
+    expect(text.style?.fontSize, UiTextSize.sm.fontSize);
+    expect(text.style?.fontWeight, FontWeight.w600);
+  });
+
+  testWidgets('xs uses 10x4 padding and 8 px radius', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiButton(label: 'Tiny', size: UiButtonSize.xs, onPressed: () {}),
+      ),
+    );
+    final container = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(
+      container.padding,
+      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    );
+    expect(
+      (container.decoration as BoxDecoration).borderRadius,
+      BorderRadius.circular(UiRadius.lg),
+    );
+  });
+
+  testWidgets('foregroundColor overrides the variant text color', (
+    tester,
+  ) async {
+    const color = Color(0xFF123456);
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiButton(
+          label: 'Tint',
+          variant: UiButtonVariant.outline,
+          foregroundColor: color,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final text = tester.widget<Text>(find.text('Tint'));
+    expect(text.style?.color, color);
+  });
+
+  testWidgets('UiIconButton exposes its semantics label and fires', (
+    tester,
+  ) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiIconButton(
+          icon: const FaIcon(FontAwesomeIcons.xmark),
+          semanticLabel: 'Close dialog',
+          variant: UiButtonVariant.ghost,
+          size: UiButtonSize.sm,
+          onPressed: () => taps++,
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Close dialog'), findsOneWidget);
+    await tester.tap(find.byType(UiIconButton));
+    expect(taps, 1);
+  });
+
+  testWidgets('UiIconButton uses the icon-only padding', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiIconButton(
+          icon: const FaIcon(FontAwesomeIcons.xmark),
+          semanticLabel: 'Close',
+          size: UiButtonSize.lg,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final container = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(container.padding, const EdgeInsets.all(12));
+    expect(
+      (container.decoration as BoxDecoration).borderRadius,
+      BorderRadius.circular(UiRadius.xl2),
+    );
+    expect(
+      _decorationOf(tester, find.byType(UiIconButton)).color,
+      UiColors.light().bold,
+    );
   });
 }

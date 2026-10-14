@@ -15,6 +15,9 @@ Widget widgetTestHost(
   );
 }
 
+Widget themedHost(Widget child, Brightness brightness) =>
+    themedWidgetTestHost(child, brightness: brightness);
+
 Widget themedWidgetTestHost(
   Widget child, {
   Brightness brightness = Brightness.light,

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../theme/ui_colors.dart';
+import '../theme/ui.dart';
 import 'ui_pressable.dart';
-import 'ui_text_style.dart';
 
 enum UiButtonVariant {
   primary,
@@ -31,6 +30,7 @@ class UiButton extends StatelessWidget {
     this.active = false,
     this.fullWidth = false,
     this.semanticLabel,
+    this.foregroundColor,
   });
 
   final String? label;
@@ -45,6 +45,7 @@ class UiButton extends StatelessWidget {
   final bool active;
   final bool fullWidth;
   final String? semanticLabel;
+  final Color? foregroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +57,12 @@ class UiButton extends StatelessWidget {
     final button = UiPressable(
       onTap: enabled ? onPressed : null,
       builder: (context, pressed) {
-        final colors = _UiButtonColors.of(ui, variant, pressed);
+        final colors = _UiButtonColors.of(
+          ui,
+          variant,
+          pressed,
+          foregroundColor,
+        );
         final content = _buildContent(
           context,
           spec: spec,
@@ -64,7 +70,9 @@ class UiButton extends StatelessWidget {
           shownLabel: shownLabel,
         );
         final body = AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+          duration: UiMotion.fast,
+          curve: UiMotion.curve,
+          alignment: Alignment.center,
           padding: iconOnly
               ? EdgeInsets.all(spec.iconOnlyPadding)
               : EdgeInsets.symmetric(
@@ -82,27 +90,29 @@ class UiButton extends StatelessWidget {
         );
         return AnimatedScale(
           scale: pressed ? 0.98 : 1,
-          duration: const Duration(milliseconds: 150),
+          duration: UiMotion.fast,
+          curve: UiMotion.curve,
           child: body,
         );
       },
     );
 
+    const ringInset = UiBorder.thick + UiBorder.width;
     final ringed = Stack(
       clipBehavior: Clip.none,
       children: [
         button,
         if (active)
           Positioned(
-            left: -3,
-            top: -3,
-            right: -3,
-            bottom: -3,
+            left: -ringInset,
+            top: -ringInset,
+            right: -ringInset,
+            bottom: -ringInset,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  border: Border.all(color: ui.accent, width: 2),
-                  borderRadius: BorderRadius.circular(spec.radius + 3),
+                  border: Border.all(color: ui.accent, width: UiBorder.thick),
+                  borderRadius: BorderRadius.circular(spec.radius + ringInset),
                 ),
               ),
             ),
@@ -128,20 +138,21 @@ class UiButton extends StatelessWidget {
     required String? shownLabel,
   }) {
     final foreground = colors.foreground;
-    final textStyle = uiTextStyle(
-      context,
-      fontSize: spec.fontSize,
-      lineHeight: spec.lineHeight,
+    final textStyle = context.text(
+      spec.textSize,
+      weight: UiWeight.semibold,
       color: foreground,
-      fontWeight: FontWeight.w600,
     );
 
     final parts = <Widget>[];
     if (loading) {
       parts.add(
         SizedBox.square(
-          dimension: 14,
-          child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
+          dimension: UiIconSize.md,
+          child: CircularProgressIndicator(
+            strokeWidth: UiBorder.thick,
+            color: foreground,
+          ),
         ),
       );
       if (shownLabel != null) {
@@ -187,13 +198,47 @@ class UiButton extends StatelessWidget {
   }
 }
 
+class UiIconButton extends StatelessWidget {
+  const UiIconButton({
+    super.key,
+    required this.icon,
+    required this.semanticLabel,
+    this.onPressed,
+    this.variant = UiButtonVariant.primary,
+    this.size = UiButtonSize.md,
+    this.loading = false,
+    this.active = false,
+  });
+
+  final Widget icon;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+  final UiButtonVariant variant;
+  final UiButtonSize size;
+  final bool loading;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) {
+    return UiButton(
+      leftIcon: icon,
+      iconOnly: true,
+      semanticLabel: semanticLabel,
+      onPressed: onPressed,
+      variant: variant,
+      size: size,
+      loading: loading,
+      active: active,
+    );
+  }
+}
+
 class _UiButtonSpec {
   const _UiButtonSpec({
     required this.paddingX,
     required this.paddingY,
     required this.iconOnlyPadding,
-    required this.fontSize,
-    required this.lineHeight,
+    required this.textSize,
     required this.radius,
     required this.gap,
   });
@@ -201,48 +246,43 @@ class _UiButtonSpec {
   final double paddingX;
   final double paddingY;
   final double iconOnlyPadding;
-  final double fontSize;
-  final double lineHeight;
+  final UiTextSize textSize;
   final double radius;
   final double gap;
 
   static _UiButtonSpec of(UiButtonSize size) {
     return switch (size) {
       UiButtonSize.xs => const _UiButtonSpec(
-        paddingX: 10,
-        paddingY: 4,
-        iconOnlyPadding: 6,
-        fontSize: 12,
-        lineHeight: 16,
-        radius: 8,
-        gap: 6,
+        paddingX: UiSpace.s2_5,
+        paddingY: UiSpace.s1,
+        iconOnlyPadding: UiSpace.s1_5,
+        textSize: UiTextSize.xs,
+        radius: UiRadius.lg,
+        gap: UiSpace.s1_5,
       ),
       UiButtonSize.sm => const _UiButtonSpec(
-        paddingX: 14,
-        paddingY: 6,
-        iconOnlyPadding: 8,
-        fontSize: 12,
-        lineHeight: 16,
-        radius: 12,
-        gap: 6,
+        paddingX: UiSpace.s3_5,
+        paddingY: UiSpace.s1_5,
+        iconOnlyPadding: UiSpace.s2,
+        textSize: UiTextSize.xs,
+        radius: UiRadius.xl,
+        gap: UiSpace.s1_5,
       ),
       UiButtonSize.md => const _UiButtonSpec(
-        paddingX: 16,
-        paddingY: 8,
-        iconOnlyPadding: 10,
-        fontSize: 14,
-        lineHeight: 20,
-        radius: 12,
-        gap: 8,
+        paddingX: UiSpace.s4,
+        paddingY: UiSpace.s2,
+        iconOnlyPadding: UiSpace.s2_5,
+        textSize: UiTextSize.sm,
+        radius: UiRadius.xl,
+        gap: UiSpace.s2,
       ),
       UiButtonSize.lg => const _UiButtonSpec(
-        paddingX: 20,
-        paddingY: 10,
-        iconOnlyPadding: 12,
-        fontSize: 16,
-        lineHeight: 24,
-        radius: 16,
-        gap: 10,
+        paddingX: UiSpace.s5,
+        paddingY: UiSpace.s2_5,
+        iconOnlyPadding: UiSpace.s3,
+        textSize: UiTextSize.base,
+        radius: UiRadius.xl2,
+        gap: UiSpace.s2_5,
       ),
     };
   }
@@ -263,8 +303,9 @@ class _UiButtonColors {
     UiColors ui,
     UiButtonVariant variant,
     bool pressed,
+    Color? foregroundOverride,
   ) {
-    return switch (variant) {
+    final colors = switch (variant) {
       UiButtonVariant.primary || UiButtonVariant.dark => _UiButtonColors(
         background: pressed ? ui.bold.withValues(alpha: 0.9) : ui.bold,
         foreground: ui.textInverse,
@@ -287,5 +328,12 @@ class _UiButtonColors {
         foreground: ui.dangerContrast,
       ),
     };
+    return foregroundOverride == null
+        ? colors
+        : _UiButtonColors(
+            background: colors.background,
+            foreground: foregroundOverride,
+            border: colors.border,
+          );
   }
 }
