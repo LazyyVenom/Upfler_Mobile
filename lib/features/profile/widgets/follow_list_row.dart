@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/profile/models/follow_list_item.dart';
-import 'package:upfler_mobile/features/profile/widgets/profile_follow_button.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class FollowListRow extends StatelessWidget {
   const FollowListRow({
@@ -28,7 +27,7 @@ class FollowListRow extends StatelessWidget {
       size: UiCardSize.sm,
       onTap: onOpen,
       child: Row(
-        spacing: 10,
+        spacing: UiSpace.s2_5,
         children: [
           UserAvatar(
             src: item.avatarUrl,
@@ -40,38 +39,28 @@ class FollowListRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                UiText(
                   item.name,
+                  size: UiTextSize.xs,
+                  weight: UiWeight.semibold,
+                  color: ui.textHeading,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.textHeading,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
-                Text(
+                UiText(
                   '@${item.username}',
+                  size: UiTextSize.s11,
+                  color: ui.textMuted,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 11,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                  ),
                 ),
               ],
             ),
           ),
           if (!isSelf)
-            ProfileFollowButton(
-              following: item.youFollow,
+            UiFollowButton(
+              isFollowing: item.youFollow,
               followsYou: item.followsYou,
-              size: UiButtonSize.xs,
-              failure: 'Could not update follow',
               onToggle: onToggleFollow,
             ),
         ],

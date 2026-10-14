@@ -7,7 +7,6 @@ import 'package:upfler_mobile/features/profile/models/public_profile.dart';
 import 'package:upfler_mobile/features/profile/providers/public_profile_provider.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_about_section.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_detail_top_bar.dart';
-import 'package:upfler_mobile/features/profile/widgets/profile_follow_button.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_goals_section.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_habits_section.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_header.dart';
@@ -16,10 +15,11 @@ import 'package:upfler_mobile/features/profile/widgets/profile_templates_section
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/features/social/widgets/user_posts_list.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 class UserScreen extends ConsumerStatefulWidget {
   const UserScreen({super.key, required this.username});
@@ -104,11 +104,16 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       child: ListView(
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.fromLTRB(
+          UiSpace.s4,
+          UiSpace.s1,
+          UiSpace.s4,
+          UiSpace.s6,
+        ),
         children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
+            spacing: UiSpace.s3_5,
             children: [
               ProfileHeader(profile: data, actions: _actions(context, data)),
               if (bio != null && bio.isNotEmpty) ProfileAboutSection(bio: bio),
@@ -141,24 +146,26 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       final notifier = ref.read(
         publicProfileProvider(widget.username).notifier,
       );
-      return ProfileFollowButton(
-        following: data.youFollow,
+      return UiFollowButton(
+        isFollowing: data.youFollow,
         followsYou: data.followsYou,
-        size: UiButtonSize.sm,
-        failure: data.youFollow
-            ? 'Could not unfollow user'
-            : 'Could not follow user',
-        onToggle: data.youFollow ? notifier.unfollow : notifier.follow,
+        onToggle: () => runSocialAction(
+          context,
+          data.youFollow ? notifier.unfollow : notifier.follow,
+          failure: data.youFollow
+              ? 'Could not unfollow user'
+              : 'Could not follow user',
+        ),
       );
     }
     return Row(
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
         UiButton(
           label: 'Treasures',
           variant: UiButtonVariant.accent,
           size: UiButtonSize.sm,
-          leftIcon: const FaIcon(FontAwesomeIcons.gem, size: 12),
+          leftIcon: const FaIcon(FontAwesomeIcons.gem, size: UiIconSize.sm),
           onPressed: () => context.go('/treasures'),
         ),
         UiButton(
@@ -180,30 +187,11 @@ class _ProfileStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          Text(
-            text,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.textMuted,
-            ),
-          ),
-          if (onRetry != null)
-            UiButton(
-              label: 'Retry',
-              variant: UiButtonVariant.outline,
-              size: UiButtonSize.xs,
-              onPressed: onRetry,
-            ),
-        ],
-      ),
+    return UiEmptyState(
+      message: text,
+      variant: UiEmptyStateVariant.compact,
+      actionLabel: onRetry == null ? null : 'Retry',
+      onAction: onRetry,
     );
   }
 }

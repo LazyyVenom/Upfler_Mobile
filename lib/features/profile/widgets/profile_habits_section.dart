@@ -4,12 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/widgets/streak_text.dart';
 import 'package:upfler_mobile/features/profile/utils/profile_habit_link.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class ProfileHabitsSection extends StatelessWidget {
   const ProfileHabitsSection({
@@ -39,19 +40,22 @@ class ProfileHabitsSection extends StatelessWidget {
           UiPressable(
             onTap: () => context.go('/habits'),
             builder: (context, pressed) => Padding(
-              padding: const EdgeInsets.all(4),
+              padding: const EdgeInsets.all(UiSpace.s1),
               child: FaIcon(
                 FontAwesomeIcons.penToSquare,
-                size: 12,
+                size: UiIconSize.sm,
                 color: pressed ? ui.text : ui.textMuted,
               ),
             ),
           ),
       ],
       child: habits.isEmpty
-          ? const _EmptyNotice(text: 'No active habit tracking yet.')
+          ? const UiEmptyState(
+              message: 'No active habit tracking yet.',
+              variant: UiEmptyStateVariant.compact,
+            )
           : Column(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 for (final habit in habits)
                   _HabitProgressRow(
@@ -86,31 +90,27 @@ class _HabitProgressRow extends StatelessWidget {
       ),
       builder: (context, pressed) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(UiSpace.s3),
         decoration: BoxDecoration(
           color: pressed ? ui.hover : ui.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: UiRadius.brXl,
           border: Border.all(color: ui.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
+          spacing: UiSpace.s2,
           children: [
             Row(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 Expanded(
-                  child: Text(
+                  child: UiText(
                     habit.name,
+                    size: UiTextSize.sm,
+                    weight: UiWeight.semibold,
+                    color: ui.textHeading,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 13,
-                      lineHeight: 18,
-                      color: ui.textHeading,
-                      fontWeight: FontWeight.w600,
-                    ),
                   ),
                 ),
                 if (isOwner) UiPublishingBadge(type: habit.publishingType),
@@ -118,7 +118,7 @@ class _HabitProgressRow extends StatelessWidget {
               ],
             ),
             Row(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 Expanded(
                   child: UiProgressCapsule(
@@ -127,42 +127,14 @@ class _HabitProgressRow extends StatelessWidget {
                     size: UiProgressCapsuleSize.sm,
                   ),
                 ),
-                Text(
+                UiText(
                   '${habit.value} / ${habit.targetValue} $unit'.trim(),
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 11,
-                    lineHeight: 14,
-                    color: ui.textMuted,
-                  ),
+                  size: UiTextSize.s11,
+                  color: ui.textMuted,
                 ),
               ],
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyNotice extends StatelessWidget {
-  const _EmptyNotice({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Center(
-        child: Text(
-          text,
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: context.ui.textMuted,
-          ),
         ),
       ),
     );

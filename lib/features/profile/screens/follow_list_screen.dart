@@ -10,10 +10,10 @@ import 'package:upfler_mobile/features/profile/providers/follow_list_provider.da
 import 'package:upfler_mobile/features/profile/widgets/follow_list_row.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_detail_top_bar.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 class FollowListScreen extends ConsumerStatefulWidget {
   const FollowListScreen({
@@ -85,7 +85,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
               fallback: '/u/${widget.username}',
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
               child: UiTabs(
                 tabs: const [
                   UiTab(label: 'Followers'),
@@ -98,17 +98,17 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: UiSpace.s3),
             Expanded(
               child: list.when(
-                loading: () => const _Notice(text: 'Loading...'),
+                loading: () => const _Notice(message: 'Loading...'),
                 error: (error, _) => _Notice(
-                  text: apiErrorMessage(error, 'Failed to load users'),
+                  message: apiErrorMessage(error, 'Failed to load users'),
                   onRetry: () => ref.invalidate(followListProvider(_key)),
                 ),
                 data: (state) {
                   if (state.items.isEmpty) {
-                    return const _Notice(text: 'No users');
+                    return const _Notice(message: 'No users');
                   }
                   return RefreshIndicator(
                     color: ui.accent,
@@ -116,22 +116,19 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                     child: ListView.separated(
                       controller: _scroll,
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                      padding: const EdgeInsets.fromLTRB(
+                        UiSpace.s4,
+                        0,
+                        UiSpace.s4,
+                        UiSpace.s6,
+                      ),
                       itemCount:
                           state.items.length + (state.loadingMore ? 1 : 0),
                       separatorBuilder: (context, index) =>
-                          const SizedBox(height: 8),
+                          const SizedBox(height: UiSpace.s2),
                       itemBuilder: (context, index) {
                         if (index >= state.items.length) {
-                          return Center(
-                            child: SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: ui.accent,
-                              ),
-                            ),
-                          );
+                          return Center(child: UiSpinner(color: ui.accent));
                         }
                         final item = state.items[index];
                         return FollowListRow(
@@ -160,38 +157,18 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({required this.text, this.onRetry});
+  const _Notice({required this.message, this.onRetry});
 
-  final String text;
+  final String message;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.textMuted,
-            ),
-          ),
-          if (onRetry != null)
-            UiButton(
-              label: 'Retry',
-              variant: UiButtonVariant.outline,
-              size: UiButtonSize.xs,
-              onPressed: onRetry,
-            ),
-        ],
-      ),
+    return UiEmptyState(
+      message: message,
+      variant: UiEmptyStateVariant.compact,
+      actionLabel: onRetry == null ? null : 'Retry',
+      onAction: onRetry,
     );
   }
 }
