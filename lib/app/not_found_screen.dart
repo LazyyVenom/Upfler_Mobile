@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class NotFoundScreen extends StatelessWidget {
   const NotFoundScreen({super.key});
@@ -13,58 +14,36 @@ class NotFoundScreen extends StatelessWidget {
       backgroundColor: ui.base,
       body: Center(
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(UiSpace.s6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            spacing: UiSpace.s3,
             children: [
-              Text(
+              UiText(
                 '404',
-                style: TextStyle(
-                  fontSize: 72,
-                  fontWeight: FontWeight.w900,
-                  color: ui.text,
-                ),
+                size: UiTextSize.xl7,
+                weight: UiWeight.black,
+                leading: UiLeading.none,
+                tracking: UiTracking.tight,
+                color: ui.text,
               ),
-              const SizedBox(height: 12),
-              Text(
+              UiText(
                 'Page Not Found',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: ui.text,
-                ),
+                size: UiTextSize.lg,
+                weight: UiWeight.bold,
+                color: ui.text,
               ),
-              const SizedBox(height: 12),
-              Text(
+              UiText(
                 "The page you're looking for doesn't exist or has been moved.",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: ui.textMuted,
-                  height: 1.6,
-                ),
+                align: TextAlign.center,
+                size: UiTextSize.sm,
+                leading: UiLeading.relaxed,
+                color: ui.textMuted,
               ),
-              const SizedBox(height: 20),
-              UiPressable(
-                onTap: () => context.go('/home'),
-                builder: (context, pressed) => Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ui.bold.withValues(alpha: pressed ? 0.9 : 1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    'Return to Home',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: ui.textInverse,
-                    ),
-                  ),
-                ),
+              const SizedBox(height: UiSpace.s2),
+              UiButton(
+                label: 'Return to Home',
+                onPressed: () => context.go('/home'),
               ),
             ],
           ),

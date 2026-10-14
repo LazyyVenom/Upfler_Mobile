@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-import '../theme/ui_colors.dart';
+import '../theme/ui.dart';
+import '../widgets/ui_sheet.dart';
+import '../widgets/ui_text.dart';
 import 'bottom_nav_item.dart';
 import 'nav_destinations.dart';
 import 'side_bar_item.dart';
@@ -87,6 +89,8 @@ class _BottomNavBar extends StatelessWidget {
     required this.unreadCount,
   });
 
+  static const double _barHeight = 60;
+
   final String location;
   final ValueChanged<String> onNavigate;
   final int unreadCount;
@@ -95,39 +99,28 @@ class _BottomNavBar extends StatelessWidget {
       moreNavDestinations.any((d) => matchesLocation(location, d.path));
 
   Future<void> _openMore(BuildContext context) {
-    final ui = context.ui;
-    return showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: ui.surface,
-      showDragHandle: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+    return showUiSheet<void>(
+      context,
+      title: 'More',
+      showCloseButton: false,
       builder: (sheetContext) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final destination in moreNavDestinations)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: SideBarItem(
-                      title: destination.title,
-                      icon: destination.icon,
-                      active: matchesLocation(location, destination.path),
-                      count: destination.showsUnreadCount ? unreadCount : 0,
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        onNavigate(destination.path);
-                      },
-                    ),
-                  ),
-              ],
-            ),
-          ),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: UiSpace.s1,
+          children: [
+            for (final destination in moreNavDestinations)
+              SideBarItem(
+                title: destination.title,
+                icon: destination.icon,
+                active: matchesLocation(location, destination.path),
+                count: destination.showsUnreadCount ? unreadCount : 0,
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  onNavigate(destination.path);
+                },
+              ),
+          ],
         );
       },
     );
@@ -144,7 +137,7 @@ class _BottomNavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 60,
+          height: _barHeight,
           child: Row(
             children: [
               for (final destination in primaryNavDestinations)
@@ -190,7 +183,7 @@ class _TabletShell extends StatelessWidget {
       color: ui.base,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(UiSpace.s3),
           child: Row(
             children: [
               SizedBox(
@@ -202,7 +195,7 @@ class _TabletShell extends StatelessWidget {
                   profile: profile,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: UiSpace.s3),
               Expanded(child: child),
             ],
           ),
@@ -231,11 +224,11 @@ class _SidebarRail extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ui.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         border: Border.all(color: ui.border),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         child: Column(
           children: [
             DecoratedBox(
@@ -244,19 +237,17 @@ class _SidebarRail extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
+                  horizontal: UiSpace.s5,
+                  vertical: UiSpace.s4,
                 ),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text(
+                  child: UiText(
                     'Upfler',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.5,
-                      color: ui.textHeading,
-                    ),
+                    size: UiTextSize.lg,
+                    weight: UiWeight.extrabold,
+                    tracking: UiTracking.wide,
+                    color: ui.textHeading,
                   ),
                 ),
               ),
@@ -264,13 +255,13 @@ class _SidebarRail extends StatelessWidget {
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
+                  horizontal: UiSpace.s3,
+                  vertical: UiSpace.s1,
                 ),
                 children: [
                   for (final destination in navDestinations)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
+                      padding: const EdgeInsets.only(bottom: UiSpace.s1),
                       child: SideBarItem(
                         title: destination.title,
                         icon: destination.icon,
@@ -288,7 +279,7 @@ class _SidebarRail extends StatelessWidget {
                   border: Border(top: BorderSide(color: ui.border)),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(UiSpace.s3),
                   child: profile,
                 ),
               ),
