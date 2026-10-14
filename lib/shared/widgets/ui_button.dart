@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/ui.dart';
@@ -11,9 +13,12 @@ enum UiButtonVariant {
   accent,
   ghost,
   danger,
+  success,
 }
 
 enum UiButtonSize { xs, sm, md, lg }
+
+enum UiButtonShape { rounded, pill }
 
 class UiButton extends StatelessWidget {
   const UiButton({
@@ -32,6 +37,8 @@ class UiButton extends StatelessWidget {
     this.semanticLabel,
     this.foregroundColor,
     this.tint,
+    this.shape = UiButtonShape.rounded,
+    this.minWidth = 0,
   }) : assert(
          !iconOnly || semanticLabel != null,
          'iconOnly needs a semanticLabel',
@@ -51,11 +58,13 @@ class UiButton extends StatelessWidget {
   final String? semanticLabel;
   final Color? foregroundColor;
   final Color? tint;
+  final UiButtonShape shape;
+  final double minWidth;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final spec = _UiButtonSpec.of(size);
+    final spec = _UiButtonSpec.of(size, shape);
     final enabled = onPressed != null && !loading;
     final shownLabel = loading ? (loadingLabel ?? label) : label;
 
@@ -74,7 +83,7 @@ class UiButton extends StatelessWidget {
         final body = AnimatedContainer(
           duration: UiMotion.fast,
           curve: UiMotion.curve,
-          alignment: Alignment.center,
+          alignment: fullWidth ? Alignment.center : null,
           padding: iconOnly
               ? EdgeInsets.all(spec.iconOnlyPadding)
               : EdgeInsets.symmetric(
@@ -128,7 +137,7 @@ class UiButton extends StatelessWidget {
               minWidth: UiSpace.s8,
               minHeight: UiSpace.s8,
             ),
-            child: Center(child: ringed),
+            child: Center(widthFactor: 1, heightFactor: 1, child: ringed),
           )
         : ringed;
 
@@ -162,7 +171,7 @@ class UiButton extends StatelessWidget {
     final foreground = colors.foreground;
     final textStyle = context.text(
       spec.textSize,
-      weight: UiWeight.semibold,
+      weight: spec.weight,
       color: foreground,
     );
 
@@ -194,10 +203,15 @@ class UiButton extends StatelessWidget {
       }
     }
 
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: _spaced(parts, spec.gap),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: math.max(0, minWidth - spec.paddingX * 2),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: _spaced(parts, spec.gap),
+      ),
     );
   }
 
@@ -263,6 +277,7 @@ class _UiButtonSpec {
     required this.textSize,
     required this.radius,
     required this.gap,
+    this.weight = UiWeight.semibold,
   });
 
   final double paddingX;
@@ -271,8 +286,20 @@ class _UiButtonSpec {
   final UiTextSize textSize;
   final double radius;
   final double gap;
+  final UiWeight weight;
 
-  static _UiButtonSpec of(UiButtonSize size) {
+  static _UiButtonSpec of(UiButtonSize size, UiButtonShape shape) {
+    if (shape == UiButtonShape.pill) {
+      return const _UiButtonSpec(
+        paddingX: UiSpace.s10,
+        paddingY: UiSpace.s3_5,
+        iconOnlyPadding: UiSpace.s2_5,
+        textSize: UiTextSize.sm,
+        radius: UiRadius.full,
+        gap: UiSpace.s2_5,
+        weight: UiWeight.bold,
+      );
+    }
     return switch (size) {
       UiButtonSize.xs => const _UiButtonSpec(
         paddingX: UiSpace.s2_5,
@@ -348,6 +375,10 @@ class _UiButtonColors {
       UiButtonVariant.danger => _UiButtonColors(
         background: pressed ? ui.danger.withValues(alpha: 0.9) : ui.danger,
         foreground: ui.dangerContrast,
+      ),
+      UiButtonVariant.success => _UiButtonColors(
+        background: pressed ? ui.success.withValues(alpha: 0.9) : ui.success,
+        foreground: ui.textInverse,
       ),
     };
     return foregroundOverride == null
