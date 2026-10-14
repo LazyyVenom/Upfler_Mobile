@@ -8,10 +8,10 @@ import 'package:upfler_mobile/features/habits/providers/habit_templates_provider
 import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_tile.dart';
 import 'package:upfler_mobile/features/profile/models/category.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 const _searchDebounce = Duration(milliseconds: 250);
 
@@ -65,7 +65,7 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: UiSpace.s2_5,
       children: [
         UiInput(
           controller: _search,
@@ -73,7 +73,7 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
           hint: 'Search habits...',
           prefix: FaIcon(
             FontAwesomeIcons.magnifyingGlass,
-            size: 11,
+            size: UiIconSize.xs,
             color: ui.textMuted,
           ),
           onChanged: (_) => _scheduleQuery(),
@@ -89,20 +89,27 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
             },
           ),
         if (templates.hasError)
-          _Note(
-            text: apiErrorMessage(templates.error!, 'Failed to load templates'),
-            color: ui.danger,
+          UiEmptyState(
+            message: apiErrorMessage(
+              templates.error!,
+              'Failed to load templates',
+            ),
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
           )
         else if (templates.isLoading && !templates.hasValue)
-          _Note(text: 'Loading...', color: ui.textMuted)
+          const UiEmptyState(
+            message: 'Loading...',
+            variant: UiEmptyStateVariant.compact,
+          )
         else if ((templates.value ?? const []).isEmpty)
-          const _EmptyBox(
+          const UiEmptyState(
             icon: FontAwesomeIcons.compass,
-            text: 'No habit templates found.',
+            message: 'No habit templates found.',
           )
         else
           Column(
-            spacing: 6,
+            spacing: UiSpace.s1_5,
             children: [
               for (final template in templates.value!)
                 HabitTemplateTile(
@@ -114,56 +121,6 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
             ],
           ),
       ],
-    );
-  }
-}
-
-class _Note extends StatelessWidget {
-  const _Note({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: uiTextStyle(context, fontSize: 12, lineHeight: 16, color: color),
-    );
-  }
-}
-
-class _EmptyBox extends StatelessWidget {
-  const _EmptyBox({required this.icon, required this.text});
-
-  final FaIconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        border: Border.all(color: ui.border),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        spacing: 6,
-        children: [
-          FaIcon(icon, size: 12, color: ui.textMuted),
-          Text(
-            text,
-            textAlign: TextAlign.center,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.textMuted,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

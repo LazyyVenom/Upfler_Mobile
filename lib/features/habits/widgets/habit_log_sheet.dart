@@ -11,13 +11,14 @@ import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_list.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const habitLogBackfillDays = 30;
 
@@ -126,7 +127,7 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
     final unit = unitSuffix(habit.unitAbbreviation);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: UiSpace.s3_5,
       children: [
         UiInput(
           controller: _value,
@@ -145,14 +146,10 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
           onTap: _submitting ? null : _pickDate,
         ),
         if (_error != null)
-          Text(
-            _error!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
-            ),
+          UiEmptyState(
+            message: _error!,
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
           ),
         HabitLogList(
           templateId: habit.templateId,
@@ -189,45 +186,36 @@ class _DateField extends StatelessWidget {
         : DateFormat.yMMMd().format(DateTime.parse(date));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: UiSpace.s1_5,
       children: [
-        Text(
+        UiText(
           'Date',
-          style: uiTextStyle(
-            context,
-            fontSize: 14,
-            lineHeight: 20,
-            color: ui.textHeading,
-            fontWeight: FontWeight.w600,
-          ),
+          size: UiTextSize.sm,
+          weight: UiWeight.semibold,
+          color: ui.textHeading,
         ),
         UiPressable(
           onTap: onTap,
           builder: (context, pressed) => DecoratedBox(
             decoration: BoxDecoration(
               color: pressed ? ui.hover : ui.surface,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: UiRadius.brXl,
               border: Border.all(color: ui.border),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s3_5,
+                vertical: UiSpace.s3,
+              ),
               child: Row(
-                spacing: 10,
+                spacing: UiSpace.s2_5,
                 children: [
                   FaIcon(
                     FontAwesomeIcons.calendarDays,
-                    size: 13,
+                    size: UiIconSize.md,
                     color: ui.textMuted,
                   ),
-                  Text(
-                    label,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 14,
-                      lineHeight: 20,
-                      color: ui.text,
-                    ),
-                  ),
+                  UiText(label, size: UiTextSize.sm, color: ui.text),
                 ],
               ),
             ),
