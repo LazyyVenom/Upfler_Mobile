@@ -7,7 +7,7 @@ import 'package:upfler_mobile/features/progress/providers/multi_habit_analytics_
 import 'package:upfler_mobile/features/progress/widgets/multi_habit_analytics_section.dart';
 import 'package:upfler_mobile/features/progress/widgets/progress_bars_widget.dart';
 import 'package:upfler_mobile/features/progress/widgets/xp_summary_widget.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 
 class ProgressScreen extends ConsumerWidget {
@@ -32,18 +32,23 @@ class ProgressScreen extends ConsumerWidget {
           onRefresh: () => _refresh(ref),
           child: const SingleChildScrollView(
             physics: AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(16, 16, 16, 32),
+            padding: EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s4,
+              UiSpace.s8,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 UiPageHeader(title: 'Progress'),
-                SizedBox(height: 16),
+                SizedBox(height: UiSpace.s4),
                 MultiHabitAnalyticsSection(),
-                SizedBox(height: 20),
+                SizedBox(height: UiSpace.s5),
                 ProgressBarsWidget(),
-                SizedBox(height: 16),
+                SizedBox(height: UiSpace.s4),
                 XpSummaryWidget(),
-                SizedBox(height: 16),
+                SizedBox(height: UiSpace.s4),
                 RecentRewardsWidget(),
               ],
             ),

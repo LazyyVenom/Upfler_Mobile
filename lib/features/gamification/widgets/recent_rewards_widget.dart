@@ -4,9 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/gamification/models/reward_event.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
-import 'package:upfler_mobile/features/progress/widgets/progress_section.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
 
 const _sourceLabels = <String, String>{
@@ -50,7 +50,7 @@ class RecentRewardsWidget extends ConsumerWidget {
     final ui = context.ui;
     final rewards = ref.watch(rewardHistoryProvider);
     final timeZone = ref.watch(profileTimeZoneProvider);
-    return ProgressSection(
+    return UiSectionCard(
       heading: 'Recent Rewards',
       child: rewards.when(
         loading: () => _Message(text: 'Loading...', color: ui.textMuted),

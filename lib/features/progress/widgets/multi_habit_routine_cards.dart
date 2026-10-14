@@ -3,11 +3,12 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/progress/models/multi_habit_analytics.dart';
 import 'package:upfler_mobile/features/progress/widgets/series_colors.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class MultiHabitRoutineCards extends StatelessWidget {
   const MultiHabitRoutineCards({super.key, required this.data});
@@ -23,33 +24,25 @@ class MultiHabitRoutineCards extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
+            UiText(
               'Active Habits',
-              style: uiTextStyle(
-                context,
-                fontSize: 15,
-                lineHeight: 20,
-                color: ui.text,
-                fontWeight: FontWeight.w700,
-              ),
+              size: UiTextSize.base,
+              weight: UiWeight.bold,
+              color: ui.text,
             ),
-            const SizedBox(width: 8),
-            Text(
+            const SizedBox(width: UiSpace.s2),
+            UiText(
               '${data.rows.length}',
-              style: uiTextStyle(
-                context,
-                fontSize: 11,
-                lineHeight: 14,
-                color: ui.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
+              size: UiTextSize.s11,
+              weight: UiWeight.semibold,
+              color: ui.textMuted,
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.s3),
         for (final row in data.rows)
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: UiSpace.s3),
             child: _RoutineCard(row: row),
           ),
       ],
@@ -66,7 +59,6 @@ class _RoutineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final color = habitSeriesColor(ui, row.colorIndex);
-    final pct = (row.periodValue / row.targetValue).clamp(0.0, 1.0);
     final unit = row.unit;
     final last7 = row.days.length > 7
         ? row.days.sublist(row.days.length - 7)
@@ -85,23 +77,23 @@ class _RoutineCard extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: color.withValues(alpha: 0.09),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: UiRadius.brLg,
                 ),
-                child: FaIcon(FontAwesomeIcons.leaf, size: 14, color: color),
+                child: FaIcon(
+                  FontAwesomeIcons.leaf,
+                  size: UiIconSize.md,
+                  color: color,
+                ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: UiSpace.s2_5),
               Expanded(
-                child: Text(
+                child: UiText(
                   row.name,
+                  size: UiTextSize.sm,
+                  weight: UiWeight.semibold,
+                  color: ui.text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 18,
-                    color: ui.text,
-                    fontWeight: FontWeight.w600,
-                  ),
                 ),
               ),
               if (row.streak > 0)
@@ -109,58 +101,57 @@ class _RoutineCard extends StatelessWidget {
                   label: '${row.streak}',
                   variant: UiBadgeVariant.warning,
                   size: UiBadgeSize.xs,
-                  icon: const FaIcon(FontAwesomeIcons.fire, size: 9),
+                  icon: const FaIcon(
+                    FontAwesomeIcons.fire,
+                    size: UiIconSize.xs,
+                  ),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: UiSpace.s3),
           Row(
             children: [
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: pct,
-                    minHeight: 6,
-                    backgroundColor: ui.surfaceOverlay,
-                    color: color,
-                  ),
+                child: UiProgressCapsule(
+                  value: row.periodValue,
+                  max: row.targetValue,
+                  size: UiProgressCapsuleSize.sm,
                 ),
               ),
-              const SizedBox(width: 10),
-              Text(
+              const SizedBox(width: UiSpace.s2_5),
+              UiText(
                 '${formatAmount(row.periodValue)}'
                 '/${formatAmount(row.targetValue)} $unit',
-                style: uiTextStyle(
-                  context,
-                  fontSize: 12,
-                  lineHeight: 14,
-                  color: ui.textMuted,
-                  fontWeight: FontWeight.w600,
-                ),
+                size: UiTextSize.xs,
+                weight: UiWeight.semibold,
+                color: ui.textMuted,
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: UiSpace.s2_5),
           Row(
             children: [
               for (final day in last7) ...[
                 Container(
-                  width: 6,
-                  height: 12,
+                  width: UiSpace.s1_5,
+                  height: UiSpace.s3,
                   decoration: BoxDecoration(
                     color: day.isCompleted
                         ? color.withValues(alpha: 0.8)
                         : day.hasLog
                         ? color.withValues(alpha: 0.25)
                         : ui.surfaceOverlay,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: UiRadius.brFull,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: UiSpace.s1),
               ],
               const Spacer(),
-              FaIcon(FontAwesomeIcons.arrowRight, size: 9, color: ui.textMuted),
+              FaIcon(
+                FontAwesomeIcons.arrowRight,
+                size: UiIconSize.xs,
+                color: ui.textMuted,
+              ),
             ],
           ),
         ],
