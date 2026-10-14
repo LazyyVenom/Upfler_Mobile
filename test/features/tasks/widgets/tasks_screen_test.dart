@@ -13,10 +13,7 @@ import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
 
-final _due = DateTime.now()
-    .toUtc()
-    .add(const Duration(hours: 2))
-    .toIso8601String();
+const _due = '2026-01-05T09:00:00Z';
 
 Map<String, dynamic> _taskJson(
   String id,
@@ -87,7 +84,7 @@ void main() {
     expect(find.text('Write report'), findsOneWidget);
     expect(find.text('Read book'), findsOneWidget);
     expect(find.text('Loading tasks...'), findsNothing);
-    expect(find.text('Today'), findsWidgets);
+    expect(find.text('Overdue (Jan 5)'), findsOneWidget);
     expect(find.text('Tasks Overview'), findsOneWidget);
     expect(find.text('Jar #1 Active'), findsOneWidget);
   });

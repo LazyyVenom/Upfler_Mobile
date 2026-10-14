@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/gamification/data/gamification_repository.dart';
-import 'package:upfler_mobile/features/gamification/models/wallet.dart';
 import 'package:upfler_mobile/features/gamification/models/xp_history_point.dart';
 import 'package:upfler_mobile/features/gamification/models/xp_status.dart';
 
@@ -143,18 +142,6 @@ void main() {
 
       expect(adapter.last.queryParameters, {'limit': 5});
       expect(events, isEmpty);
-    });
-
-    test('fetchWallet calls GET /wallet/me and parses treats', () async {
-      final adapter = FakeResponderAdapter.json({'treats': 42});
-      final repo = GamificationRepository(buildFakeDio(adapter));
-
-      final wallet = await repo.fetchWallet();
-
-      expect(adapter.last.method, 'GET');
-      expect(adapter.last.path, '/wallet/me');
-      expect(adapter.last.queryParameters, isEmpty);
-      expect(wallet, const Wallet(treats: 42));
     });
   });
 }

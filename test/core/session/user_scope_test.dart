@@ -15,7 +15,7 @@ void main() {
 
     await resetUserScopedState();
 
-    expect(calls, greaterThanOrEqualTo(1));
+    expect(calls, 1);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('upfler-focus-timer'), isNull);
     expect(prefs.getString('upfler-focus-stopwatch'), isNull);

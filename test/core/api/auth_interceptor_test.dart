@@ -7,6 +7,7 @@ import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 
 import '../../support/fake_responder_adapter.dart';
+import '../../support/in_memory_token_storage.dart';
 
 const _baseUrl = 'https://api.test';
 const _habits = '/habits/me';

@@ -10,6 +10,8 @@ import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 
 import '../../../support/fake_responder_adapter.dart';
+import '../../../support/fake_session.dart';
+
 import '../../../support/test_app.dart';
 
 const _templateId = '6b1c8f2e-4a5d-4f0e-9d2a-1f2e3d4c5b6a';
@@ -92,15 +94,6 @@ Map<String, String> _query(RequestOptions options) => {
     if (entry.value != null) entry.key: '${entry.value}',
 };
 
-class _FakeSession extends SessionController {
-  _FakeSession(this._state);
-
-  final SessionState _state;
-
-  @override
-  SessionState build() => _state;
-}
-
 UserMe _alice() => const UserMe(
   email: 'alice@example.com',
   username: 'alice',
@@ -121,7 +114,7 @@ Future<void> _pumpDetail(
       overrides: [
         ...overrides,
         sessionProvider.overrideWith(
-          () => _FakeSession(
+          () => FakeSession(
             signedIn
                 ? SessionState.signedIn(_alice())
                 : const SessionState.signedOut(),
