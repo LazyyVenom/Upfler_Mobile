@@ -52,7 +52,6 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
     final List<FeedPost> visible = matches ? state.userPosts : const [];
     final loading = matches && state.userPostsLoading;
     final error = matches ? state.userPostsError : null;
-    final hasMore = visible.length < state.userPostsTotal;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,16 +96,7 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
               ),
             ],
           ),
-        if (error == null && visible.isNotEmpty && hasMore)
-          Center(
-            child: UiButton(
-              label: 'Load more',
-              variant: UiButtonVariant.outline,
-              size: UiButtonSize.xs,
-              loading: loading,
-              onPressed: () => notifier.loadMoreUserPosts(),
-            ),
-          ),
+        if (loading && visible.isNotEmpty) const _Notice('Loading...'),
       ],
     );
   }
