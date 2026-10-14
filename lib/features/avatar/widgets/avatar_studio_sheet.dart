@@ -19,10 +19,12 @@ import 'package:upfler_mobile/features/avatar/utils/avatar_svg.dart';
 import 'package:upfler_mobile/features/avatar/widgets/avatar_option_tile.dart';
 import 'package:upfler_mobile/features/avatar/widgets/avatar_swatch.dart';
 import 'package:upfler_mobile/features/avatar/widgets/pixel_avatar.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 Future<void> showAvatarStudio(BuildContext context) {
@@ -35,7 +37,7 @@ Future<void> showAvatarStudio(BuildContext context) {
     backgroundColor: ui.surface,
     barrierColor: ui.scrim,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(UiRadius.xl2)),
     ),
     builder: (_) => const SizedBox.expand(child: AvatarStudioSheet()),
   );
@@ -165,7 +167,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
     final me = ref.watch(avatarMeProvider);
     if (_config == null) {
       if (!me.hasValue && !me.hasError) {
-        return const Center(child: CircularProgressIndicator());
+        return const Center(child: UiSpinner());
       }
       final username = ref.watch(currentUsernameProvider);
       final seeded = me.hasValue
@@ -193,24 +195,28 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 12, 8),
+          padding: const EdgeInsets.fromLTRB(
+            UiSpace.s5,
+            UiSpace.s1,
+            UiSpace.s3,
+            UiSpace.s2,
+          ),
           child: Row(
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    UiText(
                       'Custom Pixel Avatar',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: ui.textHeading,
-                      ),
+                      size: UiTextSize.sm,
+                      weight: UiWeight.bold,
+                      color: ui.textHeading,
                     ),
-                    Text(
+                    UiText(
                       'Customize your personal profile avatar',
-                      style: TextStyle(fontSize: 11, color: ui.textMuted),
+                      size: UiTextSize.s11,
+                      color: ui.textMuted,
                     ),
                   ],
                 ),
@@ -222,7 +228,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                 semanticLabel: 'Close',
                 leftIcon: FaIcon(
                   FontAwesomeIcons.xmark,
-                  size: 16,
+                  size: UiIconSize.lg,
                   color: ui.textMuted,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
@@ -231,16 +237,19 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
           child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
+            spacing: UiSpace.s2,
+            runSpacing: UiSpace.s2,
             children: [
               UiButton(
                 label: 'Treasures',
                 variant: UiButtonVariant.accent,
                 size: UiButtonSize.xs,
-                leftIcon: const FaIcon(FontAwesomeIcons.gem, size: 11),
+                leftIcon: const FaIcon(
+                  FontAwesomeIcons.gem,
+                  size: UiIconSize.sm,
+                ),
                 onPressed: _openTreasures,
               ),
               UiButton(
@@ -249,7 +258,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                 size: UiButtonSize.xs,
                 leftIcon: FaIcon(
                   FontAwesomeIcons.dice,
-                  size: 11,
+                  size: UiIconSize.sm,
                   color: ui.accent,
                 ),
                 onPressed: () => _randomize(view),
@@ -260,7 +269,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                 size: UiButtonSize.xs,
                 leftIcon: const FaIcon(
                   FontAwesomeIcons.arrowRotateLeft,
-                  size: 9,
+                  size: UiIconSize.xs,
                 ),
                 onPressed: _reset,
               ),
@@ -269,7 +278,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
         ),
         if (_notice != null) _noticeBar(ui),
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: UiSpace.s3),
           child: ClipOval(
             child: ColoredBox(
               color: ui.surfaceInset,
@@ -278,7 +287,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
           child: UiTabs(
             variant: UiTabsVariant.underline,
             compact: true,
@@ -293,7 +302,12 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
         ),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s3_5,
+              UiSpace.s4,
+              UiSpace.s4,
+            ),
             children: _panel(view),
           ),
         ),
@@ -304,43 +318,42 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
 
   Widget _noticeBar(UiColors ui) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      margin: const EdgeInsets.fromLTRB(UiSpace.s4, UiSpace.s2, UiSpace.s4, 0),
+      padding: const EdgeInsets.symmetric(
+        horizontal: UiSpace.s3,
+        vertical: UiSpace.s2,
+      ),
       decoration: BoxDecoration(
         color: ui.warning.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: UiRadius.brLg,
         border: Border.all(color: ui.warning.withValues(alpha: 0.2)),
       ),
       child: Row(
         children: [
           FaIcon(
             FontAwesomeIcons.circleExclamation,
-            size: 12,
+            size: UiIconSize.sm,
             color: ui.warning,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: UiSpace.s2),
           Expanded(
-            child: Text(
+            child: UiText(
               _notice!,
+              size: UiTextSize.xs,
+              weight: UiWeight.medium,
+              color: ui.warning,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: ui.warning,
-              ),
             ),
           ),
           UiPressable(
             onTap: _openTreasures,
-            builder: (context, pressed) => Text(
+            builder: (context, pressed) => UiText(
               'Open Treasures →',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                decoration: TextDecoration.underline,
-                color: ui.warning,
-              ),
+              size: UiTextSize.s11,
+              weight: UiWeight.bold,
+              decoration: TextDecoration.underline,
+              color: ui.warning,
             ),
           ),
         ],
@@ -351,16 +364,22 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
   Widget _footer(_StudioView view) {
     final ui = context.ui;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: const EdgeInsets.fromLTRB(
+        UiSpace.s4,
+        UiSpace.s2_5,
+        UiSpace.s4,
+        UiSpace.s3,
+      ),
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: ui.border)),
       ),
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: UiText(
               'Saved avatar applies across your public profile, posts',
-              style: TextStyle(fontSize: 11, color: ui.textMuted),
+              size: UiTextSize.s11,
+              color: ui.textMuted,
             ),
           ),
           UiButton(
@@ -369,7 +388,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             size: UiButtonSize.sm,
             onPressed: () => Navigator.of(context).pop(),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: UiSpace.s2),
           UiButton(
             label: 'Save Avatar',
             size: UiButtonSize.sm,
@@ -456,8 +475,8 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
           _section(
             'Expression',
             child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: UiSpace.s2,
+              runSpacing: UiSpace.s2,
               children: [
                 for (final option in avatarExpressionOptions)
                   AvatarOptionTile(
@@ -612,8 +631,8 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             'T-Shirt Color',
             value: _labelFor(shirtOptions, config.shirtColor),
             child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: UiSpace.s2,
+              runSpacing: UiSpace.s2,
               children: [
                 for (final option in shirtOptions)
                   AvatarOptionTile(
@@ -653,7 +672,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                   ? Center(
                       child: FaIcon(
                         FontAwesomeIcons.xmark,
-                        size: 9,
+                        size: UiIconSize.xs,
                         color: context.ui.textMuted,
                       ),
                     )
@@ -678,30 +697,25 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
   Widget _section(String label, {String? value, required Widget child}) {
     final ui = context.ui;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.only(bottom: UiSpace.s4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
+              UiText(
                 label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: ui.textHeading,
-                ),
+                size: UiTextSize.xs,
+                weight: UiWeight.semibold,
+                color: ui.textHeading,
               ),
               if (value != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  value,
-                  style: TextStyle(fontSize: 11, color: ui.textMuted),
-                ),
+                const SizedBox(width: UiSpace.s2),
+                UiText(value, size: UiTextSize.s11, color: ui.textMuted),
               ],
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: UiSpace.s2),
           child,
         ],
       ),
@@ -724,8 +738,8 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       current: current,
     );
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: UiSpace.s2,
+      runSpacing: UiSpace.s2,
       children: [
         for (final option in visible)
           AvatarOptionTile(
@@ -758,8 +772,8 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       current: current,
     );
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: UiSpace.s1_5,
+      runSpacing: UiSpace.s1_5,
       children: [
         for (final option in visible)
           AvatarSwatch(
@@ -793,10 +807,10 @@ final class _ShirtSwatchPreview extends StatelessWidget {
       child: Align(
         alignment: Alignment.topCenter,
         child: Padding(
-          padding: const EdgeInsets.only(top: 3),
+          padding: const EdgeInsets.only(top: UiSpace.s1),
           child: ColoredBox(
             color: palette.collar,
-            child: const SizedBox(width: 12, height: 4),
+            child: const SizedBox(width: UiSpace.s3, height: UiSpace.s1),
           ),
         ),
       ),

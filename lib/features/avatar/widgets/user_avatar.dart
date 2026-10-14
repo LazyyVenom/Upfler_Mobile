@@ -4,7 +4,8 @@ import 'package:upfler_mobile/features/avatar/utils/avatar_markup.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_seed.dart';
 import 'package:upfler_mobile/features/avatar/widgets/markup_avatar_painter.dart';
 import 'package:upfler_mobile/features/avatar/widgets/pixel_avatar.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 abstract final class AvatarSize {
   static const double xs = 24;
@@ -14,8 +15,6 @@ abstract final class AvatarSize {
   static const double xl = 80;
 }
 
-enum AvatarShape { circle, squircle }
-
 final class UserAvatar extends StatelessWidget {
   const UserAvatar({
     this.src,
@@ -23,7 +22,6 @@ final class UserAvatar extends StatelessWidget {
     this.name,
     this.config,
     this.size = AvatarSize.md,
-    this.shape = AvatarShape.circle,
     this.onTap,
     super.key,
   });
@@ -33,13 +31,12 @@ final class UserAvatar extends StatelessWidget {
   final String? name;
   final PixelAvatarConfig? config;
   final double size;
-  final AvatarShape shape;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final radius = shape == AvatarShape.squircle ? 16.0 : size / 2;
+    final radius = size / 2;
     final borderRadius = BorderRadius.circular(radius);
 
     return GestureDetector(
@@ -56,7 +53,7 @@ final class UserAvatar extends StatelessWidget {
               border: Border.all(color: ui.borderBold.withValues(alpha: 0.4)),
             ),
             child: Padding(
-              padding: const EdgeInsets.all(1),
+              padding: const EdgeInsets.all(UiBorder.width),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(
                   radius > 1 ? radius - 1 : 0,
@@ -114,14 +111,12 @@ final class UserAvatar extends StatelessWidget {
     return ColoredBox(
       color: ui.surfaceOverlay,
       child: Center(
-        child: Text(
+        child: UiText(
           _initialsText(),
-          style: TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            height: 1,
-            color: ui.textMuted,
-          ),
+          size: UiTextSize.xs,
+          weight: UiWeight.semibold,
+          leading: UiLeading.none,
+          color: ui.textMuted,
         ),
       ),
     );
