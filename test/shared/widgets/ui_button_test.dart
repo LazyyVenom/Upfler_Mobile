@@ -283,4 +283,41 @@ void main() {
       UiColors.light().bold,
     );
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'tint gives a tinted fill, border and foreground in $brightness',
+      (tester) async {
+        const green = Color(0xFF16A34A);
+        await tester.pumpWidget(
+          themedWidgetTestHost(
+            UiButton(
+              label: 'Like',
+              variant: UiButtonVariant.outline,
+              tint: green,
+              onPressed: () {},
+            ),
+            brightness: brightness,
+          ),
+        );
+        final decoration =
+            tester
+                    .widgetList<AnimatedContainer>(
+                      find.byType(AnimatedContainer),
+                    )
+                    .first
+                    .decoration!
+                as BoxDecoration;
+        expect(decoration.color, green.withValues(alpha: 0.15));
+        expect(
+          decoration.border,
+          Border.all(
+            color: green.withValues(alpha: 0.3),
+            width: UiBorder.width,
+          ),
+        );
+        expect(tester.widget<Text>(find.text('Like')).style?.color, green);
+      },
+    );
+  }
 }

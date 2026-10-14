@@ -14,6 +14,15 @@ abstract final class UiSpace {
   static const double s8 = 32;
   static const double s10 = 40;
   static const double s12 = 48;
+  static const double s14 = 56;
+  static const double s16 = 64;
+  static const double s20 = 80;
+  static const double s24 = 96;
+  static const double s28 = 112;
+  static const double s31 = 124;
+  static const double s32 = 128;
+  static const double s48 = 192;
+  static const double s60 = 240;
 }
 
 abstract final class UiRadius {

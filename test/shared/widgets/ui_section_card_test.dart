@@ -65,4 +65,42 @@ void main() {
     expect(find.byType(FaIcon), findsNothing);
     expect(find.text('Plain'), findsOneWidget);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'danger tone uses the danger border, tint and heading in $brightness',
+      (tester) async {
+        await tester.pumpWidget(
+          themedWidgetTestHost(
+            const UiSectionCard(
+              tone: UiSectionTone.danger,
+              heading: 'Danger Zone',
+              icon: FontAwesomeIcons.triangleExclamation,
+              child: Text('Body'),
+            ),
+            brightness: brightness,
+          ),
+        );
+        final ui = brightness == Brightness.dark
+            ? UiColors.dark()
+            : UiColors.light();
+        final decoration = tester
+            .widgetList<Container>(find.byType(Container))
+            .map((c) => c.decoration)
+            .whereType<BoxDecoration>()
+            .first;
+        expect(decoration.color, ui.danger.withValues(alpha: 0.05));
+        expect(
+          decoration.border,
+          Border.all(
+            color: ui.danger.withValues(alpha: 0.3),
+            width: UiBorder.width,
+          ),
+        );
+        final heading = tester.widget<Text>(find.text('Danger Zone'));
+        expect(heading.style?.color, ui.danger);
+        expect(heading.style?.fontSize, UiTextSize.base.fontSize);
+      },
+    );
+  }
 }

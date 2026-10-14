@@ -3,6 +3,8 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import '../theme/ui.dart';
 
+enum UiSectionTone { neutral, danger }
+
 class UiSectionCard extends StatelessWidget {
   const UiSectionCard({
     super.key,
@@ -11,6 +13,7 @@ class UiSectionCard extends StatelessWidget {
     this.icon,
     this.count,
     this.actions = const <Widget>[],
+    this.tone = UiSectionTone.neutral,
   });
 
   final String heading;
@@ -18,72 +21,97 @@ class UiSectionCard extends StatelessWidget {
   final String? count;
   final List<Widget> actions;
   final Widget child;
+  final UiSectionTone tone;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    final danger = tone == UiSectionTone.danger;
+    final tint = danger ? ui.danger : ui.textMuted;
+    final headingColor = danger ? ui.danger : ui.textHeading;
+    final headingStyle = context.text(
+      danger ? UiTextSize.base : UiTextSize.sm,
+      weight: UiWeight.semibold,
+      color: headingColor,
+      tracking: UiTracking.tight,
+    );
+    final header = Row(
+      children: [
+        if (icon != null) ...[
+          FaIcon(
+            icon,
+            size: danger ? UiIconSize.lg : UiIconSize.sm,
+            color: tint,
+          ),
+          const SizedBox(width: UiSpace.s2),
+        ],
+        Flexible(child: Text(heading, style: headingStyle)),
+        if (count != null) ...[
+          const SizedBox(width: UiSpace.s2),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: ui.surfaceOverlay.withValues(alpha: 0.7),
+              border: Border.all(
+                color: ui.border.withValues(alpha: 0.8),
+                width: UiBorder.width,
+              ),
+              borderRadius: UiRadius.brFull,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: UiSpace.s1_5,
+                vertical: UiSpace.s0_5,
+              ),
+              child: Text(
+                count!,
+                style: context.text(
+                  UiTextSize.s11,
+                  weight: UiWeight.semibold,
+                  color: ui.textMuted,
+                  tabular: true,
+                ),
+              ),
+            ),
+          ),
+        ],
+        const Spacer(),
+        ...actions,
+      ],
+    );
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(UiSpace.s3_5),
+      padding: EdgeInsets.all(danger ? UiSpace.s5 : UiSpace.s3_5),
       decoration: BoxDecoration(
-        color: ui.surfaceRaised,
+        color: danger ? ui.danger.withValues(alpha: 0.05) : ui.surfaceRaised,
         borderRadius: UiRadius.brXl2,
-        border: Border.all(color: ui.border, width: UiBorder.width),
+        border: Border.all(
+          color: danger ? ui.danger.withValues(alpha: 0.3) : ui.border,
+          width: UiBorder.width,
+        ),
         boxShadow: UiShadow.xs2,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                FaIcon(icon, size: UiIconSize.sm, color: ui.textMuted),
-                const SizedBox(width: UiSpace.s2),
-              ],
-              Flexible(
-                child: Text(
-                  heading,
-                  style: context.text(
-                    UiTextSize.sm,
-                    weight: UiWeight.semibold,
-                    color: ui.textHeading,
-                    tracking: UiTracking.tight,
+          if (danger)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: ui.danger.withValues(alpha: 0.2),
+                    width: UiBorder.width,
                   ),
                 ),
               ),
-              if (count != null) ...[
-                const SizedBox(width: UiSpace.s2),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: ui.surfaceOverlay.withValues(alpha: 0.7),
-                    border: Border.all(
-                      color: ui.border.withValues(alpha: 0.8),
-                      width: UiBorder.width,
-                    ),
-                    borderRadius: UiRadius.brFull,
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: UiSpace.s1_5,
-                      vertical: UiSpace.s0_5,
-                    ),
-                    child: Text(
-                      count!,
-                      style: context.text(
-                        UiTextSize.s11,
-                        weight: UiWeight.semibold,
-                        color: ui.textMuted,
-                        tabular: true,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-              const Spacer(),
-              ...actions,
-            ],
-          ),
-          const SizedBox(height: UiSpace.s2_5),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: UiSpace.s3),
+                child: header,
+              ),
+            )
+          else
+            header,
+          SizedBox(height: danger ? UiSpace.s4 : UiSpace.s2_5),
           child,
         ],
       ),

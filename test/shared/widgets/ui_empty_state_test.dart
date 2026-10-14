@@ -106,4 +106,31 @@ void main() {
     expect(decoration.borderRadius, UiRadius.brXl);
     expect(decoration.border, isNotNull);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'hero variant renders icon box and action icon in $brightness',
+      (tester) async {
+        var actions = 0;
+        await tester.pumpWidget(
+          themedWidgetTestHost(
+            UiEmptyState(
+              message: 'Nothing yet',
+              detail: 'Start here',
+              icon: FontAwesomeIcons.compass,
+              actionLabel: 'Share',
+              actionIcon: FontAwesomeIcons.plus,
+              onAction: () => actions++,
+              variant: UiEmptyStateVariant.hero,
+            ),
+            brightness: brightness,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.byType(FaIcon), findsNWidgets(2));
+        await tester.tap(find.text('Share'));
+        expect(actions, 1);
+      },
+    );
+  }
 }

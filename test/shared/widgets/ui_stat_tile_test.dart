@@ -136,4 +136,35 @@ void main() {
     );
     expect(borderOf(tester), isNotNull);
   });
+
+  for (final brightness in Brightness.values) {
+    testWidgets(
+      'icon-above layout stacks the icon over the label in $brightness',
+      (tester) async {
+        await tester.pumpWidget(
+          themedWidgetTestHost(
+            const UiStatTile(
+              label: 'Bond',
+              value: '12',
+              icon: FontAwesomeIcons.heart,
+              layout: UiStatTileLayout.iconAbove,
+              align: UiStatTileAlign.center,
+              subLabel: 'Sub',
+              subLabelSize: UiTextSize.xs,
+            ),
+            brightness: brightness,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+        final icon = tester.getCenter(find.byType(FaIcon));
+        final label = tester.getCenter(find.text('Bond'));
+        expect(icon.dy, lessThan(label.dy));
+        expect(find.text('Sub'), findsOneWidget);
+        expect(
+          tester.widget<Text>(find.text('Sub')).style?.fontSize,
+          UiTextSize.xs.fontSize,
+        );
+      },
+    );
+  }
 }
