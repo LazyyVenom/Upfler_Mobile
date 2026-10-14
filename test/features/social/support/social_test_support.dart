@@ -9,6 +9,8 @@ import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../../support/fake_responder_adapter.dart';
+import '../../../support/fake_session.dart';
+
 import '../../../support/test_app.dart';
 
 const demoUsername = 'demo';
@@ -74,15 +76,6 @@ Map<String, dynamic> pageJson(
     'size': size,
     'pages': count == 0 ? 1 : ((count + size - 1) ~/ size),
   };
-}
-
-class FakeSession extends SessionController {
-  FakeSession(this._initial);
-
-  final SessionState _initial;
-
-  @override
-  SessionState build() => _initial;
 }
 
 Future<void> pumpSocialApp(

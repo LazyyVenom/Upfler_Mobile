@@ -57,14 +57,16 @@ class _TaskFormState extends ConsumerState<TaskForm> {
   }
 
   Future<void> _pickDate() async {
-    final initial = DateTime.tryParse(_dueKey ?? '') ?? DateTime.now();
+    final initial =
+        DateTime.tryParse(_dueKey ?? '') ??
+        DateTime.parse(todayKey(ref.read(profileTimeZoneProvider)));
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
-    if (picked == null) {
+    if (picked == null || !mounted) {
       return;
     }
     setState(() => _dueKey = dateKey(picked));

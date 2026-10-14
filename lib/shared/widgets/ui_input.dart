@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
-import '../theme/ui_colors.dart';
 import 'ui_pressable.dart';
-import 'ui_text_style.dart';
 
 enum UiInputSize { sm, md }
 
@@ -84,29 +83,39 @@ class _UiInputState extends State<UiInput> {
     final trailing = <Widget>[
       if (widget.suffix != null) widget.suffix!,
       if (widget.obscure)
-        UiPressable(
-          key: const ValueKey('ui-input-obscure-toggle'),
-          onTap: widget.enabled
-              ? () => setState(() => _obscured = !_obscured)
-              : null,
-          builder: (context, pressed) => FaIcon(
-            _obscured ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
-            size: spec.iconSize,
-            color: ui.textMuted,
+        Semantics(
+          button: true,
+          enabled: widget.enabled,
+          label: _obscured ? 'Show password' : 'Hide password',
+          child: UiPressable(
+            key: const ValueKey('ui-input-obscure-toggle'),
+            onTap: widget.enabled
+                ? () => setState(() => _obscured = !_obscured)
+                : null,
+            builder: (context, pressed) => SizedBox.square(
+              dimension: UiSpace.s8,
+              child: Center(
+                child: FaIcon(
+                  _obscured ? FontAwesomeIcons.eye : FontAwesomeIcons.eyeSlash,
+                  size: spec.iconSize,
+                  color: ui.textMuted,
+                ),
+              ),
+            ),
           ),
         ),
     ];
 
     final field = AnimatedContainer(
-      duration: const Duration(milliseconds: 150),
+      duration: UiMotion.fast,
       padding: EdgeInsets.symmetric(
         horizontal: spec.inset,
         vertical: spec.paddingY,
       ),
       decoration: BoxDecoration(
         color: ui.surfaceInset,
-        borderRadius: BorderRadius.circular(spec.radius),
-        border: Border.all(color: borderColor),
+        borderRadius: spec.radius,
+        border: Border.all(color: borderColor, width: UiBorder.width),
       ),
       child: Row(
         crossAxisAlignment: isMultiline
@@ -144,20 +153,10 @@ class _UiInputState extends State<UiInput> {
                 textInputAction: widget.textInputAction,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
-                style: uiTextStyle(
-                  context,
-                  fontSize: spec.fontSize,
-                  lineHeight: spec.lineHeight,
-                  color: ui.text,
-                ),
+                style: context.text(spec.textSize, color: ui.text),
                 decoration: InputDecoration.collapsed(
                   hintText: widget.hint,
-                  hintStyle: uiTextStyle(
-                    context,
-                    fontSize: spec.fontSize,
-                    lineHeight: spec.lineHeight,
-                    color: ui.textMuted,
-                  ),
+                  hintStyle: context.text(spec.textSize, color: ui.textMuted),
                 ),
               ),
             ),
@@ -177,27 +176,20 @@ class _UiInputState extends State<UiInput> {
         if (widget.label != null) ...[
           Text(
             widget.label!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
+            style: context.text(
+              UiTextSize.xs,
+              weight: UiWeight.medium,
               color: ui.textSecondary,
-              fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: UiSpace.s1_5),
         ],
         Opacity(opacity: widget.enabled ? 1 : 0.5, child: field),
         if (hasError) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: UiSpace.s2),
           Text(
             widget.errorText!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
-            ),
+            style: context.text(UiTextSize.xs, color: ui.danger),
           ),
         ],
       ],
@@ -209,8 +201,7 @@ class _UiInputSpec {
   const _UiInputSpec({
     required this.inset,
     required this.paddingY,
-    required this.fontSize,
-    required this.lineHeight,
+    required this.textSize,
     required this.radius,
     required this.iconSize,
     required this.gap,
@@ -218,31 +209,28 @@ class _UiInputSpec {
 
   final double inset;
   final double paddingY;
-  final double fontSize;
-  final double lineHeight;
-  final double radius;
+  final UiTextSize textSize;
+  final BorderRadius radius;
   final double iconSize;
   final double gap;
 
   static _UiInputSpec of(UiInputSize size) {
     return switch (size) {
       UiInputSize.sm => const _UiInputSpec(
-        inset: 10,
-        paddingY: 6,
-        fontSize: 12,
-        lineHeight: 16,
-        radius: 8,
-        iconSize: 12,
-        gap: 10,
+        inset: UiSpace.s2_5,
+        paddingY: UiSpace.s1_5,
+        textSize: UiTextSize.xs,
+        radius: UiRadius.brLg,
+        iconSize: UiIconSize.sm,
+        gap: UiSpace.s2_5,
       ),
       UiInputSize.md => const _UiInputSpec(
-        inset: 12,
-        paddingY: 10,
-        fontSize: 14,
-        lineHeight: 20,
-        radius: 12,
-        iconSize: 14,
-        gap: 12,
+        inset: UiSpace.s3_5,
+        paddingY: UiSpace.s2_5,
+        textSize: UiTextSize.sm,
+        radius: UiRadius.brXl,
+        iconSize: UiIconSize.md,
+        gap: UiSpace.s3,
       ),
     };
   }

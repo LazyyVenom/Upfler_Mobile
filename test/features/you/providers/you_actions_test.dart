@@ -11,6 +11,8 @@ import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 
 import '../../../support/fake_responder_adapter.dart';
+import '../../../support/fake_session.dart';
+
 import '../../../support/test_app.dart';
 import '../you_test_support.dart';
 
@@ -27,7 +29,9 @@ Future<ProviderContainer> _container(
   final container = ProviderContainer(
     overrides: [
       ...await testOverrides(adapter: adapter),
-      sessionProvider.overrideWith(() => FakeSession(user ?? testUser())),
+      sessionProvider.overrideWith(
+        () => FakeSession(SessionState.signedIn(user ?? testUser())),
+      ),
     ],
   );
   addTearDown(container.dispose);

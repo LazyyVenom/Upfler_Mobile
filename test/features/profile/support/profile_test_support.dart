@@ -8,11 +8,12 @@ import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../../support/fake_responder_adapter.dart';
+import '../../../support/fake_session.dart';
 import '../../../support/test_app.dart';
 import '../../social/support/social_test_support.dart';
 
 export '../../social/support/social_test_support.dart'
-    show demoUser, demoUsername, pageJson, postJson, FakeSession;
+    show demoUser, demoUsername, pageJson, postJson;
 
 Map<String, dynamic> publicProfileJson({
   String username = 'ada',

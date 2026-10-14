@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:upfler_mobile/features/analytics/utils/heatmap.dart';
 import 'package:upfler_mobile/features/analytics/widgets/habit_month_calendar.dart';
 import 'package:upfler_mobile/features/analytics/widgets/habit_year_heatmap.dart';
 import 'package:upfler_mobile/features/habits/models/habit_stats.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 
 class HabitHeatmapCalendar extends StatelessWidget {
   const HabitHeatmapCalendar({

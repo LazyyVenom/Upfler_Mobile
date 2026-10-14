@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +21,19 @@ const _water = {
   'target_value': 8,
   'unit_name': 'Glasses',
   'unit_abbreviation': 'gl',
+  'min_value': 0,
+  'target_type': 'DAILY',
+  'publishing_type': 'PUBLIC',
+};
+
+const _tea = {
+  'template_id': 't-tea',
+  'name': 'Tea',
+  'value': 0,
+  'streak': 0,
+  'target_value': 1,
+  'unit_name': 'Cups',
+  'unit_abbreviation': 'cup',
   'min_value': 0,
   'target_type': 'DAILY',
   'publishing_type': 'PUBLIC',
@@ -193,5 +208,39 @@ void main() {
     final state = container.read(myHabitsProvider);
     expect(state.hasError, isTrue);
     expect(state.error, isA<DioException>());
+  });
+
+  test('a refresh that lands after the user changed is ignored', () async {
+    var user = 'anubhav';
+    final gate = Completer<void>();
+    var holdNextFetch = false;
+    final adapter = FakeResponderAdapter((options) async {
+      if (holdNextFetch) {
+        holdNextFetch = false;
+        await gate.future;
+        return (200, [_water]);
+      }
+      return (200, [_tea]);
+    });
+    final overrides = await testOverrides(adapter: adapter);
+    final container = ProviderContainer(
+      overrides: [
+        ...overrides,
+        currentUsernameProvider.overrideWith((ref) => user),
+        profileTimeZoneProvider.overrideWithValue('UTC'),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(myHabitsProvider.future);
+
+    holdNextFetch = true;
+    final stale = container.read(myHabitsProvider.notifier).refresh();
+    user = 'someone-else';
+    container.invalidate(currentUsernameProvider);
+    await container.read(myHabitsProvider.future);
+    gate.complete();
+    await stale;
+
+    expect(container.read(myHabitsProvider).value?.map((h) => h.name), ['Tea']);
   });
 }

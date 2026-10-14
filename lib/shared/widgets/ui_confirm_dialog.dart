@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
-import '../theme/ui_colors.dart';
+import 'ui_button.dart';
+import 'ui_text.dart';
 
 Future<bool> showUiConfirm(
   BuildContext context, {
@@ -9,6 +11,7 @@ Future<bool> showUiConfirm(
   String confirmLabel = 'Confirm',
   String cancelLabel = 'Cancel',
   bool destructive = false,
+  bool busy = false,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -19,6 +22,7 @@ Future<bool> showUiConfirm(
       confirmLabel: confirmLabel,
       cancelLabel: cancelLabel,
       destructive: destructive,
+      busy: busy,
     ),
   );
   return confirmed ?? false;
@@ -31,6 +35,7 @@ class _UiConfirmDialog extends StatelessWidget {
     required this.confirmLabel,
     required this.cancelLabel,
     required this.destructive,
+    required this.busy,
   });
 
   final String title;
@@ -38,81 +43,55 @@ class _UiConfirmDialog extends StatelessWidget {
   final String confirmLabel;
   final String cancelLabel;
   final bool destructive;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final buttonShape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-    );
-    const buttonPadding = EdgeInsets.symmetric(horizontal: 14, vertical: 6);
-    const buttonTextStyle = TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w600,
-    );
 
     return Dialog(
       backgroundColor: ui.surface,
+      surfaceTintColor: ui.surface,
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: ui.border),
+        borderRadius: UiRadius.brXl2,
+        side: BorderSide(color: ui.border, width: UiBorder.width),
       ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 384),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(UiSpace.s6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 16,
+            spacing: UiSpace.s4,
             children: [
-              Text(
+              UiText(
                 title,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: ui.textHeading,
-                ),
+                size: UiTextSize.sm,
+                weight: UiWeight.semibold,
+                color: ui.textHeading,
               ),
               if (message != null)
-                Text(
-                  message!,
-                  style: TextStyle(fontSize: 14, color: ui.textSecondary),
-                ),
+                UiText(message!, size: UiTextSize.sm, color: ui.textSecondary),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
-                spacing: 8,
+                spacing: UiSpace.s2,
                 children: [
-                  OutlinedButton(
+                  UiButton(
+                    label: cancelLabel,
+                    variant: UiButtonVariant.outline,
+                    size: UiButtonSize.sm,
                     onPressed: () => Navigator.of(context).pop(false),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: ui.text,
-                      backgroundColor: ui.surface,
-                      side: BorderSide(color: ui.border),
-                      padding: buttonPadding,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: buttonShape,
-                      textStyle: buttonTextStyle,
-                    ),
-                    child: Text(cancelLabel),
                   ),
-                  FilledButton(
+                  UiButton(
+                    label: confirmLabel,
+                    variant: destructive
+                        ? UiButtonVariant.danger
+                        : UiButtonVariant.primary,
+                    size: UiButtonSize.sm,
+                    loading: busy,
                     onPressed: () => Navigator.of(context).pop(true),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: destructive ? ui.danger : ui.bold,
-                      foregroundColor: destructive
-                          ? ui.dangerContrast
-                          : ui.textInverse,
-                      elevation: 0,
-                      padding: buttonPadding,
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: buttonShape,
-                      textStyle: buttonTextStyle,
-                    ),
-                    child: Text(confirmLabel),
                   ),
                 ],
               ),
