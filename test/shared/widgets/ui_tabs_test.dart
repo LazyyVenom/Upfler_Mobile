@@ -62,4 +62,28 @@ void main() {
       expect(indices, [1, 2]);
     });
   }
+
+  testWidgets('pill tabs scale down instead of overflowing a narrow width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        home: SizedBox(
+          width: 160,
+          child: UiTabs(
+            variant: UiTabsVariant.pill,
+            selectedIndex: 0,
+            onChanged: (_) {},
+            tabs: const [
+              UiTab(label: 'Alpha', count: 1),
+              UiTab(label: 'Beta', count: 2),
+              UiTab(label: 'Gamma', count: 3),
+              UiTab(label: 'Delta', count: 4),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

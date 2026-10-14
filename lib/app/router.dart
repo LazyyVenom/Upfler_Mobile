@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/app/not_found_screen.dart';
 import 'package:upfler_mobile/app/splash_screen.dart';
+import 'package:upfler_mobile/dev/ui_kit_screen.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
 import 'package:upfler_mobile/features/habits/habits_routes.dart';
@@ -22,6 +24,7 @@ import 'package:upfler_mobile/shared/layout/app_shell.dart';
 
 const _publicOnlyPaths = {'/login', '/signup'};
 const _splashPath = '/splash';
+const _uiKitPath = '/dev/ui-kit';
 
 bool _isPublicPath(String path) => path.startsWith('/p/');
 
@@ -57,6 +60,11 @@ String? sessionRedirect(SessionStatus status, Uri uri) {
   }
 }
 
+List<RouteBase> devRoutes({bool enabled = kDebugMode}) => [
+  if (enabled)
+    GoRoute(path: _uiKitPath, builder: (context, state) => const UiKitScreen()),
+];
+
 List<RouteBase> get _shellRoutes => [
   ...homeShellRoutes,
   ...habitsShellRoutes,
@@ -89,6 +97,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const SplashScreen(),
       ),
       ...authRoutes,
+      ...devRoutes(),
       if (_shellRoutes.isNotEmpty)
         ShellRoute(
           builder: (context, state, child) =>

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
@@ -56,7 +58,6 @@ class _UiMenuPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final screenWidth = MediaQuery.sizeOf(context).width;
     return Stack(
       children: [
         Positioned.fill(
@@ -65,9 +66,8 @@ class _UiMenuPanel extends StatelessWidget {
             onTap: () => Navigator.of(context).pop(),
           ),
         ),
-        Positioned(
-          top: anchor.bottom + UiSpace.s1,
-          right: screenWidth - anchor.right,
+        CustomSingleChildLayout(
+          delegate: _UiMenuLayout(anchor: anchor),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: _menuMinWidth),
             child: IntrinsicWidth(
@@ -103,6 +103,28 @@ class _UiMenuPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+class _UiMenuLayout extends SingleChildLayoutDelegate {
+  const _UiMenuLayout({required this.anchor});
+
+  final Rect anchor;
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final below = anchor.bottom + UiSpace.s1;
+    final fitsBelow = below + childSize.height <= size.height - UiSpace.s4;
+    final top = fitsBelow
+        ? below
+        : math.max(UiSpace.s4, anchor.top - UiSpace.s1 - childSize.height);
+    final maxLeft = math.max(0.0, size.width - childSize.width);
+    final left = math.min(anchor.right - childSize.width, maxLeft);
+    return Offset(math.max(0.0, left), top);
+  }
+
+  @override
+  bool shouldRelayout(_UiMenuLayout oldDelegate) =>
+      oldDelegate.anchor != anchor;
 }
 
 class _UiMenuRow extends StatelessWidget {

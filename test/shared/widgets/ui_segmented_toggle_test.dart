@@ -147,4 +147,27 @@ void main() {
     await tester.tap(find.text('Friends'));
     expect(reported, PublishingType.friends);
   });
+
+  testWidgets('segments scale down instead of overflowing a narrow width', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      themedHost(
+        SizedBox(
+          width: 160,
+          child: UiSegmentedToggle<String>(
+            activeValue: 'a',
+            onChanged: (_) {},
+            options: const [
+              UiSegmentedOption(value: 'a', label: 'Public'),
+              UiSegmentedOption(value: 'b', label: 'Friends'),
+              UiSegmentedOption(value: 'c', label: 'Private'),
+            ],
+          ),
+        ),
+        Brightness.light,
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

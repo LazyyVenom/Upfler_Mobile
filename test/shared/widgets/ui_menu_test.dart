@@ -128,4 +128,41 @@ void main() {
     expect(menuRect.right + UiSpace.s1, closeTo(anchor.right, 1));
     expect(menuRect.width + 2 * UiSpace.s1, greaterThanOrEqualTo(128));
   });
+
+  testWidgets('menu flips above its anchor when there is no room below', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showUiMenu(
+                context,
+                items: const [
+                  UiMenuItem(label: 'Edit'),
+                  UiMenuItem(label: 'Share'),
+                  UiMenuItem(label: 'Delete', destructive: true),
+                ],
+              ),
+              child: const Text('more'),
+            ),
+          ),
+        ),
+      ),
+    );
+    final anchor = tester.getRect(find.byType(TextButton));
+    await tester.tap(find.text('more'));
+    await tester.pumpAndSettle();
+
+    final menuRect = tester.getRect(
+      find
+          .ancestor(of: find.text('Edit'), matching: find.byType(DecoratedBox))
+          .first,
+    );
+    expect(menuRect.bottom, lessThanOrEqualTo(anchor.top));
+    expect(menuRect.top, greaterThanOrEqualTo(0));
+    expect(tester.takeException(), isNull);
+  });
 }
