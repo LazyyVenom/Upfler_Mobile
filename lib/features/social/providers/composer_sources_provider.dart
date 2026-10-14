@@ -27,8 +27,7 @@ final composerHabitLogsProvider =
       final today = todayKey(timeZone);
       final logs = await ref
           .read(habitLogsRepositoryProvider)
-          .fetch(fromDate: shiftDateKey(today, -6), toDate: today)
-          .catchError((Object _) => const <HabitLogListItem>[]);
+          .fetch(fromDate: shiftDateKey(today, -6), toDate: today);
       return [
         for (final log in logs)
           for (final habit in habits)

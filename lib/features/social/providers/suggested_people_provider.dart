@@ -33,9 +33,13 @@ class SuggestedPeopleNotifier extends AsyncNotifier<SuggestedPeople> {
     return SuggestedPeople(users: users);
   }
 
+  bool _stillSignedInAs(String? viewer) =>
+      ref.mounted && ref.read(currentUsernameProvider) == viewer;
+
   Future<void> toggleFollow(String username) async {
     final current = state.value;
     if (current == null) return;
+    final viewer = ref.read(currentUsernameProvider);
     final wasFollowing = current.isFollowing(username);
     state = AsyncData(_withFollowing(current, username, !wasFollowing));
     final follows = ref.read(followRepositoryProvider);
@@ -47,11 +51,12 @@ class SuggestedPeopleNotifier extends AsyncNotifier<SuggestedPeople> {
       }
     } catch (_) {
       final latest = state.value;
-      if (latest != null) {
+      if (_stillSignedInAs(viewer) && latest != null) {
         state = AsyncData(_withFollowing(latest, username, wasFollowing));
       }
       rethrow;
     }
+    if (!_stillSignedInAs(viewer)) return;
     final feed = ref.read(socialFeedProvider.notifier);
     if (ref.read(socialFeedProvider).filter == FeedFilter.following) {
       unawaited(feed.fetchFeed());

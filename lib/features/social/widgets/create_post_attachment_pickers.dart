@@ -80,7 +80,11 @@ class _HabitAttachmentPickerState extends ConsumerState<HabitAttachmentPicker> {
             ),
         ],
         value: _logId,
-        placeholder: options.isLoading ? 'Loading...' : 'Select log...',
+        placeholder: options.hasError
+            ? 'Could not load logs'
+            : options.isLoading
+            ? 'Loading...'
+            : 'Select log...',
         onChanged: (value) => setState(() => _logId = value),
       ),
     );
