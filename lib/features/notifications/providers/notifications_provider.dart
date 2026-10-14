@@ -23,6 +23,9 @@ class NotificationsController extends Notifier<NotificationsState> {
 
   Future<void> reload() => _load(reset: true);
 
+  bool _stillSignedInAs(String? username) =>
+      ref.mounted && ref.read(currentUsernameProvider) == username;
+
   Future<void> loadMore() => _load();
 
   void setFilter(NotificationFilter filter) {
@@ -45,12 +48,16 @@ class NotificationsController extends Notifier<NotificationsState> {
     if (target == null || target.read == read) {
       return true;
     }
+    final username = ref.read(currentUsernameProvider);
     _patchItem(id, (n) => n.copyWith(read: read));
     _shiftUnread(read ? -1 : 1);
     try {
       await ref.read(notificationsRepositoryProvider).setRead(id, read: read);
       return true;
     } on Object {
+      if (!_stillSignedInAs(username)) {
+        return false;
+      }
       _patchItem(id, (n) => n.copyWith(read: !read));
       _shiftUnread(read ? 1 : -1);
       return false;
@@ -64,6 +71,7 @@ class NotificationsController extends Notifier<NotificationsState> {
       for (final n in state.items)
         if (!n.read) n.id,
     };
+    final username = ref.read(currentUsernameProvider);
     final previousCount = ref.read(unreadCountProvider).value;
     state = state.copyWith(
       items: [for (final n in state.items) n.read ? n : n.copyWith(read: true)],
@@ -72,6 +80,9 @@ class NotificationsController extends Notifier<NotificationsState> {
     try {
       await ref.read(notificationsRepositoryProvider).markAllRead();
     } on Object {
+      if (!_stillSignedInAs(username)) {
+        return;
+      }
       state = state.copyWith(
         items: [
           for (final n in state.items)
@@ -92,6 +103,7 @@ class NotificationsController extends Notifier<NotificationsState> {
       return true;
     }
     final target = state.items[index];
+    final username = ref.read(currentUsernameProvider);
     state = state.copyWith(
       items: state.items.where((n) => n.id != id).toList(),
     );
@@ -102,6 +114,9 @@ class NotificationsController extends Notifier<NotificationsState> {
       await ref.read(notificationsRepositoryProvider).deleteNotification(id);
       return true;
     } on Object {
+      if (!_stillSignedInAs(username)) {
+        return false;
+      }
       final restored = [...state.items];
       if (!restored.any((n) => n.id == id)) {
         restored.insert(math.min(index, restored.length), target);
@@ -122,6 +137,7 @@ class NotificationsController extends Notifier<NotificationsState> {
       return;
     }
     final id = ++_requestId;
+    final username = ref.read(currentUsernameProvider);
     final filter = current.filter;
     final page = reset ? 1 : current.page + 1;
     state = state.copyWith(loading: true, error: null);
@@ -137,6 +153,9 @@ class NotificationsController extends Notifier<NotificationsState> {
       if (id != _requestId || state.filter != filter) {
         return;
       }
+      if (!_stillSignedInAs(username)) {
+        return;
+      }
       final base = reset ? <NotificationResponse>[] : state.items;
       final seen = base.map((n) => n.id).toSet();
       final incoming = res.items.where((n) => seen.add(n.id));
@@ -148,7 +167,7 @@ class NotificationsController extends Notifier<NotificationsState> {
         error: null,
       );
     } on Object catch (error) {
-      if (id != _requestId) {
+      if (id != _requestId || !_stillSignedInAs(username)) {
         return;
       }
       state = state.copyWith(

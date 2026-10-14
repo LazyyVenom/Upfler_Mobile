@@ -19,7 +19,7 @@ class NotificationsRepository {
     final res = await _dio.get<Map<String, dynamic>>(
       Endpoints.notifications,
       queryParameters: {
-        if (category != null) 'category': category.wire,
+        if (category != null) 'category': category.name.toUpperCase(),
         if (unreadOnly) 'unread_only': true,
         'page': page,
         'size': size,

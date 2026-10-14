@@ -9,8 +9,8 @@ import 'package:upfler_mobile/features/notifications/models/notification_respons
 import 'package:upfler_mobile/features/notifications/providers/notifications_provider.dart';
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/features/notifications/utils/notification_text.dart';
-import 'package:upfler_mobile/features/notifications/widgets/notification_preferences_section.dart';
 import 'package:upfler_mobile/features/notifications/widgets/notification_row.dart';
+import 'package:upfler_mobile/features/you/widgets/notification_preferences_section.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
