@@ -21,9 +21,13 @@ class PublicProfileController extends AsyncNotifier<PublicProfile> {
 
   Future<void> unfollow() => _setFollowing(false);
 
+  bool _stillSignedInAs(String? viewer) =>
+      ref.mounted && ref.read(currentUsernameProvider) == viewer;
+
   Future<void> _setFollowing(bool follow) async {
     final current = state.value;
     if (current == null || current.youFollow == follow) return;
+    final viewer = ref.read(currentUsernameProvider);
     final followers = follow
         ? current.followers + 1
         : math.max(0, current.followers - 1);
@@ -39,7 +43,7 @@ class PublicProfileController extends AsyncNotifier<PublicProfile> {
       }
     } catch (_) {
       final latest = state.value;
-      if (latest != null) {
+      if (_stillSignedInAs(viewer) && latest != null) {
         state = AsyncData(
           latest.copyWith(
             youFollow: current.youFollow,
