@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
@@ -33,23 +34,26 @@ class AuthScaffold extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+          padding: const EdgeInsets.symmetric(
+            horizontal: UiSpace.s4,
+            vertical: UiSpace.s6,
+          ),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 448),
               child: Column(
-                spacing: 16,
+                spacing: UiSpace.s4,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(UiSpace.s6),
                     decoration: BoxDecoration(
                       color: ui.surface,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: UiRadius.brXl2,
                       border: Border.all(color: ui.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 20,
+                      spacing: UiSpace.s5,
                       children: [
                         _Heading(isLogin: isLogin),
                         UiButton(
@@ -73,15 +77,11 @@ class AuthScaffold extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Text(
+                  UiText(
                     '© ${DateTime.now().year} UpFler. Distraction-free habit growth.',
-                    textAlign: TextAlign.center,
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: ui.textFaded,
-                    ),
+                    size: UiTextSize.xs,
+                    color: ui.textFaded,
+                    align: TextAlign.center,
                   ),
                 ],
               ),
@@ -100,33 +100,24 @@ class _Heading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     return Column(
-      spacing: 8,
+      spacing: UiSpace.s2,
       children: [
-        Text(
+        UiText(
           isLogin ? 'Welcome back' : 'Create your account',
-          textAlign: TextAlign.center,
-          style: uiTextStyle(
-            context,
-            fontSize: 24,
-            lineHeight: 32,
-            color: ui.textHeading,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.5,
-          ),
+          size: UiTextSize.xl2,
+          weight: UiWeight.bold,
+          tracking: UiTracking.tight,
+          color: context.ui.textHeading,
+          align: TextAlign.center,
         ),
-        Text(
+        UiText(
           isLogin
               ? 'Enter your credentials to continue your progress'
               : 'Join the community and start building daily habits',
-          textAlign: TextAlign.center,
-          style: uiTextStyle(
-            context,
-            fontSize: 14,
-            lineHeight: 20,
-            color: ui.textSecondary,
-          ),
+          size: UiTextSize.sm,
+          color: context.ui.textSecondary,
+          align: TextAlign.center,
         ),
       ],
     );
@@ -138,23 +129,18 @@ class _OrDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     return Row(
-      spacing: 12,
+      spacing: UiSpace.s3,
       children: [
-        Expanded(child: Container(height: 1, color: ui.active)),
-        Text(
+        const Expanded(child: UiDivider()),
+        UiText(
           'OR',
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textFaded,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 1.2,
-          ),
+          size: UiTextSize.xs,
+          weight: UiWeight.semibold,
+          tracking: UiTracking.widest,
+          color: context.ui.textFaded,
         ),
-        Expanded(child: Container(height: 1, color: ui.active)),
+        const Expanded(child: UiDivider()),
       ],
     );
   }
@@ -175,32 +161,23 @@ class _FooterLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(top: UiSpace.s2),
       child: Wrap(
         alignment: WrapAlignment.center,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Text(
-            prompt,
-            style: uiTextStyle(
-              context,
-              fontSize: 14,
-              lineHeight: 20,
-              color: ui.textSecondary,
-            ),
-          ),
+          UiText(prompt, size: UiTextSize.sm, color: ui.textSecondary),
           UiPressable(
             onTap: onTap,
             builder: (context, pressed) => Text(
               linkLabel,
-              style:
-                  uiTextStyle(
-                    context,
-                    fontSize: 14,
-                    lineHeight: 20,
+              style: context
+                  .text(
+                    UiTextSize.sm,
+                    weight: UiWeight.semibold,
                     color: pressed ? ui.textSecondary : ui.text,
-                    fontWeight: FontWeight.w600,
-                  ).copyWith(
+                  )
+                  .copyWith(
                     decoration: TextDecoration.underline,
                     decorationColor: ui.borderBold,
                   ),

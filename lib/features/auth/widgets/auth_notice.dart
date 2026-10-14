@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 
 class AuthNotice extends StatelessWidget {
   const AuthNotice({super.key, required this.message});
@@ -13,19 +12,17 @@ class AuthNotice extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ui.danger.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: UiRadius.brXl,
         border: Border.all(color: ui.danger.withValues(alpha: 0.3)),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: UiSpace.s3_5,
+          vertical: UiSpace.s2_5,
+        ),
         child: Text(
           message,
-          style: uiTextStyle(
-            context,
-            fontSize: 13,
-            lineHeight: 18,
-            color: ui.danger,
-          ),
+          style: context.text(UiTextSize.xs, color: ui.danger),
         ),
       ),
     );
