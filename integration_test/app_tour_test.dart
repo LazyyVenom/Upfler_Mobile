@@ -16,7 +16,6 @@ import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_quick_add.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
-import 'package:upfler_mobile/features/timer/widgets/timer_pill_button.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -235,7 +234,7 @@ void main() {
     router.go('/timer');
     await _settle(tester);
     if (container.read(focusTimerProvider).isRunning) {
-      await _tap(tester, find.widgetWithText(TimerPillButton, 'Pause'));
+      await _tap(tester, find.widgetWithText(UiButton, 'Pause'));
       await _pumpUntil(
         tester,
         () => !container.read(focusTimerProvider).isRunning,
@@ -244,21 +243,18 @@ void main() {
     }
     await _tap(
       tester,
-      find.widgetWithText(TimerPillButton, 'Start').evaluate().isNotEmpty
-          ? find.widgetWithText(TimerPillButton, 'Start')
-          : find.widgetWithText(TimerPillButton, 'Resume'),
+      find.widgetWithText(UiButton, 'Start').evaluate().isNotEmpty
+          ? find.widgetWithText(UiButton, 'Start')
+          : find.widgetWithText(UiButton, 'Resume'),
     );
     await _pumpUntil(
       tester,
       () => container.read(focusTimerProvider).isRunning,
       'focus timer to start',
     );
-    await _pumpUntilFound(
-      tester,
-      find.widgetWithText(TimerPillButton, 'Pause'),
-    );
+    await _pumpUntilFound(tester, find.widgetWithText(UiButton, 'Pause'));
     await binding.takeScreenshot('m05_focus_started');
-    await _tap(tester, find.widgetWithText(TimerPillButton, 'Pause'));
+    await _tap(tester, find.widgetWithText(UiButton, 'Pause'));
     await _pumpUntil(
       tester,
       () => !container.read(focusTimerProvider).isRunning,
@@ -267,11 +263,8 @@ void main() {
     await _pumpUntil(
       tester,
       () =>
-          find
-              .widgetWithText(TimerPillButton, 'Resume')
-              .evaluate()
-              .isNotEmpty ||
-          find.widgetWithText(TimerPillButton, 'Start').evaluate().isNotEmpty,
+          find.widgetWithText(UiButton, 'Resume').evaluate().isNotEmpty ||
+          find.widgetWithText(UiButton, 'Start').evaluate().isNotEmpty,
       'focus timer resume or start control',
     );
     await binding.takeScreenshot('m06_focus_stopped');
