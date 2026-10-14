@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
@@ -7,11 +8,13 @@ import 'package:upfler_mobile/features/tasks/widgets/task_jar.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
+import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
 import 'package:upfler_mobile/shared/widgets/ui_menu.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
+import '../../auth/auth_fonts.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
 
@@ -319,12 +322,97 @@ void main() {
 
     final post = adapter.requests.firstWhere((r) => r.method == 'POST');
     expect(post.data, containsPair('title', 'Pay rent'));
+    final endTime = DateTime.parse(
+      (post.data as Map<String, dynamic>)['end_time'] as String,
+    );
+    expect(dateKeyInTimeZone(endTime, 'UTC'), shiftDateKey(todayKey('UTC'), 1));
     expect(
-      DateTime.parse((post.data as Map<String, dynamic>)['end_time'] as String)
-          .isAtSameMomentAs(
-            endOfDayInTimeZone(shiftDateKey(todayKey('UTC'), 1), 'UTC'),
-          ),
+      endTime.isAtSameMomentAs(
+        endOfDayInTimeZone(shiftDateKey(todayKey('UTC'), 1), 'UTC'),
+      ),
       isTrue,
     );
+  });
+
+  group('task row at 402dp phone width', () {
+    useAuthFonts();
+
+    const longTitle =
+        'File tax documents for the accountant before the April filing deadline';
+
+    Future<void> pumpPhone(
+      WidgetTester tester,
+      FakeResponderAdapter adapter,
+    ) async {
+      tester.view.physicalSize = const Size(402 * 3, 874 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await _pumpScreen(tester, adapter);
+      await tester.pumpAndSettle();
+    }
+
+    FakeResponderAdapter adapterWith(Map<String, dynamic> task) {
+      return FakeResponderAdapter((options) {
+        if (options.path == '/tasks/me/stats') {
+          return (200, {'completed_total': 0, 'open_total': 1});
+        }
+        return (200, _page([task]));
+      });
+    }
+
+    testWidgets('long title wraps to two lines instead of truncating', (
+      tester,
+    ) async {
+      await pumpPhone(
+        tester,
+        adapterWith(_taskJson('a', longTitle, endTime: _due)),
+      );
+
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.text(longTitle),
+      );
+      final lines = TextPainter(
+        text: paragraph.text,
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: paragraph.size.width);
+      expect(lines.computeLineMetrics(), hasLength(2));
+      expect(paragraph.didExceedMaxLines, isFalse);
+    });
+
+    testWidgets('due badge stays visible below the title on a narrow row', (
+      tester,
+    ) async {
+      await pumpPhone(
+        tester,
+        adapterWith(_taskJson('a', longTitle, endTime: _due)),
+      );
+
+      final screenWidth = tester.getSize(find.byType(TasksScreen)).width;
+      final badge = tester.getRect(
+        find.widgetWithText(UiBadge, 'Overdue (Jan 5)'),
+      );
+      final title = tester.getRect(find.text(longTitle));
+      expect(badge.width, greaterThan(0));
+      expect(badge.left, greaterThanOrEqualTo(0));
+      expect(badge.right, lessThanOrEqualTo(screenWidth));
+      expect(badge.top, greaterThanOrEqualTo(title.bottom));
+    });
+
+    testWidgets('title uses the full row width beside the checkbox', (
+      tester,
+    ) async {
+      await pumpPhone(
+        tester,
+        adapterWith(_taskJson('a', longTitle, endTime: _due)),
+      );
+
+      final checkbox = tester.getRect(find.byType(UiCheckbox));
+      final title = tester.getRect(find.text(longTitle));
+      final options = tester.getRect(find.byTooltip('Task options'));
+      expect(title.left, closeTo(checkbox.right, 16));
+      expect(title.right, lessThanOrEqualTo(options.left));
+      expect(title.width, greaterThan(200));
+    });
   });
 }
