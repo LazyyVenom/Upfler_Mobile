@@ -9,12 +9,14 @@ import 'package:upfler_mobile/features/progress/models/unit_position.dart';
 import 'package:upfler_mobile/features/progress/providers/custom_progress_provider.dart';
 import 'package:upfler_mobile/features/progress/widgets/custom_units_picker.dart';
 import 'package:upfler_mobile/features/progress/widgets/series_colors.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 Future<void> showCustomProgressSheet(
@@ -161,52 +163,32 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        UiText(
           'Track book chapters, savings goals, course modules, or any milestone at your own pace.',
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textMuted,
-          ),
+          size: UiTextSize.xs,
+          color: ui.textMuted,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         if (_error != null) ...[
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: ui.danger.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: ui.danger.withValues(alpha: 0.3)),
-            ),
-            child: Text(
-              _error!,
-              style: uiTextStyle(
-                context,
-                fontSize: 12,
-                lineHeight: 16,
-                color: ui.danger,
-              ),
-            ),
+          UiEmptyState(
+            message: _error!,
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: UiSpace.s3),
         ],
-        Text(
+        UiText(
           'Card Preview',
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textMuted,
-            fontWeight: FontWeight.w600,
-          ),
+          size: UiTextSize.xs,
+          weight: UiWeight.semibold,
+          color: ui.textMuted,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: UiSpace.s1_5),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(UiSpace.s3),
           decoration: BoxDecoration(
             color: ui.surface,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: UiRadius.brXl,
             border: Border.all(color: ui.border),
           ),
           child: Column(
@@ -215,73 +197,56 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
               Row(
                 children: [
                   Container(
-                    width: 6,
-                    height: 6,
+                    width: UiSpace.s1_5,
+                    height: UiSpace.s1_5,
                     decoration: BoxDecoration(
                       color: themeColor,
                       shape: BoxShape.circle,
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: UiSpace.s2),
                   Expanded(
-                    child: Text(
+                    child: UiText(
                       _title.text.trim().isEmpty
                           ? 'Example: Book Chapters'
                           : _title.text.trim(),
+                      size: UiTextSize.xs,
+                      weight: UiWeight.semibold,
+                      color: ui.text,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 12,
-                        lineHeight: 16,
-                        color: ui.text,
-                        fontWeight: FontWeight.w600,
-                      ),
                     ),
                   ),
-                  Text(
+                  UiText(
                     '${(previewPct * 100).toStringAsFixed(1)}%',
-                    style: uiTextStyle(
-                      context,
-                      fontSize: 12,
-                      lineHeight: 16,
-                      color: trackerSeriesTextColor(ui, _theme),
-                      fontWeight: FontWeight.w700,
-                    ),
+                    size: UiTextSize.xs,
+                    weight: UiWeight.bold,
+                    color: trackerSeriesTextColor(ui, _theme),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(999),
-                child: LinearProgressIndicator(
-                  value: previewPct,
-                  minHeight: 6,
-                  backgroundColor: ui.surfaceOverlay,
-                  color: themeColor,
-                ),
+              const SizedBox(height: UiSpace.s2),
+              UiProgressCapsule(
+                value: previewPct * 100,
+                size: UiProgressCapsuleSize.sm,
               ),
-              const SizedBox(height: 6),
-              Text(
+              const SizedBox(height: UiSpace.s1_5),
+              UiText(
                 preview.valueDisplay,
-                style: uiTextStyle(
-                  context,
-                  fontSize: 11,
-                  lineHeight: 14,
-                  color: ui.textMuted,
-                ),
+                size: UiTextSize.s11,
+                color: ui.textMuted,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: UiSpace.s4),
         UiInput(
           label: 'Tracker Name *',
           controller: _title,
           hint: 'e.g. Book Chapters: Designing Data Systems',
           onChanged: (_) => setState(() {}),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.s3),
         Row(
           children: [
             Expanded(
@@ -295,7 +260,7 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
                 onChanged: (_) => setState(() {}),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: UiSpace.s3),
             Expanded(
               child: UiInput(
                 label: 'Current Progress',
@@ -309,7 +274,7 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.s3),
         CustomUnitsPicker(
           selectedUnit: _unit,
           selectedPosition: _position,
@@ -318,35 +283,27 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
             _position = position;
           }),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: UiSpace.s3),
         UiInput(
           label: 'Default Increment Step',
           controller: _step,
           hint: 'e.g. 1 (or 5000 for savings)',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
-        const SizedBox(height: 4),
-        Text(
+        const SizedBox(height: UiSpace.s1),
+        UiText(
           'The amount added when tapping the quick "+" button on the card.',
-          style: uiTextStyle(
-            context,
-            fontSize: 11,
-            lineHeight: 14,
-            color: ui.textMuted,
-          ),
+          size: UiTextSize.s11,
+          color: ui.textMuted,
         ),
-        const SizedBox(height: 12),
-        Text(
+        const SizedBox(height: UiSpace.s3),
+        UiText(
           'Card Theme',
-          style: uiTextStyle(
-            context,
-            fontSize: 12,
-            lineHeight: 16,
-            color: ui.textMuted,
-            fontWeight: FontWeight.w600,
-          ),
+          size: UiTextSize.xs,
+          weight: UiWeight.semibold,
+          color: ui.textMuted,
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: UiSpace.s1_5),
         Row(
           children: [
             for (final key in ColorThemeKey.values) ...[
@@ -358,11 +315,12 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
                   onTap: () => setState(() => _theme = key),
                 ),
               ),
-              if (key != ColorThemeKey.values.last) const SizedBox(width: 6),
+              if (key != ColorThemeKey.values.last)
+                const SizedBox(width: UiSpace.s1_5),
             ],
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: UiSpace.s5),
         Row(
           children: [
             Expanded(
@@ -372,7 +330,7 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: UiSpace.s3),
             Expanded(
               child: UiButton(
                 label: widget.editItem == null
@@ -408,13 +366,13 @@ class _ThemeSwatch extends StatelessWidget {
     return UiPressable(
       onTap: onTap,
       builder: (context, pressed) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: UiSpace.s2),
         decoration: BoxDecoration(
           color: selected ? ui.surfaceRaised : ui.surface,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: UiRadius.brXl,
           border: Border.all(
             color: selected ? ui.accent : ui.border,
-            width: selected ? 1.5 : 1,
+            width: selected ? UiBorder.thick : UiBorder.width,
           ),
         ),
         child: Column(
@@ -433,16 +391,12 @@ class _ThemeSwatch extends StatelessWidget {
                     )
                   : null,
             ),
-            const SizedBox(height: 4),
-            Text(
+            const SizedBox(height: UiSpace.s1),
+            UiText(
               label,
-              style: uiTextStyle(
-                context,
-                fontSize: 10,
-                lineHeight: 12,
-                color: ui.text,
-                fontWeight: FontWeight.w500,
-              ),
+              size: UiTextSize.s10,
+              weight: UiWeight.medium,
+              color: ui.text,
             ),
           ],
         ),
