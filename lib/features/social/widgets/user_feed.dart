@@ -165,7 +165,9 @@ class _EmptyFeed extends StatelessWidget {
       detail: subtitle,
       icon: FontAwesomeIcons.compass,
       actionLabel: 'Share First Update',
+      actionIcon: FontAwesomeIcons.plus,
       onAction: () => showCreatePostSheet(context),
+      variant: UiEmptyStateVariant.hero,
     );
   }
 }

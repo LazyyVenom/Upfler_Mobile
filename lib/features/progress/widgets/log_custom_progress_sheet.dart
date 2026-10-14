@@ -265,6 +265,7 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
               UiProgressCapsule(
                 value: display.percentage,
                 size: UiProgressCapsuleSize.sm,
+                color: themeColor,
               ),
               const SizedBox(height: UiSpace.s1_5),
               UiText(

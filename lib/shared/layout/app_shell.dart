@@ -101,7 +101,6 @@ class _BottomNavBar extends StatelessWidget {
   Future<void> _openMore(BuildContext context) {
     return showUiSheet<void>(
       context,
-      title: 'More',
       showCloseButton: false,
       builder: (sheetContext) {
         return Column(

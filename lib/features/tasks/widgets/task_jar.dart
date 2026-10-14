@@ -192,8 +192,8 @@ class _TaskJarState extends ConsumerState<TaskJar>
           ),
           Center(
             child: SizedBox(
-              width: 112,
-              height: 124,
+              width: UiSpace.s28,
+              height: UiSpace.s31,
               child: _JarBody(
                 dropController: _dropController,
                 jiggleController: _jiggleController,
@@ -248,7 +248,7 @@ class _JarBody extends StatelessWidget {
           const _Lid(width: 96, height: 6, radius: UiRadius.full),
           const _Lid(width: 80, height: 8, radius: UiRadius.base),
           Container(
-            width: 112,
+            width: UiSpace.s28,
             height: 104,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
@@ -352,7 +352,10 @@ class _JarBody extends StatelessWidget {
                             shape: BoxShape.circle,
                             border: Border.all(color: ui.surface),
                           ),
-                          child: const SizedBox(width: 14, height: 14),
+                          child: const SizedBox(
+                            width: UiSpace.s3_5,
+                            height: UiSpace.s3_5,
+                          ),
                         ),
                       ),
                     ),

@@ -175,7 +175,8 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
               UiProgressCapsule(
                 value: percent,
                 max: 100,
-                size: UiProgressCapsuleSize.md,
+                size: UiProgressCapsuleSize.lg,
+                bordered: true,
               ),
             ],
           ),

@@ -271,6 +271,7 @@ class _XpBlock extends StatelessWidget {
             value: math.max(xpPercent, 4),
             max: 100,
             size: UiProgressCapsuleSize.md,
+            bordered: true,
           ),
           Row(
             children: [
@@ -318,10 +319,8 @@ class _StatBox extends StatelessWidget {
         valueSize: UiTextSize.xs,
         labelSize: UiTextSize.s9,
         align: UiStatTileAlign.center,
-        padding: const EdgeInsets.symmetric(
-          vertical: UiSpace.s2_5,
-          horizontal: UiSpace.s1,
-        ),
+        layout: UiStatTileLayout.iconAbove,
+        padding: const EdgeInsets.all(UiSpace.s2_5),
         spacing: UiSpace.s0_5,
       ),
     );

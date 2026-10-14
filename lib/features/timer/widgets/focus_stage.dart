@@ -76,11 +76,12 @@ class FocusStage extends ConsumerWidget {
             children: [
               OdometerClock(totalSeconds: timer.timeLeftSeconds),
               SizedBox(
-                width: 240,
+                width: UiSpace.s60,
                 child: UiProgressCapsule(
                   value: progress,
                   max: 1,
                   size: UiProgressCapsuleSize.xs,
+                  color: isBreak ? ui.success : ui.accent,
                 ),
               ),
               Wrap(

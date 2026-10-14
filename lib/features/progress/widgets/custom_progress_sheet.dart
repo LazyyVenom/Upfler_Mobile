@@ -229,6 +229,7 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
               UiProgressCapsule(
                 value: previewPct * 100,
                 size: UiProgressCapsuleSize.sm,
+                color: themeColor,
               ),
               const SizedBox(height: UiSpace.s1_5),
               UiText(
