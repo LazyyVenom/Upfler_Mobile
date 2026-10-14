@@ -4,6 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/gamification/providers/reward_announcer.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
@@ -12,7 +13,6 @@ import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_list.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
-import 'package:upfler_mobile/shared/utils/reward_toasts.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
@@ -105,7 +105,7 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
       if (!mounted) {
         return;
       }
-      announceRewards(context, response.rewards);
+      announceRewardsAndSyncXp(context, ref, response.rewards);
       Navigator.of(context).pop();
     } on Object catch (error) {
       if (!mounted || isCancelled(error)) {

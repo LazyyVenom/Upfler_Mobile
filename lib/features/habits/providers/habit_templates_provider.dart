@@ -48,11 +48,16 @@ class MyHabitTemplatesNotifier extends AsyncNotifier<List<HabitTemplate>> {
   }
 
   Future<void> refresh() async {
-    state = await AsyncValue.guard(_fetch);
+    final user = ref.read(currentUsernameProvider);
+    final next = await AsyncValue.guard(_fetch);
+    if (!ref.isCurrentUser(user)) return;
+    state = next;
   }
 
   Future<void> createTemplate(HabitTemplateCreate request) async {
+    final user = ref.read(currentUsernameProvider);
     await ref.read(habitTemplatesRepositoryProvider).create(request);
+    if (!ref.isCurrentUser(user)) return;
     ref.invalidate(habitTemplateSearchProvider);
     await refresh();
   }

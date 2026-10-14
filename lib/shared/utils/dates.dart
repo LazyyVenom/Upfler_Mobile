@@ -32,6 +32,10 @@ String dateKeyInTimeZone(DateTime instant, String? timeZone) {
   return dateKey(tz.TZDateTime.from(instant, resolveTimeZone(timeZone)));
 }
 
+DateTime inTimeZone(DateTime instant, String? timeZone) {
+  return tz.TZDateTime.from(instant, resolveTimeZone(timeZone));
+}
+
 String todayKey(String? timeZone, {DateTime? now}) {
   return dateKeyInTimeZone(now ?? DateTime.now(), timeZone);
 }

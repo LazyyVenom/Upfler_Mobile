@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
@@ -36,6 +37,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
       focusSessionsProvider.select((s) => s.sessionsError),
     );
     final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
+    final timeZone = ref.watch(profileTimeZoneProvider);
     final records = sessions.where((s) => s.mode == FocusMode.focus).toList();
     final filtered = switch (_filter) {
       _HistoryFilter.all => records,
@@ -77,6 +79,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
               habitName: session.templateId == null
                   ? null
                   : names[session.templateId],
+              timeZone: timeZone,
               onDelete: () => ref
                   .read(focusSessionsProvider.notifier)
                   .deleteSession(session.id),
@@ -126,11 +129,13 @@ class _HistoryRow extends StatelessWidget {
   const _HistoryRow({
     required this.session,
     required this.habitName,
+    required this.timeZone,
     required this.onDelete,
   });
 
   final FocusSessionResponse session;
   final String? habitName;
+  final String timeZone;
   final VoidCallback onDelete;
 
   @override
@@ -175,7 +180,7 @@ class _HistoryRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  formatTimeAgo(session.endedAt, DateTime.now()),
+                  formatTimeAgo(session.endedAt, DateTime.now(), timeZone),
                   style: uiTextStyle(
                     context,
                     fontSize: 10,

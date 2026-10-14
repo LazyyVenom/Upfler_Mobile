@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/progress/models/tracker.dart';
 import 'package:upfler_mobile/features/progress/models/tracker_display.dart';
 import 'package:upfler_mobile/features/progress/providers/custom_progress_provider.dart';
 import 'package:upfler_mobile/features/progress/widgets/custom_progress_sheet.dart';
 import 'package:upfler_mobile/features/progress/widgets/series_colors.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
@@ -151,6 +153,7 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final state = ref.watch(customProgressProvider);
+    final timeZone = ref.watch(profileTimeZoneProvider);
     final item = _find(state);
     if (item == null) {
       return Padding(
@@ -439,7 +442,7 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
                             ),
                             Text(
                               DateFormat('MMM d, h:mm a')
-                                  .format(log.createdAt.toLocal()),
+                                  .format(inTimeZone(log.createdAt, timeZone)),
                               style: uiTextStyle(
                                 context,
                                 fontSize: 10,
