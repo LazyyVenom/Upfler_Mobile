@@ -5,7 +5,7 @@ import 'package:upfler_mobile/features/bookmarks/data/bookmarks_repository.dart'
 import 'package:upfler_mobile/features/social/data/social_repository.dart';
 import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/models/feed_filter.dart';
-import 'package:upfler_mobile/features/social/models/publishing_type.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
