@@ -10,6 +10,7 @@ class NotificationPreferencesController
 
   @override
   Future<NotificationPreferences?> build() async {
+    _requestSeq++;
     if (ref.watch(currentUsernameProvider) == null) {
       return null;
     }

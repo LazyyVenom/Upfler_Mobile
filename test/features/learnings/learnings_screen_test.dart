@@ -28,6 +28,7 @@ FakeResponderAdapter _adapter({(int, Object?)? listResponse}) {
               'total': 1,
               'page': 1,
               'size': 100,
+              'pages': 1,
             },
           );
     }

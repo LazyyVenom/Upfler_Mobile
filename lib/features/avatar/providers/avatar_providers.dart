@@ -27,13 +27,18 @@ class AvatarMeController extends AsyncNotifier<UserAvatar> {
     return ref.read(avatarRepositoryProvider).fetchMe();
   }
 
+  bool _stillSignedInAs(String? username) =>
+      ref.mounted && ref.read(currentUsernameProvider) == username;
+
   Future<void> save({
     required PixelAvatarConfig loadout,
     required String svgData,
   }) async {
+    final username = ref.read(currentUsernameProvider);
     final saved = await ref
         .read(avatarRepositoryProvider)
         .saveMe(loadout: loadout, svgData: svgData);
+    if (!_stillSignedInAs(username)) return;
     state = AsyncData(saved);
     await ref.read(sessionProvider.notifier).refreshUser();
   }

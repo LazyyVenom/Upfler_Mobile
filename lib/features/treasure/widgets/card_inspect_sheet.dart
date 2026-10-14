@@ -160,8 +160,9 @@ class CardInspectSheet extends StatelessWidget {
                 size: UiButtonSize.sm,
                 leftIcon: const FaIcon(FontAwesomeIcons.check, size: 12),
                 onPressed: () {
+                  final router = GoRouter.of(context);
                   Navigator.of(context).pop();
-                  context.go(destination);
+                  router.go(destination);
                 },
               )
             else

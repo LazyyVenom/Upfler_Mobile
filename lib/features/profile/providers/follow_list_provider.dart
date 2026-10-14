@@ -59,12 +59,17 @@ class FollowListController extends AsyncNotifier<FollowListState> {
     );
   }
 
+  bool _stillSignedInAs(String? viewer) =>
+      ref.mounted && ref.read(currentUsernameProvider) == viewer;
+
   Future<void> loadMore() async {
     final current = state.value;
     if (current == null || current.loadingMore || !current.hasMore) return;
+    final viewer = ref.read(currentUsernameProvider);
     state = AsyncData(current.copyWith(loadingMore: true));
     try {
       final page = await _fetch(current.page + 1);
+      if (!_stillSignedInAs(viewer)) return;
       final latest = state.value ?? current;
       state = AsyncData(
         latest.copyWith(
@@ -75,8 +80,10 @@ class FollowListController extends AsyncNotifier<FollowListState> {
         ),
       );
     } catch (_) {
-      final latest = state.value ?? current;
-      state = AsyncData(latest.copyWith(loadingMore: false));
+      if (_stillSignedInAs(viewer)) {
+        final latest = state.value ?? current;
+        state = AsyncData(latest.copyWith(loadingMore: false));
+      }
       rethrow;
     }
   }
@@ -85,6 +92,7 @@ class FollowListController extends AsyncNotifier<FollowListState> {
     final current = state.value;
     final target = current?.items.where((item) => item.username == username);
     if (current == null || target == null || target.isEmpty) return;
+    final viewer = ref.read(currentUsernameProvider);
     final wasFollowing = target.first.youFollow;
     _setFollowing(username, !wasFollowing);
     try {
@@ -94,7 +102,9 @@ class FollowListController extends AsyncNotifier<FollowListState> {
         await _repository.follow(username);
       }
     } catch (_) {
-      _setFollowing(username, wasFollowing);
+      if (_stillSignedInAs(viewer)) {
+        _setFollowing(username, wasFollowing);
+      }
       rethrow;
     }
   }

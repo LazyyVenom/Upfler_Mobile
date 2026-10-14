@@ -12,14 +12,21 @@ class UnreadCountController extends AsyncNotifier<int> {
     return ref.read(notificationsRepositoryProvider).fetchUnreadCount();
   }
 
+  bool _stillSignedInAs(String? username) =>
+      ref.mounted && ref.read(currentUsernameProvider) == username;
+
   Future<void> refresh() async {
-    if (ref.read(currentUsernameProvider) == null) {
+    final username = ref.read(currentUsernameProvider);
+    if (username == null) {
       return;
     }
     try {
       final count = await ref
           .read(notificationsRepositoryProvider)
           .fetchUnreadCount();
+      if (!_stillSignedInAs(username)) {
+        return;
+      }
       state = AsyncData(count);
     } on Object {
       return;

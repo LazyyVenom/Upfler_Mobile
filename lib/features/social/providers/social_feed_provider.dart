@@ -26,6 +26,9 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
 
   SocialRepository get _social => ref.read(socialRepositoryProvider);
 
+  bool _stillSignedInAs(String? username) =>
+      ref.mounted && ref.read(currentUsernameProvider) == username;
+
   @override
   SocialFeedState build() {
     ref.watch(currentUsernameProvider);
@@ -196,7 +199,9 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   }
 
   Future<void> addPost(CreatePostRequest request) async {
+    final username = ref.read(currentUsernameProvider);
     final created = await _social.createPost(request);
+    if (!_stillSignedInAs(username)) return;
     state = state.copyWith(
       posts: [created, ...state.posts],
       total: state.total + 1,
@@ -209,9 +214,11 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     final original = _findPost(postId);
     if (original == null) return;
     _reacting.add(postId);
+    final username = ref.read(currentUsernameProvider);
     state = _mapPost(postId, (post) => _applyReaction(post, reaction));
     try {
       final result = await _social.toggleReaction(postId, reaction);
+      if (!_stillSignedInAs(username)) return;
       state = _mapPost(
         postId,
         (post) => post.copyWith(
@@ -220,13 +227,15 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
         ),
       );
     } catch (_) {
-      state = _mapPost(
-        postId,
-        (post) => post.copyWith(
-          reactions: original.reactions,
-          userReactions: original.userReactions,
-        ),
-      );
+      if (_stillSignedInAs(username)) {
+        state = _mapPost(
+          postId,
+          (post) => post.copyWith(
+            reactions: original.reactions,
+            userReactions: original.userReactions,
+          ),
+        );
+      }
       rethrow;
     } finally {
       _reacting.remove(postId);
@@ -242,8 +251,10 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
         total: state.total > 0 ? state.total - 1 : 0,
       );
     }
+    final username = ref.read(currentUsernameProvider);
     try {
       await _social.deletePost(postId);
+      if (!_stillSignedInAs(username)) return;
       final current = state.currentPost;
       state = state.copyWith(
         currentPost: current?.id == postId ? null : current,
@@ -251,7 +262,9 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
       );
       if (state.loading) unawaited(fetchFeed());
     } catch (_) {
-      if (target != null && !state.posts.any((post) => post.id == postId)) {
+      if (_stillSignedInAs(username) &&
+          target != null &&
+          !state.posts.any((post) => post.id == postId)) {
         final posts = [...state.posts];
         posts.insert(index.clamp(0, posts.length), target);
         state = state.copyWith(posts: posts, total: state.total + 1);
@@ -271,6 +284,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     }
 
     apply(next);
+    final username = ref.read(currentUsernameProvider);
     final bookmarks = ref.read(bookmarksRepositoryProvider);
     try {
       if (next) {
@@ -279,7 +293,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
         await bookmarks.removeBookmark(BookmarkTarget.post, postId);
       }
     } catch (_) {
-      apply(!next);
+      if (_stillSignedInAs(username)) apply(!next);
       rethrow;
     } finally {
       _bookmarking.remove(postId);

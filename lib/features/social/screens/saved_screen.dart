@@ -109,6 +109,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
       await ref
           .read(bookmarksRepositoryProvider)
           .removeBookmark(item.targetType, item.targetId);
+      if (!mounted) return;
       if (item.targetType == BookmarkTarget.habitTemplate) {
         ref.read(templateBookmarksProvider.notifier).clear();
       }
