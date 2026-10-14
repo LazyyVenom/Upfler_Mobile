@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 final class AvatarOptionTile extends StatelessWidget {
   const AvatarOptionTile({
@@ -33,10 +34,10 @@ final class AvatarOptionTile extends StatelessWidget {
         builder: (context, pressed) => Container(
           width: 64,
           height: 64,
-          padding: const EdgeInsets.all(4),
+          padding: const EdgeInsets.all(UiSpace.s1),
           decoration: BoxDecoration(
             color: selected ? ui.hover : ui.surface,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: UiRadius.brLg,
             border: Border.all(
               color: selected ? ui.borderBold : ui.border,
               width: selected ? 1.5 : 1,
@@ -53,23 +54,21 @@ final class AvatarOptionTile extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     decoration: BoxDecoration(
                       color: ui.surfaceInset,
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: UiRadius.brMd,
                       border: Border.all(color: ui.border),
                     ),
                     child: child,
                   ),
-                  const SizedBox(height: 3),
-                  Text(
+                  const SizedBox(height: UiSpace.s0_5),
+                  UiText(
                     label,
+                    size: UiTextSize.s8,
+                    leading: UiLeading.tight,
+                    weight: selected ? UiWeight.semibold : UiWeight.normal,
+                    color: selected ? ui.text : ui.textMuted,
+                    align: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 8.5,
-                      height: 1.1,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                      color: selected ? ui.text : ui.textMuted,
-                    ),
                   ),
                 ],
               ),
@@ -87,7 +86,7 @@ final class AvatarOptionTile extends StatelessWidget {
                     ),
                     child: FaIcon(
                       FontAwesomeIcons.check,
-                      size: 7,
+                      size: UiIconSize.xs,
                       color: ui.textInverse,
                     ),
                   ),
@@ -97,28 +96,26 @@ final class AvatarOptionTile extends StatelessWidget {
                   child: Container(
                     decoration: BoxDecoration(
                       color: ui.surfaceOverlay.withValues(alpha: 0.9),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: UiRadius.brLg,
                     ),
-                    padding: const EdgeInsets.all(2),
+                    padding: const EdgeInsets.all(UiSpace.s0_5),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         FaIcon(
                           FontAwesomeIcons.lock,
-                          size: 10,
+                          size: UiIconSize.xs,
                           color: ui.accent,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
+                        const SizedBox(height: UiSpace.s0_5),
+                        UiText(
                           (badge ?? 'Locked').toUpperCase(),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 7.5,
-                            height: 1,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 0.4,
-                            color: ui.accent,
-                          ),
+                          size: UiTextSize.s8,
+                          weight: UiWeight.bold,
+                          leading: UiLeading.none,
+                          tracking: UiTracking.wider,
+                          color: ui.accent,
+                          align: TextAlign.center,
                         ),
                       ],
                     ),

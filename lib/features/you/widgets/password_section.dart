@@ -5,11 +5,11 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/you/providers/you_actions_provider.dart';
 import 'package:upfler_mobile/features/you/utils/account_validation.dart';
-import 'package:upfler_mobile/features/you/widgets/you_section.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PasswordSection extends ConsumerStatefulWidget {
   const PasswordSection({super.key});
@@ -83,47 +83,43 @@ class _PasswordSectionState extends ConsumerState<PasswordSection> {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final hasPassword = ref.watch(currentUserProvider)?.hasPassword ?? false;
-    return YouSection(
+    return UiSectionCard(
       icon: FontAwesomeIcons.shieldHalved,
-      title: 'Password',
-      children: [
-        if (hasPassword)
+      heading: 'Password',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: UiSpace.s4,
+        children: [
+          if (hasPassword)
+            UiInput(
+              controller: _current,
+              label: 'Current password',
+              obscure: true,
+            ),
+          UiInput(controller: _next, label: 'New password', obscure: true),
           UiInput(
-            controller: _current,
-            label: 'Current password',
+            controller: _confirm,
+            label: 'Confirm new password',
             obscure: true,
           ),
-        UiInput(controller: _next, label: 'New password', obscure: true),
-        UiInput(
-          controller: _confirm,
-          label: 'Confirm new password',
-          obscure: true,
-        ),
-        if (_error != null)
-          Text(
-            _error!,
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: ui.danger,
-            ),
+          if (_error != null)
+            UiText(_error!, size: UiTextSize.xs, color: ui.danger),
+          UiButton(
+            label: _done ? 'Updated' : 'Update Password',
+            size: UiButtonSize.sm,
+            fullWidth: true,
+            loading: _busy,
+            leftIcon: _done
+                ? FaIcon(
+                    FontAwesomeIcons.shieldHalved,
+                    size: UiIconSize.sm,
+                    color: ui.success,
+                  )
+                : null,
+            onPressed: () => _submit(hasPassword),
           ),
-        UiButton(
-          label: _done ? 'Updated' : 'Update Password',
-          size: UiButtonSize.sm,
-          fullWidth: true,
-          loading: _busy,
-          leftIcon: _done
-              ? FaIcon(
-                  FontAwesomeIcons.shieldHalved,
-                  size: 12,
-                  color: ui.success,
-                )
-              : null,
-          onPressed: () => _submit(hasPassword),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

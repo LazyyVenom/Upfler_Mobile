@@ -3,10 +3,11 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template.dart';
 import 'package:upfler_mobile/features/profile/utils/profile_habit_link.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class ProfileTemplatesSection extends StatelessWidget {
   const ProfileTemplatesSection({
@@ -26,22 +27,12 @@ class ProfileTemplatesSection extends StatelessWidget {
     return UiSectionCard(
       heading: 'Habit Templates',
       child: templates.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Center(
-                child: Text(
-                  'No custom habit templates.',
-                  style: uiTextStyle(
-                    context,
-                    fontSize: 12,
-                    lineHeight: 16,
-                    color: ui.textMuted,
-                  ),
-                ),
-              ),
+          ? const UiEmptyState(
+              message: 'No custom habit templates.',
+              variant: UiEmptyStateVariant.compact,
             )
           : Column(
-              spacing: 8,
+              spacing: UiSpace.s2,
               children: [
                 for (final template in templates)
                   UiPressable(
@@ -53,27 +44,27 @@ class ProfileTemplatesSection extends StatelessWidget {
                     ),
                     builder: (context, pressed) => Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(UiSpace.s2_5),
                       decoration: BoxDecoration(
                         color: pressed ? ui.hover : ui.surface,
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: UiRadius.brXl,
                         border: Border.all(color: ui.border),
                       ),
                       child: Row(
-                        spacing: 10,
+                        spacing: UiSpace.s2_5,
                         children: [
                           Container(
-                            width: 28,
-                            height: 28,
+                            width: UiSpace.s6,
+                            height: UiSpace.s6,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: ui.surfaceRaised,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: UiRadius.brLg,
                               border: Border.all(color: ui.border),
                             ),
                             child: FaIcon(
                               FontAwesomeIcons.leaf,
-                              size: 11,
+                              size: UiIconSize.sm,
                               color: ui.accent,
                             ),
                           ),
@@ -81,28 +72,20 @@ class ProfileTemplatesSection extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
+                                UiText(
                                   template.name,
+                                  size: UiTextSize.sm,
+                                  weight: UiWeight.semibold,
+                                  color: ui.textHeading,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: uiTextStyle(
-                                    context,
-                                    fontSize: 13,
-                                    lineHeight: 18,
-                                    color: ui.textHeading,
-                                    fontWeight: FontWeight.w600,
-                                  ),
                                 ),
-                                Text(
+                                UiText(
                                   template.categoryName,
+                                  size: UiTextSize.s11,
+                                  color: ui.textMuted,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: uiTextStyle(
-                                    context,
-                                    fontSize: 11,
-                                    lineHeight: 14,
-                                    color: ui.textMuted,
-                                  ),
                                 ),
                               ],
                             ),

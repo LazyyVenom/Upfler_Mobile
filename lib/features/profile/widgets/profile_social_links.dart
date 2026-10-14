@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
@@ -14,8 +14,8 @@ class ProfileSocialLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: UiSpace.s2_5,
+      runSpacing: UiSpace.s2_5,
       children: [
         for (final profile in profiles) _SocialLinkButton(profile: profile),
       ],
@@ -50,7 +50,7 @@ class _SocialLinkButton extends StatelessWidget {
             ),
             child: FaIcon(
               icon,
-              size: 15,
+              size: UiIconSize.lg,
               color: pressed ? ui.text : ui.textSecondary,
             ),
           ),

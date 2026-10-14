@@ -13,10 +13,10 @@ import 'package:upfler_mobile/features/auth/validation/auth_validation.dart';
 import 'package:upfler_mobile/features/auth/widgets/auth_notice.dart';
 import 'package:upfler_mobile/features/auth/widgets/auth_scaffold.dart';
 import 'package:upfler_mobile/features/auth/widgets/signup_step_indicator.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
@@ -233,7 +233,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   Widget _buildStepOne() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: UiSpace.s3_5,
       children: [
         SignupStepIndicator(step: _step),
         if (_apiError != null) AuthNotice(message: _apiError!),
@@ -260,7 +260,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           onSubmitted: _continue,
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: UiSpace.s2),
           child: UiButton(
             label: 'Continue',
             fullWidth: true,
@@ -276,7 +276,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     final usernameError = _errorFor(SignupField.username, availability);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 14,
+      spacing: UiSpace.s3_5,
       children: [
         SignupStepIndicator(step: _step),
         if (_apiError != null) AuthNotice(message: _apiError!),
@@ -288,15 +288,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
         ),
         if (usernameError == null &&
             availability == UsernameAvailability.available)
-          Text(
-            'Available',
-            style: uiTextStyle(
-              context,
-              fontSize: 12,
-              lineHeight: 16,
-              color: context.ui.success,
-            ),
-          ),
+          UiText('Available', size: UiTextSize.xs, color: context.ui.success),
         _field(
           SignupField.firstName,
           label: 'First Name',
@@ -311,9 +303,9 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
           onSubmitted: _register,
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: UiSpace.s3),
           child: Row(
-            spacing: 12,
+            spacing: UiSpace.s3,
             children: [
               UiButton(
                 label: 'Back',

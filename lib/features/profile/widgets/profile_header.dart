@@ -5,9 +5,9 @@ import 'package:upfler_mobile/features/gamification/widgets/xp_bar.dart';
 import 'package:upfler_mobile/features/profile/models/public_profile.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_social_links.dart';
 import 'package:upfler_mobile/features/you/data/country_names.dart';
-import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text_style.dart';
+import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
@@ -31,19 +31,19 @@ class ProfileHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(UiSpace.s4),
       decoration: BoxDecoration(
         color: ui.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: UiRadius.brXl2,
         border: Border.all(color: ui.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
+        spacing: UiSpace.s4,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 14,
+            spacing: UiSpace.s3_5,
             children: [
               UserAvatar(
                 src: profile.avatarUrl,
@@ -54,34 +54,26 @@ class ProfileHeader extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 6,
+                  spacing: UiSpace.s1_5,
                   children: [
-                    Text(
+                    UiText(
                       name.isEmpty ? '@$username' : name,
+                      size: UiTextSize.lg,
+                      weight: UiWeight.bold,
+                      color: ui.textHeading,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 18,
-                        lineHeight: 24,
-                        color: ui.textHeading,
-                        fontWeight: FontWeight.w700,
-                      ),
                     ),
-                    Text(
+                    UiText(
                       country == null ? '@$username' : '@$username · $country',
+                      size: UiTextSize.sm,
+                      color: ui.textMuted,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: uiTextStyle(
-                        context,
-                        fontSize: 14,
-                        lineHeight: 20,
-                        color: ui.textMuted,
-                      ),
                     ),
                     Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
+                      spacing: UiSpace.s3,
+                      runSpacing: UiSpace.s1,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         _CountLink(
@@ -89,15 +81,7 @@ class ProfileHeader extends StatelessWidget {
                           label: 'Followers',
                           onTap: () => context.push('/u/$username/followers'),
                         ),
-                        Text(
-                          '·',
-                          style: uiTextStyle(
-                            context,
-                            fontSize: 14,
-                            lineHeight: 20,
-                            color: ui.borderBold,
-                          ),
-                        ),
+                        UiText('·', size: UiTextSize.sm, color: ui.borderBold),
                         _CountLink(
                           count: profile.following,
                           label: 'Following',
@@ -149,15 +133,17 @@ class _CountLink extends StatelessWidget {
           children: [
             TextSpan(
               text: '$count',
-              style: TextStyle(fontWeight: FontWeight.w700, color: ui.text),
+              style: context.text(
+                UiTextSize.sm,
+                weight: UiWeight.bold,
+                color: ui.text,
+              ),
             ),
             TextSpan(text: ' $label'),
           ],
         ),
-        style: uiTextStyle(
-          context,
-          fontSize: 14,
-          lineHeight: 20,
+        style: context.text(
+          UiTextSize.sm,
           color: pressed ? ui.text : ui.textMuted,
         ),
       ),
