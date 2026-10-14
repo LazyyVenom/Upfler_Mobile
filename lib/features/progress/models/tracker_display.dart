@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/progress/models/tracker.dart';
 import 'package:upfler_mobile/features/progress/models/unit_position.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
@@ -41,10 +40,10 @@ ProgressDisplay formatProgressDisplay({
   final String valueDisplay;
   if (unit == '₹') {
     valueDisplay =
-        '₹${_inrFormat.format(currentValue)} / ₹${_inrFormat.format(targetValue)}';
+        '₹${inrCurrencyFormat.format(currentValue)} / ₹${inrCurrencyFormat.format(targetValue)}';
   } else if (unit == r'$') {
     valueDisplay =
-        '\$${_usFormat.format(currentValue)} / \$${_usFormat.format(targetValue)}';
+        '\$${usCurrencyFormat.format(currentValue)} / \$${usCurrencyFormat.format(targetValue)}';
   } else if (unit.toUpperCase() == 'K') {
     valueDisplay =
         '${formatAmount(currentValue)} / ${formatAmount(targetValue)} K';
@@ -80,6 +79,3 @@ extension TrackerDisplay on Tracker {
     unitPosition: unitPosition,
   );
 }
-
-final _inrFormat = NumberFormat('#,##,##0.00', 'en_IN');
-final _usFormat = NumberFormat('#,##0.00', 'en_US');

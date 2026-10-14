@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
 import 'package:upfler_mobile/features/gamification/models/reward_event.dart';
-import 'package:upfler_mobile/features/gamification/models/wallet.dart';
 import 'package:upfler_mobile/features/gamification/models/xp_history_point.dart';
 import 'package:upfler_mobile/features/gamification/models/xp_status.dart';
 
@@ -36,11 +35,6 @@ class GamificationRepository {
       for (final j in res.data!)
         RewardEvent.fromJson(j as Map<String, dynamic>),
     ];
-  }
-
-  Future<Wallet> fetchWallet() async {
-    final res = await _dio.get<Map<String, dynamic>>(Endpoints.walletMe);
-    return Wallet.fromJson(res.data!);
   }
 }
 
