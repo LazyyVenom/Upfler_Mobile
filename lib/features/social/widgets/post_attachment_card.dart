@@ -72,7 +72,8 @@ class _HabitLogCard extends StatelessWidget {
                   maxLines: 1,
                 ),
               ),
-              if (streak > 0) UiStreakBadge(streak: streak),
+              if (streak > 0)
+                UiStreakBadge(streak: streak, size: UiStreakBadgeSize.xs),
               const Spacer(),
               if (isComplete)
                 FaIcon(

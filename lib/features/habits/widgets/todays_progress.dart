@@ -159,7 +159,8 @@ class _ProgressRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              if (habit.streak > 0) UiStreakBadge(streak: habit.streak),
+              if (habit.streak > 0)
+                UiStreakBadge(streak: habit.streak, size: UiStreakBadgeSize.xs),
               UiPublishingBadge(type: habit.publishingType),
             ],
           ),
