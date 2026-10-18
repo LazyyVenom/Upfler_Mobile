@@ -42,6 +42,7 @@ class UiButton extends StatelessWidget {
     this.minWidth = 0,
     this.weight,
     this.radius,
+    this.textSize,
   }) : assert(
          !iconOnly || semanticLabel != null,
          'iconOnly needs a semanticLabel',
@@ -65,6 +66,7 @@ class UiButton extends StatelessWidget {
   final double minWidth;
   final UiWeight? weight;
   final double? radius;
+  final UiTextSize? textSize;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +74,7 @@ class UiButton extends StatelessWidget {
     final spec = _UiButtonSpec.of(
       size,
       shape,
-    ).overridden(weight: weight, radius: radius);
+    ).overridden(weight: weight, radius: radius, textSize: textSize);
     final enabled = onPressed != null && !loading;
     final shownLabel = loading ? (loadingLabel ?? label) : label;
 
@@ -299,12 +301,16 @@ class _UiButtonSpec {
   final double gap;
   final UiWeight weight;
 
-  _UiButtonSpec overridden({UiWeight? weight, double? radius}) {
+  _UiButtonSpec overridden({
+    UiWeight? weight,
+    double? radius,
+    UiTextSize? textSize,
+  }) {
     return _UiButtonSpec(
       paddingX: paddingX,
       paddingY: paddingY,
       iconOnlyPadding: iconOnlyPadding,
-      textSize: textSize,
+      textSize: textSize ?? this.textSize,
       radius: radius ?? this.radius,
       gap: gap,
       weight: weight ?? this.weight,
