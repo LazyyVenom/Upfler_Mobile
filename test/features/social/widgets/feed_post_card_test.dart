@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../support/social_test_support.dart';
@@ -15,11 +17,13 @@ Future<void> _pumpCard(
   bool signedIn = true,
   bool isDetail = false,
   VoidCallback? onDeleted,
+  List<Override> overrides = const [],
 }) {
   return pumpSocialApp(
     tester,
     adapter: adapter,
     signedIn: signedIn,
+    extraOverrides: overrides,
     routes: [
       GoRoute(
         path: '/',
@@ -142,6 +146,54 @@ void main() {
     await tester.tap(find.text('Hit my reading goal.'));
     await tester.pumpAndSettle();
     expect(find.text('POST post-1'), findsNothing);
+  });
+
+  testWidgets('tapping the timestamp opens the post', (tester) async {
+    final adapter = FakeResponderAdapter((_) => (200, null));
+    await _pumpCard(tester, adapter: adapter, post: _post());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining(' ago'));
+    await tester.pumpAndSettle();
+    expect(find.text('POST post-1'), findsOneWidget);
+  });
+
+  testWidgets('feed list opens the post when the body is tapped', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter(
+      (_) => (200, pageJson([postJson(content: 'Feed body tap')])),
+    );
+    await pumpSocialApp(
+      tester,
+      adapter: adapter,
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: UserFeed()),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Feed body tap'));
+    await tester.pumpAndSettle();
+    expect(find.text('POST post-1'), findsOneWidget);
+  });
+
+  testWidgets('timestamp is formatted from the injected clock', (tester) async {
+    final adapter = FakeResponderAdapter((_) => (200, null));
+    await _pumpCard(
+      tester,
+      adapter: adapter,
+      post: _post(),
+      overrides: [
+        clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 14, 11)),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('2h ago'), findsOneWidget);
   });
 
   testWidgets('author deletes their post after confirming', (tester) async {

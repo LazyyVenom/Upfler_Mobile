@@ -183,9 +183,11 @@ final class TreasureController extends Notifier<TreasureState> {
         clearError: true,
       );
     } on Object catch (error) {
-      if (seq != _fetchSeq ||
-          !_stillSignedInAs(username) ||
-          isCancelled(error)) {
+      if (seq != _fetchSeq || !_stillSignedInAs(username)) {
+        return;
+      }
+      if (isCancelled(error)) {
+        state = state.copyWith(loading: false);
         return;
       }
       state = state.copyWith(

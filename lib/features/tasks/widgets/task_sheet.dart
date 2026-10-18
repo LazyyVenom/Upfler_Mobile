@@ -15,6 +15,7 @@ import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 Future<void> showTaskSheet(BuildContext context, {Task? task}) {
   return showUiSheet<void>(
@@ -60,7 +61,12 @@ class _TaskFormState extends ConsumerState<TaskForm> {
   Future<void> _pickDate() async {
     final initial =
         DateTime.tryParse(_dueKey ?? '') ??
-        DateTime.parse(todayKey(ref.read(profileTimeZoneProvider)));
+        DateTime.parse(
+          todayKey(
+            ref.read(profileTimeZoneProvider),
+            now: ref.read(clockProvider)(),
+          ),
+        );
     final picked = await showDatePicker(
       context: context,
       initialDate: initial,
@@ -125,6 +131,7 @@ class _TaskFormState extends ConsumerState<TaskForm> {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final timeZone = ref.watch(profileTimeZoneProvider);
+    final now = ref.watch(clockProvider)();
     final key = _dueKey;
     final isEdit = widget.task != null;
 
@@ -171,7 +178,7 @@ class _TaskFormState extends ConsumerState<TaskForm> {
                     child: UiText(
                       key == null
                           ? 'No due date'
-                          : dueLabelForKey(key, timeZone),
+                          : dueLabelForKey(key, timeZone, now: now),
                       size: UiTextSize.xs,
                       color: key == null ? ui.textMuted : ui.text,
                     ),

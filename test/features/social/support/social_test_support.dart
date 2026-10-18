@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
@@ -81,9 +82,11 @@ Future<void> pumpSocialApp(
   required List<RouteBase> routes,
   String location = '/',
   bool signedIn = true,
+  List<Override> extraOverrides = const [],
 }) async {
   final overrides = [
     ...await testOverrides(adapter: adapter),
+    ...extraOverrides,
     sessionProvider.overrideWith(
       () => FakeSession(
         signedIn

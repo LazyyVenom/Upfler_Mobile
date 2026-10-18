@@ -1,8 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
 import 'package:upfler_mobile/features/treasure/data/treasure_card_meta.dart';
+import 'package:upfler_mobile/features/treasure/data/treasure_repository.dart';
 import 'package:upfler_mobile/features/treasure/models/chest_tier.dart';
+import 'package:upfler_mobile/features/treasure/models/treasure_me.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 
 import '../../support/fake_responder_adapter.dart';
@@ -15,6 +18,18 @@ Future<ProviderContainer> _container(FakeResponderAdapter adapter) async {
   );
   addTearDown(container.dispose);
   return container;
+}
+
+class _CancelledMeRepository extends TreasureRepository {
+  _CancelledMeRepository(super.dio);
+
+  @override
+  Future<TreasureMe> fetchMe() {
+    throw DioException.requestCancelled(
+      requestOptions: RequestOptions(path: '/treasure/me'),
+      reason: 'superseded',
+    );
+  }
 }
 
 FakeResponderAdapter _adapter({
@@ -78,6 +93,29 @@ void main() {
       final blush = state.cards.firstWhere((c) => c.id == 'accessory:blush');
       expect(blush.name, 'Rosy Anime Blush');
       expect(blush.slot, 'accessory');
+    },
+  );
+
+  test(
+    'a cancelled latest fetch clears loading without marking loaded',
+    () async {
+      final adapter = _adapter();
+      final container = ProviderContainer(
+        overrides: [
+          ...await testOverrides(adapter: adapter),
+          treasureRepositoryProvider.overrideWithValue(
+            _CancelledMeRepository(Dio()),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await container.read(treasureProvider.notifier).fetchTreasure();
+
+      final state = container.read(treasureProvider);
+      expect(state.loading, isFalse);
+      expect(state.loaded, isFalse);
+      expect(state.error, isNull);
     },
   );
 

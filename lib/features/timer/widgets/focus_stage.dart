@@ -30,7 +30,6 @@ class FocusStage extends ConsumerWidget {
     final isBreak = timer.mode != FocusMode.focus;
     final totalSeconds = timer.durationMinutes * 60;
     final durationLocked = timer.isRunning || timer.sessionStartedAt != null;
-    final isStarted = timer.timeLeftSeconds < totalSeconds;
     final progress = totalSeconds > 0
         ? ((totalSeconds - timer.timeLeftSeconds) / totalSeconds).clamp(
             0.0,
@@ -49,7 +48,7 @@ class FocusStage extends ConsumerWidget {
     } else {
       primaryLabel = isBreak
           ? 'Start Break'
-          : isStarted
+          : timer.sessionStartedAt != null
           ? 'Resume'
           : 'Start';
       primaryVariant = isBreak
