@@ -451,33 +451,34 @@ void main() {
       'suggested people',
     );
     final people = container.read(suggestedPeopleProvider).requireValue;
-    final candidates = people.users
-        .where((user) => !people.isFollowing(user.username))
-        .toList();
-    if (candidates.isEmpty) {
-      markTestSkipped(
-        'No unfollowed suggested user on /home; follow step skipped',
+    if (people.users.isEmpty) {
+      fail('No suggested people on /home to follow');
+    }
+    final target = people.users.firstWhere(
+      (user) => !people.isFollowing(user.username),
+      orElse: () => people.users.first,
+    );
+    final startedFollowing = people.isFollowing(target.username);
+    final targetRow = find.byKey(ValueKey(target.username));
+    final followButton = find.descendant(
+      of: targetRow,
+      matching: find.byType(UiFollowButton),
+    );
+    Future<void> toggleTo(String label, String shot) async {
+      await _tap(tester, followButton);
+      await _pumpUntilFound(
+        tester,
+        find.descendant(of: targetRow, matching: find.text(label)),
       );
+      await binding.takeScreenshot(shot);
+    }
+
+    if (startedFollowing) {
+      await toggleTo('Follow', 'm10_unfollowed');
+      await toggleTo('Following', 'm09_followed');
     } else {
-      final target = candidates.first;
-      expect(people.isFollowing(target.username), isFalse);
-      final targetRow = find.byKey(ValueKey(target.username));
-      final followButton = find.descendant(
-        of: targetRow,
-        matching: find.byType(UiFollowButton),
-      );
-      await _tap(tester, followButton);
-      await _pumpUntilFound(
-        tester,
-        find.descendant(of: targetRow, matching: find.text('Following')),
-      );
-      await binding.takeScreenshot('m09_followed');
-      await _tap(tester, followButton);
-      await _pumpUntilFound(
-        tester,
-        find.descendant(of: targetRow, matching: find.text('Follow')),
-      );
-      await binding.takeScreenshot('m10_unfollowed');
+      await toggleTo('Following', 'm09_followed');
+      await toggleTo('Follow', 'm10_unfollowed');
     }
 
     await _visit(tester, router, '/you');
