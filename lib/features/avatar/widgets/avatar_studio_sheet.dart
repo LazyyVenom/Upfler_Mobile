@@ -238,7 +238,8 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             children: [
               UiButton(
                 label: 'Treasures',
-                variant: UiButtonVariant.accent,
+                variant: UiButtonVariant.outline,
+                tint: ui.accent,
                 size: UiButtonSize.xs,
                 leftIcon: const FaIcon(
                   FontAwesomeIcons.gem,
@@ -271,12 +272,28 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
           ),
         ),
         if (_notice != null) _noticeBar(ui),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: UiSpace.s3),
-          child: ClipOval(
-            child: ColoredBox(
-              color: ui.surfaceInset,
-              child: PixelAvatar(config: view.config, size: 128),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: UiSpace.s4),
+          decoration: BoxDecoration(
+            color: ui.surfaceRaised,
+            border: Border(bottom: BorderSide(color: ui.border)),
+          ),
+          child: Center(
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: ui.borderBold.withValues(alpha: 0.5),
+                  width: UiBorder.thick,
+                ),
+              ),
+              child: ClipOval(
+                child: ColoredBox(
+                  color: ui.surfaceInset,
+                  child: PixelAvatar(config: view.config, size: 148),
+                ),
+              ),
             ),
           ),
         ),
@@ -302,7 +319,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
               UiSpace.s4,
               UiSpace.s4,
             ),
-            children: _panel(view),
+            children: _separated(_panel(view)),
           ),
         ),
         _footer(view),
@@ -312,15 +329,15 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
 
   Widget _noticeBar(UiColors ui) {
     return Container(
-      margin: const EdgeInsets.fromLTRB(UiSpace.s4, UiSpace.s2, UiSpace.s4, 0),
       padding: const EdgeInsets.symmetric(
-        horizontal: UiSpace.s3,
+        horizontal: UiSpace.s4,
         vertical: UiSpace.s2,
       ),
       decoration: BoxDecoration(
         color: ui.warning.withValues(alpha: 0.1),
-        borderRadius: UiRadius.brLg,
-        border: Border.all(color: ui.warning.withValues(alpha: 0.2)),
+        border: Border(
+          bottom: BorderSide(color: ui.warning.withValues(alpha: 0.2)),
+        ),
       ),
       child: Row(
         children: [
@@ -369,13 +386,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       ),
       child: Row(
         children: [
-          Expanded(
-            child: UiText(
-              'Saved avatar applies across your public profile, posts',
-              size: UiTextSize.s11,
-              color: ui.textMuted,
-            ),
-          ),
+          const Spacer(),
           UiButton(
             label: 'Cancel',
             variant: UiButtonVariant.outline,
@@ -688,31 +699,49 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
     }
   }
 
+  List<Widget> _separated(List<Widget> sections) {
+    final ui = context.ui;
+    return [
+      for (var i = 0; i < sections.length; i++) ...[
+        if (i > 0) const SizedBox(height: UiSpace.s3_5),
+        if (i > 0)
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: ui.border)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(top: UiSpace.s3),
+              child: sections[i],
+            ),
+          )
+        else
+          sections[i],
+      ],
+    ];
+  }
+
   Widget _section(String label, {String? value, required Widget child}) {
     final ui = context.ui;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: UiSpace.s4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              UiText(
-                label,
-                size: UiTextSize.xs,
-                weight: UiWeight.semibold,
-                color: ui.textHeading,
-              ),
-              if (value != null) ...[
-                const SizedBox(width: UiSpace.s2),
-                UiText(value, size: UiTextSize.s11, color: ui.textMuted),
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            UiText(
+              label,
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+              color: ui.textHeading,
+            ),
+            if (value != null) ...[
+              const SizedBox(width: UiSpace.s2),
+              UiText(value, size: UiTextSize.s11, color: ui.textMuted),
             ],
-          ),
-          const SizedBox(height: UiSpace.s2),
-          child,
-        ],
-      ),
+          ],
+        ),
+        const SizedBox(height: UiSpace.s1_5),
+        child,
+      ],
     );
   }
 
