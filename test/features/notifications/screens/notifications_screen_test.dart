@@ -169,6 +169,18 @@ void main() {
     });
   });
 
+  testWidgets('mark all read sits in the header row beside the title', (
+    tester,
+  ) async {
+    final server = _Server(items: [_notif(id: 'a')], unread: 1);
+
+    await _pumpScreen(tester, server);
+
+    final titleY = tester.getCenter(find.text('Notifications')).dy;
+    final actionY = tester.getCenter(find.text('Mark all read')).dy;
+    expect((titleY - actionY).abs(), lessThan(8));
+  });
+
   testWidgets('shows the empty state when there are no notifications', (
     tester,
   ) async {
