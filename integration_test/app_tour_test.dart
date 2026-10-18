@@ -379,12 +379,10 @@ void main() {
       of: find.byType(CustomScrollView),
       matching: find.byType(Scrollable),
     );
-    await tester.scrollUntilVisible(
-      homeFeedPost.first,
-      300,
-      scrollable: homeScrollable.first,
-      maxScrolls: 80,
-    );
+    for (var i = 0; i < 80 && homeFeedPost.evaluate().isEmpty; i++) {
+      await tester.drag(homeScrollable.first, const Offset(0, -300));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
     await tester.ensureVisible(homeFeedPost.first);
     await tester.pump();
     expect(homeFeedPost, findsAtLeastNWidgets(1));
@@ -469,7 +467,7 @@ void main() {
     await _pumpUntilFound(tester, find.byType(HabitDetailScreen));
     await _pumpUntilLoaded(tester);
     expect(
-      router.routerDelegate.currentConfiguration.uri.path,
+      router.routerDelegate.currentConfiguration.last.matchedLocation,
       startsWith('/h/'),
     );
     expect(
