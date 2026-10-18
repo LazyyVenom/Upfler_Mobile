@@ -136,6 +136,18 @@ void main() {
     expect(find.text('Pause'), findsNothing);
   });
 
+  testWidgets('pausing within the first second shows Resume', (tester) async {
+    final clock = FakeClock(t0);
+    await _pumpScreen(tester, focusAdapter(), clock: clock);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Start'), findsNothing);
+  });
+
   testWidgets('a queued failure notice is shown as a toast', (tester) async {
     await _pumpScreen(tester, focusAdapter());
 
