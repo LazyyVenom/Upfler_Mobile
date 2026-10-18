@@ -9,6 +9,7 @@ import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 class TasksOverviewCard extends ConsumerWidget {
   const TasksOverviewCard({super.key});
@@ -22,8 +23,9 @@ class TasksOverviewCard extends ConsumerWidget {
     final pending = state.openTotal ?? 0;
     final total = completed + pending;
     final percent = total > 0 ? (completed / total * 100).round() : 0;
+    final now = ref.watch(clockProvider)();
     final todayCount = state.tasks
-        .where((task) => isTodayTask(task, timeZone))
+        .where((task) => isTodayTask(task, timeZone, now: now))
         .length;
 
     return UiSectionCard(
