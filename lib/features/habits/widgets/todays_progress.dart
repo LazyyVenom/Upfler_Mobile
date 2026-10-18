@@ -160,7 +160,11 @@ class _ProgressRow extends StatelessWidget {
                 ),
               ),
               if (habit.streak > 0)
-                UiStreakBadge(streak: habit.streak, size: UiStreakBadgeSize.xs),
+                UiStreakBadge(
+                  streak: habit.streak,
+                  size: UiStreakBadgeSize.xs,
+                  period: streakPeriodFor(habit.targetType),
+                ),
               UiPublishingBadge(type: habit.publishingType),
             ],
           ),
@@ -173,12 +177,36 @@ class _ProgressRow extends StatelessWidget {
                   max: habit.targetValue,
                 ),
               ),
-              UiText(
-                '${formatAmount(habit.value)}/${formatAmount(habit.targetValue)} $unit'
-                    .trim(),
-                size: UiTextSize.s11,
-                weight: UiWeight.medium,
-                color: ui.textMuted,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: UiSpace.s1_5,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      UiText(
+                        formatAmount(habit.value),
+                        size: UiTextSize.xs,
+                        weight: UiWeight.semibold,
+                        color: ui.text,
+                        tabular: true,
+                      ),
+                      UiText(
+                        '/${formatAmount(habit.targetValue)} $unit'.trim(),
+                        size: UiTextSize.s11,
+                        weight: UiWeight.medium,
+                        color: ui.textMuted,
+                        tabular: true,
+                      ),
+                    ],
+                  ),
+                  if (percent >= 100)
+                    FaIcon(
+                      FontAwesomeIcons.check,
+                      size: UiIconSize.xs,
+                      color: ui.accent,
+                    ),
+                ],
               ),
             ],
           ),

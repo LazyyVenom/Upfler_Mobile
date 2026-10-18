@@ -83,11 +83,9 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
               UiSpace.s8,
             ),
             children: [
-              const UiPageHeader(title: 'Learnings'),
-              Wrap(
-                spacing: UiSpace.s2,
-                runSpacing: UiSpace.s2,
-                children: [
+              UiPageHeader(
+                title: 'Learnings',
+                actions: [
                   UiButton(
                     label: 'Add Learning',
                     size: UiButtonSize.sm,
@@ -138,21 +136,31 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
       );
     }
     if (learnings.hasError && !learnings.hasValue) {
-      return Column(
-        children: [
-          UiText(
-            apiErrorMessage(learnings.error!, 'Failed to fetch learnings'),
-            size: UiTextSize.xs,
-            color: ui.textMuted,
-          ),
-          const SizedBox(height: UiSpace.s2),
-          UiButton(
-            label: 'Retry',
-            variant: UiButtonVariant.outline,
-            size: UiButtonSize.xs,
-            onPressed: () => ref.invalidate(learningsProvider),
-          ),
-        ],
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(UiSpace.s8),
+        decoration: BoxDecoration(
+          color: ui.surface.withValues(alpha: 0.4),
+          borderRadius: UiRadius.brXl,
+          border: Border.all(color: ui.border.withValues(alpha: 0.7)),
+        ),
+        child: Column(
+          spacing: UiSpace.s2,
+          children: [
+            UiText(
+              apiErrorMessage(learnings.error!, 'Failed to fetch learnings'),
+              size: UiTextSize.xs,
+              color: ui.textMuted,
+              align: TextAlign.center,
+            ),
+            UiButton(
+              label: 'Retry',
+              variant: UiButtonVariant.outline,
+              size: UiButtonSize.xs,
+              onPressed: () => ref.invalidate(learningsProvider),
+            ),
+          ],
+        ),
       );
     }
     if (filtered.isEmpty) {
@@ -164,30 +172,48 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
           border: Border.all(color: ui.border),
         ),
         child: Column(
+          spacing: UiSpace.s2_5,
           children: [
-            FaIcon(
-              FontAwesomeIcons.lightbulb,
-              size: UiIconSize.xl,
-              color: ui.textMuted,
+            Container(
+              width: UiSpace.s12,
+              height: UiSpace.s12,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: ui.surface,
+                borderRadius: UiRadius.brXl2,
+                border: Border.all(color: ui.border),
+              ),
+              child: FaIcon(
+                FontAwesomeIcons.lightbulb,
+                size: UiIconSize.xl,
+                color: ui.textMuted,
+              ),
             ),
-            const SizedBox(height: UiSpace.s3),
-            UiText(
-              'No learnings recorded yet',
-              size: UiTextSize.sm,
-              weight: UiWeight.semibold,
-              color: ui.textHeading,
+            Column(
+              spacing: UiSpace.s0_5,
+              children: [
+                UiText(
+                  'No learnings recorded yet',
+                  size: UiTextSize.sm,
+                  weight: UiWeight.semibold,
+                  color: ui.textHeading,
+                  align: TextAlign.center,
+                ),
+                UiText(
+                  'Capture insights and takeaways as you study, work, and build habits. You can also attach them directly to your social posts!',
+                  size: UiTextSize.xs,
+                  color: ui.textMuted,
+                  align: TextAlign.center,
+                ),
+              ],
             ),
-            const SizedBox(height: UiSpace.s1),
-            UiText(
-              'Capture insights and takeaways as you study, work, and build habits. You can also attach them directly to your social posts!',
-              size: UiTextSize.xs,
-              color: ui.textMuted,
-              align: TextAlign.center,
-            ),
-            const SizedBox(height: UiSpace.s4),
             UiButton(
               label: 'Record First Learning',
               size: UiButtonSize.sm,
+              leftIcon: const FaIcon(
+                FontAwesomeIcons.plus,
+                size: UiIconSize.xs,
+              ),
               onPressed: () => showLearningFormSheet(context),
             ),
           ],

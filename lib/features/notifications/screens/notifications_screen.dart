@@ -125,12 +125,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               pill: true,
                             )
                           : null,
-                    ),
-                    if (unread > 0)
-                      Wrap(
-                        spacing: UiSpace.s2,
-                        runSpacing: UiSpace.s2,
-                        children: [
+                      actions: [
+                        if (unread > 0)
                           UiButton(
                             label: 'Mark all read',
                             size: UiButtonSize.xs,
@@ -142,8 +138,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                             ),
                             onPressed: controller.markAllRead,
                           ),
-                        ],
-                      ),
+                      ],
+                    ),
                     const SizedBox(height: UiSpace.s3_5),
                     UiUnderlineTabs<NotificationFilter>(
                       size: UiUnderlineTabsSize.sm,
