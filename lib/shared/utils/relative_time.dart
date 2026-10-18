@@ -1,7 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
-enum RelativeTimeStyle { focusHistory, feedPost, notification, customProgress }
+enum RelativeTimeStyle { focusHistory, feedPost, notification }
 
 String formatRelativeTime(
   DateTime instant, {
@@ -27,8 +27,7 @@ String formatRelativeTime(
   if (style == RelativeTimeStyle.focusHistory && seconds < 172800) {
     return 'Yesterday';
   }
-  final hasDayLadder = style != RelativeTimeStyle.customProgress;
-  if (hasDayLadder && days < 7) {
+  if (days < 7) {
     return '${days}d ago';
   }
   final local = inTimeZone(instant, timeZone);
