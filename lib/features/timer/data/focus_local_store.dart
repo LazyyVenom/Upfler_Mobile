@@ -42,8 +42,11 @@ class FocusLocalStore {
 
   Future<void> removeStopwatch() => _prefs.remove(focusStopwatchStorageKey);
 
-  List<FocusSessionCreate> readPending(String username, {DateTime? now}) {
-    final cutoff = (now ?? DateTime.now().toUtc()).subtract(_pendingMaxAge);
+  List<FocusSessionCreate> readPending(
+    String username, {
+    required DateTime now,
+  }) {
+    final cutoff = now.subtract(_pendingMaxAge);
     final decoded = _decode(focusPendingStorageKeyFor(username));
     if (decoded is! List) {
       return const [];
