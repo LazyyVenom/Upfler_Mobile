@@ -36,11 +36,11 @@ class TaskItem extends ConsumerWidget {
       now: now,
     );
 
-    final titleText = UiText(
+    UiText titleText({required int maxLines}) => UiText(
       task.title,
       size: compact ? UiTextSize.xs : UiTextSize.sm,
       weight: compact ? UiWeight.semibold : UiWeight.medium,
-      maxLines: 2,
+      maxLines: maxLines,
       overflow: TextOverflow.ellipsis,
       decoration: task.completed ? TextDecoration.lineThrough : null,
       color: task.completed ? ui.textMuted.withValues(alpha: 0.6) : ui.text,
@@ -126,7 +126,7 @@ class TaskItem extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: UiSpace.s1_5,
                     children: [
-                      titleText,
+                      titleText(maxLines: 2),
                       if (meta.isNotEmpty)
                         Row(spacing: UiSpace.s2, children: meta),
                     ],
@@ -141,7 +141,7 @@ class TaskItem extends ConsumerWidget {
             spacing: UiSpace.s2,
             children: [
               checkbox,
-              Expanded(child: titleText),
+              Expanded(child: titleText(maxLines: 1)),
               ...meta,
               ?options,
             ],

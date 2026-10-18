@@ -79,6 +79,7 @@ class StopwatchStage extends ConsumerWidget {
                       label: 'Reset',
                       variant: UiButtonVariant.outline,
                       shape: UiButtonShape.pill,
+                      size: UiButtonSize.sm,
                       leftIcon: const FaIcon(
                         FontAwesomeIcons.rotateLeft,
                         size: UiIconSize.sm,
@@ -107,7 +108,9 @@ class StopwatchStage extends ConsumerWidget {
               UiButton(
                 label: 'Finish & Log ${elapsed ~/ 60}m',
                 variant: UiButtonVariant.success,
-                shape: UiButtonShape.pill,
+                size: UiButtonSize.sm,
+                weight: UiWeight.bold,
+                radius: UiRadius.xl2,
                 leftIcon: const FaIcon(
                   FontAwesomeIcons.check,
                   size: UiIconSize.sm,
@@ -120,7 +123,9 @@ class StopwatchStage extends ConsumerWidget {
               UiButton(
                 label: 'Save Session',
                 variant: UiButtonVariant.accent,
-                shape: UiButtonShape.pill,
+                size: UiButtonSize.sm,
+                weight: UiWeight.bold,
+                radius: UiRadius.xl2,
                 leftIcon: const FaIcon(
                   FontAwesomeIcons.check,
                   size: UiIconSize.sm,

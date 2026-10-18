@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../theme/ui.dart';
 import 'ui_pressable.dart';
@@ -39,6 +40,8 @@ class UiButton extends StatelessWidget {
     this.tint,
     this.shape = UiButtonShape.rounded,
     this.minWidth = 0,
+    this.weight,
+    this.radius,
   }) : assert(
          !iconOnly || semanticLabel != null,
          'iconOnly needs a semanticLabel',
@@ -60,11 +63,16 @@ class UiButton extends StatelessWidget {
   final Color? tint;
   final UiButtonShape shape;
   final double minWidth;
+  final UiWeight? weight;
+  final double? radius;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final spec = _UiButtonSpec.of(size, shape);
+    final spec = _UiButtonSpec.of(
+      size,
+      shape,
+    ).overridden(weight: weight, radius: radius);
     final enabled = onPressed != null && !loading;
     final shownLabel = loading ? (loadingLabel ?? label) : label;
 
@@ -100,7 +108,7 @@ class UiButton extends StatelessWidget {
           child: content,
         );
         return AnimatedScale(
-          scale: pressed ? 0.98 : 1,
+          scale: pressed ? (shape == UiButtonShape.pill ? 0.96 : 0.98) : 1,
           duration: UiMotion.fast,
           curve: UiMotion.curve,
           child: body,
@@ -111,6 +119,7 @@ class UiButton extends StatelessWidget {
     const ringInset = UiBorder.thick + UiBorder.width;
     final ringed = Stack(
       clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
       children: [
         button,
         if (active)
@@ -203,14 +212,16 @@ class UiButton extends StatelessWidget {
       }
     }
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: math.max(0, minWidth - spec.paddingX * 2),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: _spaced(parts, spec.gap),
+    return _CenterWhenTight(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: math.max(0, minWidth - spec.paddingX * 2),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: _spaced(parts, spec.gap),
+        ),
       ),
     );
   }
@@ -288,7 +299,29 @@ class _UiButtonSpec {
   final double gap;
   final UiWeight weight;
 
+  _UiButtonSpec overridden({UiWeight? weight, double? radius}) {
+    return _UiButtonSpec(
+      paddingX: paddingX,
+      paddingY: paddingY,
+      iconOnlyPadding: iconOnlyPadding,
+      textSize: textSize,
+      radius: radius ?? this.radius,
+      gap: gap,
+      weight: weight ?? this.weight,
+    );
+  }
+
   static _UiButtonSpec of(UiButtonSize size, UiButtonShape shape) {
+    if (shape == UiButtonShape.pill && size == UiButtonSize.sm) {
+      return const _UiButtonSpec(
+        paddingX: UiSpace.s5,
+        paddingY: UiSpace.s3_5,
+        iconOnlyPadding: UiSpace.s2_5,
+        textSize: UiTextSize.xs,
+        radius: UiRadius.full,
+        gap: UiSpace.s2_5,
+      );
+    }
     if (shape == UiButtonShape.pill) {
       return const _UiButtonSpec(
         paddingX: UiSpace.s10,
@@ -388,5 +421,35 @@ class _UiButtonColors {
             foreground: foregroundOverride,
             border: colors.border,
           );
+  }
+}
+
+class _CenterWhenTight extends SingleChildRenderObjectWidget {
+  const _CenterWhenTight({required super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _RenderCenterWhenTight();
+  }
+}
+
+class _RenderCenterWhenTight extends RenderShiftedBox {
+  _RenderCenterWhenTight() : super(null);
+
+  @override
+  void performLayout() {
+    final child = this.child!;
+    child.layout(constraints.loosen(), parentUsesSize: true);
+    final fillWidth = constraints.hasTightWidth && constraints.hasBoundedWidth;
+    size = constraints.constrain(
+      Size(
+        fillWidth ? constraints.maxWidth : child.size.width,
+        child.size.height,
+      ),
+    );
+    (child.parentData! as BoxParentData).offset = Offset(
+      (size.width - child.size.width) / 2,
+      0,
+    );
   }
 }
