@@ -106,6 +106,7 @@ class FocusStage extends ConsumerWidget {
                       variant: UiButtonVariant.outline,
                       shape: UiButtonShape.pill,
                       size: UiButtonSize.sm,
+                      textSize: UiTextSize.sm,
                       leftIcon: FaIcon(
                         FontAwesomeIcons.forward,
                         size: UiIconSize.sm,

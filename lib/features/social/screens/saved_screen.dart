@@ -281,7 +281,10 @@ class _SavedRow extends StatelessWidget {
           Tooltip(
             message: 'Remove bookmark',
             child: UiIconButton(
-              icon: const FaIcon(FontAwesomeIcons.trash, size: UiIconSize.sm),
+              icon: const FaIcon(
+                FontAwesomeIcons.trash,
+                size: UiIconSize.compact,
+              ),
               semanticLabel: 'Remove bookmark',
               variant: UiButtonVariant.ghost,
               size: UiButtonSize.xs,
