@@ -1,4 +1,6 @@
+import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 
 String plainAmount(num value) {
   if (value % 1 == 0) {
@@ -20,4 +22,12 @@ int habitPercent(UserHabit habit) {
   }
   final raw = (habit.value / habit.targetValue * 100).round();
   return raw > 100 ? 100 : raw;
+}
+
+UiStreakPeriod streakPeriodFor(TargetType type) {
+  return switch (type) {
+    TargetType.daily => UiStreakPeriod.daily,
+    TargetType.weekly => UiStreakPeriod.weekly,
+    TargetType.monthly => UiStreakPeriod.monthly,
+  };
 }
