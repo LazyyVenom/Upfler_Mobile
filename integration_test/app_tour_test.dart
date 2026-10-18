@@ -28,6 +28,8 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_theme_toggle.dart';
+import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 
 const _username = String.fromEnvironment('TOUR_USER', defaultValue: 'demo');
 const _password = String.fromEnvironment(
@@ -94,6 +96,8 @@ Future<void> _pumpUntilLoaded(WidgetTester tester) {
     tester,
     () =>
         find.byType(CircularProgressIndicator).evaluate().isEmpty &&
+        find.byType(UiSkeleton).evaluate().isEmpty &&
+        find.byType(UiSpinner).evaluate().isEmpty &&
         _textContaining('Loading').evaluate().isEmpty,
     'loading indicators to clear',
   );
@@ -485,6 +489,8 @@ void main() {
       ),
     );
     await _pumpUntilFound(tester, find.text('Save Avatar'));
+    await _settleRoute(tester);
+    await _pumpUntilLoaded(tester);
     await binding.takeScreenshot('m11_avatar_studio');
     await _tap(tester, find.widgetWithText(UiButton, 'Cancel'));
     await _pumpUntilGone(tester, find.text('Save Avatar'));
