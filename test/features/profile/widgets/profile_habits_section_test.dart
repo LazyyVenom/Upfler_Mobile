@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
+import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/features/profile/widgets/profile_habits_section.dart';
+import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+
+void main() {
+  testWidgets('profile habit streak badges use each habit target period', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: themeFor(Brightness.light, AccentId.indigo),
+        home: const Scaffold(
+          body: ProfileHabitsSection(
+            habits: [
+              UserHabit(
+                templateId: 't1',
+                name: 'Walk',
+                value: 1,
+                streak: 2,
+                targetValue: 3,
+                targetType: TargetType.weekly,
+              ),
+              UserHabit(
+                templateId: 't2',
+                name: 'Read',
+                value: 5,
+                streak: 5,
+                targetValue: 5,
+                targetType: TargetType.daily,
+              ),
+            ],
+            isOwner: false,
+            username: 'ada',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byTooltip('2 Week Streak'), findsOneWidget);
+    expect(find.byTooltip('5 Day Streak'), findsOneWidget);
+    expect(find.byTooltip('2 Day Streak'), findsNothing);
+  });
+}

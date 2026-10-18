@@ -109,38 +109,33 @@ class HabitDetailHeader extends StatelessWidget {
               ),
             ],
           ),
-          Row(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: UiSpace.s2,
             children: [
-              Expanded(
-                child: UiStatTile(
-                  tone: UiStatTileTone.raised,
-                  iconColor: ui.accent,
-                  valueSize: UiTextSize.sm,
-                  icon: FontAwesomeIcons.layerGroup,
-                  label: 'Category',
-                  value: template.categoryName,
-                ),
+              UiStatTile(
+                tone: UiStatTileTone.raised,
+                iconColor: ui.accent,
+                valueSize: UiTextSize.sm,
+                icon: FontAwesomeIcons.layerGroup,
+                label: 'Category',
+                value: template.categoryName,
               ),
-              Expanded(
-                child: UiStatTile(
-                  tone: UiStatTileTone.raised,
-                  iconColor: ui.accent,
-                  valueSize: UiTextSize.sm,
-                  icon: FontAwesomeIcons.ruler,
-                  label: 'Unit of Measure',
-                  value: '${template.unitName}$unitSuffix',
-                ),
+              UiStatTile(
+                tone: UiStatTileTone.raised,
+                iconColor: ui.accent,
+                valueSize: UiTextSize.sm,
+                icon: FontAwesomeIcons.ruler,
+                label: 'Unit of Measure',
+                value: '${template.unitName}$unitSuffix',
               ),
-              Expanded(
-                child: UiStatTile(
-                  tone: UiStatTileTone.raised,
-                  iconColor: ui.accent,
-                  valueSize: UiTextSize.sm,
-                  icon: FontAwesomeIcons.shieldHalved,
-                  label: 'Habit Type',
-                  value: typeLabel,
-                ),
+              UiStatTile(
+                tone: UiStatTileTone.raised,
+                iconColor: ui.accent,
+                valueSize: UiTextSize.sm,
+                icon: FontAwesomeIcons.shieldHalved,
+                label: 'Habit Type',
+                value: typeLabel,
               ),
             ],
           ),

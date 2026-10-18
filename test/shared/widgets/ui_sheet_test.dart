@@ -163,4 +163,48 @@ void main() {
       expect(find.byTooltip('Close dialog'), findsOneWidget);
     },
   );
+
+  testWidgets('sheet opened from a nested navigator covers the bottom bar', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        home: Column(
+          children: [
+            Expanded(
+              child: Navigator(
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (_) => Builder(
+                    builder: (context) => TextButton(
+                      onPressed: () => showUiSheet<void>(
+                        context,
+                        title: 'Nested',
+                        builder: (sheetContext) => TextButton(
+                          onPressed: () => Navigator.of(sheetContext).pop(),
+                          child: const Text('close sheet'),
+                        ),
+                      ),
+                      child: const Text('open'),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(key: ValueKey('bottom-bar'), height: 60),
+          ],
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final screen = tester.getRect(find.byType(MaterialApp));
+    final barrier = tester.getRect(find.byType(ModalBarrier).last);
+    expect(barrier.bottom, screen.bottom);
+    expect(barrier.top, screen.top);
+
+    await tester.tap(find.text('close sheet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nested'), findsNothing);
+  });
 }
