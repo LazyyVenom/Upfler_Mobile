@@ -7,7 +7,6 @@ import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
-import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -28,7 +27,15 @@ class LearningCard extends ConsumerWidget {
     final ui = context.ui;
     final timeZone = ref.watch(profileTimeZoneProvider);
     final category = item.category;
-    return UiCard(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(UiSpace.s4),
+      decoration: BoxDecoration(
+        color: ui.surfaceRaised,
+        borderRadius: UiRadius.brXl2,
+        border: Border.all(color: ui.border),
+        boxShadow: UiShadow.xs2,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -57,7 +64,7 @@ class LearningCard extends ConsumerWidget {
                   padding: const EdgeInsets.all(UiSpace.s1_5),
                   child: FaIcon(
                     FontAwesomeIcons.penToSquare,
-                    size: UiIconSize.md,
+                    size: UiIconSize.compact,
                     color: ui.textMuted,
                   ),
                 ),
@@ -68,7 +75,7 @@ class LearningCard extends ConsumerWidget {
                   padding: const EdgeInsets.all(UiSpace.s1_5),
                   child: FaIcon(
                     FontAwesomeIcons.trash,
-                    size: UiIconSize.sm,
+                    size: UiIconSize.compact,
                     color: ui.textMuted,
                   ),
                 ),
