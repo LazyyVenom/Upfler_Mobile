@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/app/app.dart';
@@ -9,11 +10,15 @@ import 'package:upfler_mobile/app/router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/features/avatar/widgets/avatar_profile_picker.dart';
+import 'package:upfler_mobile/features/habits/screens/habit_detail_screen.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_detail_header.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_item.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
+import 'package:upfler_mobile/features/social/data/social_repository.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
-import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
+import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
+import 'package:upfler_mobile/features/tasks/data/tasks_repository.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_quick_add.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
@@ -46,9 +51,9 @@ const _pages = [
   '/u/$_username/following',
 ];
 
-Future<void> _settle(WidgetTester tester) async {
-  for (var i = 0; i < 30; i++) {
-    await tester.pump(const Duration(milliseconds: 200));
+Future<void> _settleRoute(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
@@ -83,11 +88,28 @@ Future<void> _pumpUntilGone(WidgetTester tester, Finder finder) {
   );
 }
 
+Future<void> _pumpUntilLoaded(WidgetTester tester) {
+  return _pumpUntil(
+    tester,
+    () =>
+        find.byType(CircularProgressIndicator).evaluate().isEmpty &&
+        _textContaining('Loading').evaluate().isEmpty,
+    'loading indicators to clear',
+  );
+}
+
+Future<void> _visit(WidgetTester tester, GoRouter router, String path) async {
+  router.go(path);
+  await _settleRoute(tester);
+  await _pumpUntilLoaded(tester);
+}
+
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await _pumpUntilFound(tester, finder);
-  await tester.ensureVisible(finder.first);
+  expect(finder, findsOneWidget, reason: 'tap target must be unambiguous');
+  await tester.ensureVisible(finder);
   await tester.pump();
-  await tester.tap(finder.first);
+  await tester.tap(finder);
   await tester.pump();
 }
 
@@ -105,6 +127,31 @@ Finder _textContaining(String fragment) {
   });
 }
 
+Future<void> _cleanUp(
+  ProviderContainer container, {
+  String? taskTitle,
+  String? postText,
+}) async {
+  if (taskTitle != null) {
+    final tasks = container.read(tasksRepositoryProvider);
+    for (final task in (await tasks.fetchMine()).where(
+      (task) => task.title == taskTitle,
+    )) {
+      await tasks.delete(task.id);
+    }
+  }
+  if (postText != null) {
+    final social = container.read(socialRepositoryProvider);
+    final posts = await social.fetchUserPosts(_username);
+    for (final post in posts.items.where(
+      (post) => post.content.contains(postText),
+    )) {
+      await social.deletePost(post.id);
+    }
+  }
+  await container.read(sessionProvider.notifier).logout();
+}
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -119,22 +166,35 @@ void main() {
     final container = ProviderContainer(overrides: appOverrides(prefs));
     addTearDown(container.dispose);
 
+    String? createdTaskTitle;
+    String? createdPostText;
+    addTearDown(
+      () => _cleanUp(
+        container,
+        taskTitle: createdTaskTitle,
+        postText: createdPostText,
+      ),
+    );
+
     await tester.pumpWidget(
       UncontrolledProviderScope(container: container, child: const UpflerApp()),
     );
-    await _settle(tester);
+    final fields = find.byType(EditableText);
+    await _pumpUntilFound(tester, fields);
     await binding.convertFlutterSurfaceToImage();
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await binding.takeScreenshot('00_login');
 
-    final fields = find.byType(EditableText);
     expect(fields, findsNWidgets(2));
     await tester.enterText(fields.at(0), _username);
     await tester.enterText(fields.at(1), _password);
-    await tester.tap(find.text('Log In').last);
-    await _settle(tester);
+    await _tap(tester, find.widgetWithText(UiButton, 'Log In'));
+    await _pumpUntil(
+      tester,
+      () => container.read(sessionProvider).isSignedIn,
+      'sign-in to complete',
+    );
 
-    expect(container.read(sessionProvider).isSignedIn, isTrue);
     expect(container.read(currentUsernameProvider), _username);
 
     final router = container.read(routerProvider);
@@ -142,8 +202,7 @@ void main() {
 
     Future<void> shootPages(String prefix) async {
       for (final (index, path) in _pages.indexed) {
-        router.go(path);
-        await _settle(tester);
+        await _visit(tester, router, path);
         final exception = tester.takeException();
         if (exception != null) {
           errors.add('$prefix$path: $exception');
@@ -157,8 +216,7 @@ void main() {
 
     await shootPages('');
 
-    router.go('/you');
-    await _settle(tester);
+    await _visit(tester, router, '/you');
     await tester.scrollUntilVisible(
       find.byType(UiThemeToggle),
       300,
@@ -170,24 +228,34 @@ void main() {
           .first,
       maxScrolls: 60,
     );
-    await _settle(tester);
     for (var attempt = 0; attempt < 4; attempt++) {
-      if (container.read(themeControllerProvider).mode == ThemeMode.light) {
+      final before = container.read(themeControllerProvider).mode;
+      if (before == ThemeMode.light) {
         break;
       }
-      await tester.tap(find.byType(UiThemeToggle));
-      await _settle(tester);
+      await _tap(tester, find.byType(UiThemeToggle));
+      await _pumpUntil(
+        tester,
+        () => container.read(themeControllerProvider).mode != before,
+        'theme mode to change from $before',
+      );
     }
     expect(container.read(themeControllerProvider).mode, ThemeMode.light);
-    await _settle(tester);
 
     await shootPages('light_');
 
-    router.go('/habits');
-    await _settle(tester);
-    final firstHabit = tester.widget<HabitItem>(find.byType(HabitItem).first);
+    await _visit(tester, router, '/habits');
+    final habitItems = find.byType(HabitItem);
+    await _pumpUntilFound(tester, habitItems);
+    final firstHabit = tester.widget<HabitItem>(habitItems.first);
     final habitName = firstHabit.habit.name;
-    await _tap(tester, find.widgetWithText(UiButton, 'Log'));
+    await _tap(
+      tester,
+      find.descendant(
+        of: habitItems.first,
+        matching: find.widgetWithText(UiButton, 'Log'),
+      ),
+    );
     await _pumpUntilFound(tester, find.text('Submit Progress'));
     await tester.enterText(
       find
@@ -206,8 +274,8 @@ void main() {
     await binding.takeScreenshot('m02_habit_logged');
 
     final taskTitle = 'Tour task ${DateTime.now().millisecondsSinceEpoch}';
-    router.go('/tasks');
-    await _settle(tester);
+    createdTaskTitle = taskTitle;
+    await _visit(tester, router, '/tasks');
     final taskInput = find.descendant(
       of: find.byType(TaskQuickAdd),
       matching: find.byType(EditableText),
@@ -215,7 +283,13 @@ void main() {
     await _pumpUntilFound(tester, taskInput);
     await tester.enterText(taskInput, taskTitle);
     await tester.pump();
-    await _tap(tester, find.widgetWithText(UiButton, 'Add'));
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(TaskQuickAdd),
+        matching: find.widgetWithText(UiButton, 'Add'),
+      ),
+    );
     await _pumpUntilFound(tester, find.text(taskTitle));
     await binding.takeScreenshot('m03_task_created');
     await _tap(tester, find.text(taskTitle));
@@ -231,47 +305,47 @@ void main() {
     }, 'task "$taskTitle" to be struck through');
     await binding.takeScreenshot('m04_task_completed');
 
-    router.go('/timer');
-    await _settle(tester);
-    if (container.read(focusTimerProvider).isRunning) {
-      await _tap(tester, find.widgetWithText(UiButton, 'Pause'));
-      await _pumpUntil(
-        tester,
-        () => !container.read(focusTimerProvider).isRunning,
-        'focus timer to pause',
-      );
-    }
-    await _tap(
-      tester,
-      find.widgetWithText(UiButton, 'Start').evaluate().isNotEmpty
-          ? find.widgetWithText(UiButton, 'Start')
-          : find.widgetWithText(UiButton, 'Resume'),
+    await _visit(tester, router, '/timer');
+    final startControl = find.widgetWithText(UiButton, 'Start');
+    final pauseControl = find.widgetWithText(UiButton, 'Pause');
+    final resumeControl = find.widgetWithText(UiButton, 'Resume');
+    await _pumpUntilFound(tester, startControl);
+    final idleTimer = container.read(focusTimerProvider);
+    expect(
+      idleTimer.isRunning,
+      isFalse,
+      reason: 'focus timer must start idle; prefs are in-memory per run',
     );
+    expect(idleTimer.sessionStartedAt, isNull);
+    await _tap(tester, startControl);
     await _pumpUntil(
       tester,
       () => container.read(focusTimerProvider).isRunning,
       'focus timer to start',
     );
-    await _pumpUntilFound(tester, find.widgetWithText(UiButton, 'Pause'));
+    await _pumpUntilFound(tester, pauseControl);
     await binding.takeScreenshot('m05_focus_started');
-    await _tap(tester, find.widgetWithText(UiButton, 'Pause'));
+    await _tap(tester, pauseControl);
     await _pumpUntil(
       tester,
       () => !container.read(focusTimerProvider).isRunning,
-      'focus timer to stop',
+      'focus timer to pause',
     );
+    await _pumpUntilFound(tester, resumeControl);
+    await binding.takeScreenshot('m06_focus_stopped');
+    await _tap(tester, resumeControl);
     await _pumpUntil(
       tester,
-      () =>
-          find.widgetWithText(UiButton, 'Resume').evaluate().isNotEmpty ||
-          find.widgetWithText(UiButton, 'Start').evaluate().isNotEmpty,
-      'focus timer resume or start control',
+      () => container.read(focusTimerProvider).isRunning,
+      'focus timer to resume',
     );
-    await binding.takeScreenshot('m06_focus_stopped');
+    await _pumpUntilFound(tester, pauseControl);
+    await _tap(tester, pauseControl);
+    await _pumpUntilFound(tester, resumeControl);
 
     final postText = 'Tour post ${DateTime.now().millisecondsSinceEpoch}';
-    router.go('/home');
-    await _settle(tester);
+    createdPostText = postText;
+    await _visit(tester, router, '/home');
     await _tap(
       tester,
       find.text('Share your progress, learnings, or milestone...'),
@@ -291,63 +365,91 @@ void main() {
     await binding.takeScreenshot('m07_post_composer');
     await _tap(tester, find.widgetWithText(UiButton, 'Publish Post'));
     await _pumpUntilGone(tester, find.widgetWithText(UiButton, 'Publish Post'));
-    router.go('/u/$_username');
-    await _settle(tester);
+
+    await _visit(tester, router, '/u/$_username');
     await _pumpUntilFound(tester, _textContaining(postText));
     await binding.takeScreenshot('m08_post_created');
 
+    await _visit(tester, router, '/home');
+    final homeFeedPost = find.descendant(
+      of: find.byType(FeedPostCard),
+      matching: _textContaining(postText),
+    );
+    final homeScrollable = find.descendant(
+      of: find.byType(CustomScrollView),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      homeFeedPost.first,
+      300,
+      scrollable: homeScrollable.first,
+      maxScrolls: 80,
+    );
+    await tester.ensureVisible(homeFeedPost.first);
+    await tester.pump();
+    expect(homeFeedPost, findsAtLeastNWidgets(1));
+    await binding.takeScreenshot('m08b_home_feed_post');
+
+    await _visit(tester, router, '/u/$_username');
     final postId = find
         .byType(FeedPostCard)
         .evaluate()
         .map((element) => element.widget as FeedPostCard)
-        .firstWhere((card) => card.post.content.contains(postText))
+        .firstWhere(
+          (card) => card.post.content.contains(postText),
+          orElse: () =>
+              fail('No FeedPostCard on /u/$_username shows "$postText"'),
+        )
         .post
         .id;
-    router.go('/p/$postId');
-    await _settle(tester);
+    await _visit(tester, router, '/p/$postId');
     expect(router.routerDelegate.currentConfiguration.uri.path, '/p/$postId');
-    expect(_textContaining(postText), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(FeedPostCard),
+        matching: _textContaining(postText),
+      ),
+      findsAtLeastNWidgets(1),
+    );
     await binding.takeScreenshot('d02_post_detail');
 
-    router.go('/home');
-    await _settle(tester);
+    await _visit(tester, router, '/home');
     await _pumpUntil(
       tester,
       () => container.read(suggestedPeopleProvider).value != null,
       'suggested people',
     );
     final people = container.read(suggestedPeopleProvider).requireValue;
-    final target = people.users.firstWhere(
-      (user) => !people.isFollowing(user.username),
-      orElse: () => people.users.first,
-    );
-    final row = find
-        .descendant(
-          of: find.byKey(ValueKey(target.username)).first,
-          matching: find.byType(UiFollowButton),
-        )
-        .first;
-    await _tap(tester, row);
-    await _pumpUntilFound(
-      tester,
-      find.descendant(
-        of: find.byKey(ValueKey(target.username)).first,
-        matching: find.text('Following'),
-      ),
-    );
-    await binding.takeScreenshot('m09_followed');
-    await _tap(tester, row);
-    await _pumpUntilFound(
-      tester,
-      find.descendant(
-        of: find.byKey(ValueKey(target.username)).first,
-        matching: find.text('Follow'),
-      ),
-    );
-    await binding.takeScreenshot('m10_unfollowed');
+    final candidates = people.users
+        .where((user) => !people.isFollowing(user.username))
+        .toList();
+    if (candidates.isEmpty) {
+      markTestSkipped(
+        'No unfollowed suggested user on /home; follow step skipped',
+      );
+    } else {
+      final target = candidates.first;
+      expect(people.isFollowing(target.username), isFalse);
+      final targetRow = find.byKey(ValueKey(target.username));
+      final followButton = find.descendant(
+        of: targetRow,
+        matching: find.byType(UiFollowButton),
+      );
+      await _tap(tester, followButton);
+      await _pumpUntilFound(
+        tester,
+        find.descendant(of: targetRow, matching: find.text('Following')),
+      );
+      await binding.takeScreenshot('m09_followed');
+      await _tap(tester, followButton);
+      await _pumpUntilFound(
+        tester,
+        find.descendant(of: targetRow, matching: find.text('Follow')),
+      );
+      await binding.takeScreenshot('m10_unfollowed');
+    }
 
-    router.go('/you');
-    await _settle(tester);
+    await _visit(tester, router, '/you');
     await _tap(
       tester,
       find.descendant(
@@ -358,16 +460,25 @@ void main() {
     await _pumpUntilFound(tester, find.text('Save Avatar'));
     await binding.takeScreenshot('m11_avatar_studio');
 
-    router.go('/habits');
-    await _settle(tester);
-    router.go('/h/${firstHabit.habit.templateId}');
-    await _settle(tester);
+    await _visit(tester, router, '/habits');
+    final habitNameInList = find.descendant(
+      of: find.byType(HabitItem),
+      matching: find.text(habitName),
+    );
+    await _tap(tester, habitNameInList);
+    await _pumpUntilFound(tester, find.byType(HabitDetailScreen));
+    await _pumpUntilLoaded(tester);
     expect(
       router.routerDelegate.currentConfiguration.uri.path,
       startsWith('/h/'),
     );
-    await _settle(tester);
-    expect(find.text(habitName), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(HabitDetailHeader),
+        matching: find.text(habitName),
+      ),
+      findsOneWidget,
+    );
     await binding.takeScreenshot('d01_habit_detail');
 
     expect(errors, isEmpty);
