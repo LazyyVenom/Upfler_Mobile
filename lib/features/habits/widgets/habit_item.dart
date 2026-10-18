@@ -166,15 +166,19 @@ class HabitItem extends ConsumerWidget {
                   spacing: UiSpace.s2,
                   children: [
                     Expanded(
-                      child: UiPressable(
-                        onTap: () => context.push('/h/${habit.templateId}'),
-                        builder: (context, pressed) => UiText(
-                          habit.name,
-                          size: UiTextSize.sm,
-                          weight: UiWeight.semibold,
-                          color: pressed ? ui.accent : ui.text,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      child: Semantics(
+                        button: true,
+                        label: habit.name,
+                        child: UiPressable(
+                          onTap: () => context.push('/h/${habit.templateId}'),
+                          builder: (context, pressed) => UiText(
+                            habit.name,
+                            size: UiTextSize.sm,
+                            weight: UiWeight.semibold,
+                            color: pressed ? ui.accent : ui.text,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ),

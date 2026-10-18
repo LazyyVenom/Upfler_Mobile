@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
 import 'package:upfler_mobile/shared/widgets/ui_menu.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 const double _narrowRowWidth = 440;
 
@@ -27,7 +28,13 @@ class TaskItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ui = context.ui;
     final timeZone = ref.watch(profileTimeZoneProvider);
-    final status = getDueDateStatus(task.endTime, task.completed, timeZone);
+    final now = ref.watch(clockProvider)();
+    final status = getDueDateStatus(
+      task.endTime,
+      task.completed,
+      timeZone,
+      now: now,
+    );
 
     final titleText = UiText(
       task.title,

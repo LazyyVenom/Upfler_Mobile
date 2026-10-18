@@ -17,6 +17,7 @@ import 'package:upfler_mobile/shared/widgets/ui_menu.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 class TaskQuickAdd extends ConsumerStatefulWidget {
   const TaskQuickAdd({super.key});
@@ -81,7 +82,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
 
   Future<void> _openDueOptions() async {
     final timeZone = ref.read(profileTimeZoneProvider);
-    final today = todayKey(timeZone);
+    final today = todayKey(timeZone, now: ref.read(clockProvider)());
     await showUiSheet<void>(
       context,
       title: 'Quick Due Date',
@@ -128,6 +129,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final timeZone = ref.watch(profileTimeZoneProvider);
+    final now = ref.watch(clockProvider)();
     final key = _dueKey;
     final isPublic = _publishing == PublishingType.public;
     final hasTitle = _title.text.trim().isNotEmpty;
@@ -158,7 +160,7 @@ class _TaskQuickAddState extends ConsumerState<TaskQuickAdd> {
                   UiPressable(
                     onTap: _openDueOptions,
                     builder: (context, pressed) => UiBadge(
-                      label: dueLabelForKey(key, timeZone),
+                      label: dueLabelForKey(key, timeZone, now: now),
                       variant: UiBadgeVariant.accentSubtle,
                       icon: const FaIcon(
                         FontAwesomeIcons.calendarDays,
