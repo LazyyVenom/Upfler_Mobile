@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +13,7 @@ import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import '../../auth/auth_fonts.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
+import '../../../support/two_line_title.dart';
 
 Map<String, dynamic> _taskJson(String id, String title, {String? endTime}) => {
   'id': id,
@@ -100,10 +100,7 @@ void main() {
   testWidgets('long home task title wraps to two lines at 402dp', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(402 * 3, 874 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+    usePhone402Viewport(tester);
     const title =
         'File tax documents for the accountant before the April filing deadline';
     final adapter = FakeResponderAdapter(
@@ -121,13 +118,7 @@ void main() {
     await _pump(tester, adapter);
     await tester.pumpAndSettle();
 
-    final paragraph = tester.renderObject<RenderParagraph>(find.text(title));
-    final lines = TextPainter(
-      text: paragraph.text,
-      textDirection: TextDirection.ltr,
-    )..layout(maxWidth: paragraph.size.width);
-    expect(lines.computeLineMetrics(), hasLength(2));
-    expect(paragraph.didExceedMaxLines, isFalse);
+    expectTwoLineTitle(tester, title);
   });
 
   testWidgets('shows the all clear state when nothing is due', (tester) async {

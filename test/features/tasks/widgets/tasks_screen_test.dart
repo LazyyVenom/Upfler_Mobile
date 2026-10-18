@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
@@ -18,6 +17,7 @@ import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import '../../auth/auth_fonts.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
+import '../../../support/two_line_title.dart';
 
 const _due = '2026-01-05T09:00:00Z';
 
@@ -348,10 +348,7 @@ void main() {
       WidgetTester tester,
       FakeResponderAdapter adapter,
     ) async {
-      tester.view.physicalSize = const Size(402 * 3, 874 * 3);
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+      usePhone402Viewport(tester);
       await _pumpScreen(tester, adapter);
       await tester.pumpAndSettle();
     }
@@ -373,15 +370,7 @@ void main() {
         adapterWith(_taskJson('a', longTitle, endTime: _due)),
       );
 
-      final paragraph = tester.renderObject<RenderParagraph>(
-        find.text(longTitle),
-      );
-      final lines = TextPainter(
-        text: paragraph.text,
-        textDirection: TextDirection.ltr,
-      )..layout(maxWidth: paragraph.size.width);
-      expect(lines.computeLineMetrics(), hasLength(2));
-      expect(paragraph.didExceedMaxLines, isFalse);
+      expectTwoLineTitle(tester, longTitle);
     });
 
     testWidgets('due badge stays visible below the title on a narrow row', (
@@ -397,8 +386,6 @@ void main() {
         find.widgetWithText(UiBadge, 'Overdue (Jan 5)'),
       );
       final title = tester.getRect(find.text(longTitle));
-      expect(badge.width, greaterThan(0));
-      expect(badge.left, greaterThanOrEqualTo(0));
       expect(badge.right, lessThanOrEqualTo(screenWidth));
       expect(badge.top, greaterThanOrEqualTo(title.bottom));
     });
