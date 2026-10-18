@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/features/profile/utils/profile_habit_link.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
@@ -107,7 +108,11 @@ class _HabitProgressRow extends StatelessWidget {
                 ),
               ),
               if (isOwner) UiPublishingBadge(type: habit.publishingType),
-              UiStreakBadge(streak: habit.streak, size: UiStreakBadgeSize.xs),
+              UiStreakBadge(
+                streak: habit.streak,
+                size: UiStreakBadgeSize.xs,
+                period: streakPeriodFor(habit.targetType),
+              ),
             ],
           ),
           Row(
