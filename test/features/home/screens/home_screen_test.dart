@@ -22,8 +22,12 @@ Map<String, dynamic> _person(String username, String name) => {
 FakeResponderAdapter _adapter({
   int feedTotal = 1,
   List<Object> feedItems = const [],
+  Object? createdPost,
 }) {
   return FakeResponderAdapter((options) {
+    if (options.method == 'POST' && createdPost != null) {
+      return (200, createdPost);
+    }
     switch (options.path) {
       case '/social/feed':
         final page = options.queryParameters['page'] as int? ?? 1;
@@ -163,5 +167,28 @@ void main() {
     expect(feed.dx, lessThan(progress.dx));
     expect((progress.dy - composer.dy).abs(), lessThan(40));
     expect(progress.dx, greaterThanOrEqualTo(1200 - 16 - 320));
+  });
+
+  testWidgets('a published post shows at the top of the All feed', (
+    tester,
+  ) async {
+    final adapter = _adapter(
+      feedItems: [postJson(id: 'a', content: 'First win')],
+      createdPost: postJson(id: 'new', content: 'Fresh post'),
+    );
+    await _pumpHome(tester, adapter);
+
+    await tester.tap(find.text(_composerHint));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(1), 'Fresh post');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Publish Post'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+
+    final fresh = tester.getTopLeft(find.text('Fresh post')).dy;
+    final first = tester.getTopLeft(find.text('First win')).dy;
+    expect(fresh, lessThan(first));
   });
 }
