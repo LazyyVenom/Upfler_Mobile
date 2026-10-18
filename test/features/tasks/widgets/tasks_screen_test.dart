@@ -275,6 +275,8 @@ void main() {
 
     expect(find.text('Jar #2 Active'), findsOneWidget);
     expect(find.byType(TaskJar), findsOneWidget);
+    await tester.ensureVisible(find.text('Collection (1)'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Collection (1)'));
     await tester.pumpAndSettle();
     expect(find.text('Jar Collection'), findsOneWidget);
