@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/pets/models/adopt_method.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_action.dart';
@@ -9,13 +8,12 @@ import 'package:upfler_mobile/features/pets/models/pet_species.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_primary_card.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_roster_card.dart';
+import 'package:upfler_mobile/features/pets/widgets/pets_header_actions.dart';
 import 'package:upfler_mobile/features/pets/widgets/pets_info_panels.dart';
 import 'package:upfler_mobile/features/pets/widgets/species_adopt_card.dart';
 import 'package:upfler_mobile/features/treasure/models/collectible_card.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_chip.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -180,30 +178,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
             ),
             children: [
               const UiPageHeader(title: 'Companions & Sanctuary'),
-              Wrap(
-                spacing: UiSpace.s2,
-                runSpacing: UiSpace.s2,
-                children: [
-                  UiButton(
-                    label: 'Treasure Vault',
-                    variant: UiButtonVariant.accent,
-                    size: UiButtonSize.sm,
-                    leftIcon: const FaIcon(
-                      FontAwesomeIcons.gem,
-                      size: UiIconSize.md,
-                    ),
-                    onPressed: () => context.go('/treasures'),
-                  ),
-                  UiChip(
-                    label: '${state.treats} Treats Available',
-                    leadingIcon: FaIcon(
-                      FontAwesomeIcons.drumstickBite,
-                      size: UiIconSize.sm,
-                      color: ui.warning,
-                    ),
-                  ),
-                ],
-              ),
+              PetsHeaderActions(treats: state.treats),
               const SizedBox(height: UiSpace.s4),
               if (primary == null)
                 Padding(

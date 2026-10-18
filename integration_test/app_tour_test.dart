@@ -13,6 +13,7 @@ import 'package:upfler_mobile/features/avatar/widgets/avatar_profile_picker.dart
 import 'package:upfler_mobile/features/habits/screens/habit_detail_screen.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_detail_header.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_item.dart';
+import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
 import 'package:upfler_mobile/features/social/data/social_repository.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
@@ -131,7 +132,12 @@ Future<void> _cleanUp(
   ProviderContainer container, {
   String? taskTitle,
   String? postText,
+  List<String> habitLogIds = const [],
 }) async {
+  final habitLogs = container.read(habitLogsRepositoryProvider);
+  for (final logId in habitLogIds) {
+    await habitLogs.remove(logId);
+  }
   if (taskTitle != null) {
     final tasks = container.read(tasksRepositoryProvider);
     for (final task in (await tasks.fetchMine()).where(
@@ -168,11 +174,13 @@ void main() {
 
     String? createdTaskTitle;
     String? createdPostText;
+    final createdHabitLogIds = <String>[];
     addTearDown(
       () => _cleanUp(
         container,
         taskTitle: createdTaskTitle,
         postText: createdPostText,
+        habitLogIds: createdHabitLogIds,
       ),
     );
 
@@ -196,6 +204,10 @@ void main() {
     );
 
     expect(container.read(currentUsernameProvider), _username);
+
+    container.read(themeControllerProvider.notifier).setMode(ThemeMode.dark);
+    await tester.pump();
+    expect(container.read(themeControllerProvider).mode, ThemeMode.dark);
 
     final router = container.read(routerProvider);
     final errors = <String>[];
@@ -249,6 +261,20 @@ void main() {
     await _pumpUntilFound(tester, habitItems);
     final firstHabit = tester.widget<HabitItem>(habitItems.first);
     final habitName = firstHabit.habit.name;
+    final habitTemplateId = firstHabit.habit.templateId;
+    final logDate = todayKey(container.read(profileTimeZoneProvider));
+    Future<Set<String>> dayLogIds() async {
+      final logs = await container
+          .read(habitLogsRepositoryProvider)
+          .fetch(
+            templateId: habitTemplateId,
+            fromDate: logDate,
+            toDate: logDate,
+          );
+      return {for (final log in logs) log.id};
+    }
+
+    final logIdsBefore = await dayLogIds();
     await _tap(
       tester,
       find.descendant(
@@ -272,6 +298,9 @@ void main() {
     await _pumpUntilGone(tester, find.text('Submit Progress'));
     expect(find.text('Submit Progress'), findsNothing);
     await binding.takeScreenshot('m02_habit_logged');
+    createdHabitLogIds.addAll(
+      (await dayLogIds()).where((id) => !logIdsBefore.contains(id)),
+    );
 
     final taskTitle = 'Tour task ${DateTime.now().millisecondsSinceEpoch}';
     createdTaskTitle = taskTitle;
@@ -457,6 +486,8 @@ void main() {
     );
     await _pumpUntilFound(tester, find.text('Save Avatar'));
     await binding.takeScreenshot('m11_avatar_studio');
+    await _tap(tester, find.widgetWithText(UiButton, 'Cancel'));
+    await _pumpUntilGone(tester, find.text('Save Avatar'));
 
     await _visit(tester, router, '/habits');
     final habitNameInList = find.descendant(
