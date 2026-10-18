@@ -45,6 +45,7 @@ class TasksOverviewCard extends ConsumerWidget {
                   iconColor: ui.warning,
                   value: '$pending',
                   valueColor: ui.text,
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
                 ),
               ),
               Expanded(
@@ -54,6 +55,7 @@ class TasksOverviewCard extends ConsumerWidget {
                   iconColor: ui.accent,
                   value: '$todayCount',
                   valueColor: ui.accent,
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
                 ),
               ),
               Expanded(
@@ -63,37 +65,48 @@ class TasksOverviewCard extends ConsumerWidget {
                   iconColor: ui.success,
                   value: '$completed',
                   valueColor: ui.success,
+                  padding: const EdgeInsets.all(UiSpace.s2_5),
                 ),
               ),
             ],
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: UiSpace.s1_5,
-            children: [
-              Row(
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: ui.border.withValues(alpha: 0.6)),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(top: UiSpace.s1),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: UiSpace.s1_5,
                 children: [
-                  UiText(
-                    'Progress',
-                    size: UiTextSize.xs,
-                    weight: UiWeight.medium,
-                    color: ui.textMuted,
+                  Row(
+                    children: [
+                      UiText(
+                        'Progress',
+                        size: UiTextSize.xs,
+                        weight: UiWeight.medium,
+                        color: ui.textMuted,
+                      ),
+                      const Spacer(),
+                      UiText(
+                        '$percent%',
+                        size: UiTextSize.xs,
+                        weight: UiWeight.bold,
+                        tabular: true,
+                      ),
+                    ],
                   ),
-                  const Spacer(),
-                  UiText(
-                    '$percent%',
-                    size: UiTextSize.xs,
-                    weight: UiWeight.bold,
-                    tabular: true,
+                  UiProgressCapsule(
+                    value: completed,
+                    max: total == 0 ? 1 : total,
+                    size: UiProgressCapsuleSize.sm,
                   ),
                 ],
               ),
-              UiProgressCapsule(
-                value: completed,
-                max: total == 0 ? 1 : total,
-                size: UiProgressCapsuleSize.sm,
-              ),
-            ],
+            ),
           ),
         ],
       ),

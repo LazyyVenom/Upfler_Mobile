@@ -108,7 +108,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: UiSpace.s3),
+              const SizedBox(height: UiSpace.s4),
               if (state.loading && tasks.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: UiSpace.s6),
@@ -170,5 +170,10 @@ UiEmptyState _emptyStateFor(BuildContext context, _TaskFilter filter) {
     ),
     _TaskFilter.all => (FontAwesomeIcons.listCheck, ui.accent, 'No tasks'),
   };
-  return UiEmptyState(message: text, icon: icon, iconColor: color);
+  return UiEmptyState(
+    message: text,
+    icon: icon,
+    iconColor: color,
+    variant: UiEmptyStateVariant.hero,
+  );
 }
