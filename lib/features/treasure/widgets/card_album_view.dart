@@ -123,17 +123,23 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: UiSpace.s4,
+      spacing: UiSpace.s5,
       children: [
-        UiCard(
-          size: UiCardSize.sm,
+        Container(
+          padding: const EdgeInsets.all(UiSpace.s4),
+          decoration: BoxDecoration(
+            color: ui.surface,
+            borderRadius: UiRadius.brXl2,
+            border: Border.all(color: ui.border),
+            boxShadow: UiShadow.xs2,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: UiSpace.s2,
             children: [
               Row(
                 children: [
-                  Expanded(
+                  Flexible(
                     child: UiText(
                       'Card Album & Vault',
                       size: UiTextSize.base,
@@ -141,11 +147,27 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
                       color: ui.textHeading,
                     ),
                   ),
-                  UiText(
-                    '$unlockedCount / $total Unlocked ($percent%)',
-                    size: UiTextSize.s10,
-                    weight: UiWeight.extrabold,
-                    color: ui.accent,
+                  const SizedBox(width: UiSpace.s2),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: ui.accent.withValues(alpha: 0.15),
+                      borderRadius: UiRadius.brFull,
+                      border: Border.all(
+                        color: ui.accent.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: UiSpace.s2,
+                        vertical: UiSpace.s0_5,
+                      ),
+                      child: UiText(
+                        '$unlockedCount / $total Unlocked ($percent%)',
+                        size: UiTextSize.s10,
+                        weight: UiWeight.extrabold,
+                        color: ui.accent,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -182,8 +204,14 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
             ],
           ),
         ),
-        UiCard(
-          size: UiCardSize.sm,
+        Container(
+          padding: const EdgeInsets.all(UiSpace.s3_5),
+          decoration: BoxDecoration(
+            color: ui.surface,
+            borderRadius: UiRadius.brXl2,
+            border: Border.all(color: ui.border),
+            boxShadow: UiShadow.xs2,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: UiSpace.s3,
@@ -220,19 +248,30 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
                 onChanged: (value) => setState(() => _query = value),
               ),
               if (_filter != CardAlbumFilter.pet)
-                UiDropdown<String>(
-                  compact: true,
-                  icon: const FaIcon(
-                    FontAwesomeIcons.filter,
-                    size: UiIconSize.xs,
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: ui.border)),
                   ),
-                  value: _slot,
-                  options: [
-                    const UiDropdownOption(value: 'all', label: 'All Slots'),
-                    for (final slot in _slotOptions)
-                      UiDropdownOption(value: slot.id, label: slot.label),
-                  ],
-                  onChanged: (value) => setState(() => _slot = value),
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: UiSpace.s2),
+                    child: UiDropdown<String>(
+                      compact: true,
+                      icon: const FaIcon(
+                        FontAwesomeIcons.filter,
+                        size: UiIconSize.xs,
+                      ),
+                      value: _slot,
+                      options: [
+                        const UiDropdownOption(
+                          value: 'all',
+                          label: 'All Slots',
+                        ),
+                        for (final slot in _slotOptions)
+                          UiDropdownOption(value: slot.id, label: slot.label),
+                      ],
+                      onChanged: (value) => setState(() => _slot = value),
+                    ),
+                  ),
                 ),
             ],
           ),

@@ -64,7 +64,7 @@ class FocusStage extends ConsumerWidget {
         Container(
           padding: const EdgeInsets.symmetric(
             horizontal: UiSpace.s6,
-            vertical: UiSpace.s12,
+            vertical: UiSpace.s14,
           ),
           decoration: BoxDecoration(
             color: ui.surfaceRaised,
@@ -74,15 +74,20 @@ class FocusStage extends ConsumerWidget {
           child: Column(
             spacing: UiSpace.s8,
             children: [
-              OdometerClock(totalSeconds: timer.timeLeftSeconds),
-              SizedBox(
-                width: UiSpace.s60,
-                child: UiProgressCapsule(
-                  value: progress,
-                  max: 1,
-                  size: UiProgressCapsuleSize.xs,
-                  color: isBreak ? ui.success : ui.accent,
-                ),
+              Column(
+                spacing: UiSpace.s6,
+                children: [
+                  OdometerClock(totalSeconds: timer.timeLeftSeconds),
+                  SizedBox(
+                    width: UiSpace.s48,
+                    child: UiProgressCapsule(
+                      value: progress,
+                      max: 1,
+                      size: UiProgressCapsuleSize.xs,
+                      color: isBreak ? ui.success : ui.accent,
+                    ),
+                  ),
+                ],
               ),
               Wrap(
                 alignment: WrapAlignment.center,
@@ -129,32 +134,43 @@ class FocusStage extends ConsumerWidget {
               opacity: durationLocked ? 0.4 : 1,
               child: IgnorePointer(
                 ignoring: durationLocked,
-                child: UiTabs(
-                  variant: UiTabsVariant.pill,
-                  compact: true,
-                  tabs: [
-                    for (final minutes in focusPresetMinutes)
-                      UiTab(label: '${minutes}m'),
-                    UiTab(
-                      label: presetIndex < 0
-                          ? '${timer.durationMinutes}m'
-                          : 'Custom',
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: ui.surface,
+                    borderRadius: UiRadius.brXl2,
+                    border: Border.all(color: ui.border),
+                    boxShadow: UiShadow.xs2,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(UiSpace.s1),
+                    child: UiTabs(
+                      variant: UiTabsVariant.pill,
+                      compact: true,
+                      tabs: [
+                        for (final minutes in focusPresetMinutes)
+                          UiTab(label: '${minutes}m'),
+                        UiTab(
+                          label: presetIndex < 0
+                              ? '${timer.durationMinutes}m'
+                              : 'Custom',
+                        ),
+                      ],
+                      selectedIndex: presetIndex < 0
+                          ? _customTabIndex
+                          : presetIndex,
+                      onChanged: (index) {
+                        if (index == _customTabIndex) {
+                          showCustomDurationSheet(
+                            context,
+                            initialMinutes: timer.durationMinutes,
+                            onSet: notifier.setCustomMinutes,
+                          );
+                        } else {
+                          notifier.setCustomMinutes(focusPresetMinutes[index]);
+                        }
+                      },
                     ),
-                  ],
-                  selectedIndex: presetIndex < 0
-                      ? _customTabIndex
-                      : presetIndex,
-                  onChanged: (index) {
-                    if (index == _customTabIndex) {
-                      showCustomDurationSheet(
-                        context,
-                        initialMinutes: timer.durationMinutes,
-                        onSet: notifier.setCustomMinutes,
-                      );
-                    } else {
-                      notifier.setCustomMinutes(focusPresetMinutes[index]);
-                    }
-                  },
+                  ),
                 ),
               ),
             ),
@@ -169,6 +185,7 @@ class FocusStage extends ConsumerWidget {
               iconOnly: true,
               variant: UiButtonVariant.outline,
               size: UiButtonSize.md,
+              radius: UiRadius.xl2,
               semanticLabel: 'Timer settings',
               leftIcon: FaIcon(
                 FontAwesomeIcons.gear,

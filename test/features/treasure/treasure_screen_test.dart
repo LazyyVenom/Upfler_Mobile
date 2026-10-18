@@ -58,8 +58,12 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 400));
 }
 
-Future<void> _mount(WidgetTester tester, FakeResponderAdapter adapter) async {
-  tester.view.physicalSize = const Size(800, 2400);
+Future<void> _mount(
+  WidgetTester tester,
+  FakeResponderAdapter adapter, {
+  Size size = const Size(800, 2400),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   final overrides = await tester.runAsync(
@@ -83,6 +87,20 @@ Future<void> _mount(WidgetTester tester, FakeResponderAdapter adapter) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('chest tiles stack in one column on a phone width', (
+    tester,
+  ) async {
+    await _mount(tester, _adapter(), size: const Size(402, 2400));
+
+    final wooden = tester.getTopLeft(find.text('Wooden Chest'));
+    final iron = tester.getTopLeft(find.text('Iron Chest'));
+    final gold = tester.getTopLeft(find.text('Gold Chest'));
+    expect(iron.dx, wooden.dx);
+    expect(gold.dx, wooden.dx);
+    expect(iron.dy, greaterThan(wooden.dy));
+    expect(gold.dy, greaterThan(iron.dy));
+  });
+
   testWidgets('shows chest counts, collection progress and the daily button', (
     tester,
   ) async {
@@ -93,7 +111,7 @@ void main() {
     expect(find.text('x2'), findsOneWidget);
     expect(find.text('x0'), findsOneWidget);
     expect(find.text('x1'), findsOneWidget);
-    expect(find.text('COLLECTION PROGRESS'), findsOneWidget);
+    expect(find.text('Collection Progress'), findsOneWidget);
     expect(find.text('1 / 2 (50%)'), findsOneWidget);
     expect(find.text('Daily Chest'), findsOneWidget);
   });

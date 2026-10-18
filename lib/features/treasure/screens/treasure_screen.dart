@@ -9,7 +9,6 @@ import 'package:upfler_mobile/features/treasure/widgets/chest_view.dart';
 import 'package:upfler_mobile/features/treasure/widgets/treasure_info_panels.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
@@ -90,18 +89,16 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
               UiSpace.s8,
             ),
             children: [
-              const UiPageHeader(title: 'Treasures'),
-              Wrap(
-                spacing: UiSpace.s2,
-                runSpacing: UiSpace.s2,
-                children: [
+              UiPageHeader(
+                title: 'Treasures',
+                actions: [
                   UiButton(
                     label: 'Daily Chest',
                     variant: UiButtonVariant.outline,
                     size: UiButtonSize.sm,
                     leftIcon: const FaIcon(
                       FontAwesomeIcons.gift,
-                      size: UiIconSize.md,
+                      size: UiIconSize.sm,
                     ),
                     onPressed: treasure.canClaimDaily && !busy
                         ? _claimDaily
@@ -109,7 +106,7 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: UiSpace.s4),
+              const SizedBox(height: UiSpace.s5),
               if (treasure.error != null && !_sheetOpen) ...[
                 Row(
                   children: [
@@ -138,8 +135,9 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
                 selectedIndex: _tab,
                 onChanged: (index) => setState(() => _tab = index),
                 variant: UiTabsVariant.segmented,
+                compact: true,
               ),
-              const SizedBox(height: UiSpace.s4),
+              const SizedBox(height: UiSpace.s5),
               if (_tab == 0)
                 _ChestsTab(
                   onOpen: _openChest,
@@ -174,31 +172,27 @@ class _ChestsTab extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: UiSpace.s4,
+      spacing: UiSpace.s5,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final tileWidth = (constraints.maxWidth - UiSpace.s3) / 2;
-            return Wrap(
-              spacing: UiSpace.s3,
-              runSpacing: UiSpace.s3,
-              children: [
-                for (final tier in ChestTier.values)
-                  SizedBox(
-                    width: tileWidth,
-                    child: _ChestTile(
-                      tier: tier,
-                      count: treasure.chestCount(tier),
-                      cardCount: treasure.chestCardCounts[tier],
-                      onTap: () => onOpen(tier),
-                    ),
-                  ),
-              ],
-            );
-          },
+        Column(
+          spacing: UiSpace.s4,
+          children: [
+            for (final tier in ChestTier.values)
+              _ChestTile(
+                tier: tier,
+                count: treasure.chestCount(tier),
+                cardCount: treasure.chestCardCounts[tier],
+                onTap: () => onOpen(tier),
+              ),
+          ],
         ),
-        UiCard(
-          size: UiCardSize.sm,
+        Container(
+          padding: const EdgeInsets.all(UiSpace.s4),
+          decoration: BoxDecoration(
+            color: ui.surfaceRaised,
+            borderRadius: UiRadius.brXl,
+            border: Border.all(color: ui.border),
+          ),
           child: Row(
             children: [
               Expanded(
@@ -213,19 +207,52 @@ class _ChestsTab extends ConsumerWidget {
                           ),
                           const SizedBox(width: UiSpace.s2),
                           Expanded(
-                            child: UiText(
-                              'Tip: Collect $requiredCount cards of any skin or pet to unlock it permanently.',
-                              size: UiTextSize.xs,
-                              color: ui.textMuted,
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'Tip: ',
+                                    style: context.text(
+                                      UiTextSize.xs,
+                                      weight: UiWeight.bold,
+                                      color: ui.textMuted,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: 'Collect ',
+                                    style: context.text(
+                                      UiTextSize.xs,
+                                      color: ui.textMuted,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: '$requiredCount cards',
+                                    style: context.text(
+                                      UiTextSize.xs,
+                                      weight: UiWeight.bold,
+                                      color: ui.textMuted,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text: ' of any skin or pet to unlock it permanently.',
+                                    style: context.text(
+                                      UiTextSize.xs,
+                                      color: ui.textMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
                       ),
               ),
               UiButton(
-                label: 'View Card Album',
+                label: 'View Card Album →',
                 variant: UiButtonVariant.ghost,
                 size: UiButtonSize.xs,
+                weight: UiWeight.bold,
+                foregroundColor: ui.accent,
                 onPressed: onViewAlbum,
               ),
             ],
@@ -255,15 +282,15 @@ class _ChestTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(UiSpace.s3_5),
+        padding: const EdgeInsets.all(UiSpace.s5),
         decoration: BoxDecoration(
           color: ui.surface,
           borderRadius: UiRadius.brXl2,
           border: Border.all(color: ui.border),
+          boxShadow: UiShadow.xs2,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: UiSpace.s2,
           children: [
             Row(
               children: [
@@ -306,7 +333,10 @@ class _ChestTile extends StatelessWidget {
                 ),
               ],
             ),
-            Center(child: ChestView(tier: tier, size: 128)),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: UiSpace.s8),
+              child: Center(child: ChestView(tier: tier, size: 128)),
+            ),
           ],
         ),
       ),

@@ -127,6 +127,8 @@ void main() {
       await _pumpStudio(tester, adapter);
 
       expect(find.text('Custom Pixel Avatar'), findsOneWidget);
+      expect(find.textContaining('Saved avatar applies'), findsNothing);
+      expect(find.text('Save Avatar'), findsOneWidget);
       await tester.tap(find.text('Hair'));
       await tester.pumpAndSettle();
 
