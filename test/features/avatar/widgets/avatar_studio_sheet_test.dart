@@ -174,6 +174,18 @@ void main() {
       expect(find.text('Save Avatar'), findsNothing);
     });
 
+    testWidgets('cancel dismisses the sheet without saving', (tester) async {
+      final adapter = _adapter();
+      await _pumpStudio(tester, adapter);
+
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Custom Pixel Avatar'), findsNothing);
+      expect(find.text('Open studio'), findsOneWidget);
+      expect(adapter.requests.where((r) => r.method == 'PUT'), isEmpty);
+    });
+
     testWidgets('a failed save shows the server error as a toast', (
       tester,
     ) async {

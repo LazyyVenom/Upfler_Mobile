@@ -13,6 +13,7 @@ import 'package:upfler_mobile/features/social/utils/post_markdown_style.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/features/social/widgets/post_attachment_card.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/relative_time.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -130,7 +131,7 @@ class FeedPostCard extends ConsumerWidget {
                                 child: UiText(
                                   formatRelativeTime(
                                     post.createdAt,
-                                    now: DateTime.now(),
+                                    now: ref.watch(clockProvider)(),
                                     timeZone: ref.watch(
                                       profileTimeZoneProvider,
                                     ),
