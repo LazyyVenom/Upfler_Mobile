@@ -110,13 +110,23 @@ class _JarCollection extends StatelessWidget {
                 _CollectedJar(number: jar),
             ],
           ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: UiButton(
-            label: 'Close',
-            variant: UiButtonVariant.outline,
-            size: UiButtonSize.sm,
-            onPressed: () => Navigator.of(context).pop(),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border(top: BorderSide(color: ui.border)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.only(top: UiSpace.s2),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: UiButton(
+                label: 'Close',
+                variant: UiButtonVariant.outline,
+                size: UiButtonSize.md,
+                textSize: UiTextSize.xs,
+                radius: UiRadius.xl,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
           ),
         ),
       ],

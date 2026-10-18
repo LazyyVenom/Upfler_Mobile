@@ -399,6 +399,28 @@ void main() {
     );
   });
 
+  testWidgets('textSize overrides the size preset text', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiButton(
+          label: 'Close',
+          variant: UiButtonVariant.outline,
+          size: UiButtonSize.md,
+          textSize: UiTextSize.xs,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final container = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(
+      container.padding,
+      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    );
+    expect(tester.widget<Text>(find.text('Close')).style?.fontSize, 12);
+  });
+
   testWidgets('minWidth reserves the width of a pill button', (tester) async {
     await tester.pumpWidget(
       widgetTestHost(
