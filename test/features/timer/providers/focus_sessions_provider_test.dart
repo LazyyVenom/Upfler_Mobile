@@ -3,6 +3,7 @@ import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
+import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 
 import '../../../support/settle.dart';
 import '../focus_test_support.dart';
@@ -139,6 +140,7 @@ void main() {
         },
       );
       final c = await focusContainer(adapter: adapter, clock: FakeClock(t0));
+      await c.read(treasureProvider.notifier).fetchTreasure();
       await c
           .read(focusSessionsProvider.notifier)
           .recordSession(_body('chest-1'));
@@ -148,7 +150,7 @@ void main() {
         c.read(focusNoticesProvider).map((n) => n.text),
         contains('GOLD chest'),
       );
-      expect(requestsTo(adapter, 'GET', '/treasure/me'), hasLength(1));
+      expect(requestsTo(adapter, 'GET', '/treasure/me'), hasLength(2));
     },
   );
 

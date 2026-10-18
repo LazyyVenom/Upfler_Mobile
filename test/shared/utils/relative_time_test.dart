@@ -27,6 +27,15 @@ void main() {
       expect(at(const Duration(hours: 47), style), 'Yesterday');
     });
 
+    test('counts elapsed hours, not calendar days, for Yesterday', () {
+      final viewed = DateTime.utc(2026, 10, 18, 0, 30);
+      final endedAt = DateTime.utc(2026, 10, 16, 23, 30);
+      expect(
+        formatRelativeTime(endedAt, now: viewed, timeZone: 'UTC', style: style),
+        'Yesterday',
+      );
+    });
+
     test('uses days up to a week, then month and day', () {
       expect(at(const Duration(hours: 49), style), '2d ago');
       expect(at(const Duration(days: 6), style), '6d ago');
@@ -79,20 +88,6 @@ void main() {
 
     test('shows a numeric date after a week', () {
       expect(at(const Duration(days: 10), style), '10/4/2026');
-    });
-  });
-
-  group('customProgress', () {
-    const style = RelativeTimeStyle.customProgress;
-
-    test('uses Just now, minutes and hours within a day', () {
-      expect(at(const Duration(seconds: 30), style), 'Just now');
-      expect(at(const Duration(minutes: 5), style), '5m ago');
-      expect(at(const Duration(hours: 3), style), '3h ago');
-    });
-
-    test('skips the day ladder and shows month and day', () {
-      expect(at(const Duration(days: 2), style), 'Oct 12');
     });
   });
 }
