@@ -17,6 +17,7 @@ Future<T?> showUiSheet<T>(
   final screenHeight = MediaQuery.sizeOf(context).height;
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     isDismissible: isDismissible,
     enableDrag: isDismissible,

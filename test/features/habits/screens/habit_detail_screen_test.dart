@@ -110,6 +110,9 @@ Future<void> _pumpDetail(
   required String location,
   bool signedIn = true,
 }) async {
+  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   final overrides = await testOverrides(adapter: adapter);
   final router = GoRouter(initialLocation: location, routes: habitsRoutes);
   await tester.pumpWidget(
