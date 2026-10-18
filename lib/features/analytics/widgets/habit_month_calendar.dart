@@ -263,7 +263,7 @@ class _DaySlot extends StatelessWidget {
         onTap: onTap,
         child: Container(
           height: 38,
-          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s1_5),
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s1),
           decoration: BoxDecoration(
             color: heatmapCellColor(ui, day.cell),
             borderRadius: UiRadius.brLg,
@@ -275,11 +275,15 @@ class _DaySlot extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              UiText(
-                '${day.dayNumber}',
-                size: UiTextSize.xs,
-                weight: UiWeight.bold,
-                color: numberColor,
+              Flexible(
+                child: UiText(
+                  '${day.dayNumber}',
+                  size: UiTextSize.xs,
+                  weight: UiWeight.bold,
+                  color: numberColor,
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                ),
               ),
               if (day.isCompleted)
                 FaIcon(
