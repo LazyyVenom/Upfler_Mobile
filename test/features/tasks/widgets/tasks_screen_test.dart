@@ -7,6 +7,7 @@ import 'package:upfler_mobile/features/tasks/screens/tasks_screen.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_jar.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
@@ -19,6 +20,8 @@ import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
 
 const _due = '2026-01-05T09:00:00Z';
+
+final _now = DateTime.utc(2026, 10, 18, 12);
 
 Map<String, dynamic> _taskJson(
   String id,
@@ -56,6 +59,7 @@ Future<void> _pumpScreen(
         ...overrides,
         currentUsernameProvider.overrideWithValue('anubhav'),
         profileTimeZoneProvider.overrideWithValue('UTC'),
+        clockProvider.overrideWithValue(() => _now),
       ],
       child: MaterialApp(
         theme: themeFor(Brightness.light, AccentId.indigo),
@@ -325,11 +329,11 @@ void main() {
     final endTime = DateTime.parse(
       (post.data as Map<String, dynamic>)['end_time'] as String,
     );
-    expect(dateKeyInTimeZone(endTime, 'UTC'), shiftDateKey(todayKey('UTC'), 1));
+    final tomorrow = shiftDateKey(todayKey('UTC', now: _now), 1);
+    expect(tomorrow, '2026-10-19');
+    expect(dateKeyInTimeZone(endTime, 'UTC'), tomorrow);
     expect(
-      endTime.isAtSameMomentAs(
-        endOfDayInTimeZone(shiftDateKey(todayKey('UTC'), 1), 'UTC'),
-      ),
+      endTime.isAtSameMomentAs(endOfDayInTimeZone(tomorrow, 'UTC')),
       isTrue,
     );
   });

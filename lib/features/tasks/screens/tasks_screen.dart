@@ -13,6 +13,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 enum _TaskFilter { all, today, pending, completed }
 
@@ -48,10 +49,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     await Future.wait([controller.fetch(), controller.fetchStats()]);
   }
 
-  bool _matches(Task task, String timeZone) {
+  bool _matches(Task task, String timeZone, DateTime now) {
     return switch (_filter) {
       _TaskFilter.all => true,
-      _TaskFilter.today => isTodayTask(task, timeZone),
+      _TaskFilter.today => isTodayTask(task, timeZone, now: now),
       _TaskFilter.pending => !task.completed,
       _TaskFilter.completed => task.completed,
     };
@@ -63,7 +64,10 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final state = ref.watch(tasksProvider);
     final timeZone = ref.watch(profileTimeZoneProvider);
     final tasks = state.tasks;
-    final visible = tasks.where((task) => _matches(task, timeZone)).toList();
+    final now = ref.watch(clockProvider)();
+    final visible = tasks
+        .where((task) => _matches(task, timeZone, now))
+        .toList();
     final showEmpty = state.error == null && !(state.loading && tasks.isEmpty);
 
     return Scaffold(
@@ -93,7 +97,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                       count: switch (filter) {
                         _TaskFilter.all => tasks.length,
                         _TaskFilter.today =>
-                          tasks.where((t) => isTodayTask(t, timeZone)).length,
+                          tasks
+                              .where((t) => isTodayTask(t, timeZone, now: now))
+                              .length,
                         _TaskFilter.pending =>
                           tasks.where((t) => !t.completed).length,
                         _TaskFilter.completed =>

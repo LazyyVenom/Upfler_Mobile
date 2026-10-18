@@ -20,6 +20,7 @@ import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 class PetsScreen extends ConsumerStatefulWidget {
   const PetsScreen({super.key});
@@ -221,7 +222,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
                   pet: primary,
                   species: _speciesFor(state.species, primary.speciesId),
                   treats: state.treats,
-                  now: DateTime.now(),
+                  now: ref.watch(clockProvider)(),
                   onBond: () => _bond(primary),
                   onFeed: () => _feed(primary),
                   onRename: (nickname) => _rename(primary, nickname),

@@ -5,7 +5,9 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
+import 'package:upfler_mobile/features/timer/utils/focus_clock.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/relative_time.dart';
@@ -39,6 +41,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
     );
     final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
     final timeZone = ref.watch(profileTimeZoneProvider);
+    final now = utcFromMs(ref.read(focusNowMsProvider)());
     final records = sessions.where((s) => s.mode == FocusMode.focus).toList();
     final filtered = switch (_filter) {
       _HistoryFilter.all => records,
@@ -85,6 +88,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
                   ? null
                   : names[session.templateId],
               timeZone: timeZone,
+              now: now,
               onDelete: () => ref
                   .read(focusSessionsProvider.notifier)
                   .deleteSession(session.id),
@@ -135,12 +139,14 @@ class _HistoryRow extends StatelessWidget {
     required this.session,
     required this.habitName,
     required this.timeZone,
+    required this.now,
     required this.onDelete,
   });
 
   final FocusSessionResponse session;
   final String? habitName;
   final String timeZone;
+  final DateTime now;
   final VoidCallback onDelete;
 
   @override
@@ -182,7 +188,7 @@ class _HistoryRow extends StatelessWidget {
                 UiText(
                   formatRelativeTime(
                     session.endedAt,
-                    now: DateTime.now(),
+                    now: now,
                     timeZone: timeZone,
                     style: RelativeTimeStyle.focusHistory,
                   ),
