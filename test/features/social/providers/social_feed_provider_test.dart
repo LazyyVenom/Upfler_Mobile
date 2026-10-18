@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -239,4 +241,39 @@ void main() {
     expect(body['publishing_type'], 'PUBLIC');
     expect(body['attachments'], isEmpty);
   });
+
+  test(
+    'publishing keeps the new post on top when a feed load is in flight',
+    () async {
+      final stale = Completer<(int, Object?)>();
+      var feedCalls = 0;
+      final adapter = FakeResponderAdapter((options) {
+        if (options.method == 'POST') {
+          return (200, postJson(id: 'new', content: 'Fresh'));
+        }
+        feedCalls++;
+        if (feedCalls == 1) return stale.future;
+        return (
+          200,
+          pageJson([postJson(id: 'new', content: 'Fresh'), postJson(id: 'a')]),
+        );
+      });
+      final container = _container(adapter);
+      final notifier = container.read(socialFeedProvider.notifier);
+      final initial = notifier.fetchFeed();
+      await notifier.addPost(
+        const CreatePostRequest(
+          content: 'Fresh',
+          publishingType: PublishingType.public,
+        ),
+      );
+      stale.complete((200, pageJson([postJson(id: 'a')])));
+      await initial;
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      final state = container.read(socialFeedProvider);
+      expect(state.posts.map((p) => p.id), ['new', 'a']);
+      expect(state.loading, isFalse);
+    },
+  );
 }
