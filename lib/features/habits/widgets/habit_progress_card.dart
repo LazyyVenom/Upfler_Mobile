@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
@@ -54,7 +55,11 @@ class HabitProgressCard extends StatelessWidget {
                 ),
               ),
               if (habit.streak > 0)
-                UiStreakBadge(streak: habit.streak, size: UiStreakBadgeSize.xs),
+                UiStreakBadge(
+                  streak: habit.streak,
+                  size: UiStreakBadgeSize.xs,
+                  period: streakPeriodFor(habit.targetType),
+                ),
             ],
           ),
           Column(
