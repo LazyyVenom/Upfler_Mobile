@@ -34,6 +34,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final ui = context.ui;
     final sessions = ref.watch(focusSessionsProvider.select((s) => s.sessions));
     final loading = ref.watch(focusSessionsProvider.select((s) => s.loading));
     final error = ref.watch(
@@ -79,7 +80,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: UiSpace.s2,
+        spacing: UiSpace.s2_5,
         children: [
           for (final session in filtered)
             _HistoryRow(
@@ -105,18 +106,28 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
         spacing: UiSpace.s2_5,
         children: [
           if (records.isNotEmpty)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: UiTabs(
-                variant: UiTabsVariant.pill,
-                compact: true,
-                tabs: [
-                  for (final filter in _HistoryFilter.values)
-                    UiTab(label: _filterLabel(filter)),
-                ],
-                selectedIndex: _filter.index,
-                onChanged: (index) =>
-                    setState(() => _filter = _HistoryFilter.values[index]),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: ui.border.withValues(alpha: 0.6)),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: UiSpace.s2),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: UiTabs(
+                    variant: UiTabsVariant.pill,
+                    compact: true,
+                    tabs: [
+                      for (final filter in _HistoryFilter.values)
+                        UiTab(label: _filterLabel(filter)),
+                    ],
+                    selectedIndex: _filter.index,
+                    onChanged: (index) =>
+                        setState(() => _filter = _HistoryFilter.values[index]),
+                  ),
+                ),
               ),
             ),
           body,
@@ -160,8 +171,8 @@ class _HistoryRow extends StatelessWidget {
         spacing: UiSpace.s2_5,
         children: [
           Container(
-            width: 28,
-            height: 28,
+            width: 24,
+            height: 24,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: isTimer ? ui.accentMuted : ui.surfaceOverlay,
@@ -170,7 +181,7 @@ class _HistoryRow extends StatelessWidget {
             ),
             child: FaIcon(
               isTimer ? FontAwesomeIcons.clock : FontAwesomeIcons.stopwatch,
-              size: UiIconSize.sm,
+              size: UiIconSize.compact,
               color: isTimer ? ui.accent : ui.textSecondary,
             ),
           ),
@@ -181,7 +192,7 @@ class _HistoryRow extends StatelessWidget {
                 UiText(
                   title,
                   size: UiTextSize.xs,
-                  weight: UiWeight.bold,
+                  weight: UiWeight.semibold,
                   maxLines: 1,
                   color: ui.text,
                 ),

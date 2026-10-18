@@ -37,7 +37,7 @@ class HabitAttachControl extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: ui.surface,
-          borderRadius: UiRadius.brFull,
+          borderRadius: UiRadius.brXl2,
           border: Border.all(color: ui.accent.withValues(alpha: 0.4)),
         ),
         child: Row(
@@ -77,6 +77,7 @@ class HabitAttachControl extends StatelessWidget {
       label: 'Attach Habit',
       size: UiButtonSize.sm,
       variant: UiButtonVariant.outline,
+      radius: UiRadius.xl2,
       leftIcon: FaIcon(
         FontAwesomeIcons.paperclip,
         size: UiIconSize.sm,

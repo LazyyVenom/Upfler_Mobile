@@ -93,43 +93,51 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
               UiSpace.s8,
             ),
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: UiTabs(
-                      tabs: const [
-                        UiTab(
-                          label: 'Timer',
-                          icon: FaIcon(
-                            FontAwesomeIcons.clock,
-                            size: UiIconSize.sm,
-                          ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: ui.border)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: UiSpace.s2),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: UiTabs(
+                          tabs: const [
+                            UiTab(
+                              label: 'Timer',
+                              icon: FaIcon(
+                                FontAwesomeIcons.clock,
+                                size: UiIconSize.sm,
+                              ),
+                            ),
+                            UiTab(
+                              label: 'Stopwatch',
+                              icon: FaIcon(
+                                FontAwesomeIcons.stopwatch,
+                                size: UiIconSize.sm,
+                              ),
+                            ),
+                          ],
+                          selectedIndex: _tab,
+                          onChanged: (index) => setState(() => _tab = index),
                         ),
-                        UiTab(
-                          label: 'Stopwatch',
-                          icon: FaIcon(
-                            FontAwesomeIcons.stopwatch,
-                            size: UiIconSize.sm,
-                          ),
+                      ),
+                      const SizedBox(width: UiSpace.s3),
+                      Flexible(
+                        child: UiText(
+                          sessionsToday > 0
+                              ? '$sessionsToday ${sessionsToday == 1 ? 'Session' : 'Sessions'} Today'
+                              : 'Focus & Flow',
+                          size: UiTextSize.xs,
+                          weight: UiWeight.medium,
+                          color: ui.textMuted,
+                          align: TextAlign.end,
                         ),
-                      ],
-                      selectedIndex: _tab,
-                      onChanged: (index) => setState(() => _tab = index),
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: UiSpace.s3),
-                  Flexible(
-                    child: UiText(
-                      sessionsToday > 0
-                          ? '$sessionsToday ${sessionsToday == 1 ? 'Session' : 'Sessions'} Today'
-                          : 'Focus & Flow',
-                      size: UiTextSize.xs,
-                      weight: UiWeight.medium,
-                      color: ui.textMuted,
-                      align: TextAlign.end,
-                    ),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: UiSpace.s4),
               if (_tab == 0) const FocusStage() else const StopwatchStage(),
