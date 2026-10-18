@@ -105,6 +105,8 @@ class FocusStage extends ConsumerWidget {
                     UiButton(
                       label: 'Skip Break',
                       variant: UiButtonVariant.outline,
+                      shape: UiButtonShape.pill,
+                      size: UiButtonSize.sm,
                       leftIcon: FaIcon(
                         FontAwesomeIcons.forward,
                         size: UiIconSize.sm,

@@ -437,4 +437,133 @@ void main() {
       ui.textInverse,
     );
   });
+
+  testWidgets('fills an Expanded slot with the label centered', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        SizedBox(
+          width: 300,
+          child: Row(
+            children: [
+              Expanded(
+                child: UiButton(label: 'Fill', onPressed: () {}),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final button = tester.getRect(find.byType(UiButton));
+    expect(button.width, 300);
+    expect(
+      tester.getCenter(find.text('Fill')).dx,
+      closeTo(button.center.dx, 0.5),
+    );
+  });
+
+  testWidgets('fills a stretch Column with the label centered', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        SizedBox(
+          width: 300,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [UiButton(label: 'Create', onPressed: () {})],
+          ),
+        ),
+      ),
+    );
+    final button = tester.getRect(find.byType(UiButton));
+    expect(button.width, 300);
+    expect(
+      tester.getCenter(find.text('Create')).dx,
+      closeTo(button.center.dx, 0.5),
+    );
+  });
+
+  testWidgets('sizes to its content in a loose Row', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        SizedBox(
+          width: 400,
+          child: Row(
+            children: [UiButton(label: 'Loose', onPressed: () {})],
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(UiButton)).width, lessThan(120));
+  });
+
+  testWidgets('pressed scale is 0.96 for pill and 0.98 for rounded', (
+    tester,
+  ) async {
+    for (final shape in UiButtonShape.values) {
+      await tester.pumpWidget(
+        widgetTestHost(
+          UiButton(label: 'Scale', shape: shape, onPressed: () {}),
+        ),
+      );
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Scale')),
+      );
+      await tester.pumpAndSettle();
+      final scale = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
+      expect(scale.scale, shape == UiButtonShape.pill ? 0.96 : 0.98);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('pill sm uses the website px-5 py-3.5 xs semibold spec', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiButton(
+          label: 'Reset',
+          shape: UiButtonShape.pill,
+          size: UiButtonSize.sm,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final container = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(
+      container.padding,
+      const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+    );
+    final text = tester.widget<Text>(find.text('Reset'));
+    expect(text.style?.fontSize, UiTextSize.xs.fontSize);
+    expect(text.style?.fontWeight, FontWeight.w600);
+  });
+
+  testWidgets('weight and radius overrides apply to a rounded button', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiButton(
+          label: 'Log',
+          size: UiButtonSize.sm,
+          weight: UiWeight.bold,
+          radius: UiRadius.xl2,
+          onPressed: () {},
+        ),
+      ),
+    );
+    final container = tester.widget<AnimatedContainer>(
+      find.byType(AnimatedContainer).first,
+    );
+    expect(
+      (container.decoration as BoxDecoration).borderRadius,
+      BorderRadius.circular(UiRadius.xl2),
+    );
+    expect(
+      tester.widget<Text>(find.text('Log')).style?.fontWeight,
+      FontWeight.w700,
+    );
+  });
 }
