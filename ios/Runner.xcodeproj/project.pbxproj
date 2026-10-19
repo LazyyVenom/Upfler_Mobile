@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		080915958600B25EE8D0833A /* GoalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */; };
 		12BCFD734C0AC033484060EA /* UpflerWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = D4A307D3E8E530216AD7F55B /* UpflerWatchKit */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		1E053EB9E40DE6EC6CC9A498 /* UpflerWatchComplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 545CBA3E590A6904512B6CA5 /* UpflerWatchComplication.swift */; };
@@ -17,13 +18,20 @@
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		8764343191285D102805EAAD /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14735391A7F1035A1B84EAAC /* AppModel.swift */; };
+		8E2C301E768D4024086E749E /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABFB754433DD3BE2FD80C10 /* TasksView.swift */; };
+		91DF87834D8E023B2D04CBA9 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1629029EA94F8AE56C64A9BF /* RootView.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		9D6841AAD3AAA52CFBCBBE27 /* FocusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E926DE10194F0C395C724794 /* FocusView.swift */; };
+		9E4F78D9869563CD0A201F9C /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2939679B1E895E62B3800AAE /* PhoneLink.swift */; };
 		A1070A851FDA7488A1488329 /* UpflerWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2CC6D1CAC1AAC531157AEDF /* UpflerWatchApp.swift */; };
+		B793D7EB23B4CB089750B47F /* HabitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A70352F04CC6EC2C51F6495 /* HabitsView.swift */; };
 		D0CAC1C2D2BDB325D6B424A7 /* WatchSessionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0B292800AB042484027B68 /* WatchSessionBridge.swift */; };
 		E28DA92CAE91BF7B6D273601 /* UpflerWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = 11797D3FD4B01938BF38105B /* UpflerWatchKit */; };
 		E3237568CAE2C32EEE9EB548 /* UpflerWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EBC751ED24FE5BEFC1F153BA /* UpflerWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F4126993279B4B757D4FCDA0 /* SignedOutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 560EB03947668DA6835FC9D3 /* SignedOutView.swift */; };
 		FC890D82780CE4ACD7F84590 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3F59112CBDAB40BC072BF136 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -87,14 +95,20 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		14735391A7F1035A1B84EAAC /* AppModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		1629029EA94F8AE56C64A9BF /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		1ABFB754433DD3BE2FD80C10 /* TasksView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
+		2939679B1E895E62B3800AAE /* PhoneLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
 		2C36A374D55D7DA67B576EA3 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		3F59112CBDAB40BC072BF136 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		545CBA3E590A6904512B6CA5 /* UpflerWatchComplication.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpflerWatchComplication.swift; sourceTree = "<group>"; };
+		560EB03947668DA6835FC9D3 /* SignedOutView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SignedOutView.swift; sourceTree = "<group>"; };
+		6A70352F04CC6EC2C51F6495 /* HabitsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HabitsView.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
@@ -113,8 +127,10 @@
 		D4081FB79E383994E68DD7DB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D4B8BD3D26149A74526D8156 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E2CC6D1CAC1AAC531157AEDF /* UpflerWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpflerWatchApp.swift; sourceTree = "<group>"; };
+		E926DE10194F0C395C724794 /* FocusView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusView.swift; sourceTree = "<group>"; };
 		EADE3C3EE30A8FA1335AC1C2 /* UpflerWatchComplication.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = UpflerWatchComplication.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EBC751ED24FE5BEFC1F153BA /* UpflerWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UpflerWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GoalsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -160,6 +176,14 @@
 				D4081FB79E383994E68DD7DB /* Info.plist */,
 				BE829C68C2D903C539F5E693 /* UpflerWatch.entitlements */,
 				3F59112CBDAB40BC072BF136 /* Assets.xcassets */,
+				14735391A7F1035A1B84EAAC /* AppModel.swift */,
+				2939679B1E895E62B3800AAE /* PhoneLink.swift */,
+				1629029EA94F8AE56C64A9BF /* RootView.swift */,
+				6A70352F04CC6EC2C51F6495 /* HabitsView.swift */,
+				560EB03947668DA6835FC9D3 /* SignedOutView.swift */,
+				1ABFB754433DD3BE2FD80C10 /* TasksView.swift */,
+				FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */,
+				E926DE10194F0C395C724794 /* FocusView.swift */,
 			);
 			name = UpflerWatch;
 			path = UpflerWatch;
@@ -346,7 +370,7 @@
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
-				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */,
+				781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */,
 				C9F2565D2E0F9A63EF262998 /* XCLocalSwiftPackageReference "UpflerWatchKit" */,
 			);
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
@@ -446,6 +470,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				A1070A851FDA7488A1488329 /* UpflerWatchApp.swift in Sources */,
+				8764343191285D102805EAAD /* AppModel.swift in Sources */,
+				9E4F78D9869563CD0A201F9C /* PhoneLink.swift in Sources */,
+				91DF87834D8E023B2D04CBA9 /* RootView.swift in Sources */,
+				B793D7EB23B4CB089750B47F /* HabitsView.swift in Sources */,
+				F4126993279B4B757D4FCDA0 /* SignedOutView.swift in Sources */,
+				8E2C301E768D4024086E749E /* TasksView.swift in Sources */,
+				080915958600B25EE8D0833A /* GoalsView.swift in Sources */,
+				9D6841AAD3AAA52CFBCBBE27 /* FocusView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -985,7 +1017,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage" */ = {
+		781AD8BC2B33823900A9FFBB /* XCLocalSwiftPackageReference "FlutterGeneratedPluginSwiftPackage" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage;
 		};
