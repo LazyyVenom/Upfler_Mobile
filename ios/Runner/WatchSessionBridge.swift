@@ -60,9 +60,11 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
     }
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
-        guard error == nil, activationState == .activated, let context = pendingContext else { return }
-        pendingContext = nil
-        try? session.updateApplicationContext(context)
+        DispatchQueue.main.async { [weak self] in
+            guard error == nil, activationState == .activated, let context = self?.pendingContext else { return }
+            self?.pendingContext = nil
+            try? session.updateApplicationContext(context)
+        }
     }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}
