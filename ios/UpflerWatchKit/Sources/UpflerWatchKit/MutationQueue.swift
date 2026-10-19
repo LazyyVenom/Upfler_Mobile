@@ -1,0 +1,84 @@
+import Foundation
+
+public enum Mutation: Codable, Sendable, Equatable {
+    case habit(templateId: UUID, value: Double, requestId: UUID)
+    case task(id: UUID, completed: Bool)
+    case focus(FocusSessionUpload)
+}
+
+public actor MutationQueue {
+    private let fileURL: URL
+    private let client: APIClient
+    private var items: [Mutation]
+    private var flushing = false
+
+    public init(fileURL: URL, client: APIClient) {
+        self.fileURL = fileURL
+        self.client = client
+        if let data = try? Data(contentsOf: fileURL),
+            let loaded = try? Coding.makeDecoder().decode([Mutation].self, from: data)
+        {
+            items = loaded
+        } else {
+            items = []
+        }
+    }
+
+    public var pending: [Mutation] { items }
+
+    public func enqueue(_ m: Mutation) {
+        items.append(m)
+        persist()
+    }
+
+    public func clear() {
+        items = []
+        try? FileManager.default.removeItem(at: fileURL)
+    }
+
+    public func flush() async {
+        if flushing { return }
+        flushing = true
+        defer { flushing = false }
+        while let first = items.first {
+            do {
+                try await run(first)
+                remove(first)
+            } catch let e as APIError {
+                switch e {
+                case .server(let code) where (400..<500).contains(code) && code != 401:
+                    remove(first)
+                default:
+                    return
+                }
+            } catch {
+                return
+            }
+        }
+    }
+
+    private func remove(_ m: Mutation) {
+        if let i = items.firstIndex(of: m) {
+            items.remove(at: i)
+            persist()
+        }
+    }
+
+    private func run(_ m: Mutation) async throws {
+        switch m {
+        case .habit(let id, let value, let requestId):
+            try await client.setHabit(id, value: value, requestId: requestId)
+        case .task(let id, let completed):
+            try await client.setTask(id, completed: completed)
+        case .focus(let s):
+            try await client.saveFocus(s)
+        }
+    }
+
+    private func persist() {
+        guard let data = try? Coding.makeEncoder().encode(items) else { return }
+        try? FileManager.default.createDirectory(
+            at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? data.write(to: fileURL, options: .atomic)
+    }
+}
