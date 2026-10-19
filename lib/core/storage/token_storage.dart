@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:upfler_mobile/core/storage/watch_sync_token_storage.dart';
+import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 
 abstract interface class TokenStorage {
   Future<String?> readAccess();
@@ -39,5 +41,8 @@ class SecureTokenStorage implements TokenStorage {
 }
 
 final tokenStorageProvider = Provider<TokenStorage>(
-  (ref) => const SecureTokenStorage(),
+  (ref) => WatchSyncTokenStorage(
+    const SecureTokenStorage(),
+    ref.read(watchBridgeProvider),
+  ),
 );

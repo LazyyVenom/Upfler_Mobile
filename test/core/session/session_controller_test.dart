@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
+import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 
 import '../../support/fake_responder_adapter.dart';
+import '../../support/fake_watch_bridge.dart';
 import '../../support/in_memory_token_storage.dart';
 import '../../support/test_app.dart';
 
@@ -24,10 +27,15 @@ const _token = {
 
 Future<ProviderContainer> _container(
   FakeResponderAdapter adapter,
-  TokenStorage storage,
-) async {
+  TokenStorage storage, [
+  WatchBridge? watchBridge,
+]) async {
   final container = ProviderContainer(
-    overrides: await testOverrides(adapter: adapter, storage: storage),
+    overrides: await testOverrides(
+      adapter: adapter,
+      storage: storage,
+      watchBridge: watchBridge,
+    ),
   );
   addTearDown(container.dispose);
   return container;
@@ -140,5 +148,46 @@ void main() {
     final state = await _settled(container);
     expect(state.status, SessionStatus.signedIn);
     expect(await storage.readAccess(), 'a');
+  });
+
+  test('restore pushes stored tokens to the watch', () async {
+    final bridge = RecordingWatchBridge();
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: 'a', refresh: 'r'),
+      bridge,
+    );
+    await _settled(container);
+    expect(bridge.sessions.single, (
+      access: 'a',
+      refresh: 'r',
+      baseUrl: Env.apiBaseUrl,
+    ));
+  });
+
+  test('restore does not push to the watch without a refresh token', () async {
+    final bridge = RecordingWatchBridge();
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: 'a'),
+      bridge,
+    );
+    await _settled(container);
+    expect(bridge.sessions, isEmpty);
+  });
+
+  test('a watch bridge error does not affect restore', () async {
+    final bridge = RecordingWatchBridge()..error = StateError('watch down');
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: 'a', refresh: 'r'),
+      bridge,
+    );
+    final state = await _settled(container);
+    expect(state.status, SessionStatus.signedIn);
+    expect(state.user?.username, 'demo');
   });
 }

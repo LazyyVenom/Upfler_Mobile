@@ -21,6 +21,7 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		A1070A851FDA7488A1488329 /* UpflerWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2CC6D1CAC1AAC531157AEDF /* UpflerWatchApp.swift */; };
+		D0CAC1C2D2BDB325D6B424A7 /* WatchSessionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0B292800AB042484027B68 /* WatchSessionBridge.swift */; };
 		E28DA92CAE91BF7B6D273601 /* UpflerWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = 11797D3FD4B01938BF38105B /* UpflerWatchKit */; };
 		E3237568CAE2C32EEE9EB548 /* UpflerWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EBC751ED24FE5BEFC1F153BA /* UpflerWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FC890D82780CE4ACD7F84590 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3F59112CBDAB40BC072BF136 /* Assets.xcassets */; };
@@ -107,6 +108,7 @@
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BE829C68C2D903C539F5E693 /* UpflerWatch.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = UpflerWatch.entitlements; sourceTree = "<group>"; };
+		CE0B292800AB042484027B68 /* WatchSessionBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchSessionBridge.swift; sourceTree = "<group>"; };
 		D2B9E3762935351C5C425432 /* UpflerWatchComplication.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = UpflerWatchComplication.entitlements; sourceTree = "<group>"; };
 		D4081FB79E383994E68DD7DB /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D4B8BD3D26149A74526D8156 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -210,6 +212,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
+				CE0B292800AB042484027B68 /* WatchSessionBridge.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -453,6 +456,7 @@
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
+				D0CAC1C2D2BDB325D6B424A7 /* WatchSessionBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
