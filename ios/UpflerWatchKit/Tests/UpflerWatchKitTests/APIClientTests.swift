@@ -149,4 +149,68 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(b?["client_session_id"] as? String, s.clientSessionId.uuidString)
         XCTAssertEqual(b?["planned_seconds"] as? Int, 1500)
     }
+
+    func testAddTaskUndecodable2xxIsMaybeApplied() async {
+        let (_, api) = makeKit()
+        StubProtocol.handler = { _ in (200, "not json") }
+        do {
+            _ = try await api.addTask(title: "x", endTime: Date())
+            XCTFail("expected throw")
+        } catch {
+            XCTAssertEqual(error as? APIError, .maybeApplied)
+        }
+    }
+
+    func testOfflineCodesMapToOffline() async {
+        let (_, api) = makeKit()
+        let codes: [URLError.Code] = [
+            .notConnectedToInternet, .networkConnectionLost, .cannotConnectToHost,
+            .cannotFindHost, .dataNotAllowed,
+        ]
+        for code in codes {
+            StubProtocol.handler = { _ in throw URLError(code) }
+            do {
+                _ = try await api.habits()
+                XCTFail("expected throw")
+            } catch {
+                XCTAssertEqual(error as? APIError, .offline, "\(code)")
+            }
+        }
+    }
+
+    func testCancelledRethrowsAsCancellation() async {
+        let (_, api) = makeKit()
+        StubProtocol.handler = { _ in throw URLError(.cancelled) }
+        do {
+            _ = try await api.habits()
+            XCTFail("expected throw")
+        } catch {
+            XCTAssertTrue(error is CancellationError)
+        }
+    }
+
+    func testSetTaskPathUsesLowercasedId() async throws {
+        let (_, api) = makeKit()
+        let id = UUID()
+        StubProtocol.handler = { _ in (200, "{}") }
+        try await api.setTask(id, completed: false)
+        XCTAssertEqual(StubProtocol.log[0].path, "/v1/tasks/\(id.uuidString.lowercased())")
+    }
+
+    func testConcurrent401sRefreshOnce() async throws {
+        let (store, api) = makeKit()
+        StubProtocol.handler = { c in
+            if c.path.hasSuffix("/auth/refresh-token") {
+                Thread.sleep(forTimeInterval: 0.15)
+                return (200, #"{"access_token":"A2","refresh_token":"R2"}"#)
+            }
+            return c.auth == "Bearer A2" ? (200, "[]") : (401, "{}")
+        }
+        async let a = api.habits()
+        async let b = api.habits()
+        _ = try await (a, b)
+        let refreshes = StubProtocol.log.filter { $0.path.hasSuffix("/auth/refresh-token") }
+        XCTAssertEqual(refreshes.count, 1)
+        XCTAssertEqual(store.credentials?.access, "A2")
+    }
 }

@@ -33,7 +33,7 @@ public final class SessionStore: @unchecked Sendable {
     }
 
     public func apply(_ context: [String: Any]) {
-        if context["signedOut"] == nil,
+        if (context["signedOut"] as? Bool) != true,
             let access = context["access"] as? String, !access.isEmpty,
             let refresh = context["refresh"] as? String, !refresh.isEmpty,
             let base = context["baseUrl"] as? String, let url = URL(string: base),

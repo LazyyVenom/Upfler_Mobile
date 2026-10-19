@@ -24,4 +24,10 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertNil(s.credentials)
         XCTAssertEqual(fired, 2)
     }
+
+    func testSignedOutFalseDoesNotClear() {
+        let s = SessionStore(defaults: UserDefaults(suiteName: UUID().uuidString)!)
+        s.apply(["signedOut": false, "access": "a", "refresh": "r", "baseUrl": "https://x.test"])
+        XCTAssertEqual(s.credentials?.access, "a")
+    }
 }

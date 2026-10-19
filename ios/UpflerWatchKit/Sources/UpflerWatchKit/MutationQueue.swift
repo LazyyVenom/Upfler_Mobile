@@ -7,16 +7,23 @@ public enum Mutation: Codable, Sendable, Equatable {
 }
 
 public actor MutationQueue {
+    static let maxAttempts = 5
+
+    private struct Entry: Codable {
+        var mutation: Mutation
+        var attempts: Int
+    }
+
     private let fileURL: URL
     private let client: APIClient
-    private var items: [Mutation]
+    private var items: [Entry]
     private var flushing = false
 
     public init(fileURL: URL, client: APIClient) {
         self.fileURL = fileURL
         self.client = client
         if let data = try? Data(contentsOf: fileURL),
-            let loaded = try? Coding.makeDecoder().decode([Mutation].self, from: data)
+            let loaded = try? Coding.makeDecoder().decode([Entry].self, from: data)
         {
             items = loaded
         } else {
@@ -24,10 +31,10 @@ public actor MutationQueue {
         }
     }
 
-    public var pending: [Mutation] { items }
+    public var pending: [Mutation] { items.map(\.mutation) }
 
     public func enqueue(_ m: Mutation) {
-        items.append(m)
+        items.append(Entry(mutation: m, attempts: 0))
         persist()
     }
 
@@ -42,12 +49,15 @@ public actor MutationQueue {
         defer { flushing = false }
         while let first = items.first {
             do {
-                try await run(first)
-                remove(first)
+                try await run(first.mutation)
+                removeHead(first.mutation)
             } catch let e as APIError {
                 switch e {
                 case .server(let code) where (400..<500).contains(code) && code != 401:
-                    remove(first)
+                    removeHead(first.mutation)
+                case .server(let code) where code == 0 || code >= 500:
+                    if recordFailure(first.mutation) { continue }
+                    return
                 default:
                     return
                 }
@@ -57,11 +67,23 @@ public actor MutationQueue {
         }
     }
 
-    private func remove(_ m: Mutation) {
-        if let i = items.firstIndex(of: m) {
+    private func removeHead(_ m: Mutation) {
+        if let i = items.firstIndex(where: { $0.mutation == m }) {
             items.remove(at: i)
             persist()
         }
+    }
+
+    private func recordFailure(_ m: Mutation) -> Bool {
+        guard let i = items.firstIndex(where: { $0.mutation == m }) else { return true }
+        items[i].attempts += 1
+        if items[i].attempts >= Self.maxAttempts {
+            items.remove(at: i)
+            persist()
+            return true
+        }
+        persist()
+        return false
     }
 
     private func run(_ m: Mutation) async throws {

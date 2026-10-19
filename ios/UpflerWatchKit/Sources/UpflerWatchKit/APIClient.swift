@@ -12,6 +12,7 @@ public actor APIClient {
     private let urlSession: URLSession
     private let decoder = Coding.makeDecoder()
     private let encoder = Coding.makeEncoder()
+    private var refreshTask: Task<Void, Error>?
 
     public init(session: SessionStore, urlSession: URLSession = .shared) {
         self.session = session
@@ -82,7 +83,7 @@ public actor APIClient {
         do {
             return try decoder.decode(type, from: data)
         } catch {
-            throw APIError.server(0)
+            throw APIError.maybeApplied
         }
     }
 
@@ -105,6 +106,17 @@ public actor APIClient {
     private func refreshTokens(staleAccess: String) async throws {
         guard let creds = session.credentials else { throw APIError.signedOut }
         if creds.access != staleAccess { return }
+        if let running = refreshTask {
+            try await running.value
+            return
+        }
+        let task = Task { try await self.performRefresh(creds) }
+        refreshTask = task
+        defer { refreshTask = nil }
+        try await task.value
+    }
+
+    private func performRefresh(_ creds: Credentials) async throws {
         let body = try encoder.encode(RefreshBody(refreshToken: creds.refresh))
         let (data, status) = try await perform(
             "POST", "/auth/refresh-token", body, creds.baseURL, nil)
@@ -114,7 +126,7 @@ public actor APIClient {
         }
         guard (200..<300).contains(status) else { throw APIError.server(status) }
         guard let tokens = try? decoder.decode(Tokens.self, from: data) else {
-            throw APIError.server(0)
+            throw APIError.maybeApplied
         }
         session.update(access: tokens.accessToken, refresh: tokens.refreshToken)
     }
@@ -137,6 +149,7 @@ public actor APIClient {
             let (data, response) = try await urlSession.data(for: req)
             return (data, (response as? HTTPURLResponse)?.statusCode ?? 0)
         } catch let e as URLError {
+            if e.code == .cancelled { throw CancellationError() }
             throw Self.map(e)
         } catch is CancellationError {
             throw CancellationError()
