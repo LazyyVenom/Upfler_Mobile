@@ -16,11 +16,16 @@ public final class TodayModel: ObservableObject {
     private let queue: MutationQueue
     private let snapshotURL: URL
     private let reloadWidgets: () -> Void
+    private let now: () -> Date
+    private var inFlightHabits: [UUID: Double] = [:]
+    private var inFlightTasks: [UUID: Bool] = [:]
+    private var refreshing = false
 
     public init(
         session: SessionStore, api: APIClient, queue: MutationQueue, snapshotURL: URL,
-        reloadWidgets: @escaping () -> Void = {}
+        reloadWidgets: @escaping () -> Void = {}, now: @escaping () -> Date = { Date() }
     ) {
+        self.now = now
         self.session = session
         self.api = api
         self.queue = queue
@@ -43,21 +48,35 @@ public final class TodayModel: ObservableObject {
     }
 
     public func refresh() async {
+        guard !refreshing else { return }
+        refreshing = true
+        defer { refreshing = false }
         guard session.credentials != nil else {
             isSignedIn = false
             return
         }
         isSignedIn = true
         await queue.flush()
-        guard session.credentials != nil else { return }
+        guard session.credentials != nil else {
+            await handleSignOut()
+            return
+        }
         async let h = try? api.habits()
         async let t = try? api.openTasks()
         async let g = try? api.goals()
         let (newHabits, newTasks, newGoals) = await (h, t, g)
-        guard session.credentials != nil else { return }
+        guard session.credentials != nil else {
+            await handleSignOut()
+            return
+        }
         let pending = await queue.pending
         if var fresh = newHabits {
-            for case .habit(let id, let value, _) in pending {
+            for case .habit(let id, let value, _, _) in pending {
+                if let i = fresh.firstIndex(where: { $0.templateId == id }) {
+                    fresh[i].value = value
+                }
+            }
+            for (id, value) in inFlightHabits {
                 if let i = fresh.firstIndex(where: { $0.templateId == id }) {
                     fresh[i].value = value
                 }
@@ -70,24 +89,34 @@ public final class TodayModel: ObservableObject {
                     fresh[i].completed = completed
                 }
             }
+            for (id, completed) in inFlightTasks {
+                if let i = fresh.firstIndex(where: { $0.id == id }) {
+                    fresh[i].completed = completed
+                }
+            }
             tasks = fresh
         }
         if let newGoals { goals = newGoals }
-        isSignedIn = session.credentials != nil
         persist()
     }
 
     public func toggleHabit(_ id: UUID) async {
-        guard let i = habits.firstIndex(where: { $0.templateId == id }) else { return }
+        guard inFlightHabits[id] == nil,
+            let i = habits.firstIndex(where: { $0.templateId == id })
+        else { return }
         let before = habits[i]
         let target: Double = before.isDone ? 0 : (before.targetValue > 0 ? before.targetValue : 1)
         habits[i].value = target
+        inFlightHabits[id] = target
         persist()
         let requestId = UUID()
+        let day = APIClient.dayString(now())
+        defer { inFlightHabits[id] = nil }
         do {
-            try await api.setHabit(id, value: target, requestId: requestId)
+            try await api.setHabit(id, value: target, requestId: requestId, day: day)
         } catch let e as APIError where Self.keepsOptimistic(e) {
-            await queue.enqueue(.habit(templateId: id, value: target, requestId: requestId))
+            await queue.enqueue(
+                .habit(templateId: id, value: target, requestId: requestId, day: day))
         } catch {
             if let j = habits.firstIndex(where: { $0.templateId == id }) {
                 habits[j].value = before.value
@@ -97,11 +126,14 @@ public final class TodayModel: ObservableObject {
     }
 
     public func toggleTask(_ id: UUID) async {
-        guard let i = tasks.firstIndex(where: { $0.id == id }) else { return }
+        guard inFlightTasks[id] == nil, let i = tasks.firstIndex(where: { $0.id == id })
+        else { return }
         let before = tasks[i].completed
         let target = !before
         tasks[i].completed = target
+        inFlightTasks[id] = target
         persist()
+        defer { inFlightTasks[id] = nil }
         do {
             try await api.setTask(id, completed: target)
         } catch let e as APIError where Self.keepsOptimistic(e) {
@@ -133,8 +165,8 @@ public final class TodayModel: ObservableObject {
 
     private static func keepsOptimistic(_ e: APIError) -> Bool {
         switch e {
-        case .offline, .maybeApplied, .signedOut: return true
-        case .server: return false
+        case .offline, .maybeApplied: return true
+        case .signedOut, .server: return false
         }
     }
 

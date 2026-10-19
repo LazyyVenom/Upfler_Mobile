@@ -1,7 +1,7 @@
 import Foundation
 
 public enum Mutation: Codable, Sendable, Equatable {
-    case habit(templateId: UUID, value: Double, requestId: UUID)
+    case habit(templateId: UUID, value: Double, requestId: UUID, day: String? = nil)
     case task(id: UUID, completed: Bool)
     case focus(FocusSessionUpload)
 }
@@ -88,8 +88,8 @@ public actor MutationQueue {
 
     private func run(_ m: Mutation) async throws {
         switch m {
-        case .habit(let id, let value, let requestId):
-            try await client.setHabit(id, value: value, requestId: requestId)
+        case .habit(let id, let value, let requestId, let day):
+            try await client.setHabit(id, value: value, requestId: requestId, day: day)
         case .task(let id, let completed):
             try await client.setTask(id, completed: completed)
         case .focus(let s):

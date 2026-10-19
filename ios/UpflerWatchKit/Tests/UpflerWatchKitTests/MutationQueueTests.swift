@@ -113,4 +113,13 @@ final class MutationQueueTests: XCTestCase {
         let p = await q.pending
         XCTAssertEqual(p.count, 1)
     }
+
+    func testQueuedHabitKeepsOriginalDayOnReplay() async {
+        let (_, api) = makeKit()
+        let q = MutationQueue(fileURL: tempURL(), client: api)
+        await q.enqueue(.habit(templateId: UUID(), value: 1, requestId: UUID(), day: "2020-01-02"))
+        StubProtocol.handler = { _ in (200, "{}") }
+        await q.flush()
+        XCTAssertEqual(StubProtocol.log[0].body?["date"] as? String, "2020-01-02")
+    }
 }

@@ -18,6 +18,17 @@ final class TodayModelTests: XCTestCase {
 
     final class Counter: @unchecked Sendable { var n = 0 }
 
+    private func habitsJSON(_ h: Habit, value: Double) -> String {
+        "[{\"template_id\":\"\(h.templateId.uuidString)\",\"name\":\"H\",\"value\":\(value),\"target_value\":\(h.targetValue),\"streak\":2}]"
+    }
+
+    private func waitForPost() async {
+        for _ in 0..<500 {
+            if StubProtocol.log.contains(where: { $0.method != "GET" }) { return }
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+    }
+
     private func habit(target: Double = 1, value: Double = 0, unit: String? = nil) -> Habit {
         Habit(
             templateId: UUID(), name: "H", value: value, targetValue: target, streak: 2,
@@ -58,7 +69,7 @@ final class TodayModelTests: XCTestCase {
         XCTAssertTrue(model.habits[0].isDone)
         let pending = await queue.pending
         XCTAssertEqual(pending.count, 1)
-        if case .habit(let id, let value, _) = pending[0] {
+        if case .habit(let id, let value, _, _) = pending[0] {
             XCTAssertEqual(id, h.templateId)
             XCTAssertEqual(value, 1)
         } else {
@@ -120,5 +131,123 @@ final class TodayModelTests: XCTestCase {
         r = await model.addTask(title: "x")
         XCTAssertEqual(r, .added)
         XCTAssertEqual(model.tasks.count, 1)
+    }
+
+    func testLiveToggleSendsLocalDay() async {
+        let h = habit()
+        let (store, api) = makeKit()
+        let queue = MutationQueue(fileURL: tempURL(), client: api)
+        let date = Calendar.current.date(
+            from: DateComponents(year: 2026, month: 3, day: 4, hour: 12))!
+        let model = TodayModel(
+            session: store, api: api, queue: queue, snapshotURL: tempURL(), now: { date })
+        model.habits = [h]
+        StubProtocol.handler = { _ in (200, "{}") }
+        await model.toggleHabit(h.templateId)
+        XCTAssertEqual(StubProtocol.log[0].body?["date"] as? String, "2026-03-04")
+    }
+
+    func testDoubleTapIgnoredWhileInFlight() async {
+        let h = habit()
+        let (model, _, _, _) = await makeModel(habits: [h])
+        let gate = DispatchSemaphore(value: 0)
+        StubProtocol.handler = { c in
+            if c.method == "POST" { _ = gate.wait(timeout: .now() + 5) }
+            return (200, "{}")
+        }
+        let first = Task { await model.toggleHabit(h.templateId) }
+        await waitForPost()
+        await model.toggleHabit(h.templateId)
+        XCTAssertTrue(model.habits[0].isDone)
+        gate.signal()
+        await first.value
+        XCTAssertEqual(StubProtocol.log.filter { $0.method == "POST" }.count, 1)
+        XCTAssertTrue(model.habits[0].isDone)
+    }
+
+    func testRefreshDuringInFlightToggleKeepsOptimisticValue() async {
+        let h = habit()
+        let (model, _, _, _) = await makeModel(habits: [h])
+        let json = habitsJSON(h, value: 0)
+        StubProtocol.writeDelay = 0.6
+        StubProtocol.handler = { c in
+            if c.method == "POST" { return (200, "{}") }
+            if c.path.hasPrefix("/v1/habits/me") { return (200, json) }
+            return (200, "{\"items\":[]}")
+        }
+        let toggle = Task { await model.toggleHabit(h.templateId) }
+        await waitForPost()
+        await model.refresh()
+        XCTAssertTrue(model.habits[0].isDone)
+        await toggle.value
+        XCTAssertTrue(model.habits[0].isDone)
+    }
+
+    func testRefreshOverlaysQueuedState() async {
+        let h = habit()
+        let (model, _, queue, _) = await makeModel(habits: [h])
+        await queue.enqueue(.habit(templateId: h.templateId, value: 1, requestId: UUID()))
+        let json = habitsJSON(h, value: 0)
+        StubProtocol.handler = { c in
+            if c.method == "POST" { throw URLError(.notConnectedToInternet) }
+            if c.path.hasPrefix("/v1/habits/me") { return (200, json) }
+            return (200, "{\"items\":[]}")
+        }
+        await model.refresh()
+        XCTAssertEqual(model.habits[0].value, 1)
+    }
+
+    func testRefreshUnauthorizedSignsOutAndClears() async {
+        let h = habit()
+        let (model, _, queue, _) = await makeModel(habits: [h])
+        await queue.enqueue(.habit(templateId: h.templateId, value: 1, requestId: UUID()))
+        StubProtocol.handler = { _ in (401, "{}") }
+        await model.refresh()
+        let pending = await queue.pending
+        XCTAssertFalse(model.isSignedIn)
+        XCTAssertTrue(model.habits.isEmpty)
+        XCTAssertTrue(pending.isEmpty)
+    }
+
+    func testMaybeAppliedToggleKeepsStateAndQueuesSameId() async {
+        let h = habit()
+        let (model, _, queue, _) = await makeModel(habits: [h])
+        StubProtocol.handler = { _ in throw URLError(.timedOut) }
+        await model.toggleHabit(h.templateId)
+        XCTAssertTrue(model.habits[0].isDone)
+        let sent = StubProtocol.log[0].body?["client_request_id"] as? String
+        let pending = await queue.pending
+        if case .habit(_, _, let r, _) = pending[0] {
+            XCTAssertEqual(r.uuidString, sent)
+        } else {
+            XCTFail("expected habit mutation")
+        }
+    }
+
+    func testSignedOutToggleRollsBackWithoutQueueing() async {
+        let h = habit()
+        let (model, _, queue, _) = await makeModel(habits: [h])
+        StubProtocol.handler = { _ in (401, "{}") }
+        await model.toggleHabit(h.templateId)
+        let pending = await queue.pending
+        XCTAssertTrue(pending.isEmpty)
+        XCTAssertFalse(model.habits.first?.isDone ?? false)
+    }
+
+    func testTaskToggleSuccessAndRollback() async {
+        let task = TaskItem(id: UUID(), title: "t", completed: false)
+        let (model, _, _, _) = await makeModel(habits: [])
+        model.tasks = [task]
+        StubProtocol.handler = { _ in (200, "{}") }
+        await model.toggleTask(task.id)
+        XCTAssertTrue(model.tasks[0].completed)
+        XCTAssertEqual(StubProtocol.log[0].method, "PATCH")
+        XCTAssertEqual(StubProtocol.log[0].body?["completed"] as? Bool, true)
+        StubProtocol.handler = { _ in (500, "{}") }
+        await model.toggleTask(task.id)
+        XCTAssertTrue(model.tasks[0].completed)
+        model.tasks[0].completed = false
+        await model.toggleTask(task.id)
+        XCTAssertFalse(model.tasks[0].completed)
     }
 }
