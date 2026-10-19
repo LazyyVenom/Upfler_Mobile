@@ -26,6 +26,7 @@ public actor APIClient {
         let value: Double
         let mode = "SET"
         let clientRequestId: UUID
+        let date: String
     }
 
     private struct NewTaskBody: Encodable {
@@ -46,8 +47,12 @@ public actor APIClient {
         try decode([Habit].self, from: try await send("GET", "/habits/me"))
     }
 
-    public func setHabit(_ templateId: UUID, value: Double, requestId: UUID) async throws {
-        let body = HabitLogBody(templateId: templateId, value: value, clientRequestId: requestId)
+    public func setHabit(
+        _ templateId: UUID, value: Double, requestId: UUID, on day: Date = Date()
+    ) async throws {
+        let body = HabitLogBody(
+            templateId: templateId, value: value, clientRequestId: requestId,
+            date: Self.dayString(day))
         _ = try await send("POST", "/habits/logs", body: try encoder.encode(body))
     }
 
@@ -77,6 +82,11 @@ public actor APIClient {
 
     public func saveFocus(_ s: FocusSessionUpload) async throws {
         _ = try await send("POST", "/focus/sessions", body: try encoder.encode(s))
+    }
+
+    static func dayString(_ day: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: day)
+        return String(format: "%04d-%02d-%02d", c.year ?? 1970, c.month ?? 1, c.day ?? 1)
     }
 
     private func decode<T: Decodable>(_ type: T.Type, from data: Data) throws -> T {

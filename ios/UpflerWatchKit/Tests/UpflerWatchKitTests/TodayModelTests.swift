@@ -34,6 +34,8 @@ final class TodayModelTests: XCTestCase {
         XCTAssertEqual(StubProtocol.log[0].path, "/v1/habits/logs")
         XCTAssertEqual(StubProtocol.log[0].body?["value"] as? Double, 1)
         XCTAssertEqual(StubProtocol.log[0].body?["mode"] as? String, "SET")
+        let day = StubProtocol.log[0].body?["date"] as? String
+        XCTAssertNotNil(day?.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression))
         XCTAssertGreaterThan(counter.n, 0)
     }
 
