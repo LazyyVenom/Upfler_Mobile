@@ -4,8 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/api_client_provider.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/session/user_scope.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
+import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 import 'package:upfler_mobile/features/auth/data/auth_repository.dart';
 import 'package:upfler_mobile/features/auth/models/google_mobile_request.dart';
 import 'package:upfler_mobile/features/auth/models/login_request.dart';
@@ -57,7 +59,25 @@ class SessionController extends Notifier<SessionState> {
       state = const SessionState.signedOut();
       return;
     }
+    final refresh = await _storage.readRefresh();
+    if (refresh != null && refresh.isNotEmpty) {
+      await _pushToWatch(access, refresh);
+    }
     await _loadUser();
+  }
+
+  Future<void> _pushToWatch(String access, String refresh) async {
+    try {
+      await ref
+          .read(watchBridgeProvider)
+          .setSession(
+            access: access,
+            refresh: refresh,
+            baseUrl: Env.apiBaseUrl,
+          );
+    } on Object {
+      return;
+    }
   }
 
   Future<void> _loadUser() async {
