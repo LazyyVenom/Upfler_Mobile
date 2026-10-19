@@ -3,6 +3,7 @@ import WatchConnectivity
 
 final class WatchSessionBridge: NSObject, WCSessionDelegate {
     private let channel = "upfler/watch"
+    private var pendingContext: [String: Any]?
 
     func register(with messenger: FlutterBinaryMessenger) {
         let methodChannel = FlutterMethodChannel(name: channel, binaryMessenger: messenger)
@@ -44,15 +45,25 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
             result(nil)
             return
         }
+        let session = WCSession.default
+        guard session.activationState == .activated else {
+            pendingContext = context
+            result(nil)
+            return
+        }
         do {
-            try WCSession.default.updateApplicationContext(context)
+            try session.updateApplicationContext(context)
             result(nil)
         } catch {
             result(FlutterError(code: "watch_unavailable", message: error.localizedDescription, details: nil))
         }
     }
 
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        guard error == nil, activationState == .activated, let context = pendingContext else { return }
+        pendingContext = nil
+        try? session.updateApplicationContext(context)
+    }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}
 
