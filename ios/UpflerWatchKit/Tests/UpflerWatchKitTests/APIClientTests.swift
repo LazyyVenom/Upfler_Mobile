@@ -33,7 +33,7 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(c.body?["value"] as? Double, 1)
         XCTAssertEqual(c.body?["mode"] as? String, "SET")
         XCTAssertEqual(c.body?["client_request_id"] as? String, r.uuidString)
-        XCTAssertEqual(c.body?.count, 4)
+        XCTAssertEqual(c.body?.count, 5)
     }
 
     func testRefreshesOnceOn401ThenRetries() async throws {

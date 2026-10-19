@@ -12,6 +12,7 @@ struct Captured: @unchecked Sendable {
 final class StubProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var handler: ((Captured) throws -> (Int, String))?
     nonisolated(unsafe) static var log: [Captured] = []
+    nonisolated(unsafe) static var writeDelay: TimeInterval = 0
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -38,15 +39,23 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
             method: request.httpMethod ?? "GET", path: path,
             auth: request.value(forHTTPHeaderField: "Authorization"), body: body)
         Self.log.append(cap)
-        do {
-            let (status, json) = try Self.handler!(cap)
-            let resp = HTTPURLResponse(
-                url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
-            client?.urlProtocol(self, didReceive: resp, cacheStoragePolicy: .notAllowed)
-            client?.urlProtocol(self, didLoad: Data(json.utf8))
-            client?.urlProtocolDidFinishLoading(self)
-        } catch {
-            client?.urlProtocol(self, didFailWithError: error)
+        let respond = { [self] in
+            do {
+                let (status, json) = try Self.handler!(cap)
+                let resp = HTTPURLResponse(
+                    url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
+                client?.urlProtocol(self, didReceive: resp, cacheStoragePolicy: .notAllowed)
+                client?.urlProtocol(self, didLoad: Data(json.utf8))
+                client?.urlProtocolDidFinishLoading(self)
+            } catch {
+                client?.urlProtocol(self, didFailWithError: error)
+            }
+        }
+        if Self.writeDelay > 0 && cap.method != "GET" {
+            nonisolated(unsafe) let run = respond
+            DispatchQueue.global().asyncAfter(deadline: .now() + Self.writeDelay) { run() }
+        } else {
+            respond()
         }
     }
 
@@ -56,6 +65,7 @@ final class StubProtocol: URLProtocol, @unchecked Sendable {
 func makeKit(signedIn: Bool = true) -> (SessionStore, APIClient) {
     StubProtocol.handler = nil
     StubProtocol.log = []
+    StubProtocol.writeDelay = 0
     let defaults = UserDefaults(suiteName: UUID().uuidString)!
     let store = SessionStore(defaults: defaults)
     if signedIn {
