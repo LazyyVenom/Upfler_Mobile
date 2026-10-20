@@ -16,46 +16,66 @@ final class UpflerWatchTourTests: XCTestCase {
         add(attachment)
     }
 
+    private func waitUntil(_ timeout: TimeInterval, _ condition: () -> Bool) -> Bool {
+        let end = Date().addingTimeInterval(timeout)
+        while Date() < end {
+            if condition() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return condition()
+    }
+
     private func page(_ title: String, reveal: XCUIElement? = nil) {
         for _ in 0..<15 {
             if let reveal, reveal.exists { break }
             if reveal == nil, app.navigationBars[title].exists { break }
             app.swipeUp()
         }
-        sleep(2)
-        XCTAssertTrue(app.navigationBars[title].exists || reveal?.exists == true, title)
+        let shown = waitUntil(5) { self.app.navigationBars[title].exists || reveal?.exists == true }
+        XCTAssertTrue(shown, title)
+    }
+
+    private func uniqueTitle() -> String {
+        let seconds = Int(Date().timeIntervalSince1970) % 1_000_000
+        let letters = Array("abcdefghij")
+        let suffix = String(String(seconds).map { letters[Int(String($0))!] })
+        return "Tour \(suffix)"
     }
 
     func testTour() throws {
-        if app.staticTexts["Open Upfler on your iPhone to sign in"].waitForExistence(timeout: 5) {
+        let signedOut = app.staticTexts["Open Upfler on your iPhone to sign in"]
+        let noHabits = app.staticTexts["No habits yet"]
+        let firstHabit = app.buttons.firstMatch
+        let decided = waitUntil(20) { signedOut.exists || noHabits.exists || firstHabit.exists }
+        XCTAssertTrue(decided, "Neither the signed-out screen nor the habits list appeared")
+        if signedOut.exists {
             shot("00_signed_out")
             throw XCTSkip("Watch is not signed in")
         }
+        if noHabits.exists {
+            throw XCTSkip("no habits")
+        }
 
-        XCTAssertTrue(app.buttons.firstMatch.waitForExistence(timeout: 15))
-        sleep(2)
         shot("01_habits")
-        let first = app.buttons.element(boundBy: 0)
-        let before = first.label
-        first.tap()
-        sleep(2)
+        let before = app.buttons.element(boundBy: 0).label
+        app.buttons.element(boundBy: 0).tap()
+        XCTAssertTrue(waitUntil(10) { self.app.buttons.element(boundBy: 0).label != before }, "habit did not toggle")
         shot("02_habit_toggled")
         app.buttons.element(boundBy: 0).tap()
-        sleep(2)
+        XCTAssertTrue(waitUntil(10) { self.app.buttons.element(boundBy: 0).label == before }, "habit did not restore")
         shot("03_habit_restored")
-        XCTAssertEqual(app.buttons.element(boundBy: 0).label, before)
 
         app.swipeUp()
         page("Tasks", reveal: app.buttons["Add task"])
-        sleep(2)
         shot("04_tasks")
         app.buttons["Add task"].tap()
         let field = app.textFields["New task"]
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
-        sleep(2)
+        XCTAssertTrue(app.keys.firstMatch.waitForExistence(timeout: 10))
+        let title = uniqueTitle()
         var word = ""
-        for ch in "Watch tour task" {
+        for ch in title {
             if ch == " " {
                 let literal = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[\\u201C\"]\(word)[\\u201D\"]")).firstMatch
                 if literal.exists {
@@ -71,22 +91,28 @@ final class UpflerWatchTourTests: XCTestCase {
             key.tap()
             word.append(ch)
         }
+        let lastLiteral = app.buttons.matching(NSPredicate(format: "label MATCHES %@", "[\\u201C\"]\(word)[\\u201D\"]")).firstMatch
+        if lastLiteral.waitForExistence(timeout: 2) { lastLiteral.tap() }
         shot("05_add_task_typed")
         app.buttons["Done"].tap()
-        sleep(1)
-        app.buttons["Add"].tap()
-        sleep(3)
-        let created = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Watch tour task'")).firstMatch
-        for _ in 0..<6 where !created.exists { app.swipeUp() }
-        XCTAssertTrue(created.waitForExistence(timeout: 5))
+        let add = app.buttons["Add"]
+        XCTAssertTrue(add.waitForExistence(timeout: 5))
+        XCTAssertTrue(waitUntil(5) { add.isEnabled })
+        add.tap()
+        let created = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        _ = created.waitForExistence(timeout: 10)
+        for _ in 0..<6 where !created.exists {
+            app.swipeUp()
+            _ = created.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(created.exists, "task \(title) did not appear")
         shot("06_task_added")
         created.tap()
-        sleep(2)
+        XCTAssertTrue(app.buttons["Add task"].waitForExistence(timeout: 5) || app.navigationBars["Tasks"].exists)
         shot("07_task_completed")
 
         app.swipeUp()
         page("Goals")
-        sleep(2)
         shot("08_goals")
 
         page("Focus", reveal: app.buttons["Start"])
@@ -94,11 +120,9 @@ final class UpflerWatchTourTests: XCTestCase {
         shot("09_focus_idle")
         app.buttons["Start"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 10))
-        sleep(3)
         shot("10_focus_running")
         app.buttons["Stop"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
-        sleep(2)
         shot("11_focus_stopped")
     }
 }
