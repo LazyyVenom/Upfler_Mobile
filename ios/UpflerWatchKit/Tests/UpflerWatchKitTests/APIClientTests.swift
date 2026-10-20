@@ -213,4 +213,34 @@ final class APIClientTests: XCTestCase {
         XCTAssertEqual(refreshes.count, 1)
         XCTAssertEqual(store.credentials?.access, "A2")
     }
+
+    func testRefreshResultIgnoredWhenPhoneRotatedCredentials() async throws {
+        let (store, api) = makeKit()
+        StubProtocol.handler = { c in
+            if c.path.hasSuffix("/auth/refresh-token") {
+                store.apply(["access": "P2", "refresh": "PR2", "baseUrl": "https://api.test/v1"])
+                return (200, #"{"access_token":"A2","refresh_token":"R2"}"#)
+            }
+            return c.auth == "Bearer P2" ? (200, "[]") : (401, "{}")
+        }
+        _ = try await api.habits()
+        XCTAssertEqual(store.credentials?.access, "P2")
+        XCTAssertEqual(store.credentials?.refresh, "PR2")
+    }
+
+    func testRefresh401IgnoredWhenPhoneRotatedCredentials() async throws {
+        let (store, api) = makeKit()
+        nonisolated(unsafe) var fired = false
+        store.onSignOut = { fired = true }
+        StubProtocol.handler = { c in
+            if c.path.hasSuffix("/auth/refresh-token") {
+                store.apply(["access": "P2", "refresh": "PR2", "baseUrl": "https://api.test/v1"])
+                return (401, "{}")
+            }
+            return c.auth == "Bearer P2" ? (200, "[]") : (401, "{}")
+        }
+        _ = try await api.habits()
+        XCTAssertFalse(fired)
+        XCTAssertEqual(store.credentials?.access, "P2")
+    }
 }

@@ -131,14 +131,16 @@ public actor APIClient {
         let (data, status) = try await perform(
             "POST", "/auth/refresh-token", body, creds.baseURL, nil)
         if status == 401 {
-            session.signOut()
-            throw APIError.signedOut
+            if session.signOut(ifRefreshToken: creds.refresh) { throw APIError.signedOut }
+            return
         }
         guard (200..<300).contains(status) else { throw APIError.server(status) }
         guard let tokens = try? decoder.decode(Tokens.self, from: data) else {
             throw APIError.maybeApplied
         }
-        session.update(access: tokens.accessToken, refresh: tokens.refreshToken)
+        _ = session.replaceTokens(
+            ifRefreshToken: creds.refresh, access: tokens.accessToken,
+            refresh: tokens.refreshToken)
     }
 
     private func perform(
