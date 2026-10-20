@@ -95,6 +95,8 @@ final class UpflerWatchTourTests: XCTestCase {
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         shot("04a_add_task_empty")
         field.tap()
+        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        if !app.keys.firstMatch.exists { field.tap() }
         XCTAssertTrue(app.keys.firstMatch.waitForExistence(timeout: 10))
         let title = uniqueTitle()
         var word = ""
