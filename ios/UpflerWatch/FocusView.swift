@@ -147,14 +147,9 @@ struct FocusView: View {
                 .rotationEffect(.degrees(-90))
                 .opacity(dimmed ? 0.6 : 1)
             if finished {
-                VStack(spacing: 2) {
-                    Image(systemName: "checkmark")
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(Color.accentColor)
-                    Text(doneLabel)
-                        .font(.caption2.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                }
+                Image(systemName: "checkmark")
+                    .font(.system(size: timerSize * 1.4, weight: .bold))
+                    .foregroundStyle(Color.accentColor)
             } else {
                 VStack(spacing: 0) {
                     timeText(timer: timer, remaining: remaining, at: date)
@@ -176,12 +171,12 @@ struct FocusView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: 104)
+        .frame(maxWidth: 116)
         .padding(4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Focus timer")
         .accessibilityValue(
-            finished ? "Done" : "\(remaining / 60) minutes \(remaining % 60) seconds remaining"
+            finished ? doneLabel : "\(remaining / 60) minutes \(remaining % 60) seconds remaining"
         )
         .accessibilityAddTraits(.updatesFrequently)
     }
@@ -205,60 +200,74 @@ struct FocusView: View {
                 model.start()
             } label: {
                 Label("Start", systemImage: "play.fill")
-                    .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.accentColor)
+            .buttonStyle(PillButtonStyle(color: .accentColor))
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    pauseResume(timer, compact: true)
-                    stopButton(compact: true)
+                HStack(spacing: 8) {
+                    pauseResume(timer)
+                    stopButton
                 }
                 VStack(spacing: 6) {
-                    pauseResume(timer, compact: false)
-                    stopButton(compact: false)
+                    pauseResume(timer)
+                    stopButton
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func pauseResume(_ timer: FocusTimer, compact: Bool) -> some View {
+    private func pauseResume(_ timer: FocusTimer) -> some View {
         if timer.isRunning {
             Button {
                 Task { await model.pause() }
             } label: {
-                buttonLabel("Pause", "pause.fill", compact: compact)
+                Label("Pause", systemImage: "pause.fill")
             }
+            .buttonStyle(PillButtonStyle(color: .gray.opacity(0.35)))
         } else {
             Button {
                 model.resume()
             } label: {
-                buttonLabel("Resume", "play.fill", compact: compact)
+                Label("Resume", systemImage: "play.fill")
             }
+            .buttonStyle(PillButtonStyle(color: .accentColor))
         }
     }
 
-    private func stopButton(compact: Bool) -> some View {
+    private var stopButton: some View {
         Button {
             Task { await model.stop() }
         } label: {
-            buttonLabel("Stop", "stop.fill", compact: compact)
+            Label("Stop", systemImage: "stop.fill")
         }
-        .tint(Color.upflerDanger)
+        .buttonStyle(PillButtonStyle(color: .upflerDanger))
     }
+}
 
-    @ViewBuilder
-    private func buttonLabel(_ title: String, _ image: String, compact: Bool) -> some View {
-        if compact {
-            Label(title, systemImage: image)
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-        } else {
-            Label(title, systemImage: image)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity)
+private struct PillButtonStyle: ButtonStyle {
+    let color: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.footnote.weight(.semibold))
+            .labelStyle(PillLabelStyle())
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.vertical, 6)
+            .padding(.horizontal, 12)
+            .background(Capsule().fill(color))
+            .foregroundStyle(.white)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .contentShape(Capsule())
+    }
+}
+
+private struct PillLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon.imageScale(.small)
+            configuration.title
         }
     }
 }

@@ -176,7 +176,9 @@ final class UpflerWatchTourTests: XCTestCase {
             throw XCTSkip("focus length is not 1 minute")
         }
         app.buttons["Start"].tap()
-        let done = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Done")).firstMatch
+        let done = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label == %@ AND value BEGINSWITH %@", "Focus timer", "Done"))
+            .firstMatch
         XCTAssertTrue(done.waitForExistence(timeout: 90))
         shot("13_focus_done")
     }
