@@ -109,6 +109,14 @@ struct FocusView: View {
         .task { await model.loadSettings() }
     }
 
+    private var doneLabel: String {
+        switch model.lastOutcome {
+        case .saved: return "Done · saved"
+        case .queued: return "Done · will sync"
+        default: return "Done"
+        }
+    }
+
     private func content(at date: Date) -> some View {
         let timer = model.timer
         let finished = model.justFinished && !timer.isStarted
@@ -143,7 +151,7 @@ struct FocusView: View {
                     Image(systemName: "checkmark")
                         .font(.title3.weight(.bold))
                         .foregroundStyle(Color.accentColor)
-                    Text(model.lastOutcome == .queued ? "Done · will sync" : "Done · saved")
+                    Text(doneLabel)
                         .font(.caption2.weight(.semibold))
                         .multilineTextAlignment(.center)
                 }

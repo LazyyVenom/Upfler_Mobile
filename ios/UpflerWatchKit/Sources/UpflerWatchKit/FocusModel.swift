@@ -244,6 +244,10 @@ public final class FocusModel: ObservableObject {
         }
         await queue.flush()
         let stillQueued = await queue.pending.contains(.focus(upload))
+        if finished && !justFinished {
+            lastOutcome = nil
+            return
+        }
         showOutcome(stillQueued ? .queued : .saved, autoClear: !finished)
     }
 
