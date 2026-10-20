@@ -1,7 +1,7 @@
 import Foundation
 
 public enum AddTaskResult: Sendable, Equatable {
-    case added, offline, checkOnIPhone
+    case added, offline, checkOnIPhone, invalid
 }
 
 @MainActor
@@ -146,11 +146,13 @@ public final class TodayModel: ObservableObject {
         }
     }
 
+    public static let maxTitleLength = 200
+
     public func addTask(title: String) async -> AddTaskResult {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return .checkOnIPhone }
+        guard !trimmed.isEmpty, trimmed.count <= Self.maxTitleLength else { return .invalid }
         let end =
-            Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: Date()) ?? Date()
+            Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: now()) ?? now()
         do {
             let created = try await api.addTask(title: trimmed, endTime: end)
             tasks.append(created)

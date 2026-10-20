@@ -250,4 +250,86 @@ final class TodayModelTests: XCTestCase {
         await model.toggleTask(task.id)
         XCTAssertFalse(model.tasks[0].completed)
     }
+
+    func testAddTaskEndsTodayLocal() async {
+        let (store, api) = makeKit()
+        let queue = MutationQueue(fileURL: tempURL(), client: api)
+        let date = Calendar.current.date(
+            from: DateComponents(year: 2026, month: 3, day: 4, hour: 12))!
+        let model = TodayModel(
+            session: store, api: api, queue: queue, snapshotURL: tempURL(), now: { date })
+        StubProtocol.handler = { _ in
+            (200, "{\"id\":\"\(UUID().uuidString)\",\"title\":\"x\",\"completed\":false}")
+        }
+        _ = await model.addTask(title: "  Buy milk ")
+        let body = StubProtocol.log[0].body
+        XCTAssertEqual(StubProtocol.log[0].method, "POST")
+        XCTAssertEqual(body?["title"] as? String, "Buy milk")
+        let raw = body?["end_time"] as? String ?? ""
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        f.timeZone = .current
+        let end = f.date(from: raw)
+        XCTAssertNotNil(end)
+        XCTAssertEqual(raw, f.string(from: end!))
+        if TimeZone.current.secondsFromGMT(for: end!) != 0 {
+            XCTAssertFalse(raw.hasSuffix("Z"))
+        }
+        let c = Calendar.current.dateComponents(
+            [.year, .month, .day, .hour, .minute, .second], from: end!)
+        XCTAssertEqual([c.year, c.month, c.day], [2026, 3, 4])
+        XCTAssertEqual([c.hour, c.minute, c.second], [23, 59, 59])
+    }
+
+    func testAddTaskRejectsEmptyAndTooLongWithoutSending() async {
+        let (model, _, _, _) = await makeModel(habits: [])
+        StubProtocol.handler = { _ in (200, "{}") }
+        var r = await model.addTask(title: "   ")
+        XCTAssertEqual(r, .invalid)
+        r = await model.addTask(title: String(repeating: "a", count: 201))
+        XCTAssertEqual(r, .invalid)
+        XCTAssertTrue(StubProtocol.log.isEmpty)
+        StubProtocol.handler = { _ in
+            (200, "{\"id\":\"\(UUID().uuidString)\",\"title\":\"x\",\"completed\":false}")
+        }
+        r = await model.addTask(title: String(repeating: "a", count: 200))
+        XCTAssertEqual(r, .added)
+    }
+
+    func testAddTaskTimeoutReturnsCheckOnIPhone() async {
+        let (model, _, queue, _) = await makeModel(habits: [])
+        StubProtocol.handler = { _ in throw URLError(.timedOut) }
+        let r = await model.addTask(title: "x")
+        XCTAssertEqual(r, .checkOnIPhone)
+        XCTAssertTrue(model.tasks.isEmpty)
+        let pending = await queue.pending
+        XCTAssertTrue(pending.isEmpty)
+        XCTAssertEqual(StubProtocol.log.count, 1)
+    }
+
+    func testAddTaskOfflineReturnsOffline() async {
+        let (model, _, queue, _) = await makeModel(habits: [])
+        StubProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        let r = await model.addTask(title: "x")
+        XCTAssertEqual(r, .offline)
+        XCTAssertTrue(model.tasks.isEmpty)
+        let pending = await queue.pending
+        XCTAssertTrue(pending.isEmpty)
+    }
+
+    func testToggleTaskRemovesAfterDone() async {
+        let task = TaskItem(id: UUID(), title: "t", completed: false)
+        let (model, _, _, _) = await makeModel(habits: [])
+        model.tasks = [task]
+        StubProtocol.handler = { _ in (200, "{}") }
+        await model.toggleTask(task.id)
+        XCTAssertEqual(model.tasks.count, 1)
+        XCTAssertTrue(model.tasks[0].completed)
+        StubProtocol.handler = { req in
+            if req.path.hasPrefix("/v1/tasks/me") { return (200, "{\"items\":[]}") }
+            return (200, "[]")
+        }
+        await model.refresh()
+        XCTAssertTrue(model.tasks.isEmpty)
+    }
 }
