@@ -8,6 +8,11 @@ struct TasksView: View {
     var body: some View {
         NavigationStack {
             List {
+                Button {
+                    adding = true
+                } label: {
+                    Label("Add task", systemImage: "plus")
+                }
                 if model.tasks.isEmpty {
                     Text("No open tasks")
                         .foregroundStyle(.secondary)
@@ -22,15 +27,6 @@ struct TasksView: View {
                 }
             }
             .navigationTitle("Tasks")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        adding = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
-            }
             .sheet(isPresented: $adding) {
                 AddTaskView(model: model)
             }
