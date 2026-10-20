@@ -12,36 +12,50 @@ struct AddTaskView: View {
     private var tooLong: Bool { trimmed.count > TodayModel.maxTitleLength }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 8) {
-                TextField("New task", text: $title)
-                    .submitLabel(.done)
-                    .disabled(saving)
-                if tooLong {
-                    Text("Max 200 characters")
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
-                } else if let message {
-                    Text(message)
-                        .font(.footnote)
-                        .foregroundStyle(.orange)
-                        .multilineTextAlignment(.center)
-                }
-                Button {
-                    Task { await save() }
-                } label: {
-                    if saving {
-                        ProgressView()
-                    } else {
-                        Text("Add")
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 8) {
+                    TextField("What needs to be done?", text: $title)
+                        .accessibilityLabel("Task title")
+                        .submitLabel(.done)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.sentences)
+                        .disabled(saving)
+                        .onSubmit { Task { await save() } }
+                    if tooLong {
+                        Text("Max 200 characters")
+                            .font(.footnote)
+                            .foregroundStyle(Color.upflerWarning)
+                    } else if let message {
+                        Text(message)
+                            .font(.footnote)
+                            .foregroundStyle(Color.upflerDanger)
+                            .multilineTextAlignment(.center)
                     }
+                    Button {
+                        Task { await save() }
+                    } label: {
+                        if saving {
+                            ProgressView()
+                        } else {
+                            Text("Add")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.accentColor)
+                    .disabled(saving || trimmed.isEmpty || tooLong)
                 }
-                .disabled(saving || trimmed.isEmpty || tooLong)
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { dismiss() }
+                }
             }
         }
     }
 
     private func save() async {
+        guard !saving, !trimmed.isEmpty, !tooLong else { return }
         saving = true
         message = nil
         let result = await model.addTask(title: title)
@@ -50,7 +64,7 @@ struct AddTaskView: View {
         case .added: dismiss()
         case .offline: message = "No connection — try again"
         case .invalid: message = "Enter a title"
-        case .checkOnIPhone: message = "Check on iPhone"
+        case .checkOnIPhone: message = "Might have saved — check iPhone"
         }
     }
 }

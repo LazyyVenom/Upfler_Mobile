@@ -1,5 +1,6 @@
 import Foundation
 import UpflerWatchKit
+import WatchKit
 import WidgetKit
 
 @MainActor
@@ -19,7 +20,8 @@ final class AppModel: ObservableObject {
         let model = TodayModel(
             session: store, api: api, queue: queue,
             snapshotURL: dir.appendingPathComponent("snapshot.json"),
-            reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() })
+            reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() },
+            haptic: { WKInterfaceDevice.current().play($0 == .click ? .click : .failure) })
         session = store
         today = model
         focus = FocusModel(
@@ -30,13 +32,20 @@ final class AppModel: ObservableObject {
             previous?()
             Task { @MainActor in focusModel.reset() }
         }
-        link = PhoneLink(session: store) { Task { @MainActor in await model.sessionChanged() } }
+        let runtime = runtime
+        link = PhoneLink(session: store) {
+            Task { @MainActor in
+                await model.sessionChanged()
+                if model.isSignedIn { runtime.requestPermission() }
+            }
+        }
     }
 
     func start() async {
         link.activate()
         await link.waitUntilActivated(timeout: 3)
         await today.refresh()
+        if today.isSignedIn { runtime.requestPermission() }
         await focus.resumeIfNeeded()
     }
 
