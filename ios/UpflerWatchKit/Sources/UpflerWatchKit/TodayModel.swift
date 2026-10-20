@@ -150,7 +150,7 @@ public final class TodayModel: ObservableObject {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return .checkOnIPhone }
         let end =
-            Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: Date()) ?? Date()
+            Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: now()) ?? now()
         do {
             let created = try await api.addTask(title: trimmed, endTime: end)
             tasks.append(created)
