@@ -163,4 +163,25 @@ final class UIFixTests: XCTestCase {
         XCTAssertEqual(t.progress(at: t0.addingTimeInterval(500)), 1)
         XCTAssertFalse(FocusTimer(plannedSeconds: 0).progress(at: t0).isNaN)
     }
+
+    func testSignOutDuringRefreshLeavesNotLoaded() async {
+        let (store, api) = makeKit()
+        let queue = MutationQueue(fileURL: tempURL(), client: api)
+        let model = TodayModel(session: store, api: api, queue: queue, snapshotURL: tempURL())
+        StubProtocol.handler = { _ in
+            DispatchQueue.main.sync { MainActor.assumeIsolated { store.apply(["signedOut": true]) } }
+            throw URLError(.notConnectedToInternet)
+        }
+        await model.refresh()
+        XCTAssertFalse(model.loaded)
+        XCTAssertFalse(model.loadFailed)
+    }
+
+    func testPendingSyncRecomputedAfterRefreshFlush() async {
+        let (model, queue) = makeToday()
+        await queue.enqueue(.habit(templateId: UUID(), value: 1, requestId: UUID()))
+        StubProtocol.handler = { _ in (200, "[]") }
+        await model.refresh()
+        XCTAssertEqual(model.pendingSync, 0)
+    }
 }

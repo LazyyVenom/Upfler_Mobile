@@ -76,19 +76,20 @@ public final class TodayModel: ObservableObject {
             await handleSignOut()
             return
         }
+        await refreshPending()
         async let h = try? api.habits()
         async let t = try? api.openTasks()
         async let g = try? api.goals()
         let (newHabits, newTasks, newGoals) = await (h, t, g)
+        guard session.credentials != nil else {
+            await handleSignOut()
+            return
+        }
         defer {
             loaded = true
             loadFailed =
                 newHabits == nil && newTasks == nil && newGoals == nil && habits.isEmpty
                 && tasks.isEmpty && goals.isEmpty
-        }
-        guard session.credentials != nil else {
-            await handleSignOut()
-            return
         }
         let pending = await queue.pending
         pendingSync = pending.count
