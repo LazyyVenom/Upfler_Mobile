@@ -17,13 +17,22 @@ struct StreakProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<StreakEntry>) -> Void) {
-        let next = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date()
-        completion(Timeline(entries: [current()], policy: .after(next)))
+        let now = Date()
+        let calendar = Calendar.current
+        let next = calendar.date(byAdding: .minute, value: 30, to: now) ?? now
+        var entries = [current(now)]
+        if let midnight = calendar.nextDate(
+            after: now, matching: DateComponents(hour: 0, minute: 0, second: 0),
+            matchingPolicy: .nextTime)
+        {
+            entries.append(current(midnight))
+        }
+        completion(Timeline(entries: entries, policy: .after(next)))
     }
 
-    private func current() -> StreakEntry {
+    private func current(_ date: Date = Date()) -> StreakEntry {
         let snapshot = SnapshotStore.load(from: SharedContainer.snapshotURL())
-        return StreakEntry(date: Date(), data: ComplicationEntry(snapshot: snapshot))
+        return StreakEntry(date: date, data: ComplicationEntry(snapshot: snapshot, now: date))
     }
 }
 
@@ -37,6 +46,8 @@ struct StreakWidgetView: View {
             HStack(spacing: 4) {
                 Image(systemName: "flame.fill")
                 Text("\(entry.data.streak) · \(entry.data.done)/\(entry.data.total) habits")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             .containerBackground(.fill.tertiary, for: .widget)
         case .accessoryInline:

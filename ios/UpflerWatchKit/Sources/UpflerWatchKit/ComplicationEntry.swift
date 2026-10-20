@@ -11,13 +11,17 @@ public struct ComplicationEntry: Equatable, Sendable {
         self.total = total
     }
 
-    public init(snapshot: WatchSnapshot?) {
+    public init(
+        snapshot: WatchSnapshot?, now: Date = Date(), calendar: Calendar = .current
+    ) {
         guard let snapshot else {
             self.init(streak: 0, done: 0, total: 0)
             return
         }
         self.init(
-            streak: snapshot.bestStreak, done: snapshot.doneCount, total: snapshot.habits.count)
+            streak: snapshot.bestStreak,
+            done: calendar.isDate(snapshot.updatedAt, inSameDayAs: now) ? snapshot.doneCount : 0,
+            total: snapshot.habits.count)
     }
 
     public var progress: Double {
