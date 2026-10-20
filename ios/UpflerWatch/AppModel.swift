@@ -6,7 +6,9 @@ import WidgetKit
 final class AppModel: ObservableObject {
     let session: SessionStore
     let today: TodayModel
+    let focus: FocusModel
     private let link: PhoneLink
+    private let runtime = FocusRuntime()
 
     init() {
         let defaults = UserDefaults(suiteName: "group.com.upfler.app.watch") ?? .standard
@@ -20,6 +22,8 @@ final class AppModel: ObservableObject {
             reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() })
         session = store
         today = model
+        focus = FocusModel(
+            api: api, queue: queue, defaults: defaults, effects: runtime.effects)
         link = PhoneLink(session: store) { Task { @MainActor in await model.sessionChanged() } }
     }
 
