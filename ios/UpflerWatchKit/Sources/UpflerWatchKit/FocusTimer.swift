@@ -1,0 +1,64 @@
+import Foundation
+
+public struct FocusTimer: Codable, Sendable, Equatable {
+    public let plannedSeconds: Int
+    public private(set) var firstStart: Date?
+    public private(set) var runStart: Date?
+    public private(set) var accumulated: TimeInterval
+
+    public init(plannedSeconds: Int) {
+        self.plannedSeconds = max(plannedSeconds, 1)
+        accumulated = 0
+    }
+
+    public var isRunning: Bool { runStart != nil }
+    public var isStarted: Bool { firstStart != nil }
+    public var isPaused: Bool { isStarted && runStart == nil }
+
+    public mutating func start(at date: Date) {
+        guard firstStart == nil else { return }
+        firstStart = date
+        runStart = date
+    }
+
+    public mutating func pause(at date: Date) {
+        guard let rs = runStart else { return }
+        accumulated += max(0, date.timeIntervalSince(rs))
+        runStart = nil
+    }
+
+    public mutating func resume(at date: Date) {
+        guard isPaused else { return }
+        runStart = date
+    }
+
+    public func elapsed(at date: Date) -> TimeInterval {
+        let live = runStart.map { max(0, date.timeIntervalSince($0)) } ?? 0
+        return accumulated + live
+    }
+
+    public func remaining(at date: Date) -> Int {
+        max(0, Int((Double(plannedSeconds) - elapsed(at: date)).rounded(.up)))
+    }
+
+    public func isFinished(at date: Date) -> Bool {
+        isStarted && elapsed(at: date) >= Double(plannedSeconds)
+    }
+
+    public var endDate: Date? {
+        guard let rs = runStart else { return nil }
+        return rs.addingTimeInterval(Double(plannedSeconds) - accumulated)
+    }
+
+    public func upload(
+        endedAt: Date, completed: Bool, settings: FocusSettings, sessionId: UUID
+    ) -> FocusSessionUpload? {
+        guard let started = firstStart else { return nil }
+        let seconds = completed ? plannedSeconds : min(Int(elapsed(at: endedAt)), plannedSeconds)
+        guard seconds >= 60 else { return nil }
+        return FocusSessionUpload(
+            templateId: settings.defaultTemplateId, plannedSeconds: plannedSeconds,
+            durationSeconds: seconds, startedAt: started, endedAt: endedAt,
+            completed: completed, logToHabit: settings.autoLog, clientSessionId: sessionId)
+    }
+}

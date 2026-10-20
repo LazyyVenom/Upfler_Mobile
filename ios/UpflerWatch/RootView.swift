@@ -3,6 +3,7 @@ import UpflerWatchKit
 
 struct RootView: View {
     @ObservedObject var model: TodayModel
+    let focus: FocusModel
 
     var body: some View {
         if model.isSignedIn {
@@ -10,7 +11,7 @@ struct RootView: View {
                 HabitsView(model: model)
                 TasksView(model: model)
                 GoalsView(model: model)
-                FocusView(model: model)
+                FocusView(model: focus)
             }
             .tabViewStyle(.verticalPage)
         } else {
