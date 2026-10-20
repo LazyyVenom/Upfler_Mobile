@@ -4,6 +4,7 @@ import WatchConnectivity
 final class WatchSessionBridge: NSObject, WCSessionDelegate {
     private let channel = "upfler/watch"
     private var pendingContext: [String: Any]?
+    private var lastContext: [String: Any]?
 
     func register(with messenger: FlutterBinaryMessenger) {
         let methodChannel = FlutterMethodChannel(name: channel, binaryMessenger: messenger)
@@ -41,6 +42,7 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
     }
 
     private func push(_ context: [String: Any], result: @escaping FlutterResult) {
+        lastContext = context
         guard WCSession.isSupported() else {
             result(nil)
             return
@@ -63,6 +65,15 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
         DispatchQueue.main.async { [weak self] in
             guard error == nil, activationState == .activated, let context = self?.pendingContext else { return }
             self?.pendingContext = nil
+            try? session.updateApplicationContext(context)
+        }
+    }
+
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        DispatchQueue.main.async { [weak self] in
+            guard session.activationState == .activated, session.isWatchAppInstalled,
+                let context = self?.lastContext
+            else { return }
             try? session.updateApplicationContext(context)
         }
     }

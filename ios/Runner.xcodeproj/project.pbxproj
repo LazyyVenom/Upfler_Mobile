@@ -14,6 +14,7 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		3C3E9AACEC1EBF9B92A224A1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2C36A374D55D7DA67B576EA3 /* Assets.xcassets */; };
+		6E9A9AF06B1EEFBB63D65402 /* UpflerWatchTourTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF1ED5D19F7A590917EA5405 /* UpflerWatchTourTests.swift */; };
 		73ECD6CB0FF8D4F08A03DB89 /* UpflerWatchComplication.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = EADE3C3EE30A8FA1335AC1C2 /* UpflerWatchComplication.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
@@ -60,6 +61,13 @@
 			remoteGlobalIDString = F6918FEC028DB89DB25CFDB1;
 			remoteInfo = UpflerWatchComplication;
 		};
+		B2326F4CB3F40645DEB0758B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6392B98D0DEC730266639662;
+			remoteInfo = UpflerWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -98,6 +106,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		066074A60BCE059BFD185E0C /* UpflerWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UpflerWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1055C7826DB769EC803358A2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		14735391A7F1035A1B84EAAC /* AppModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
@@ -137,6 +146,7 @@
 		EADE3C3EE30A8FA1335AC1C2 /* UpflerWatchComplication.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = UpflerWatchComplication.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		EBC751ED24FE5BEFC1F153BA /* UpflerWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UpflerWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GoalsView.swift; sourceTree = "<group>"; };
+		FF1ED5D19F7A590917EA5405 /* UpflerWatchTourTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpflerWatchTourTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -167,6 +177,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2ACC147F56A764AF6AA9157A /* UpflerWatchUITests */ = {
+			isa = PBXGroup;
+			children = (
+				FF1ED5D19F7A590917EA5405 /* UpflerWatchTourTests.swift */,
+			);
+			name = UpflerWatchUITests;
+			path = UpflerWatchUITests;
+			sourceTree = "<group>";
+		};
 		331C8082294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -218,6 +237,7 @@
 				331C8082294A63A400263BE5 /* RunnerTests */,
 				5C6F9C937B74780B3224CDB3 /* UpflerWatch */,
 				EC6DD0C3A455EF8468C52CB5 /* UpflerWatchComplication */,
+				2ACC147F56A764AF6AA9157A /* UpflerWatchUITests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -228,6 +248,7 @@
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				EBC751ED24FE5BEFC1F153BA /* UpflerWatch.app */,
 				EADE3C3EE30A8FA1335AC1C2 /* UpflerWatchComplication.appex */,
+				066074A60BCE059BFD185E0C /* UpflerWatchUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -265,6 +286,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		00A94C44BED5D9D0ACF7372A /* UpflerWatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8E7C10CDF756B31505BFA87E /* Build configuration list for PBXNativeTarget "UpflerWatchUITests" */;
+			buildPhases = (
+				574E18E10A1B638ECA564839 /* Sources */,
+				E7C4D6AED09B45C92380C718 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				96BCE536A14C460EED5CFECF /* PBXTargetDependency */,
+			);
+			name = UpflerWatchUITests;
+			productName = UpflerWatchUITests;
+			productReference = 066074A60BCE059BFD185E0C /* UpflerWatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		331C8080294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
@@ -390,6 +428,7 @@
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				6392B98D0DEC730266639662 /* UpflerWatch */,
 				F6918FEC028DB89DB25CFDB1 /* UpflerWatchComplication */,
+				00A94C44BED5D9D0ACF7372A /* UpflerWatchUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -428,6 +467,13 @@
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E7C4D6AED09B45C92380C718 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -476,6 +522,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		574E18E10A1B638ECA564839 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6E9A9AF06B1EEFBB63D65402 /* UpflerWatchTourTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8865060B1A8D59B7E01C75F6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -520,6 +574,12 @@
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
 		};
+		96BCE536A14C460EED5CFECF /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = UpflerWatch;
+			target = 6392B98D0DEC730266639662 /* UpflerWatch */;
+			targetProxy = B2326F4CB3F40645DEB0758B /* PBXContainerItemProxy */;
+		};
 		BC52B01EA7D16B2CECADA6EB /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = UpflerWatch;
@@ -554,6 +614,22 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		1CB40D10C98B1CFA9CCBAB12 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.upfler.app.watchkitapp.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = UpflerWatch;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 		249021D3217E4FDB00AE95B9 /* Profile */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -700,6 +776,21 @@
 			};
 			name = Profile;
 		};
+		3404769E15CD4292A63675F0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.upfler.app.watchkitapp.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = UpflerWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
 		53D9AE240720A0D8F904EC4C /* Release */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7AFA3C8E1D35360C0083082E /* Release.xcconfig */;
@@ -724,6 +815,22 @@
 				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Release;
+		};
+		819A465746B0A042DF010710 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.upfler.app.watchkitapp.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = UpflerWatch;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Profile;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -982,6 +1089,16 @@
 				331C8088294A63A400263BE5 /* Debug */,
 				331C8089294A63A400263BE5 /* Release */,
 				331C808A294A63A400263BE5 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8E7C10CDF756B31505BFA87E /* Build configuration list for PBXNativeTarget "UpflerWatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1CB40D10C98B1CFA9CCBAB12 /* Release */,
+				3404769E15CD4292A63675F0 /* Debug */,
+				819A465746B0A042DF010710 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
