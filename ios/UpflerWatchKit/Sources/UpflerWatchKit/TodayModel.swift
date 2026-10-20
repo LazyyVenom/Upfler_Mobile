@@ -33,7 +33,12 @@ public final class TodayModel: ObservableObject {
         self.reloadWidgets = reloadWidgets
         isSignedIn = session.credentials != nil
         if isSignedIn, let snap = SnapshotStore.load(from: snapshotURL) {
-            habits = snap.habits
+            let today = Calendar.current.isDate(snap.updatedAt, inSameDayAs: now())
+            habits = today ? snap.habits : snap.habits.map { h in
+                var h = h
+                h.value = 0
+                return h
+            }
             tasks = snap.tasks
             goals = snap.goals
         }
@@ -112,11 +117,17 @@ public final class TodayModel: ObservableObject {
         let requestId = UUID()
         let day = APIClient.dayString(now())
         defer { inFlightHabits[id] = nil }
+        let mutation = Mutation.habit(
+            templateId: id, value: target, requestId: requestId, day: day)
+        if await queue.pending.contains(where: { $0.habitId == id }) {
+            await queue.enqueue(mutation)
+            await queue.flush()
+            return
+        }
         do {
             try await api.setHabit(id, value: target, requestId: requestId, day: day)
         } catch let e as APIError where Self.keepsOptimistic(e) {
-            await queue.enqueue(
-                .habit(templateId: id, value: target, requestId: requestId, day: day))
+            await queue.enqueue(mutation)
         } catch {
             if let j = habits.firstIndex(where: { $0.templateId == id }) {
                 habits[j].value = before.value
@@ -134,6 +145,11 @@ public final class TodayModel: ObservableObject {
         inFlightTasks[id] = target
         persist()
         defer { inFlightTasks[id] = nil }
+        if await queue.pending.contains(where: { $0.taskId == id }) {
+            await queue.enqueue(.task(id: id, completed: target))
+            await queue.flush()
+            return
+        }
         do {
             try await api.setTask(id, completed: target)
         } catch let e as APIError where Self.keepsOptimistic(e) {
@@ -168,7 +184,8 @@ public final class TodayModel: ObservableObject {
     private static func keepsOptimistic(_ e: APIError) -> Bool {
         switch e {
         case .offline, .maybeApplied: return true
-        case .signedOut, .server: return false
+        case .server(let code): return code == 0 || code >= 500
+        case .signedOut: return false
         }
     }
 

@@ -243,7 +243,7 @@ final class TodayModelTests: XCTestCase {
         XCTAssertTrue(model.tasks[0].completed)
         XCTAssertEqual(StubProtocol.log[0].method, "PATCH")
         XCTAssertEqual(StubProtocol.log[0].body?["completed"] as? Bool, true)
-        StubProtocol.handler = { _ in (500, "{}") }
+        StubProtocol.handler = { _ in (422, "{}") }
         await model.toggleTask(task.id)
         XCTAssertTrue(model.tasks[0].completed)
         model.tasks[0].completed = false
@@ -331,5 +331,72 @@ final class TodayModelTests: XCTestCase {
         }
         await model.refresh()
         XCTAssertTrue(model.tasks.isEmpty)
+    }
+
+    func testServerErrorOnToggleKeepsAndQueues() async {
+        let h = habit()
+        let (model, _, queue, _) = await makeModel(habits: [h])
+        StubProtocol.handler = { _ in (503, "{}") }
+        await model.toggleHabit(h.templateId)
+        XCTAssertTrue(model.habits[0].isDone)
+        let pending = await queue.pending
+        XCTAssertEqual(pending.count, 1)
+    }
+
+    func testTaskServerErrorKeepsAndQueues() async {
+        let (model, _, queue, _) = await makeModel(habits: [])
+        let t = TaskItem(id: UUID(), title: "T", completed: false)
+        model.tasks = [t]
+        StubProtocol.handler = { _ in (500, "{}") }
+        await model.toggleTask(t.id)
+        XCTAssertTrue(model.tasks[0].completed)
+        let pending = await queue.pending
+        XCTAssertEqual(pending.count, 1)
+    }
+
+    func testTapAfterOfflineQueuedGoesThroughQueueInOrder() async {
+        let h = habit(target: 1)
+        let (model, _, queue, _) = await makeModel(habits: [h])
+        StubProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        await model.toggleHabit(h.templateId)
+        XCTAssertTrue(model.habits[0].isDone)
+        StubProtocol.log = []
+        StubProtocol.handler = { _ in (200, "{}") }
+        await model.toggleHabit(h.templateId)
+        XCTAssertFalse(model.habits[0].isDone)
+        let values = StubProtocol.log.compactMap { $0.body?["value"] as? Double }
+        XCTAssertEqual(values, [1, 0])
+        let pending = await queue.pending
+        XCTAssertTrue(pending.isEmpty)
+    }
+
+    func testTaskTapAfterOfflineQueuedGoesThroughQueueInOrder() async {
+        let (model, _, queue, _) = await makeModel(habits: [])
+        let t = TaskItem(id: UUID(), title: "T", completed: false)
+        model.tasks = [t]
+        StubProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        await model.toggleTask(t.id)
+        StubProtocol.log = []
+        StubProtocol.handler = { _ in (200, "{}") }
+        await model.toggleTask(t.id)
+        let values = StubProtocol.log.compactMap { $0.body?["completed"] as? Bool }
+        XCTAssertEqual(values, [true, false])
+        let pending = await queue.pending
+        XCTAssertTrue(pending.isEmpty)
+    }
+
+    func testYesterdaySnapshotShowsHabitsNotDone() async {
+        let (store, api) = makeKit()
+        let queue = MutationQueue(fileURL: tempURL(), client: api)
+        let url = tempURL()
+        let h = habit(target: 1, value: 1)
+        let yesterday = Date().addingTimeInterval(-86400 * 2)
+        SnapshotStore.save(WatchSnapshot(habits: [h], tasks: [], goals: [], updatedAt: yesterday), to: url)
+        let model = TodayModel(session: store, api: api, queue: queue, snapshotURL: url)
+        XCTAssertEqual(model.habits.count, 1)
+        XCTAssertFalse(model.habits[0].isDone)
+        SnapshotStore.save(WatchSnapshot(habits: [h], tasks: [], goals: [], updatedAt: Date()), to: url)
+        let model2 = TodayModel(session: store, api: api, queue: queue, snapshotURL: url)
+        XCTAssertTrue(model2.habits[0].isDone)
     }
 }
