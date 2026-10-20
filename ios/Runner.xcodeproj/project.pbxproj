@@ -28,11 +28,13 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		9D6841AAD3AAA52CFBCBBE27 /* FocusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E926DE10194F0C395C724794 /* FocusView.swift */; };
 		9E4F78D9869563CD0A201F9C /* PhoneLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2939679B1E895E62B3800AAE /* PhoneLink.swift */; };
+		9E991DDE46E01148A47DF85A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 261E496B85C89E9746CCC57E /* PrivacyInfo.xcprivacy */; };
 		A1070A851FDA7488A1488329 /* UpflerWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2CC6D1CAC1AAC531157AEDF /* UpflerWatchApp.swift */; };
 		B793D7EB23B4CB089750B47F /* HabitsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A70352F04CC6EC2C51F6495 /* HabitsView.swift */; };
 		D0CAC1C2D2BDB325D6B424A7 /* WatchSessionBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0B292800AB042484027B68 /* WatchSessionBridge.swift */; };
 		E28DA92CAE91BF7B6D273601 /* UpflerWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = 11797D3FD4B01938BF38105B /* UpflerWatchKit */; };
 		E3237568CAE2C32EEE9EB548 /* UpflerWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EBC751ED24FE5BEFC1F153BA /* UpflerWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EB65E16733EE51A7E22DA905 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1055C7826DB769EC803358A2 /* PrivacyInfo.xcprivacy */; };
 		F4126993279B4B757D4FCDA0 /* SignedOutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 560EB03947668DA6835FC9D3 /* SignedOutView.swift */; };
 		FC890D82780CE4ACD7F84590 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3F59112CBDAB40BC072BF136 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
@@ -105,11 +107,13 @@
 
 /* Begin PBXFileReference section */
 		066074A60BCE059BFD185E0C /* UpflerWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UpflerWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1055C7826DB769EC803358A2 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		14735391A7F1035A1B84EAAC /* AppModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		1629029EA94F8AE56C64A9BF /* RootView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		1ABFB754433DD3BE2FD80C10 /* TasksView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
+		261E496B85C89E9746CCC57E /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2939679B1E895E62B3800AAE /* PhoneLink.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhoneLink.swift; sourceTree = "<group>"; };
 		2C36A374D55D7DA67B576EA3 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
@@ -206,6 +210,7 @@
 				FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */,
 				E926DE10194F0C395C724794 /* FocusView.swift */,
 				839A0637866CA2E1685B9998 /* AddTaskView.swift */,
+				1055C7826DB769EC803358A2 /* PrivacyInfo.xcprivacy */,
 			);
 			name = UpflerWatch;
 			path = UpflerWatch;
@@ -272,6 +277,7 @@
 				D4B8BD3D26149A74526D8156 /* Info.plist */,
 				D2B9E3762935351C5C425432 /* UpflerWatchComplication.entitlements */,
 				2C36A374D55D7DA67B576EA3 /* Assets.xcassets */,
+				261E496B85C89E9746CCC57E /* PrivacyInfo.xcprivacy */,
 			);
 			name = UpflerWatchComplication;
 			path = UpflerWatchComplication;
@@ -433,6 +439,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3C3E9AACEC1EBF9B92A224A1 /* Assets.xcassets in Resources */,
+				9E991DDE46E01148A47DF85A /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -448,6 +455,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FC890D82780CE4ACD7F84590 /* Assets.xcassets in Resources */,
+				EB65E16733EE51A7E22DA905 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

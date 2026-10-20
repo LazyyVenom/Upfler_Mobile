@@ -35,6 +35,7 @@ final class AppModel: ObservableObject {
 
     func start() async {
         link.activate()
+        await link.waitUntilActivated(timeout: 3)
         await today.refresh()
         await focus.resumeIfNeeded()
     }

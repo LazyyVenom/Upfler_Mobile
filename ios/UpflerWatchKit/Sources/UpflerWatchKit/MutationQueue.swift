@@ -6,6 +6,18 @@ public enum Mutation: Codable, Sendable, Equatable {
     case focus(FocusSessionUpload)
 }
 
+extension Mutation {
+    var habitId: UUID? {
+        if case .habit(let id, _, _, _) = self { return id }
+        return nil
+    }
+
+    var taskId: UUID? {
+        if case .task(let id, _) = self { return id }
+        return nil
+    }
+}
+
 public actor MutationQueue {
     static let maxAttempts = 5
 
