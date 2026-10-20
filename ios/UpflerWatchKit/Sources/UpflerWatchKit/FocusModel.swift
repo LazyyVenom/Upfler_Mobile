@@ -1,24 +1,31 @@
 import Foundation
 
+public enum FocusOutcome: Sendable, Equatable {
+    case saved, queued, tooShort
+}
+
 public struct FocusEffects {
     public var scheduleEnd: (Date) -> Void
     public var cancelEnd: () -> Void
     public var beginRuntime: () -> Void
     public var endRuntime: () -> Void
     public var finishHaptic: () -> Void
+    public var stopHaptic: () -> Void
 
     public init(
         scheduleEnd: @escaping (Date) -> Void = { _ in },
         cancelEnd: @escaping () -> Void = {},
         beginRuntime: @escaping () -> Void = {},
         endRuntime: @escaping () -> Void = {},
-        finishHaptic: @escaping () -> Void = {}
+        finishHaptic: @escaping () -> Void = {},
+        stopHaptic: @escaping () -> Void = {}
     ) {
         self.scheduleEnd = scheduleEnd
         self.cancelEnd = cancelEnd
         self.beginRuntime = beginRuntime
         self.endRuntime = endRuntime
         self.finishHaptic = finishHaptic
+        self.stopHaptic = stopHaptic
     }
 }
 
@@ -33,11 +40,13 @@ public final class FocusModel: ObservableObject {
     @Published public private(set) var timer: FocusTimer
     @Published public private(set) var settings: FocusSettings
     @Published public private(set) var justFinished = false
+    @Published public private(set) var lastOutcome: FocusOutcome?
 
     private var sessionId = UUID()
     private var concluding = false
     private var endTask: Task<Void, Never>?
     private var dismissTask: Task<Void, Never>?
+    private var outcomeTask: Task<Void, Never>?
     private let api: APIClient
     private let queue: MutationQueue
     private let defaults: UserDefaults
@@ -93,7 +102,10 @@ public final class FocusModel: ObservableObject {
         endTask = nil
         dismissTask?.cancel()
         dismissTask = nil
+        outcomeTask?.cancel()
+        outcomeTask = nil
         justFinished = false
+        lastOutcome = nil
         defaults.removeObject(forKey: Self.activeKey)
         defaults.removeObject(forKey: Self.settingsKey)
         effects.cancelEnd()
@@ -118,6 +130,9 @@ public final class FocusModel: ObservableObject {
     public func start() {
         guard !timer.isStarted, !concluding else { return }
         dismissFinished()
+        outcomeTask?.cancel()
+        outcomeTask = nil
+        lastOutcome = nil
         sessionId = UUID()
         var t = FocusTimer(plannedSeconds: settings.focusMinutes * 60)
         t.start(at: now())
@@ -159,6 +174,7 @@ public final class FocusModel: ObservableObject {
         }
         let upload = timer.upload(
             endedAt: now(), completed: false, settings: settings, sessionId: sessionId)
+        effects.stopHaptic()
         await conclude(upload)
     }
 
@@ -174,6 +190,7 @@ public final class FocusModel: ObservableObject {
         dismissTask?.cancel()
         dismissTask = nil
         justFinished = false
+        lastOutcome = nil
     }
 
     private func armEndTask() {
@@ -215,10 +232,30 @@ public final class FocusModel: ObservableObject {
             dismissTask?.cancel()
             dismissTask = Task { [weak self] in
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
-                if !Task.isCancelled { self?.justFinished = false }
+                if !Task.isCancelled {
+                    self?.justFinished = false
+                    self?.lastOutcome = nil
+                }
             }
         }
-        if upload != nil { await queue.flush() }
+        guard let upload else {
+            showOutcome(.tooShort, autoClear: true)
+            return
+        }
+        await queue.flush()
+        let stillQueued = await queue.pending.contains(.focus(upload))
+        showOutcome(stillQueued ? .queued : .saved, autoClear: !finished)
+    }
+
+    private func showOutcome(_ outcome: FocusOutcome, autoClear: Bool) {
+        outcomeTask?.cancel()
+        outcomeTask = nil
+        lastOutcome = outcome
+        guard autoClear else { return }
+        outcomeTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            if !Task.isCancelled { self?.lastOutcome = nil }
+        }
     }
 
     private func persist() {
