@@ -40,12 +40,6 @@ final class AppModel: ObservableObject {
     }
 
     static func containerURL() -> URL {
-        let fm = FileManager.default
-        if let url = fm.containerURL(
-            forSecurityApplicationGroupIdentifier: "group.com.upfler.app.watch")
-        {
-            return url
-        }
-        return fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        SharedContainer.directory()
     }
 }
