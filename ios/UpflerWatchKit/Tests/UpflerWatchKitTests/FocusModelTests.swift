@@ -262,4 +262,17 @@ final class FocusModelTests: XCTestCase {
         m.start()
         XCTAssertFalse(m.justFinished)
     }
+
+    func testResetDropsCachedSettings() async {
+        let (m, _, _, d) = make()
+        StubProtocol.handler = { _ in
+            (200, "{\"focus_minutes\":40,\"auto_log\":true,\"default_template_id\":null}")
+        }
+        await m.loadSettings()
+        XCTAssertEqual(m.settings.focusMinutes, 40)
+        m.reset()
+        XCTAssertEqual(m.settings, FocusModel.fallback)
+        XCTAssertEqual(m.timer.plannedSeconds, 1500)
+        XCTAssertNil(d.data(forKey: FocusModel.settingsKey))
+    }
 }

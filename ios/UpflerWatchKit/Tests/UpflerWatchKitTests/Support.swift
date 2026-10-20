@@ -67,7 +67,7 @@ func makeKit(signedIn: Bool = true) -> (SessionStore, APIClient) {
     StubProtocol.log = []
     StubProtocol.writeDelay = 0
     let defaults = UserDefaults(suiteName: UUID().uuidString)!
-    let store = SessionStore(defaults: defaults)
+    let store = SessionStore(defaults: defaults, secrets: MemorySecretStorage())
     if signedIn {
         store.apply(["access": "A1", "refresh": "R1", "baseUrl": "https://api.test/v1"])
     }
@@ -79,4 +79,12 @@ func makeKit(signedIn: Bool = true) -> (SessionStore, APIClient) {
 func tempURL() -> URL {
     FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         .appendingPathComponent("q.json")
+}
+
+func jwt(id: String) -> String {
+    func enc(_ s: String) -> String {
+        Data(s.utf8).base64EncodedString().replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
+    }
+    return "\(enc(#"{"alg":"none"}"#)).\(enc(#"{"id":"\#(id)","role":"user","ver":1}"#)).sig"
 }
