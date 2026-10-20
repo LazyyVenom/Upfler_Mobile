@@ -19,6 +19,7 @@
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		8764343191285D102805EAAD /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14735391A7F1035A1B84EAAC /* AppModel.swift */; };
+		87747C7B11FC3C1B414332A7 /* AddTaskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839A0637866CA2E1685B9998 /* AddTaskView.swift */; };
 		8E2C301E768D4024086E749E /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1ABFB754433DD3BE2FD80C10 /* TasksView.swift */; };
 		91DF87834D8E023B2D04CBA9 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1629029EA94F8AE56C64A9BF /* RootView.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -114,6 +115,7 @@
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		839A0637866CA2E1685B9998 /* AddTaskView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AddTaskView.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -184,6 +186,7 @@
 				1ABFB754433DD3BE2FD80C10 /* TasksView.swift */,
 				FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */,
 				E926DE10194F0C395C724794 /* FocusView.swift */,
+				839A0637866CA2E1685B9998 /* AddTaskView.swift */,
 			);
 			name = UpflerWatch;
 			path = UpflerWatch;
@@ -478,6 +481,7 @@
 				8E2C301E768D4024086E749E /* TasksView.swift in Sources */,
 				080915958600B25EE8D0833A /* GoalsView.swift in Sources */,
 				9D6841AAD3AAA52CFBCBBE27 /* FocusView.swift in Sources */,
+				87747C7B11FC3C1B414332A7 /* AddTaskView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
