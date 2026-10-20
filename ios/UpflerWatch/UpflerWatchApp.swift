@@ -10,7 +10,12 @@ struct UpflerWatchApp: App {
             RootView(model: app.today, focus: app.focus)
                 .task { await app.start() }
                 .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { Task { await app.today.refresh() } }
+                    if phase == .active {
+                        Task {
+                            await app.today.refresh()
+                            await app.focus.resumeIfNeeded()
+                        }
+                    }
                 }
         }
     }

@@ -99,10 +99,105 @@ final class FocusModelTests: XCTestCase {
         let (m, clock, log, _) = make()
         m.start()
         clock.date.addTimeInterval(300)
-        m.pause()
+        await m.pause()
         XCTAssertEqual(log.cancels, 1)
         clock.date.addTimeInterval(1000)
         m.resume()
         XCTAssertEqual(log.scheduled.last, clock.date.addingTimeInterval(1200))
+    }
+
+    func testResetClearsPersistedStateAndNotification() async {
+        let (m, _, log, d) = make()
+        m.start()
+        let before = log.cancels
+        m.reset()
+        XCTAssertFalse(m.isActive)
+        XCTAssertNil(d.data(forKey: FocusModel.activeKey))
+        XCTAssertGreaterThan(log.cancels, before)
+        let (m2, _, _, _) = make(defaults: d)
+        XCTAssertFalse(m2.isActive)
+    }
+
+    func testRelaunchAfterEndTimeSavesExactlyOnce() async {
+        let clock = Clock()
+        let d = UserDefaults(suiteName: UUID().uuidString)!
+        do {
+            let (m, _, _, _) = make(defaults: d, clock: clock)
+            m.start()
+        }
+        clock.date.addTimeInterval(4000)
+        let (m2, _, log2, _) = make(defaults: d, clock: clock)
+        StubProtocol.handler = { _ in (200, "{}") }
+        await m2.resumeIfNeeded()
+        await m2.resumeIfNeeded()
+        XCTAssertEqual(StubProtocol.log.filter { $0.method == "POST" }.count, 1)
+        XCTAssertEqual(log2.haptics, 1)
+        XCTAssertNil(d.data(forKey: FocusModel.activeKey))
+    }
+
+    func testEndTimeFiresWithoutViewTick() async {
+        let (_, api) = makeKit()
+        StubProtocol.handler = { _ in (200, "{}") }
+        let queue = MutationQueue(fileURL: tempURL(), client: api)
+        let log = Log()
+        let start = Date()
+        let clock = Clock()
+        clock.date = start
+        let m = FocusModel(
+            api: api, queue: queue, defaults: UserDefaults(suiteName: UUID().uuidString)!,
+            effects: FocusEffects(finishHaptic: { log.haptics += 1 }), now: { clock.date })
+        m.start()
+        clock.date = start.addingTimeInterval(1500)
+        for _ in 0..<50 where log.haptics == 0 {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertTrue(m.justFinished || log.haptics == 1)
+    }
+
+    func testPauseAfterEndTimeConcludesAsCompleted() async {
+        let (m, clock, log, _) = make()
+        m.start()
+        StubProtocol.handler = { _ in (200, "{}") }
+        clock.date.addTimeInterval(5000)
+        await m.pause()
+        let posts = StubProtocol.log.filter { $0.method == "POST" }
+        XCTAssertEqual(posts.count, 1)
+        XCTAssertEqual(posts[0].body?["completed"] as? Bool, true)
+        XCTAssertEqual(log.haptics, 1)
+    }
+
+    func testStopAfterEndTimeConcludesAsCompleted() async {
+        let (m, clock, _, _) = make()
+        m.start()
+        StubProtocol.handler = { _ in (200, "{}") }
+        clock.date.addTimeInterval(5000)
+        await m.stop()
+        let posts = StubProtocol.log.filter { $0.method == "POST" }
+        XCTAssertEqual(posts[0].body?["completed"] as? Bool, true)
+    }
+
+    func testPausedTimeExcludedFromUploadDuration() async {
+        let (m, clock, _, _) = make()
+        m.start()
+        StubProtocol.handler = { _ in (200, "{}") }
+        clock.date.addTimeInterval(100)
+        await m.pause()
+        clock.date.addTimeInterval(1000)
+        m.resume()
+        clock.date.addTimeInterval(50)
+        await m.stop()
+        let posts = StubProtocol.log.filter { $0.method == "POST" }
+        XCTAssertEqual(posts[0].body?["duration_seconds"] as? Int, 150)
+    }
+
+    func testStartDismissesDoneState() async {
+        let (m, clock, _, _) = make()
+        m.start()
+        StubProtocol.handler = { _ in (200, "{}") }
+        clock.date.addTimeInterval(5000)
+        await m.tick()
+        XCTAssertTrue(m.justFinished)
+        m.start()
+        XCTAssertFalse(m.justFinished)
     }
 }

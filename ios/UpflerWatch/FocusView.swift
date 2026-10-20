@@ -6,6 +6,17 @@ import WatchKit
 final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked Sendable {
     private static let notificationId = "upfler.focus.end"
     private var session: WKExtendedRuntimeSession?
+    private let lock = NSLock()
+    private var generation = 0
+
+    private func bumpGeneration() -> Int {
+        lock.withLock {
+            generation += 1
+            return generation
+        }
+    }
+
+    private func isCurrent(_ g: Int) -> Bool { lock.withLock { generation == g } }
 
     @MainActor
     var effects: FocusEffects {
@@ -30,13 +41,14 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
     private func endSession() {
         let s = session
         session = nil
-        if let s, s.state == .running { s.invalidate() }
+        if let s, s.state != .invalid { s.invalidate() }
     }
 
     private func scheduleNotification(at date: Date) {
         let center = UNUserNotificationCenter.current()
-        center.requestAuthorization(options: [.alert, .sound]) { granted, _ in
-            guard granted else { return }
+        let token = bumpGeneration()
+        center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, _ in
+            guard granted, self?.isCurrent(token) == true else { return }
             let content = UNMutableNotificationContent()
             content.title = "Focus complete"
             content.body = "Nice work. Open Upfler to save your session."
@@ -51,6 +63,7 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
     }
 
     private func cancelNotification() {
+        _ = bumpGeneration()
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.notificationId])
         center.removeDeliveredNotifications(withIdentifiers: [Self.notificationId])
@@ -113,12 +126,6 @@ struct FocusView: View {
             controls
         }
         .padding(.horizontal, 4)
-        .onChange(of: remaining) { _, _ in
-            Task { await model.tick() }
-        }
-        .task(id: timer.isRunning) {
-            if timer.isRunning { await model.tick() }
-        }
     }
 
     @ViewBuilder
@@ -130,7 +137,7 @@ struct FocusView: View {
         } else {
             HStack {
                 if timer.isRunning {
-                    Button("Pause") { model.pause() }
+                    Button("Pause") { Task { await model.pause() } }
                 } else {
                     Button("Resume") { model.resume() }
                 }

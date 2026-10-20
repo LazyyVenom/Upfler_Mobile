@@ -24,12 +24,19 @@ final class AppModel: ObservableObject {
         today = model
         focus = FocusModel(
             api: api, queue: queue, defaults: defaults, effects: runtime.effects)
+        let focusModel = focus
+        let previous = store.onSignOut
+        store.onSignOut = {
+            previous?()
+            Task { @MainActor in focusModel.reset() }
+        }
         link = PhoneLink(session: store) { Task { @MainActor in await model.sessionChanged() } }
     }
 
     func start() async {
         link.activate()
         await today.refresh()
+        await focus.resumeIfNeeded()
     }
 
     static func containerURL() -> URL {

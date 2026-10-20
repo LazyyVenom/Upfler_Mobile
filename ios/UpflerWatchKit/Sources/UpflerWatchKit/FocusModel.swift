@@ -35,6 +35,9 @@ public final class FocusModel: ObservableObject {
     @Published public private(set) var justFinished = false
 
     private var sessionId = UUID()
+    private var concluding = false
+    private var endTask: Task<Void, Never>?
+    private var dismissTask: Task<Void, Never>?
     private let api: APIClient
     private let queue: MutationQueue
     private let defaults: UserDefaults
@@ -73,8 +76,23 @@ public final class FocusModel: ObservableObject {
 
     public func resumeIfNeeded() async {
         guard timer.isStarted else { return }
-        if timer.isRunning { effects.beginRuntime() }
+        if timer.isRunning {
+            effects.beginRuntime()
+            armEndTask()
+        }
         await tick()
+    }
+
+    public func reset() {
+        endTask?.cancel()
+        endTask = nil
+        dismissTask?.cancel()
+        dismissTask = nil
+        justFinished = false
+        defaults.removeObject(forKey: Self.activeKey)
+        effects.cancelEnd()
+        effects.endRuntime()
+        timer = FocusTimer(plannedSeconds: settings.focusMinutes * 60)
     }
 
     public func loadSettings() async {
@@ -91,20 +109,26 @@ public final class FocusModel: ObservableObject {
     }
 
     public func start() {
-        guard !timer.isStarted else { return }
-        justFinished = false
+        guard !timer.isStarted, !concluding else { return }
+        dismissFinished()
         sessionId = UUID()
         var t = FocusTimer(plannedSeconds: settings.focusMinutes * 60)
-        let date = now()
-        t.start(at: date)
+        t.start(at: now())
         timer = t
         persist()
         effects.beginRuntime()
         if let end = t.endDate { effects.scheduleEnd(end) }
+        armEndTask()
     }
 
-    public func pause() {
+    public func pause() async {
         guard timer.isRunning else { return }
+        if timer.isFinished(at: now()) {
+            await tick()
+            return
+        }
+        endTask?.cancel()
+        endTask = nil
         timer.pause(at: now())
         persist()
         effects.cancelEnd()
@@ -117,13 +141,17 @@ public final class FocusModel: ObservableObject {
         persist()
         effects.beginRuntime()
         if let end = timer.endDate { effects.scheduleEnd(end) }
+        armEndTask()
     }
 
     public func stop() async {
         guard timer.isStarted else { return }
-        let date = now()
+        if timer.isRunning, timer.isFinished(at: now()) {
+            await tick()
+            return
+        }
         let upload = timer.upload(
-            endedAt: date, completed: false, settings: settings, sessionId: sessionId)
+            endedAt: now(), completed: false, settings: settings, sessionId: sessionId)
         await conclude(upload)
     }
 
@@ -132,22 +160,51 @@ public final class FocusModel: ObservableObject {
         let end = timer.endDate ?? now()
         let upload = timer.upload(
             endedAt: end, completed: true, settings: settings, sessionId: sessionId)
-        effects.finishHaptic()
-        justFinished = true
-        await conclude(upload)
+        await conclude(upload, finished: true)
     }
 
-    public func dismissFinished() { justFinished = false }
+    public func dismissFinished() {
+        dismissTask?.cancel()
+        dismissTask = nil
+        justFinished = false
+    }
 
-    private func conclude(_ upload: FocusSessionUpload?) async {
+    private func armEndTask() {
+        endTask?.cancel()
+        guard let end = timer.endDate else { return }
+        endTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                let wait = end.timeIntervalSince(self.now())
+                if wait <= 0 { break }
+                try? await Task.sleep(nanoseconds: UInt64(min(wait, 3600) * 1_000_000_000))
+            }
+            if Task.isCancelled { return }
+            await self?.tick()
+        }
+    }
+
+    private func conclude(_ upload: FocusSessionUpload?, finished: Bool = false) async {
+        guard !concluding else { return }
+        concluding = true
+        defer { concluding = false }
+        endTask?.cancel()
+        endTask = nil
         effects.cancelEnd()
         effects.endRuntime()
+        if let upload { await queue.enqueue(.focus(upload)) }
         defaults.removeObject(forKey: Self.activeKey)
         timer = FocusTimer(plannedSeconds: settings.focusMinutes * 60)
-        if let upload {
-            await queue.enqueue(.focus(upload))
-            await queue.flush()
+        if finished {
+            effects.finishHaptic()
+            justFinished = true
+            dismissTask?.cancel()
+            dismissTask = Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 5_000_000_000)
+                if !Task.isCancelled { self?.justFinished = false }
+            }
         }
+        if upload != nil { await queue.flush() }
     }
 
     private func persist() {
