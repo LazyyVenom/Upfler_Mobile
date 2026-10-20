@@ -25,7 +25,8 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
             cancelEnd: { [weak self] in self?.cancelNotification() },
             beginRuntime: { [weak self] in self?.beginSession() },
             endRuntime: { [weak self] in self?.endSession() },
-            finishHaptic: { WKInterfaceDevice.current().play(.success) })
+            finishHaptic: { WKInterfaceDevice.current().play(.success) },
+            stopHaptic: { WKInterfaceDevice.current().play(.stop) })
     }
 
     @MainActor
@@ -44,6 +45,10 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
         if let s, s.state != .invalid { s.invalidate() }
     }
 
+    func requestPermission() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
+
     private func scheduleNotification(at date: Date) {
         let center = UNUserNotificationCenter.current()
         let token = bumpGeneration()
@@ -51,7 +56,7 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
             guard granted, self?.isCurrent(token) == true else { return }
             let content = UNMutableNotificationContent()
             content.title = "Focus complete"
-            content.body = "Nice work. Open Upfler to save your session."
+            content.body = "Nice work — session saved."
             content.sound = .default
             let interval = max(1, date.timeIntervalSinceNow)
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
@@ -85,69 +90,167 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
 
 struct FocusView: View {
     @ObservedObject var model: FocusModel
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isLuminanceReduced) private var dimmed
+    @ScaledMetric(relativeTo: .title) private var timerSize: CGFloat = 30
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            content(at: context.date)
+        Group {
+            if dimmed {
+                TimelineView(.everyMinute) { context in
+                    content(at: context.date)
+                }
+            } else {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    content(at: context.date)
+                }
+            }
         }
+        .navigationTitle("Focus")
         .task { await model.loadSettings() }
-        .task { await model.resumeIfNeeded() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { Task { await model.resumeIfNeeded() } }
-        }
     }
 
     private func content(at date: Date) -> some View {
         let timer = model.timer
-        let remaining = timer.remaining(at: date)
-        let progress =
-            timer.isStarted
-            ? 1 - Double(remaining) / Double(timer.plannedSeconds) : 0
-        return VStack(spacing: 6) {
-            ZStack {
-                Circle().stroke(Color.white.opacity(0.15), lineWidth: 8)
-                Circle()
-                    .trim(from: 0, to: progress)
-                    .stroke(
-                        Color.accentColor, style: StrokeStyle(lineWidth: 8, lineCap: .round)
-                    )
-                    .rotationEffect(.degrees(-90))
-                if model.justFinished && !timer.isStarted {
-                    Text("Done")
-                        .font(.title3.weight(.semibold))
-                } else {
-                    Text(format(remaining))
-                        .font(.system(size: 30, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
+        let finished = model.justFinished && !timer.isStarted
+        return ScrollView {
+            VStack(spacing: 8) {
+                ring(at: date, finished: finished)
+                if model.lastOutcome == .tooShort && !timer.isStarted && !finished {
+                    Text("Under 1 min — not saved")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
+                controls
             }
-            .padding(.horizontal, 8)
-            controls
+            .padding(.horizontal, 4)
         }
-        .padding(.horizontal, 4)
+    }
+
+    private func ring(at date: Date, finished: Bool) -> some View {
+        let timer = model.timer
+        let remaining = timer.remaining(at: date)
+        let progress = finished ? 1 : timer.progress(at: date)
+        return ZStack {
+            Circle().stroke(Color.upflerTrack, lineWidth: 8)
+            Circle()
+                .trim(from: 0, to: progress)
+                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .opacity(dimmed ? 0.6 : 1)
+            if finished {
+                VStack(spacing: 2) {
+                    Image(systemName: "checkmark")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(Color.accentColor)
+                    Text(model.lastOutcome == .queued ? "Done · will sync" : "Done · saved")
+                        .font(.caption2.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                }
+            } else {
+                VStack(spacing: 0) {
+                    timeText(timer: timer, remaining: remaining, at: date)
+                        .font(.system(size: timerSize, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                    if timer.isPaused {
+                        Text("Paused")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    } else if !timer.isStarted {
+                        Text("\(model.settings.focusMinutes) min")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding(.horizontal, 14)
+            }
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .frame(maxWidth: 104)
+        .padding(4)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Focus timer")
+        .accessibilityValue(
+            finished ? "Done" : "\(remaining / 60) minutes \(remaining % 60) seconds remaining"
+        )
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    @ViewBuilder
+    private func timeText(timer: FocusTimer, remaining: Int, at date: Date) -> some View {
+        if dimmed && timer.isRunning {
+            Text("\((remaining + 59) / 60) min")
+        } else if timer.isRunning, let end = timer.endDate, end > date {
+            Text(timerInterval: date...end, countsDown: true, showsHours: timer.plannedSeconds >= 3600)
+        } else {
+            Text(FocusTimer.display(remaining))
+        }
     }
 
     @ViewBuilder
     private var controls: some View {
         let timer = model.timer
         if !timer.isStarted {
-            Button("Start") { model.start() }
-                .tint(.accentColor)
+            Button {
+                model.start()
+            } label: {
+                Label("Start", systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.accentColor)
         } else {
-            HStack {
-                if timer.isRunning {
-                    Button("Pause") { Task { await model.pause() } }
-                } else {
-                    Button("Resume") { model.resume() }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    pauseResume(timer, compact: true)
+                    stopButton(compact: true)
                 }
-                Button("Stop") { Task { await model.stop() } }
-                    .tint(.red)
+                VStack(spacing: 6) {
+                    pauseResume(timer, compact: false)
+                    stopButton(compact: false)
+                }
             }
         }
     }
 
-    private func format(_ seconds: Int) -> String {
-        String(format: "%02d:%02d", seconds / 60, seconds % 60)
+    @ViewBuilder
+    private func pauseResume(_ timer: FocusTimer, compact: Bool) -> some View {
+        if timer.isRunning {
+            Button {
+                Task { await model.pause() }
+            } label: {
+                buttonLabel("Pause", "pause.fill", compact: compact)
+            }
+        } else {
+            Button {
+                model.resume()
+            } label: {
+                buttonLabel("Resume", "play.fill", compact: compact)
+            }
+        }
+    }
+
+    private func stopButton(compact: Bool) -> some View {
+        Button {
+            Task { await model.stop() }
+        } label: {
+            buttonLabel("Stop", "stop.fill", compact: compact)
+        }
+        .tint(Color.upflerDanger)
+    }
+
+    @ViewBuilder
+    private func buttonLabel(_ title: String, _ image: String, compact: Bool) -> some View {
+        if compact {
+            Label(title, systemImage: image)
+                .lineLimit(1)
+                .fixedSize(horizontal: true, vertical: false)
+        } else {
+            Label(title, systemImage: image)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+        }
     }
 }
