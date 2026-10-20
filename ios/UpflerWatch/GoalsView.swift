@@ -5,19 +5,29 @@ struct GoalsView: View {
     @ObservedObject var model: TodayModel
 
     var body: some View {
-        NavigationStack {
-            List {
-                if model.goals.isEmpty {
-                    Text("No goals yet — add one on your iPhone")
-                        .foregroundStyle(.secondary)
+        List {
+            if model.goals.isEmpty {
+                if !model.loaded {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .listRowBackground(Color.clear)
+                } else if model.loadFailed {
+                    LoadFailedRow { await model.refresh() }
                 } else {
-                    ForEach(model.goals) { goal in
-                        GoalCard(goal: goal)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("No long-term goals set")
+                        Text("Add one on your iPhone")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
                     }
                 }
+            } else {
+                ForEach(model.goals) { goal in
+                    GoalCard(goal: goal)
+                }
             }
-            .navigationTitle("Goals")
         }
+        .navigationTitle("Goals")
     }
 }
 
@@ -27,12 +37,11 @@ struct GoalCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(goal.title)
-                .font(.headline)
+                .font(.body.weight(.semibold))
             if let reminder = goal.reminderText {
                 Text(reminder)
-                    .font(.body.italic())
+                    .font(.footnote.italic())
                     .foregroundStyle(.secondary)
-                    .lineLimit(4)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

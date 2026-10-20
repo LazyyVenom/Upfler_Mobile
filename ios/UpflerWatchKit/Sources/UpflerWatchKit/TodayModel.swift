@@ -4,12 +4,19 @@ public enum AddTaskResult: Sendable, Equatable {
     case added, offline, checkOnIPhone, invalid
 }
 
+public enum TodayHaptic: Sendable, Equatable {
+    case click, failure
+}
+
 @MainActor
 public final class TodayModel: ObservableObject {
     @Published public var habits: [Habit] = []
     @Published public var tasks: [TaskItem] = []
     @Published public var goals: [Goal] = []
     @Published public var isSignedIn: Bool
+    @Published public private(set) var loaded = false
+    @Published public private(set) var loadFailed = false
+    @Published public private(set) var pendingSync = 0
 
     private let session: SessionStore
     private let api: APIClient
@@ -17,14 +24,17 @@ public final class TodayModel: ObservableObject {
     private let snapshotURL: URL
     private let reloadWidgets: () -> Void
     private let now: () -> Date
+    private let haptic: (TodayHaptic) -> Void
     private var inFlightHabits: [UUID: Double] = [:]
     private var inFlightTasks: [UUID: Bool] = [:]
     private var refreshing = false
 
     public init(
         session: SessionStore, api: APIClient, queue: MutationQueue, snapshotURL: URL,
-        reloadWidgets: @escaping () -> Void = {}, now: @escaping () -> Date = { Date() }
+        reloadWidgets: @escaping () -> Void = {}, now: @escaping () -> Date = { Date() },
+        haptic: @escaping (TodayHaptic) -> Void = { _ in }
     ) {
+        self.haptic = haptic
         self.now = now
         self.session = session
         self.api = api
@@ -66,6 +76,7 @@ public final class TodayModel: ObservableObject {
             await handleSignOut()
             return
         }
+        await refreshPending()
         async let h = try? api.habits()
         async let t = try? api.openTasks()
         async let g = try? api.goals()
@@ -74,7 +85,14 @@ public final class TodayModel: ObservableObject {
             await handleSignOut()
             return
         }
+        defer {
+            loaded = true
+            loadFailed =
+                newHabits == nil && newTasks == nil && newGoals == nil && habits.isEmpty
+                && tasks.isEmpty && goals.isEmpty
+        }
         let pending = await queue.pending
+        pendingSync = pending.count
         if var fresh = newHabits {
             for case .habit(let id, let value, _, _) in pending {
                 if let i = fresh.firstIndex(where: { $0.templateId == id }) {
@@ -122,17 +140,23 @@ public final class TodayModel: ObservableObject {
         if await queue.pending.contains(where: { $0.habitId == id }) {
             await queue.enqueue(mutation)
             await queue.flush()
+            await refreshPending()
+            haptic(.click)
             return
         }
         do {
             try await api.setHabit(id, value: target, requestId: requestId, day: day)
+            haptic(.click)
         } catch let e as APIError where Self.keepsOptimistic(e) {
             await queue.enqueue(mutation)
+            await refreshPending()
+            haptic(.click)
         } catch {
             if let j = habits.firstIndex(where: { $0.templateId == id }) {
                 habits[j].value = before.value
                 persist()
             }
+            haptic(.failure)
         }
     }
 
@@ -148,17 +172,23 @@ public final class TodayModel: ObservableObject {
         if await queue.pending.contains(where: { $0.taskId == id }) {
             await queue.enqueue(.task(id: id, completed: target))
             await queue.flush()
+            await refreshPending()
+            haptic(.click)
             return
         }
         do {
             try await api.setTask(id, completed: target)
+            haptic(.click)
         } catch let e as APIError where Self.keepsOptimistic(e) {
             await queue.enqueue(.task(id: id, completed: target))
+            await refreshPending()
+            haptic(.click)
         } catch {
             if let j = tasks.firstIndex(where: { $0.id == id }) {
                 tasks[j].completed = before
                 persist()
             }
+            haptic(.failure)
         }
     }
 
@@ -171,7 +201,7 @@ public final class TodayModel: ObservableObject {
             Calendar.current.date(bySettingHour: 23, minute: 59, second: 59, of: now()) ?? now()
         do {
             let created = try await api.addTask(title: trimmed, endTime: end)
-            tasks.append(created)
+            tasks.insert(created, at: 0)
             persist()
             return .added
         } catch APIError.offline {
@@ -179,6 +209,10 @@ public final class TodayModel: ObservableObject {
         } catch {
             return .checkOnIPhone
         }
+    }
+
+    private func refreshPending() async {
+        pendingSync = await queue.pending.count
     }
 
     private static func keepsOptimistic(_ e: APIError) -> Bool {
@@ -193,6 +227,9 @@ public final class TodayModel: ObservableObject {
         habits = []
         tasks = []
         goals = []
+        pendingSync = 0
+        loaded = false
+        loadFailed = false
         isSignedIn = false
         try? FileManager.default.removeItem(at: snapshotURL)
         await queue.clear()

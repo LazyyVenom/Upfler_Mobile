@@ -275,4 +275,38 @@ final class FocusModelTests: XCTestCase {
         XCTAssertEqual(m.timer.plannedSeconds, 1500)
         XCTAssertNil(d.data(forKey: FocusModel.settingsKey))
     }
+
+    func testFinishedOutcomeIsSavedWhenOnline() async {
+        let (m, clock, _, _) = make()
+        m.start()
+        StubProtocol.handler = { _ in (200, "{}") }
+        clock.date.addTimeInterval(5000)
+        await m.tick()
+        XCTAssertEqual(m.lastOutcome, .saved)
+    }
+
+    func testFinishedOutcomeIsQueuedWhenOffline() async {
+        let (m, clock, _, _) = make()
+        m.start()
+        StubProtocol.handler = { _ in throw URLError(.notConnectedToInternet) }
+        clock.date.addTimeInterval(5000)
+        await m.tick()
+        XCTAssertEqual(m.lastOutcome, .queued)
+    }
+
+    func testOutcomeNotSetAfterDoneDismissedDuringFlush() async {
+        let (m, clock, _, _) = make()
+        m.start()
+        StubProtocol.handler = { _ in
+            Thread.sleep(forTimeInterval: 0.3)
+            throw URLError(.notConnectedToInternet)
+        }
+        clock.date.addTimeInterval(5000)
+        let t = Task { await m.tick() }
+        await waitFor { m.justFinished }
+        XCTAssertNil(m.lastOutcome)
+        m.start()
+        await t.value
+        XCTAssertNil(m.lastOutcome)
+    }
 }

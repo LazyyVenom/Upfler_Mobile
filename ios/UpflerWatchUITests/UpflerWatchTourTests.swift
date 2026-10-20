@@ -6,7 +6,27 @@ final class UpflerWatchTourTests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        addUIInterruptionMonitor(withDescription: "notifications") { alert in
+            let allow = alert.buttons["Allow"]
+            if allow.exists {
+                allow.tap()
+                return true
+            }
+            return false
+        }
         app.launch()
+        for _ in 0..<2 {
+            app.swipeDown()
+            RunLoop.current.run(until: Date().addingTimeInterval(1))
+        }
+    }
+
+    private func state(_ element: XCUIElement) -> String {
+        "\(element.label)|\(element.value as? String ?? "")"
+    }
+
+    private func titleShown(_ title: String) -> Bool {
+        app.navigationBars.staticTexts[title].exists
     }
 
     private func shot(_ name: String) {
@@ -28,11 +48,12 @@ final class UpflerWatchTourTests: XCTestCase {
     private func page(_ title: String, reveal: XCUIElement? = nil) {
         for _ in 0..<15 {
             if let reveal, reveal.exists { break }
-            if reveal == nil, app.navigationBars[title].exists { break }
+            if reveal == nil, titleShown(title) { break }
             app.swipeUp()
         }
-        let shown = waitUntil(5) { self.app.navigationBars[title].exists || reveal?.exists == true }
+        let shown = waitUntil(5) { self.titleShown(title) || reveal?.exists == true }
         XCTAssertTrue(shown, title)
+        RunLoop.current.run(until: Date().addingTimeInterval(1.2))
     }
 
     private func uniqueTitle() -> String {
@@ -44,8 +65,8 @@ final class UpflerWatchTourTests: XCTestCase {
 
     func testTour() throws {
         let signedOut = app.staticTexts["Open Upfler on your iPhone to sign in"]
-        let noHabits = app.staticTexts["No habits yet"]
-        let firstHabit = app.buttons.firstMatch
+        let noHabits = app.staticTexts["No habits found"]
+        let firstHabit = app.switches.firstMatch
         let decided = waitUntil(20) { signedOut.exists || noHabits.exists || firstHabit.exists }
         XCTAssertTrue(decided, "Neither the signed-out screen nor the habits list appeared")
         if signedOut.exists {
@@ -57,21 +78,25 @@ final class UpflerWatchTourTests: XCTestCase {
         }
 
         shot("01_habits")
-        let before = app.buttons.element(boundBy: 0).label
-        app.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(waitUntil(10) { self.app.buttons.element(boundBy: 0).label != before }, "habit did not toggle")
+        let before = state(app.switches.element(boundBy: 0))
+        app.switches.element(boundBy: 0).tap()
+        XCTAssertTrue(waitUntil(10) { self.state(self.app.switches.element(boundBy: 0)) != before }, "habit did not toggle")
         shot("02_habit_toggled")
-        app.buttons.element(boundBy: 0).tap()
-        XCTAssertTrue(waitUntil(10) { self.app.buttons.element(boundBy: 0).label == before }, "habit did not restore")
+        app.switches.element(boundBy: 0).tap()
+        XCTAssertTrue(waitUntil(10) { self.state(self.app.switches.element(boundBy: 0)) == before }, "habit did not restore")
         shot("03_habit_restored")
 
         app.swipeUp()
         page("Tasks", reveal: app.buttons["Add task"])
         shot("04_tasks")
         app.buttons["Add task"].tap()
-        let field = app.textFields["New task"]
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
+        let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
+        shot("04a_add_task_empty")
         field.tap()
+        RunLoop.current.run(until: Date().addingTimeInterval(3))
+        if !app.keys.firstMatch.exists { field.tap() }
         XCTAssertTrue(app.keys.firstMatch.waitForExistence(timeout: 10))
         let title = uniqueTitle()
         var word = ""
@@ -96,10 +121,8 @@ final class UpflerWatchTourTests: XCTestCase {
         shot("05_add_task_typed")
         app.buttons["Done"].tap()
         let add = app.buttons["Add"]
-        XCTAssertTrue(add.waitForExistence(timeout: 5))
-        XCTAssertTrue(waitUntil(5) { add.isEnabled })
-        add.tap()
-        let created = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+        if add.waitForExistence(timeout: 2), add.isEnabled { add.tap() }
+        let created = app.switches.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
         _ = created.waitForExistence(timeout: 10)
         for _ in 0..<6 where !created.exists {
             app.swipeUp()
@@ -108,7 +131,7 @@ final class UpflerWatchTourTests: XCTestCase {
         XCTAssertTrue(created.exists, "task \(title) did not appear")
         shot("06_task_added")
         created.tap()
-        XCTAssertTrue(app.buttons["Add task"].waitForExistence(timeout: 5) || app.navigationBars["Tasks"].exists)
+        XCTAssertTrue(app.buttons["Add task"].waitForExistence(timeout: 5) || titleShown("Tasks"))
         shot("07_task_completed")
 
         app.swipeUp()
@@ -121,8 +144,40 @@ final class UpflerWatchTourTests: XCTestCase {
         app.buttons["Start"].tap()
         XCTAssertTrue(app.buttons["Stop"].waitForExistence(timeout: 10))
         shot("10_focus_running")
+        app.buttons["Pause"].tap()
+        XCTAssertTrue(app.buttons["Resume"].waitForExistence(timeout: 10))
+        shot("10a_focus_paused")
         app.buttons["Stop"].tap()
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Under 1 min — not saved"].waitForExistence(timeout: 5))
         shot("11_focus_stopped")
+    }
+
+    func testOfflineQueue() throws {
+        let first = app.switches.firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 20))
+        let before = state(first)
+        first.tap()
+        let hint = app.staticTexts["Will sync when connected"]
+        guard hint.waitForExistence(timeout: 8) else {
+            _ = waitUntil(10) { self.state(self.app.switches.firstMatch) != before }
+            app.switches.firstMatch.tap()
+            throw XCTSkip("backend reachable")
+        }
+        shot("12_habits_pending_sync")
+        app.switches.firstMatch.tap()
+        _ = waitUntil(10) { self.state(self.app.switches.firstMatch) == before }
+    }
+
+    func testFocusFinish() throws {
+        XCTAssertTrue(app.switches.firstMatch.waitForExistence(timeout: 20))
+        page("Focus", reveal: app.buttons["Start"])
+        guard app.staticTexts["1 min"].waitForExistence(timeout: 5) else {
+            throw XCTSkip("focus length is not 1 minute")
+        }
+        app.buttons["Start"].tap()
+        let done = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Done")).firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 90))
+        shot("13_focus_done")
     }
 }

@@ -41,6 +41,19 @@ public struct FocusTimer: Codable, Sendable, Equatable {
         max(0, Int((Double(plannedSeconds) - elapsed(at: date)).rounded(.up)))
     }
 
+    public func progress(at date: Date) -> Double {
+        guard isStarted, plannedSeconds > 0 else { return 0 }
+        return min(1, max(0, elapsed(at: date) / Double(plannedSeconds)))
+    }
+
+    public static func display(_ seconds: Int) -> String {
+        let s = max(0, seconds)
+        if s >= 3600 {
+            return String(format: "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
+        }
+        return String(format: "%02d:%02d", s / 60, s % 60)
+    }
+
     public func isFinished(at date: Date) -> Bool {
         isStarted && elapsed(at: date) >= Double(plannedSeconds)
     }
