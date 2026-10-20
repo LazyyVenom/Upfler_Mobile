@@ -43,7 +43,7 @@ struct StreakWidgetView: View {
     var entry: StreakEntry
 
     private var flame: Color {
-        renderingMode == .fullColor ? Color(red: 0xFA / 255, green: 0xCC / 255, blue: 0x15 / 255) : .primary
+        renderingMode == .fullColor ? Color.upflerWarning : .primary
     }
 
     private var description: String {

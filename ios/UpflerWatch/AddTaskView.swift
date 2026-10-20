@@ -15,7 +15,7 @@ struct AddTaskView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 8) {
-                    TextField("What needs to be done?", text: $title)
+                    TextField("New task", text: $title)
                         .accessibilityLabel("Task title")
                         .submitLabel(.done)
                         .autocorrectionDisabled()
