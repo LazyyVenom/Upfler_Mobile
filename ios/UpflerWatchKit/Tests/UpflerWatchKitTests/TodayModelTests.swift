@@ -252,7 +252,12 @@ final class TodayModelTests: XCTestCase {
     }
 
     func testAddTaskEndsTodayLocal() async {
-        let (model, _, _, _) = await makeModel(habits: [])
+        let (store, api) = makeKit()
+        let queue = MutationQueue(fileURL: tempURL(), client: api)
+        let date = Calendar.current.date(
+            from: DateComponents(year: 2026, month: 3, day: 4, hour: 12))!
+        let model = TodayModel(
+            session: store, api: api, queue: queue, snapshotURL: tempURL(), now: { date })
         StubProtocol.handler = { _ in
             (200, "{\"id\":\"\(UUID().uuidString)\",\"title\":\"x\",\"completed\":false}")
         }
@@ -260,15 +265,35 @@ final class TodayModelTests: XCTestCase {
         let body = StubProtocol.log[0].body
         XCTAssertEqual(StubProtocol.log[0].method, "POST")
         XCTAssertEqual(body?["title"] as? String, "Buy milk")
+        let raw = body?["end_time"] as? String ?? ""
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime]
-        let end = f.date(from: body?["end_time"] as? String ?? "")
+        f.timeZone = .current
+        let end = f.date(from: raw)
         XCTAssertNotNil(end)
+        XCTAssertEqual(raw, f.string(from: end!))
+        if TimeZone.current.secondsFromGMT(for: end!) != 0 {
+            XCTAssertFalse(raw.hasSuffix("Z"))
+        }
         let c = Calendar.current.dateComponents(
             [.year, .month, .day, .hour, .minute, .second], from: end!)
-        let t = Calendar.current.dateComponents([.year, .month, .day], from: Date())
-        XCTAssertEqual([c.year, c.month, c.day], [t.year, t.month, t.day])
+        XCTAssertEqual([c.year, c.month, c.day], [2026, 3, 4])
         XCTAssertEqual([c.hour, c.minute, c.second], [23, 59, 59])
+    }
+
+    func testAddTaskRejectsEmptyAndTooLongWithoutSending() async {
+        let (model, _, _, _) = await makeModel(habits: [])
+        StubProtocol.handler = { _ in (200, "{}") }
+        var r = await model.addTask(title: "   ")
+        XCTAssertEqual(r, .invalid)
+        r = await model.addTask(title: String(repeating: "a", count: 201))
+        XCTAssertEqual(r, .invalid)
+        XCTAssertTrue(StubProtocol.log.isEmpty)
+        StubProtocol.handler = { _ in
+            (200, "{\"id\":\"\(UUID().uuidString)\",\"title\":\"x\",\"completed\":false}")
+        }
+        r = await model.addTask(title: String(repeating: "a", count: 200))
+        XCTAssertEqual(r, .added)
     }
 
     func testAddTaskTimeoutReturnsCheckOnIPhone() async {

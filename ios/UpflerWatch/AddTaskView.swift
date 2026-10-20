@@ -8,13 +8,20 @@ struct AddTaskView: View {
     @State private var saving = false
     @State private var message: String?
 
+    private var trimmed: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var tooLong: Bool { trimmed.count > TodayModel.maxTitleLength }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 8) {
                 TextField("New task", text: $title)
                     .submitLabel(.done)
                     .disabled(saving)
-                if let message {
+                if tooLong {
+                    Text("Max 200 characters")
+                        .font(.footnote)
+                        .foregroundStyle(.orange)
+                } else if let message {
                     Text(message)
                         .font(.footnote)
                         .foregroundStyle(.orange)
@@ -29,7 +36,7 @@ struct AddTaskView: View {
                         Text("Add")
                     }
                 }
-                .disabled(saving || title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .disabled(saving || trimmed.isEmpty || tooLong)
             }
         }
     }
@@ -42,6 +49,7 @@ struct AddTaskView: View {
         switch result {
         case .added: dismiss()
         case .offline: message = "No connection — try again"
+        case .invalid: message = "Enter a title"
         case .checkOnIPhone: message = "Check on iPhone"
         }
     }
