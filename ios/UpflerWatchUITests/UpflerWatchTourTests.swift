@@ -90,6 +90,7 @@ final class UpflerWatchTourTests: XCTestCase {
         page("Tasks", reveal: app.buttons["Add task"])
         shot("04_tasks")
         app.buttons["Add task"].tap()
+        RunLoop.current.run(until: Date().addingTimeInterval(1))
         let field = app.textFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         shot("04a_add_task_empty")
