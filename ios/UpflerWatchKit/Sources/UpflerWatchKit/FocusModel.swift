@@ -95,8 +95,10 @@ public final class FocusModel: ObservableObject {
         dismissTask = nil
         justFinished = false
         defaults.removeObject(forKey: Self.activeKey)
+        defaults.removeObject(forKey: Self.settingsKey)
         effects.cancelEnd()
         effects.endRuntime()
+        settings = Self.fallback
         timer = FocusTimer(plannedSeconds: settings.focusMinutes * 60)
     }
 
@@ -180,7 +182,7 @@ public final class FocusModel: ObservableObject {
         let sleep = self.sleep
         endTask = Task { [weak self] in
             while !Task.isCancelled {
-                guard let wait = await self?.seconds(until: end) else { return }
+                guard let wait = self?.seconds(until: end) else { return }
                 if wait <= 0 { break }
                 do { try await sleep(min(wait, 3600)) } catch { return }
             }
