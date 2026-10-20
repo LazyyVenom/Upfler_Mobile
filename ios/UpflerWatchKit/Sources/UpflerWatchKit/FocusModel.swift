@@ -43,6 +43,7 @@ public final class FocusModel: ObservableObject {
     private let defaults: UserDefaults
     private let effects: FocusEffects
     private let now: () -> Date
+    private let sleep: @Sendable (TimeInterval) async throws -> Void
 
     static let activeKey = "focus.active"
     static let settingsKey = "focus.settings"
@@ -50,8 +51,12 @@ public final class FocusModel: ObservableObject {
 
     public init(
         api: APIClient, queue: MutationQueue, defaults: UserDefaults,
-        effects: FocusEffects = FocusEffects(), now: @escaping () -> Date = { Date() }
+        effects: FocusEffects = FocusEffects(), now: @escaping () -> Date = { Date() },
+        sleep: @escaping @Sendable (TimeInterval) async throws -> Void = {
+            try await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000))
+        }
     ) {
+        self.sleep = sleep
         self.api = api
         self.queue = queue
         self.defaults = defaults
@@ -172,16 +177,23 @@ public final class FocusModel: ObservableObject {
     private func armEndTask() {
         endTask?.cancel()
         guard let end = timer.endDate else { return }
+        let sleep = self.sleep
         endTask = Task { [weak self] in
             while !Task.isCancelled {
-                guard let self else { return }
-                let wait = end.timeIntervalSince(self.now())
+                guard let wait = await self?.seconds(until: end) else { return }
                 if wait <= 0 { break }
-                try? await Task.sleep(nanoseconds: UInt64(min(wait, 3600) * 1_000_000_000))
+                do { try await sleep(min(wait, 3600)) } catch { return }
             }
             if Task.isCancelled { return }
-            await self?.tick()
+            await self?.endTaskFired()
         }
+    }
+
+    private func seconds(until end: Date) -> TimeInterval { end.timeIntervalSince(now()) }
+
+    private func endTaskFired() async {
+        endTask = nil
+        await tick()
     }
 
     private func conclude(_ upload: FocusSessionUpload?, finished: Bool = false) async {

@@ -135,23 +135,85 @@ final class FocusModelTests: XCTestCase {
         XCTAssertNil(d.data(forKey: FocusModel.activeKey))
     }
 
-    func testEndTimeFiresWithoutViewTick() async {
-        let (_, api) = makeKit()
-        StubProtocol.handler = { _ in (200, "{}") }
-        let queue = MutationQueue(fileURL: tempURL(), client: api)
-        let log = Log()
-        let start = Date()
-        let clock = Clock()
-        clock.date = start
-        let m = FocusModel(
-            api: api, queue: queue, defaults: UserDefaults(suiteName: UUID().uuidString)!,
-            effects: FocusEffects(finishHaptic: { log.haptics += 1 }), now: { clock.date })
-        m.start()
-        clock.date = start.addingTimeInterval(1500)
-        for _ in 0..<50 where log.haptics == 0 {
-            try? await Task.sleep(nanoseconds: 20_000_000)
+    final class SleepGate: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<Void, Error>?
+        private var _durations: [TimeInterval] = []
+        private var _cancelled = false
+
+        var durations: [TimeInterval] { lock.withLock { _durations } }
+        var cancelled: Bool { lock.withLock { _cancelled } }
+
+        func sleep(_ d: TimeInterval) async throws {
+            lock.withLock { _durations.append(d) }
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { c in
+                    lock.withLock { continuation = c }
+                }
+            } onCancel: {
+                lock.withLock { _cancelled = true }
+                let c = lock.withLock { () -> CheckedContinuation<Void, Error>? in
+                    defer { continuation = nil }
+                    return continuation
+                }
+                c?.resume(throwing: CancellationError())
+            }
         }
-        XCTAssertTrue(m.justFinished || log.haptics == 1)
+
+        func wake() {
+            let c = lock.withLock { () -> CheckedContinuation<Void, Error>? in
+                defer { continuation = nil }
+                return continuation
+            }
+            c?.resume()
+        }
+    }
+
+    private func makeGated(clock: Clock, log: Log, gate: SleepGate) -> FocusModel {
+        let (_, api) = makeKit()
+        let queue = MutationQueue(fileURL: tempURL(), client: api)
+        return FocusModel(
+            api: api, queue: queue, defaults: UserDefaults(suiteName: UUID().uuidString)!,
+            effects: FocusEffects(finishHaptic: { log.haptics += 1 }), now: { clock.date },
+            sleep: { try await gate.sleep($0) })
+    }
+
+    private func waitFor(_ cond: () -> Bool) async {
+        for _ in 0..<2000 where !cond() { try? await Task.sleep(nanoseconds: 5_000_000) }
+    }
+
+    func testEndTimeFiresWithoutViewTick() async {
+        let clock = Clock()
+        let log = Log()
+        let gate = SleepGate()
+        let m = makeGated(clock: clock, log: log, gate: gate)
+        StubProtocol.handler = { _ in (200, "{}") }
+        m.start()
+        await waitFor { !gate.durations.isEmpty }
+        XCTAssertEqual(gate.durations.first ?? 0, 1500, accuracy: 1)
+        clock.date.addTimeInterval(1500)
+        gate.wake()
+        await waitFor { m.justFinished && !StubProtocol.log.isEmpty }
+        XCTAssertEqual(StubProtocol.log.filter { $0.method == "POST" }.count, 1)
+        XCTAssertEqual(log.haptics, 1)
+        XCTAssertFalse(m.isActive)
+    }
+
+    func testPauseCancelsEndSleepWithoutConcluding() async {
+        let clock = Clock()
+        let log = Log()
+        let gate = SleepGate()
+        let m = makeGated(clock: clock, log: log, gate: gate)
+        StubProtocol.handler = { _ in (200, "{}") }
+        m.start()
+        await waitFor { !gate.durations.isEmpty }
+        clock.date.addTimeInterval(100)
+        await m.pause()
+        await waitFor { gate.cancelled }
+        XCTAssertTrue(gate.cancelled)
+        XCTAssertTrue(m.isActive)
+        XCTAssertEqual(log.haptics, 0)
+        XCTAssertTrue(StubProtocol.log.filter { $0.method == "POST" }.isEmpty)
     }
 
     func testPauseAfterEndTimeConcludesAsCompleted() async {
