@@ -6,9 +6,10 @@ import 'package:upfler_mobile/features/habits/screens/habits_screen.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_target_form.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_create_sheet.dart';
-import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../../support/fake_responder_adapter.dart';
@@ -287,6 +288,23 @@ void main() {
 
     await _tapText(tester, 'Meditation');
     expect(find.text('Add to My Habits'), findsOneWidget);
+
+    final cancel = find.widgetWithText(UiButton, 'Cancel');
+    final add = find.widgetWithText(UiButton, 'Add to My Habits');
+    expect(tester.getSize(cancel).width, tester.getSize(add).width);
+    expect(
+      (tester.getSize(cancel).height - tester.getSize(add).height).abs(),
+      lessThanOrEqualTo(2),
+    );
+    expect(
+      tester.getTopLeft(add).dx - tester.getTopRight(cancel).dx,
+      UiSpace.s3,
+    );
+    final labelStyles = {
+      for (final label in ['Target', 'Cadence', 'Visibility'])
+        tester.widget<Text>(find.textContaining(label).first).style?.fontSize,
+    };
+    expect(labelStyles, hasLength(1));
 
     await tester.enterText(
       find

@@ -16,9 +16,9 @@ class HabitFieldLabel extends StatelessWidget {
       children: [
         UiText(
           label,
-          size: UiTextSize.sm,
-          weight: UiWeight.semibold,
-          color: context.ui.textHeading,
+          size: UiTextSize.xs,
+          weight: UiWeight.medium,
+          color: context.ui.textSecondary,
         ),
         child,
       ],
