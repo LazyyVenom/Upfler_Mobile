@@ -9,7 +9,6 @@ import 'package:upfler_mobile/app/bootstrap.dart';
 import 'package:upfler_mobile/app/router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
-import 'package:upfler_mobile/features/avatar/widgets/avatar_profile_picker.dart';
 import 'package:upfler_mobile/features/habits/screens/habit_detail_screen.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_detail_header.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_item.dart';
@@ -482,13 +481,7 @@ void main() {
     }
 
     await _visit(tester, router, '/you');
-    await _tap(
-      tester,
-      find.descendant(
-        of: find.byType(AvatarProfilePicker),
-        matching: find.byType(UiPressable),
-      ),
-    );
+    await _tap(tester, find.byKey(const ValueKey('avatar-edit-badge')));
     await _pumpUntilFound(tester, find.text('Save Avatar'));
     await _settleRoute(tester);
     await _pumpUntilLoaded(tester);

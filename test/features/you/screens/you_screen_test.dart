@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/you/screens/you_screen.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
@@ -94,6 +95,19 @@ void main() {
     expect(find.text('Notification Preferences'), findsOneWidget);
     expect(find.text('Danger Zone'), findsOneWidget);
     expect(find.text('Fitness'), findsOneWidget);
+  });
+
+  testWidgets('shows one avatar with a badge that opens the studio', (
+    tester,
+  ) async {
+    await _pumpYou(tester, _adapter());
+
+    expect(find.byType(UserAvatar), findsOneWidget);
+    expect(find.text('Custom Pixel Avatar'), findsNothing);
+    expect(find.text('Save Avatar'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('avatar-edit-badge')));
+    await tester.pumpAndSettle();
+    expect(find.text('Save Avatar'), findsOneWidget);
   });
 
   testWidgets('saving sends the profile patch with the edited name', (

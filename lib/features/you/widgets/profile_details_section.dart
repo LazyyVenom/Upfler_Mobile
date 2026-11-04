@@ -125,8 +125,8 @@ class ProfileDetailsSection extends StatelessWidget {
                     child: SearchablePickerField(
                       label: 'Timezone',
                       options: [
-                        for (final zone in timeZoneOptions(timezone))
-                          PickerOption(value: zone, label: zone),
+                        for (final zone in timezoneOptionsFor(timezone))
+                          PickerOption(value: zone.id, label: zone.label),
                       ],
                       value: timezone,
                       onChanged: onTimezoneChanged,

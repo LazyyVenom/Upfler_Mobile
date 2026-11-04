@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/auth/providers/username_availability_provider.dart';
-import 'package:upfler_mobile/features/avatar/widgets/avatar_profile_picker.dart';
+import 'package:upfler_mobile/features/you/utils/timezone_options.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
@@ -98,7 +98,7 @@ class _YouContentState extends ConsumerState<_YouContent> {
     _username = TextEditingController(text: user.username ?? '');
     _bio = TextEditingController(text: user.bio ?? '');
     _country = user.countryCode ?? '';
-    _timezone = user.timezone;
+    _timezone = user.timezone.isEmpty ? deviceTimezoneId() : user.timezone;
     String socialUrl(String platform) {
       return user.socialProfiles
               .where((profile) => profile.platform == platform)
@@ -261,8 +261,6 @@ class _YouContentState extends ConsumerState<_YouContent> {
               ),
               children: [
                 YouProfileHeader(user: user),
-                const SizedBox(height: UiSpace.s4),
-                const AvatarProfilePicker(),
                 const SizedBox(height: UiSpace.s4),
                 ProfileDetailsSection(
                   firstNameController: _firstName,
