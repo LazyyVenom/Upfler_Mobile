@@ -9,6 +9,7 @@ import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_icon_helper.dart';
+import 'package:upfler_mobile/features/habits/utils/habit_log_undo.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -53,18 +54,19 @@ class _TodayHabitRingsState extends ConsumerState<TodayHabitRings> {
     if (!_pending.add(habit.templateId)) return;
     final target = habit.targetValue > 0 ? habit.targetValue : 1.0;
     final daily = habit.targetType == TargetType.daily;
+    final notifier = ref.read(myHabitsProvider.notifier);
+    final toast = UiToast.of(context);
     try {
-      final response = await ref
-          .read(myHabitsProvider.notifier)
-          .logProgress(
-            HabitLogCreate(
-              templateId: habit.templateId,
-              value: daily ? target : target - habit.value,
-              date: todayKey(ref.read(profileTimeZoneProvider)),
-              mode: daily ? LogMode.set : LogMode.increment,
-            ),
-          );
+      final response = await notifier.logProgress(
+        HabitLogCreate(
+          templateId: habit.templateId,
+          value: daily ? target : target - habit.value,
+          date: todayKey(ref.read(profileTimeZoneProvider)),
+          mode: daily ? LogMode.set : LogMode.increment,
+        ),
+      );
       if (mounted) announceRewardsAndSyncXp(context, ref, response.rewards);
+      undoHabitLogToast(toast, notifier, response.id);
     } on Object catch (error) {
       if (mounted && !isCancelled(error)) {
         UiToast.of(context)

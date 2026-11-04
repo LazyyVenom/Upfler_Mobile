@@ -10,6 +10,7 @@ import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
+import 'package:upfler_mobile/features/habits/utils/habit_log_undo.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_list.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
@@ -19,6 +20,7 @@ import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 const habitLogBackfillDays = 30;
 
@@ -96,23 +98,24 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
       _error = null;
       _submitting = true;
     });
+    final notifier = ref.read(myHabitsProvider.notifier);
+    final toast = widget.quick ? UiToast.of(context) : null;
     try {
-      final response = await ref
-          .read(myHabitsProvider.notifier)
-          .logProgress(
-            HabitLogCreate(
-              templateId: widget.habit.templateId,
-              value: value,
-              date: _date,
-              logNote: note.isEmpty ? null : note,
-              mode: _isDaily ? LogMode.set : LogMode.increment,
-            ),
-          );
+      final response = await notifier.logProgress(
+        HabitLogCreate(
+          templateId: widget.habit.templateId,
+          value: value,
+          date: _date,
+          logNote: note.isEmpty ? null : note,
+          mode: _isDaily ? LogMode.set : LogMode.increment,
+        ),
+      );
       if (!mounted) {
         return;
       }
       announceRewardsAndSyncXp(context, ref, response.rewards);
       Navigator.of(context).pop();
+      if (toast != null) undoHabitLogToast(toast, notifier, response.id);
     } on Object catch (error) {
       if (!mounted || isCancelled(error)) {
         return;

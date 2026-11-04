@@ -18,7 +18,7 @@ import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dar
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
-const focusStatsDays = 7;
+const focusStatsDays = 1;
 const _maxSessionAge = Duration(hours: 48);
 
 class FocusSessionsController extends Notifier<FocusSessionsState> {

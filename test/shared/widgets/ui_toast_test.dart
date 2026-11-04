@@ -72,6 +72,40 @@ void main() {
     expect(find.text('First'), findsNothing);
   });
 
+  testWidgets(
+    'toast action runs once, dismisses the toast and honours duration',
+    (tester) async {
+      var taps = 0;
+      await tester.pumpWidget(
+        testApp(
+          home: UiToastHost(
+            child: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => UiToast.of(context).push(
+                  text: 'Removed',
+                  actionLabel: 'Undo',
+                  duration: const Duration(seconds: 4),
+                  onAction: () => taps++,
+                ),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('go'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 3000));
+      expect(find.text('Removed'), findsOneWidget);
+
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect(taps, 1);
+      expect(find.text('Removed'), findsNothing);
+    },
+  );
+
   for (final brightness in Brightness.values) {
     testWidgets('toast text is xs medium with tabular figures in $brightness', (
       tester,

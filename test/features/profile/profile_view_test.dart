@@ -131,6 +131,51 @@ FakeResponderAdapter _ownAdapter() {
 }
 
 void main() {
+  testWidgets('header shows interests as one row of chips under the bio', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/users/profile/ada') {
+        return (
+          200,
+          publicProfileJson(
+            username: 'ada',
+            interests: [
+              {'id': 'c1', 'name': 'Fitness', 'icon_url': 'x'},
+              {'id': 'c2', 'name': 'Reading', 'icon_url': 'x'},
+            ],
+          ),
+        );
+      }
+      if (options.path == _postsPath) return (200, pageJson([], total: 0));
+      return (404, {'detail': 'not found'});
+    });
+    await _pumpOther(tester, adapter);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('profile-interests')), findsOneWidget);
+    expect(find.text('Fitness'), findsOneWidget);
+    expect(find.text('Reading'), findsOneWidget);
+  });
+
+  testWidgets('header has no interests row when there are none', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/users/profile/ada') {
+        return (200, publicProfileJson(username: 'ada'));
+      }
+      if (options.path == _postsPath) return (200, pageJson([], total: 0));
+      return (404, {'detail': 'not found'});
+    });
+    await _pumpOther(tester, adapter);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('profile-interests')), findsNothing);
+  });
+
   testWidgets('own profile shows edit badge, Edit profile and settings', (
     tester,
   ) async {

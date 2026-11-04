@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
@@ -194,14 +195,14 @@ void main() {
       tester.getTopLeft(find.text('Renew passport')).dy,
       inExclusiveRange(upcoming, done),
     );
-    expect(tester.getTopLeft(find.text('Pay rent')).dy, greaterThan(done));
+    expect(find.text('Pay rent'), findsNothing);
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.text('Pay rent'), findsNothing);
+    expect(tester.getTopLeft(find.text('Pay rent')).dy, greaterThan(done));
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.text('Pay rent'), findsOneWidget);
+    expect(find.text('Pay rent'), findsNothing);
   });
 
   testWidgets('swiping right completes a task', (tester) async {
@@ -222,24 +223,131 @@ void main() {
     final patch = adapter.requests.firstWhere((r) => r.method == 'PATCH');
     expect(patch.path, '/tasks/a');
     expect(patch.data, {'completed': true});
-    expect(find.text('File taxes'), findsOneWidget);
+    expect(find.text('File taxes'), findsNothing);
     expect(find.text('1 of 1 done today · 1 this week'), findsOneWidget);
   });
 
-  testWidgets('swiping left deletes a task', (tester) async {
+  List<RecordedRequest> deletes(FakeResponderAdapter adapter) =>
+      adapter.requests.where((r) => r.method == 'DELETE').toList();
+
+  Future<FakeResponderAdapter> pumpTwoAndSwipeLeft(WidgetTester tester) async {
     final adapter = _adapter([
       _taskJson('a', 'File taxes'),
       _taskJson('b', 'Renew passport'),
     ]);
     await _pump(tester, adapter);
-
     await tester.fling(find.text('File taxes'), const Offset(-400, 0), 2000);
     await tester.pumpAndSettle();
+    return adapter;
+  }
 
-    final delete = adapter.requests.firstWhere((r) => r.method == 'DELETE');
-    expect(delete.path, '/tasks/a');
+  testWidgets('swiping left hides the row without deleting yet', (
+    tester,
+  ) async {
+    final adapter = await pumpTwoAndSwipeLeft(tester);
+
     expect(find.text('File taxes'), findsNothing);
     expect(find.text('Renew passport'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(deletes(adapter), isEmpty);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('Undo restores the row and never deletes', (tester) async {
+    final adapter = await pumpTwoAndSwipeLeft(tester);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pump();
+    expect(find.text('File taxes'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(deletes(adapter), isEmpty);
+    expect(find.text('File taxes'), findsOneWidget);
+  });
+
+  testWidgets('delete is sent once after the undo window', (tester) async {
+    final adapter = await pumpTwoAndSwipeLeft(tester);
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(deletes(adapter), isEmpty);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+
+    expect(deletes(adapter).map((r) => r.path), ['/tasks/a']);
+    expect(find.text('File taxes'), findsNothing);
+    expect(find.text('Renew passport'), findsOneWidget);
+  });
+
+  testWidgets('the Delete accessibility action uses the undo path', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    final adapter = _adapter([_taskJson('a', 'File taxes')]);
+    await _pump(tester, adapter);
+
+    tester.semantics.performAction(
+      find.semantics.byLabel(RegExp('File taxes')),
+      SemanticsAction.customAction,
+      args: CustomSemanticsAction.getIdentifier(
+        const CustomSemanticsAction(label: 'Delete'),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('File taxes'), findsNothing);
+    expect(find.text('Undo'), findsOneWidget);
+    expect(deletes(adapter), isEmpty);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(deletes(adapter), hasLength(1));
+    handle.dispose();
+  });
+
+  testWidgets('Done is collapsed, expands to 20 and Show all reveals the rest', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _adapter([
+        for (var i = 0; i < 50; i++)
+          _taskJson(
+            'd$i',
+            'Finished ${i.toString().padLeft(2, '0')}',
+            completed: true,
+            completedAt:
+                '2026-10-${(1 + i ~/ 24).toString().padLeft(2, '0')}T${(i % 24).toString().padLeft(2, '0')}:00:00Z',
+          ),
+      ]),
+    );
+
+    expect(find.text('50'), findsOneWidget);
+    expect(find.textContaining('Finished'), findsNothing);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    final list = find.byType(Scrollable).first;
+    await tester.dragUntilVisible(
+      find.text('Show all'),
+      list,
+      const Offset(0, -300),
+    );
+    expect(find.text('Show all'), findsOneWidget);
+    final built = find.textContaining('Finished').evaluate().length;
+    expect(built, lessThanOrEqualTo(20));
+
+    await tester.tap(find.text('Show all'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show all'), findsNothing);
+    await tester.dragUntilVisible(
+      find.text('Finished 00'),
+      list,
+      const Offset(0, -300),
+    );
+    expect(find.text('Finished 00'), findsOneWidget);
   });
 
   testWidgets('tapping a row opens the edit sheet', (tester) async {

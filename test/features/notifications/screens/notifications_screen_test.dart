@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/shared/widgets/ui_tab_count.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/notifications/screens/notifications_screen.dart';
@@ -206,6 +207,28 @@ void main() {
 
     expect(server.where('GET', '/notifications'), hasLength(2));
     expect(find.text('Ravi K followed you'), findsOneWidget);
+  });
+
+  testWidgets('Unread tab shows the unread count only when there is one', (
+    tester,
+  ) async {
+    final server = _Server(
+      items: [
+        _notif(id: 'a'),
+        _notif(id: 'b'),
+      ],
+      unread: 2,
+    );
+    await _pumpScreen(tester, server);
+
+    expect(
+      find.descendant(of: find.byType(UiTabCount), matching: find.text('2')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Mark all read'));
+    await settleWidgets(tester);
+    expect(find.byType(UiTabCount), findsNothing);
   });
 
   testWidgets('filters by the selected tab', (tester) async {

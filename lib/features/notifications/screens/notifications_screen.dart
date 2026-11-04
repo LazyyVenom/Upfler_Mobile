@@ -137,7 +137,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   compact: true,
                   tabs: [
                     for (final filter in filters)
-                      UiTab(label: _filterLabel(filter)),
+                      UiTab(
+                        label: _filterLabel(filter),
+                        count: filter == NotificationFilter.unread && unread > 0
+                            ? unread
+                            : null,
+                      ),
                   ],
                   selectedIndex: filters.indexOf(state.filter),
                   onChanged: (index) => controller.setFilter(filters[index]),
