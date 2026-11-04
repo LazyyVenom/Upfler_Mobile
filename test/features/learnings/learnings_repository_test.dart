@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/learnings/data/learnings_repository.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 
@@ -73,6 +74,7 @@ void main() {
         title: 'Compound interest',
         takeaway: 'Small consistent steps add up',
         category: 'Finance',
+        publishingType: PublishingType.private,
       ),
     );
 
@@ -83,6 +85,7 @@ void main() {
       'title': 'Compound interest',
       'takeaway': 'Small consistent steps add up',
       'category': 'Finance',
+      'publishing_type': 'PRIVATE',
     });
     expect(learning.rewards?.xp, 10);
     expect(learning.rewards?.petXp, 1);
