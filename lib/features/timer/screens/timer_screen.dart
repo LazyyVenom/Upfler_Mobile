@@ -11,12 +11,7 @@ import 'package:upfler_mobile/features/timer/widgets/focus_settings_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stage.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stats_widget.dart';
 import 'package:upfler_mobile/features/timer/widgets/stopwatch_stage.dart';
-import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/utils/dates.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text.dart';
-import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
 
 class TimerScreen extends ConsumerStatefulWidget {
   const TimerScreen({super.key});
@@ -55,7 +50,6 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     ref.listen(focusNoticesProvider, (previous, next) {
       if (next.isEmpty) {
         return;
@@ -74,100 +68,52 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
       ref.read(focusSessionsProvider.notifier).fetchStats();
     });
 
-    final stats = ref.watch(focusSessionsProvider.select((s) => s.stats));
-    final timeZone = ref.watch(profileTimeZoneProvider);
-    final today = todayKey(timeZone);
-    final sessionsToday =
-        stats?.byDay.where((day) => day.date == today).firstOrNull?.sessions ??
-        0;
-
-    return Scaffold(
-      backgroundColor: ui.base,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: ui.accent,
-          onRefresh: _refresh,
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(
-              UiSpace.s4,
-              UiSpace.s4,
-              UiSpace.s4,
-              UiSpace.s8,
+    return UiPage(
+      appBar: UiAppBar(
+        title: 'Focus',
+        large: true,
+        actions: [
+          if (_tab == 0)
+            UiIconAction(
+              icon: FontAwesomeIcons.gear,
+              semanticLabel: 'Timer settings',
+              onTap: () => showFocusSettingsSheet(context),
             ),
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: ui.border)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: UiSpace.s2),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: UiTabs(
-                          tabs: const [
-                            UiTab(
-                              label: 'Timer',
-                              icon: FaIcon(
-                                FontAwesomeIcons.clock,
-                                size: UiIconSize.sm,
-                              ),
-                            ),
-                            UiTab(
-                              label: 'Stopwatch',
-                              icon: FaIcon(
-                                FontAwesomeIcons.stopwatch,
-                                size: UiIconSize.sm,
-                              ),
-                            ),
-                          ],
-                          selectedIndex: _tab,
-                          onChanged: (index) => setState(() => _tab = index),
-                        ),
-                      ),
-                      const SizedBox(width: UiSpace.s3),
-                      Flexible(
-                        child: UiText(
-                          sessionsToday > 0
-                              ? '$sessionsToday ${sessionsToday == 1 ? 'Session' : 'Sessions'} Today'
-                              : 'Focus & Flow',
-                          size: UiTextSize.xs,
-                          weight: UiWeight.medium,
-                          color: ui.textMuted,
-                          align: TextAlign.end,
-                        ),
-                      ),
-                      if (_tab == 0) ...[
-                        const SizedBox(width: UiSpace.s2),
-                        UiButton(
-                          iconOnly: true,
-                          variant: UiButtonVariant.ghost,
-                          size: UiButtonSize.sm,
-                          semanticLabel: 'Timer settings',
-                          leftIcon: FaIcon(
-                            FontAwesomeIcons.gear,
-                            size: UiIconSize.md,
-                            color: ui.textMuted,
-                          ),
-                          onPressed: () => showFocusSettingsSheet(context),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: UiSpace.s4),
-              if (_tab == 0) const FocusStage() else const StopwatchStage(),
-              const SizedBox(height: UiSpace.s6),
-              const FocusStatsWidget(),
-              const SizedBox(height: UiSpace.s4),
-              const FocusHistoryWidget(),
-              const SizedBox(height: UiSpace.s4),
-              const DetectedHabitsWidget(),
-            ],
-          ),
+        ],
+      ),
+      onRefresh: _refresh,
+      body: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(
+          UiSpace.s4,
+          UiSpace.s2,
+          UiSpace.s4,
+          UiSpace.s8,
         ),
+        children: [
+          UiTabs(
+            tabs: const [
+              UiTab(
+                label: 'Timer',
+                icon: FaIcon(FontAwesomeIcons.clock, size: UiIconSize.sm),
+              ),
+              UiTab(
+                label: 'Stopwatch',
+                icon: FaIcon(FontAwesomeIcons.stopwatch, size: UiIconSize.sm),
+              ),
+            ],
+            selectedIndex: _tab,
+            onChanged: (index) => setState(() => _tab = index),
+          ),
+          const SizedBox(height: UiSpace.s4),
+          if (_tab == 0) const FocusStage() else const StopwatchStage(),
+          const SizedBox(height: UiSpace.s6),
+          const FocusStatsWidget(),
+          const SizedBox(height: UiSpace.s4),
+          const FocusHistoryWidget(),
+          const SizedBox(height: UiSpace.s4),
+          const DetectedHabitsWidget(),
+        ],
       ),
     );
   }
