@@ -106,11 +106,14 @@ void main() {
     await tester.enterText(fields.at(1), 'Backend');
     await tester.enterText(fields.at(2), 'Invalidate carefully');
     await tester.pump();
+    await tester.tap(find.text('Friends'));
+    await tester.pump();
     await tester.tap(find.text('Save Learning'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.lastWhere((r) => r.method == 'POST');
     expect(post.path, '/learnings');
+    expect((post.json as Map)['publishing_type'], 'FRIENDS');
     expect(find.text('Caching'), findsOneWidget);
   });
 

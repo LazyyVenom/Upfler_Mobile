@@ -56,6 +56,10 @@ _TrackerCreate _$TrackerCreateFromJson(Map<String, dynamic> json) =>
           UnitPosition.suffix,
       step: (json['step'] as num?)?.toDouble() ?? 1,
       colorTheme: json['color_theme'] as String?,
+      publishingType: $enumDecodeNullable(
+        _$PublishingTypeEnumMap,
+        json['publishing_type'],
+      ),
     );
 
 Map<String, dynamic> _$TrackerCreateToJson(_TrackerCreate instance) =>
@@ -66,6 +70,7 @@ Map<String, dynamic> _$TrackerCreateToJson(_TrackerCreate instance) =>
       'unit_position': _$UnitPositionEnumMap[instance.unitPosition]!,
       'step': instance.step,
       'color_theme': instance.colorTheme,
+      'publishing_type': _$PublishingTypeEnumMap[instance.publishingType],
     };
 
 _TrackerUpdate _$TrackerUpdateFromJson(Map<String, dynamic> json) =>
@@ -79,6 +84,10 @@ _TrackerUpdate _$TrackerUpdateFromJson(Map<String, dynamic> json) =>
       ),
       step: (json['step'] as num?)?.toDouble(),
       colorTheme: json['color_theme'] as String?,
+      publishingType: $enumDecodeNullable(
+        _$PublishingTypeEnumMap,
+        json['publishing_type'],
+      ),
     );
 
 Map<String, dynamic> _$TrackerUpdateToJson(_TrackerUpdate instance) =>
@@ -89,6 +98,7 @@ Map<String, dynamic> _$TrackerUpdateToJson(_TrackerUpdate instance) =>
       'unit_position': _$UnitPositionEnumMap[instance.unitPosition],
       'step': instance.step,
       'color_theme': instance.colorTheme,
+      'publishing_type': _$PublishingTypeEnumMap[instance.publishingType],
     };
 
 _TrackerEntry _$TrackerEntryFromJson(Map<String, dynamic> json) =>

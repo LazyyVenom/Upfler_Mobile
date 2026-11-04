@@ -15,7 +15,8 @@ import 'package:upfler_mobile/features/treasure/models/collectible_card.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
+import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
+import 'package:upfler_mobile/shared/widgets/ui_page.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
@@ -158,70 +159,62 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final state = ref.watch(petsProvider);
     final treasure = ref.watch(treasureProvider);
     final primary = state.primary;
 
-    return Scaffold(
-      backgroundColor: ui.base,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: ui.accent,
-          onRefresh: _load,
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              UiSpace.s4,
-              UiSpace.s4,
-              UiSpace.s4,
-              UiSpace.s8,
-            ),
-            children: [
-              const UiPageHeader(title: 'Companions & Sanctuary'),
-              PetsHeaderActions(treats: state.treats),
-              const SizedBox(height: UiSpace.s4),
-              if (primary == null && state.loading)
-                const UiSkeletonBlock(rows: 2, rowHeight: 140)
-              else if (primary == null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
-                  child: UiEmptyState(
-                    message: state.error ?? 'No companions yet',
-                    variant: UiEmptyStateVariant.compact,
-                    actionLabel: 'Retry',
-                    onAction: _load,
-                  ),
-                )
-              else ...[
-                PetPrimaryCard(
-                  pet: primary,
-                  species: _speciesFor(state.species, primary.speciesId),
-                  treats: state.treats,
-                  now: ref.watch(clockProvider)(),
-                  onBond: () => _bond(primary),
-                  onFeed: () => _feed(primary),
-                  onRename: (nickname) => _rename(primary, nickname),
-                ),
-                const SizedBox(height: UiSpace.s6),
-                _RosterSection(
-                  pets: state.pets,
-                  species: state.species,
-                  treats: state.treats,
-                  cards: treasure.cards,
-                  cardCounts: treasure.cardCounts,
-                  onMakePrimary: _makePrimary,
-                  onSummon: (species) => _adopt(species, AdoptMethod.cards),
-                  onAdoptWithTreats: (species) =>
-                      _adopt(species, AdoptMethod.treats),
-                ),
-                const SizedBox(height: UiSpace.s6),
-              ],
-              const PetsInfoPanels(),
-            ],
-          ),
+    return UiPage(
+      appBar: const UiAppBar(title: 'Companions'),
+      onRefresh: _load,
+      body: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          UiSpace.s4,
+          UiSpace.s2,
+          UiSpace.s4,
+          UiSpace.s8,
         ),
+        children: [
+          PetsHeaderActions(treats: state.treats),
+          const SizedBox(height: UiSpace.s4),
+          if (primary == null && state.loading)
+            const UiSkeletonBlock(rows: 2, rowHeight: 140)
+          else if (primary == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
+              child: UiEmptyState(
+                message: state.error ?? 'No companions yet',
+                variant: UiEmptyStateVariant.compact,
+                actionLabel: 'Retry',
+                onAction: _load,
+              ),
+            )
+          else ...[
+            PetPrimaryCard(
+              pet: primary,
+              species: _speciesFor(state.species, primary.speciesId),
+              treats: state.treats,
+              now: ref.watch(clockProvider)(),
+              onBond: () => _bond(primary),
+              onFeed: () => _feed(primary),
+              onRename: (nickname) => _rename(primary, nickname),
+            ),
+            const SizedBox(height: UiSpace.s6),
+            _RosterSection(
+              pets: state.pets,
+              species: state.species,
+              treats: state.treats,
+              cards: treasure.cards,
+              cardCounts: treasure.cardCounts,
+              onMakePrimary: _makePrimary,
+              onSummon: (species) => _adopt(species, AdoptMethod.cards),
+              onAdoptWithTreats: (species) =>
+                  _adopt(species, AdoptMethod.treats),
+            ),
+            const SizedBox(height: UiSpace.s6),
+          ],
+          const PetsInfoPanels(),
+        ],
       ),
     );
   }
@@ -280,7 +273,6 @@ class _RosterSection extends StatelessWidget {
         ),
     ];
     final heading = species.isEmpty ? pets.length : species.length;
-    final twoUp = MediaQuery.sizeOf(context).width >= UiBreakpoint.sm;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -298,24 +290,7 @@ class _RosterSection extends StatelessWidget {
           size: UiTextSize.xs,
           color: ui.textMuted,
         ),
-        if (twoUp)
-          for (var i = 0; i < tiles.length; i += 2)
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: UiSpace.s3,
-                children: [
-                  Expanded(child: tiles[i]),
-                  Expanded(
-                    child: i + 1 < tiles.length
-                        ? tiles[i + 1]
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-            )
-        else
-          for (final tile in tiles) tile,
+        ...tiles,
       ],
     );
   }

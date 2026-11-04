@@ -35,6 +35,7 @@ abstract class TrackerCreate with _$TrackerCreate {
     UnitPosition unitPosition,
     @Default(1) double step,
     @JsonKey(name: 'color_theme') String? colorTheme,
+    @JsonKey(name: 'publishing_type') PublishingType? publishingType,
   }) = _TrackerCreate;
 
   factory TrackerCreate.fromJson(Map<String, dynamic> json) =>
@@ -52,6 +53,7 @@ abstract class TrackerUpdate with _$TrackerUpdate {
     @JsonKey(name: 'unit_position') UnitPosition? unitPosition,
     double? step,
     @JsonKey(name: 'color_theme') String? colorTheme,
+    @JsonKey(name: 'publishing_type') PublishingType? publishingType,
     @JsonKey(includeToJson: false, includeFromJson: false)
     @Default(false)
     bool clearUnitLabel,

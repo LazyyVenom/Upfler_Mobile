@@ -124,72 +124,70 @@ List<RouteBase> _detailRoutes() => [
   habitDetailRoute(),
 ];
 
-StatefulShellRoute tabShellRoute({
-  StatefulShellRouteBuilder? builder,
-}) => StatefulShellRoute.indexedStack(
-  builder:
-      builder ??
-      (context, state, navigationShell) =>
-          TabShellHost(location: state.uri, navigationShell: navigationShell),
-  branches: [
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: feedPath,
-          builder: (context, state) => const FeedScreen(),
-          routes: [notificationsRoute(), savedRoute(), ..._detailRoutes()],
-        ),
-      ],
-    ),
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: todayPath,
-          builder: (context, state) => TodayScreen(
-            key: ValueKey(state.uri.toString()),
-            segment: todaySegmentFrom(state.uri.queryParameters['tab']),
-            openCreate: state.uri.queryParameters['create'] == '1',
+StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
+    StatefulShellRoute.indexedStack(
+      builder:
+          builder ??
+          (context, state, navigationShell) => TabShellHost(
+            location: state.uri,
+            navigationShell: navigationShell,
           ),
+      branches: [
+        StatefulShellBranch(
           routes: [
             GoRoute(
-              path: 'templates',
-              builder: (context, state) => const HabitTemplatesScreen(),
+              path: feedPath,
+              builder: (context, state) => const FeedScreen(),
+              routes: [notificationsRoute(), savedRoute(), ..._detailRoutes()],
             ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
             GoRoute(
-              path: 'jar',
-              builder: (context, state) => const TaskJarScreen(),
+              path: todayPath,
+              builder: (context, state) => TodayScreen(
+                key: ValueKey(state.uri.toString()),
+                segment: todaySegmentFrom(state.uri.queryParameters['tab']),
+                openCreate: state.uri.queryParameters['create'] == '1',
+              ),
+              routes: [
+                GoRoute(
+                  path: 'templates',
+                  builder: (context, state) => const HabitTemplatesScreen(),
+                ),
+                GoRoute(
+                  path: 'jar',
+                  builder: (context, state) => const TaskJarScreen(),
+                ),
+                ..._detailRoutes(),
+              ],
             ),
-            ..._detailRoutes(),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: focusPath,
+              builder: (context, state) => const TimerScreen(),
+              routes: _detailRoutes(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: youPath,
+              builder: (context, state) => YouProfileScreen(
+                tab: profileTabFrom(state.uri.queryParameters['tab']),
+                openStudio: state.uri.queryParameters['studio'] == '1',
+              ),
+              routes: [settingsRoute(), ..._detailRoutes()],
+            ),
           ],
         ),
       ],
-    ),
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: focusPath,
-          builder: (context, state) => const TimerScreen(),
-          routes: _detailRoutes(),
-        ),
-      ],
-    ),
-    StatefulShellBranch(
-      routes: [
-        GoRoute(
-          path: youPath,
-          builder: (context, state) => YouProfileScreen(
-            tab: profileTabFrom(state.uri.queryParameters['tab']),
-            openStudio: state.uri.queryParameters['studio'] == '1',
-          ),
-          routes: [
-            settingsRoute(),
-            ..._detailRoutes(),
-          ],
-        ),
-      ],
-    ),
-  ],
-);
+    );
 
 List<RouteBase> appRoutes() => [
   GoRoute(path: _splashPath, builder: (context, state) => const SplashScreen()),

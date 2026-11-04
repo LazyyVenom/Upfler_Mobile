@@ -334,7 +334,7 @@ $RewardSummaryCopyWith<$Res>? get rewards {
 /// @nodoc
 mixin _$LearningCreate {
 
- String get title; String get takeaway; String? get category;
+ String get title; String get takeaway; String? get category;@JsonKey(name: 'publishing_type') PublishingType? get publishingType;
 /// Create a copy of LearningCreate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -348,20 +348,20 @@ $LearningCreateCopyWith<LearningCreate> get copyWith => _$LearningCreateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as LearningCreate;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LearningCreate&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.takeaway, _this.takeaway) || other.takeaway == _this.takeaway)&&(identical(other.category, _this.category) || other.category == _this.category));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LearningCreate&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.takeaway, _this.takeaway) || other.takeaway == _this.takeaway)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.publishingType, _this.publishingType) || other.publishingType == _this.publishingType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as LearningCreate;
-  return Object.hash(runtimeType,_this.title,_this.takeaway,_this.category);
+  return Object.hash(runtimeType,_this.title,_this.takeaway,_this.category,_this.publishingType);
 }
 
 @override
 String toString() {
   final _this = this as LearningCreate;
-  return 'LearningCreate(title: ${_this.title}, takeaway: ${_this.takeaway}, category: ${_this.category})';
+  return 'LearningCreate(title: ${_this.title}, takeaway: ${_this.takeaway}, category: ${_this.category}, publishingType: ${_this.publishingType})';
 }
 
 
@@ -372,7 +372,7 @@ abstract mixin class $LearningCreateCopyWith<$Res>  {
   factory $LearningCreateCopyWith(LearningCreate value, $Res Function(LearningCreate) _then) = _$LearningCreateCopyWithImpl;
 @useResult
 $Res call({
- String title, String takeaway, String? category
+ String title, String takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType
 });
 
 
@@ -389,12 +389,13 @@ class _$LearningCreateCopyWithImpl<$Res>
 
 /// Create a copy of LearningCreate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? takeaway = null,Object? category = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? takeaway = null,Object? category = freezed,Object? publishingType = freezed,}) {
   return _then(LearningCreate(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,takeaway: null == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
 as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,
   ));
 }
 
@@ -479,10 +480,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  String takeaway,  String? category)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LearningCreate() when $default != null:
-return $default(_that.title,_that.takeaway,_that.category);case _:
+return $default(_that.title,_that.takeaway,_that.category,_that.publishingType);case _:
   return orElse();
 
 }
@@ -500,10 +501,10 @@ return $default(_that.title,_that.takeaway,_that.category);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  String takeaway,  String? category)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType)  $default,) {final _that = this;
 switch (_that) {
 case _LearningCreate():
-return $default(_that.title,_that.takeaway,_that.category);case _:
+return $default(_that.title,_that.takeaway,_that.category,_that.publishingType);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -520,10 +521,10 @@ return $default(_that.title,_that.takeaway,_that.category);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  String takeaway,  String? category)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType)?  $default,) {final _that = this;
 switch (_that) {
 case _LearningCreate() when $default != null:
-return $default(_that.title,_that.takeaway,_that.category);case _:
+return $default(_that.title,_that.takeaway,_that.category,_that.publishingType);case _:
   return null;
 
 }
@@ -535,12 +536,13 @@ return $default(_that.title,_that.takeaway,_that.category);case _:
 @JsonSerializable()
 
 class _LearningCreate implements LearningCreate {
-  const _LearningCreate({required this.title, required this.takeaway, this.category});
+  const _LearningCreate({required this.title, required this.takeaway, this.category, @JsonKey(name: 'publishing_type') this.publishingType});
   factory _LearningCreate.fromJson(Map<String, dynamic> json) => _$LearningCreateFromJson(json);
 
 @override final  String title;
 @override final  String takeaway;
 @override final  String? category;
+@override@JsonKey(name: 'publishing_type') final  PublishingType? publishingType;
 
 /// Create a copy of LearningCreate
 /// with the given fields replaced by the non-null parameter values.
@@ -555,18 +557,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LearningCreate&&(identical(other.title, title) || other.title == title)&&(identical(other.takeaway, takeaway) || other.takeaway == takeaway)&&(identical(other.category, category) || other.category == category));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LearningCreate&&(identical(other.title, title) || other.title == title)&&(identical(other.takeaway, takeaway) || other.takeaway == takeaway)&&(identical(other.category, category) || other.category == category)&&(identical(other.publishingType, publishingType) || other.publishingType == publishingType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,takeaway,category);
+    return Object.hash(runtimeType,title,takeaway,category,publishingType);
 }
 
 @override
 String toString() {
-    return 'LearningCreate(title: $title, takeaway: $takeaway, category: $category)';
+    return 'LearningCreate(title: $title, takeaway: $takeaway, category: $category, publishingType: $publishingType)';
 }
 
 
@@ -577,7 +579,7 @@ abstract mixin class _$LearningCreateCopyWith<$Res> implements $LearningCreateCo
   factory _$LearningCreateCopyWith(_LearningCreate value, $Res Function(_LearningCreate) _then) = __$LearningCreateCopyWithImpl;
 @override @useResult
 $Res call({
- String title, String takeaway, String? category
+ String title, String takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType
 });
 
 
@@ -594,12 +596,13 @@ class __$LearningCreateCopyWithImpl<$Res>
 
 /// Create a copy of LearningCreate
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? takeaway = null,Object? category = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? takeaway = null,Object? category = freezed,Object? publishingType = freezed,}) {
   return _then(_LearningCreate(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,takeaway: null == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
 as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,
   ));
 }
 
@@ -610,7 +613,7 @@ as String?,
 /// @nodoc
 mixin _$LearningUpdate {
 
- String? get title; String? get takeaway; String? get category;@JsonKey(includeToJson: false, includeFromJson: false) bool get clearCategory;
+ String? get title; String? get takeaway; String? get category;@JsonKey(name: 'publishing_type') PublishingType? get publishingType;@JsonKey(includeToJson: false, includeFromJson: false) bool get clearCategory;
 /// Create a copy of LearningUpdate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -624,20 +627,20 @@ $LearningUpdateCopyWith<LearningUpdate> get copyWith => _$LearningUpdateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as LearningUpdate;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LearningUpdate&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.takeaway, _this.takeaway) || other.takeaway == _this.takeaway)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.clearCategory, _this.clearCategory) || other.clearCategory == _this.clearCategory));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LearningUpdate&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.takeaway, _this.takeaway) || other.takeaway == _this.takeaway)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.publishingType, _this.publishingType) || other.publishingType == _this.publishingType)&&(identical(other.clearCategory, _this.clearCategory) || other.clearCategory == _this.clearCategory));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as LearningUpdate;
-  return Object.hash(runtimeType,_this.title,_this.takeaway,_this.category,_this.clearCategory);
+  return Object.hash(runtimeType,_this.title,_this.takeaway,_this.category,_this.publishingType,_this.clearCategory);
 }
 
 @override
 String toString() {
   final _this = this as LearningUpdate;
-  return 'LearningUpdate(title: ${_this.title}, takeaway: ${_this.takeaway}, category: ${_this.category}, clearCategory: ${_this.clearCategory})';
+  return 'LearningUpdate(title: ${_this.title}, takeaway: ${_this.takeaway}, category: ${_this.category}, publishingType: ${_this.publishingType}, clearCategory: ${_this.clearCategory})';
 }
 
 
@@ -648,7 +651,7 @@ abstract mixin class $LearningUpdateCopyWith<$Res>  {
   factory $LearningUpdateCopyWith(LearningUpdate value, $Res Function(LearningUpdate) _then) = _$LearningUpdateCopyWithImpl;
 @useResult
 $Res call({
- String? title, String? takeaway, String? category,@JsonKey(includeToJson: false, includeFromJson: false) bool clearCategory
+ String? title, String? takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(includeToJson: false, includeFromJson: false) bool clearCategory
 });
 
 
@@ -665,12 +668,13 @@ class _$LearningUpdateCopyWithImpl<$Res>
 
 /// Create a copy of LearningUpdate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? takeaway = freezed,Object? category = freezed,Object? clearCategory = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? takeaway = freezed,Object? category = freezed,Object? publishingType = freezed,Object? clearCategory = null,}) {
   return _then(LearningUpdate(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,takeaway: freezed == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
 as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,clearCategory: null == clearCategory ? _self.clearCategory : clearCategory // ignore: cast_nullable_to_non_nullable
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,clearCategory: null == clearCategory ? _self.clearCategory : clearCategory // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -756,10 +760,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title,  String? takeaway,  String? category, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearCategory)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title,  String? takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearCategory)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LearningUpdate() when $default != null:
-return $default(_that.title,_that.takeaway,_that.category,_that.clearCategory);case _:
+return $default(_that.title,_that.takeaway,_that.category,_that.publishingType,_that.clearCategory);case _:
   return orElse();
 
 }
@@ -777,10 +781,10 @@ return $default(_that.title,_that.takeaway,_that.category,_that.clearCategory);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title,  String? takeaway,  String? category, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearCategory)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title,  String? takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearCategory)  $default,) {final _that = this;
 switch (_that) {
 case _LearningUpdate():
-return $default(_that.title,_that.takeaway,_that.category,_that.clearCategory);case _:
+return $default(_that.title,_that.takeaway,_that.category,_that.publishingType,_that.clearCategory);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -797,10 +801,10 @@ return $default(_that.title,_that.takeaway,_that.category,_that.clearCategory);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title,  String? takeaway,  String? category, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearCategory)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title,  String? takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearCategory)?  $default,) {final _that = this;
 switch (_that) {
 case _LearningUpdate() when $default != null:
-return $default(_that.title,_that.takeaway,_that.category,_that.clearCategory);case _:
+return $default(_that.title,_that.takeaway,_that.category,_that.publishingType,_that.clearCategory);case _:
   return null;
 
 }
@@ -812,12 +816,13 @@ return $default(_that.title,_that.takeaway,_that.category,_that.clearCategory);c
 @JsonSerializable()
 
 class _LearningUpdate extends LearningUpdate {
-  const _LearningUpdate({this.title, this.takeaway, this.category, @JsonKey(includeToJson: false, includeFromJson: false) this.clearCategory = false}): super._();
+  const _LearningUpdate({this.title, this.takeaway, this.category, @JsonKey(name: 'publishing_type') this.publishingType, @JsonKey(includeToJson: false, includeFromJson: false) this.clearCategory = false}): super._();
   factory _LearningUpdate.fromJson(Map<String, dynamic> json) => _$LearningUpdateFromJson(json);
 
 @override final  String? title;
 @override final  String? takeaway;
 @override final  String? category;
+@override@JsonKey(name: 'publishing_type') final  PublishingType? publishingType;
 @override@JsonKey(includeToJson: false, includeFromJson: false) final  bool clearCategory;
 
 /// Create a copy of LearningUpdate
@@ -833,18 +838,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LearningUpdate&&(identical(other.title, title) || other.title == title)&&(identical(other.takeaway, takeaway) || other.takeaway == takeaway)&&(identical(other.category, category) || other.category == category)&&(identical(other.clearCategory, clearCategory) || other.clearCategory == clearCategory));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LearningUpdate&&(identical(other.title, title) || other.title == title)&&(identical(other.takeaway, takeaway) || other.takeaway == takeaway)&&(identical(other.category, category) || other.category == category)&&(identical(other.publishingType, publishingType) || other.publishingType == publishingType)&&(identical(other.clearCategory, clearCategory) || other.clearCategory == clearCategory));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,takeaway,category,clearCategory);
+    return Object.hash(runtimeType,title,takeaway,category,publishingType,clearCategory);
 }
 
 @override
 String toString() {
-    return 'LearningUpdate(title: $title, takeaway: $takeaway, category: $category, clearCategory: $clearCategory)';
+    return 'LearningUpdate(title: $title, takeaway: $takeaway, category: $category, publishingType: $publishingType, clearCategory: $clearCategory)';
 }
 
 
@@ -855,7 +860,7 @@ abstract mixin class _$LearningUpdateCopyWith<$Res> implements $LearningUpdateCo
   factory _$LearningUpdateCopyWith(_LearningUpdate value, $Res Function(_LearningUpdate) _then) = __$LearningUpdateCopyWithImpl;
 @override @useResult
 $Res call({
- String? title, String? takeaway, String? category,@JsonKey(includeToJson: false, includeFromJson: false) bool clearCategory
+ String? title, String? takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(includeToJson: false, includeFromJson: false) bool clearCategory
 });
 
 
@@ -872,12 +877,13 @@ class __$LearningUpdateCopyWithImpl<$Res>
 
 /// Create a copy of LearningUpdate
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? takeaway = freezed,Object? category = freezed,Object? clearCategory = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? takeaway = freezed,Object? category = freezed,Object? publishingType = freezed,Object? clearCategory = null,}) {
   return _then(_LearningUpdate(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,takeaway: freezed == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
 as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,clearCategory: null == clearCategory ? _self.clearCategory : clearCategory // ignore: cast_nullable_to_non_nullable
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,clearCategory: null == clearCategory ? _self.clearCategory : clearCategory // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
