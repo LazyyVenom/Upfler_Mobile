@@ -29,7 +29,6 @@ class HabitTargetForm extends StatefulWidget {
     this.initial,
     required this.unitSuffix,
     required this.submitLabel,
-    this.submitIcon,
     required this.onSubmit,
     this.onCancel,
   });
@@ -37,7 +36,6 @@ class HabitTargetForm extends StatefulWidget {
   final HabitTargetValues? initial;
   final String unitSuffix;
   final String submitLabel;
-  final Widget? submitIcon;
   final Future<void> Function(HabitTargetValues values) onSubmit;
   final VoidCallback? onCancel;
 
@@ -161,23 +159,24 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
             variant: UiEmptyStateVariant.compact,
           ),
         Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          spacing: UiSpace.s2,
+          spacing: UiSpace.s3,
           children: [
             if (widget.onCancel != null)
-              UiButton(
-                label: 'Cancel',
-                variant: UiButtonVariant.outline,
-                size: UiButtonSize.sm,
-                onPressed: widget.onCancel,
+              Expanded(
+                child: UiButton(
+                  label: 'Cancel',
+                  variant: UiButtonVariant.outline,
+                  fullWidth: true,
+                  onPressed: widget.onCancel,
+                ),
               ),
-            UiButton(
-              label: widget.submitLabel,
-              size: widget.onCancel == null ? UiButtonSize.md : UiButtonSize.sm,
-              loading: _submitting,
-              rightIcon: widget.submitIcon,
-              fullWidth: widget.onCancel == null,
-              onPressed: _canSubmit ? _submit : null,
+            Expanded(
+              child: UiButton(
+                label: widget.submitLabel,
+                loading: _submitting,
+                fullWidth: true,
+                onPressed: _canSubmit ? _submit : null,
+              ),
             ),
           ],
         ),
