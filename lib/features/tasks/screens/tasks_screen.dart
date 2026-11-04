@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 enum _TaskFilter { all, today, pending, completed }
 
@@ -111,15 +112,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               ),
               const SizedBox(height: UiSpace.s4),
               if (state.loading && tasks.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: UiSpace.s6),
-                  child: UiText(
-                    'Loading tasks...',
-                    size: UiTextSize.sm,
-                    color: ui.textMuted,
-                    align: TextAlign.center,
-                  ),
-                ),
+                const UiSkeletonBlock(rows: 4, rowHeight: 48),
               if (state.error != null)
                 DecoratedBox(
                   decoration: BoxDecoration(

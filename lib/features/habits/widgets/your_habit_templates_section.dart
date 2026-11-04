@@ -9,6 +9,7 @@ import 'package:upfler_mobile/features/habits/widgets/habit_template_tile.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class YourHabitTemplatesSection extends ConsumerWidget {
   const YourHabitTemplatesSection({super.key});
@@ -44,10 +45,7 @@ class YourHabitTemplatesSection extends ConsumerWidget {
             variant: UiEmptyStateVariant.compact,
           )
         else if (items.isEmpty && mine.isLoading)
-          const UiEmptyState(
-            message: 'Loading...',
-            variant: UiEmptyStateVariant.compact,
-          )
+          const UiSkeletonBlock(rows: 2, rowHeight: 64)
         else if (items.isEmpty)
           const UiEmptyState(
             icon: FontAwesomeIcons.leaf,

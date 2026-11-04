@@ -18,6 +18,7 @@ import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 bool _isHomeTask(Task task, String timeZone, DateTime now) =>
     isTodayTask(task, timeZone, now: now) ||
@@ -113,11 +114,7 @@ class _YourTodaysTasksState extends ConsumerState<YourTodaysTasks> {
         spacing: UiSpace.s2_5,
         children: [
           if (state.loading && state.tasks.isEmpty)
-            UiText(
-              'Loading tasks...',
-              size: UiTextSize.xs,
-              color: ui.textFaded,
-            ),
+            const UiSkeletonBlock(rows: 3, rowHeight: 44),
           if (state.error != null)
             UiText(state.error!, size: UiTextSize.xs, color: ui.danger),
           if (homeTasks.isNotEmpty)

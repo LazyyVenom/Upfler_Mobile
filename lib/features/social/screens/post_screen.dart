@@ -11,6 +11,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class PostScreen extends ConsumerStatefulWidget {
   const PostScreen({super.key, required this.postId});
@@ -137,13 +138,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       onAction: () => _goBack(isSignedIn),
                     )
                   else
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: UiSpace.s12),
-                      child: UiEmptyState(
-                        message: 'Loading...',
-                        variant: UiEmptyStateVariant.compact,
-                      ),
-                    ),
+                    const UiSkeletonPost(),
                 ],
               ),
             ),

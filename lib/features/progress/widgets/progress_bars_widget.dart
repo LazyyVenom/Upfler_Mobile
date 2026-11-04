@@ -17,6 +17,7 @@ import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class ProgressBarsWidget extends ConsumerStatefulWidget {
   const ProgressBarsWidget({super.key});
@@ -76,10 +77,7 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
       child: Builder(
         builder: (context) {
           if (state.loading && items.isEmpty) {
-            return const UiEmptyState(
-              message: 'Loading...',
-              variant: UiEmptyStateVariant.compact,
-            );
+            return const UiSkeletonBlock(rows: 3, rowHeight: 32);
           }
           if (state.error != null && items.isEmpty) {
             return Column(

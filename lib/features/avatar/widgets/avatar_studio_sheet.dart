@@ -23,10 +23,11 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 Future<void> showAvatarStudio(BuildContext context) {
   return showUiSheet<void>(
@@ -161,7 +162,17 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
     final me = ref.watch(avatarMeProvider);
     if (_config == null) {
       if (!me.hasValue && !me.hasError) {
-        return const Center(child: UiSpinner());
+        return const SingleChildScrollView(
+          physics: NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.all(UiSpace.s4),
+          child: Column(
+            spacing: UiSpace.s4,
+            children: [
+              UiSkeleton(height: 200, radius: UiRadius.xl),
+              UiSkeletonGrid(count: 6),
+            ],
+          ),
+        );
       }
       final username = ref.watch(currentUsernameProvider);
       final seeded = me.hasValue

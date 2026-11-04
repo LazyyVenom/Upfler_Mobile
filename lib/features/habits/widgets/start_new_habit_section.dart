@@ -13,6 +13,7 @@ import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 const _searchDebounce = Duration(milliseconds: 250);
 
@@ -94,10 +95,7 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
             variant: UiEmptyStateVariant.compact,
           )
         else if (templates.isLoading && !templates.hasValue)
-          const UiEmptyState(
-            message: 'Loading...',
-            variant: UiEmptyStateVariant.compact,
-          )
+          const UiSkeletonBlock(rows: 3, rowHeight: 64)
         else if ((templates.value ?? const []).isEmpty)
           const UiEmptyState(
             icon: FontAwesomeIcons.compass,

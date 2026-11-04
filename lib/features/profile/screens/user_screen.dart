@@ -20,6 +20,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class UserScreen extends ConsumerStatefulWidget {
   const UserScreen({super.key, required this.username});
@@ -74,7 +75,15 @@ class _UserScreenState extends ConsumerState<UserScreen> {
             ProfileDetailTopBar(title: '@$username'),
             Expanded(
               child: profile.when(
-                loading: () => const _ProfileStatus(text: 'Loading profile...'),
+                loading: () => const SingleChildScrollView(
+                  physics: NeverScrollableScrollPhysics(),
+                  child: Column(
+                    children: [
+                      UiSkeletonProfileHeader(),
+                      UiSkeletonList(rows: 3),
+                    ],
+                  ),
+                ),
                 error: (error, _) => statusOf(error) == 404
                     ? const _ProfileStatus(text: 'User not found.')
                     : _ProfileStatus(

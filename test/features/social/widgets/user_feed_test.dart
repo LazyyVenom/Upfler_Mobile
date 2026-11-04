@@ -6,6 +6,8 @@ import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../support/social_test_support.dart';
 
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
+
 void main() {
   testWidgets('shows loading, then the posts', (tester) async {
     final adapter = FakeResponderAdapter(
@@ -22,7 +24,7 @@ void main() {
       ],
     );
     await tester.pump();
-    expect(find.text('Loading social feed...'), findsOneWidget);
+    expect(find.byType(UiSkeletonPost), findsWidgets);
 
     await tester.pumpAndSettle();
     expect(find.text('First win'), findsOneWidget);

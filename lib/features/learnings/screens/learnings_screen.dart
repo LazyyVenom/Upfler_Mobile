@@ -13,6 +13,7 @@ import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class LearningsScreen extends ConsumerStatefulWidget {
   const LearningsScreen({super.key});
@@ -125,16 +126,7 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
   ) {
     final ui = context.ui;
     if (learnings.isLoading && !learnings.hasValue) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
-        child: Center(
-          child: UiText(
-            'Loading learnings...',
-            size: UiTextSize.xs,
-            color: ui.textMuted,
-          ),
-        ),
-      );
+      return const UiSkeletonList(rows: 5);
     }
     if (learnings.hasError && !learnings.hasValue) {
       return Container(

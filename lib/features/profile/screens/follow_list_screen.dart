@@ -12,9 +12,10 @@ import 'package:upfler_mobile/features/profile/widgets/profile_detail_top_bar.da
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class FollowListScreen extends ConsumerStatefulWidget {
   const FollowListScreen({
@@ -105,10 +106,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
             const SizedBox(height: UiSpace.s3),
             Expanded(
               child: list.when(
-                loading: () => const UiEmptyState(
-                  message: 'Loading...',
-                  variant: UiEmptyStateVariant.compact,
-                ),
+                loading: () => const UiSkeletonList(rows: 6, rowHeight: 56),
                 error: (error, _) => UiEmptyState(
                   message: apiErrorMessage(error, 'Failed to load users'),
                   variant: UiEmptyStateVariant.compact,
@@ -142,7 +140,10 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                           const SizedBox(height: UiSpace.s2),
                       itemBuilder: (context, index) {
                         if (index >= state.items.length) {
-                          return Center(child: UiSpinner(color: ui.accent));
+                          return const UiSkeleton(
+                            height: 56,
+                            radius: UiRadius.lg,
+                          );
                         }
                         final item = state.items[index];
                         return FollowListRow(

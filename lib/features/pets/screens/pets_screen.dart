@@ -19,6 +19,7 @@ import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class PetsScreen extends ConsumerStatefulWidget {
   const PetsScreen({super.key});
@@ -181,16 +182,16 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
               const UiPageHeader(title: 'Companions & Sanctuary'),
               PetsHeaderActions(treats: state.treats),
               const SizedBox(height: UiSpace.s4),
-              if (primary == null)
+              if (primary == null && state.loading)
+                const UiSkeletonBlock(rows: 2, rowHeight: 140)
+              else if (primary == null)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
                   child: UiEmptyState(
-                    message: state.loading
-                        ? 'Loading companions'
-                        : (state.error ?? 'No companions yet'),
+                    message: state.error ?? 'No companions yet',
                     variant: UiEmptyStateVariant.compact,
-                    actionLabel: state.loading ? null : 'Retry',
-                    onAction: state.loading ? null : _load,
+                    actionLabel: 'Retry',
+                    onAction: _load,
                   ),
                 )
               else ...[

@@ -17,6 +17,7 @@ import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 enum _HabitFilter { all, daily, weekly, monthly }
 
@@ -167,10 +168,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
       );
     }
     if (habits.isLoading && !habits.hasValue) {
-      return const UiEmptyState(
-        message: 'Loading progress...',
-        variant: UiEmptyStateVariant.compact,
-      );
+      return const UiSkeletonBlock(rows: 4, rowHeight: 72);
     }
     if (filtered.isEmpty) {
       return UiEmptyState(

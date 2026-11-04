@@ -17,9 +17,10 @@ import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
-import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/widgets/ui_underline_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -190,12 +191,16 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     },
                   ),
                 )
+              else if (state.loading)
+                const SliverToBoxAdapter(
+                  child: UiSkeletonList(rows: 6, rowHeight: 72),
+                )
               else
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
                   sliver: SliverToBoxAdapter(
                     child: UiEmptyState(
-                      message: state.loading ? 'Loading' : 'No notifications',
+                      message: 'No notifications',
                       icon: FontAwesomeIcons.bell,
                       messageColor: ui.textHeading,
                     ),
@@ -204,8 +209,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               if (state.loading && state.items.isNotEmpty)
                 const SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: UiSpace.s4),
-                    child: Center(child: UiSpinner(size: UiSpinnerSize.sm)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: UiSpace.s4,
+                      vertical: UiSpace.s2,
+                    ),
+                    child: UiSkeleton(height: 72, radius: UiRadius.lg),
                   ),
                 ),
               const SliverPadding(

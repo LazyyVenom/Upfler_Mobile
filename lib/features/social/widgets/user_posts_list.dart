@@ -7,6 +7,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 const _userPostsPageSize = 10;
 
@@ -67,10 +68,7 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
         for (final post in visible)
           FeedPostCard(key: ValueKey(post.id), post: post),
         if (loading && visible.isEmpty)
-          const UiEmptyState(
-            message: 'Loading...',
-            variant: UiEmptyStateVariant.compact,
-          )
+          const UiSkeletonPost()
         else if (!loading && error == null && visible.isEmpty)
           const UiEmptyState(
             message: 'No posts yet.',
@@ -95,11 +93,7 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
               ),
             ],
           ),
-        if (loading && visible.isNotEmpty)
-          const UiEmptyState(
-            message: 'Loading...',
-            variant: UiEmptyStateVariant.compact,
-          ),
+        if (loading && visible.isNotEmpty) const UiSkeletonPost(),
       ],
     );
   }

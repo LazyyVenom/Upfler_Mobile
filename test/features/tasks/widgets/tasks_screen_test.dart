@@ -19,6 +19,8 @@ import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
 import '../../../support/two_line_title.dart';
 
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
+
 const _due = '2026-01-05T09:00:00Z';
 
 final _now = DateTime.utc(2026, 10, 18, 12);
@@ -86,13 +88,13 @@ void main() {
       );
     });
     await _pumpScreen(tester, adapter);
-    expect(find.text('Loading tasks...'), findsOneWidget);
+    expect(find.byType(UiSkeletonBlock), findsOneWidget);
 
     await tester.pumpAndSettle();
 
     expect(find.text('Write report'), findsOneWidget);
     expect(find.text('Read book'), findsOneWidget);
-    expect(find.text('Loading tasks...'), findsNothing);
+    expect(find.byType(UiSkeletonBlock), findsNothing);
     expect(find.text('Overdue (Jan 5)'), findsOneWidget);
     expect(find.text('Tasks Overview'), findsOneWidget);
     expect(find.text('Jar #1 Active'), findsOneWidget);

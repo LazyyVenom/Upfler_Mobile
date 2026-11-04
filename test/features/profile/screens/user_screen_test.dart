@@ -8,6 +8,8 @@ import 'package:upfler_mobile/features/profile/profile_routes.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../support/profile_test_support.dart';
 
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
+
 List<Map<String, dynamic>> _posts(int from, int to) => [
   for (var i = from; i <= to; i++)
     postJson(id: 'post-$i', username: 'ada', content: 'Post body $i'),
@@ -62,7 +64,7 @@ void main() {
       routes: [userProfileRoute()],
     );
     await tester.pump();
-    expect(find.text('Loading profile...'), findsOneWidget);
+    expect(find.byType(UiSkeletonProfileHeader), findsOneWidget);
 
     gate.complete();
     await tester.pumpAndSettle();

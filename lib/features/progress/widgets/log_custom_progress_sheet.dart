@@ -21,6 +21,7 @@ import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 Future<void> showLogCustomProgressSheet(
   BuildContext context,
@@ -372,10 +373,7 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
         ),
         const SizedBox(height: UiSpace.s2),
         if (history == null)
-          const UiEmptyState(
-            message: 'Loading...',
-            variant: UiEmptyStateVariant.box,
-          )
+          const UiSkeletonBlock(rows: 3, rowHeight: 36)
         else if (history.isEmpty)
           const UiEmptyState(
             message: 'No progress logs yet',

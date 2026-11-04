@@ -13,6 +13,8 @@ import '../../support/test_app.dart';
 import '../treasure/treasure_fixtures.dart';
 import 'pets_fixtures.dart';
 
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
+
 FakeResponderAdapter _adapter({
   List<Map<String, dynamic>>? pets,
   int treats = 5,
@@ -115,12 +117,12 @@ void main() {
       );
     });
     await tester.pump();
-    expect(find.text('Loading companions'), findsOneWidget);
+    expect(find.byType(UiSkeletonBlock), findsOneWidget);
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 100)),
     );
     await tester.pump();
-    expect(find.text('Loading companions'), findsNothing);
+    expect(find.byType(UiSkeletonBlock), findsNothing);
   });
 
   testWidgets('renders the primary companion, roster and treats', (
