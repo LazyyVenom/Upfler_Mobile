@@ -25,7 +25,14 @@ class UiTabShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  void _select(int index) {
+  void _select(BuildContext context, int index) {
+    if (index == 1 && navigationShell.currentIndex == 1) {
+      final router = GoRouter.of(context);
+      while (router.canPop()) {
+        router.pop();
+      }
+      return;
+    }
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
@@ -44,7 +51,7 @@ class UiTabShell extends StatelessWidget {
       },
       child: UiTabScaffold(
         currentIndex: navigationShell.currentIndex,
-        onSelect: _select,
+        onSelect: (index) => _select(context, index),
         onCreate: () => showCreateSheet(context),
         child: navigationShell,
       ),

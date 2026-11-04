@@ -179,7 +179,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
           label: 'Edit Profile',
           variant: UiButtonVariant.outline,
           size: UiButtonSize.sm,
-          onPressed: () => context.go('/you'),
+          onPressed: () => context.push('/you/settings/profile'),
         ),
       ],
     );

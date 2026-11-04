@@ -44,7 +44,7 @@ class UiPage extends StatelessWidget {
   }
 }
 
-class _DragDismissBehavior extends ScrollBehavior {
+class _DragDismissBehavior extends MaterialScrollBehavior {
   const _DragDismissBehavior();
 
   @override

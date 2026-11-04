@@ -201,14 +201,15 @@ class _TaskFormState extends ConsumerState<TaskForm> {
           ),
         ),
         const SizedBox(height: UiSpace.s4),
-        Row(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: UiSpace.s2,
           children: [
             const UiText(
               'Visibility',
               size: UiTextSize.xs,
               weight: UiWeight.semibold,
             ),
-            const Spacer(),
             UiVisibilityToggle(
               value: _publishing,
               onChanged: (value) => setState(() => _publishing = value),

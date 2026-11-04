@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
@@ -108,17 +109,11 @@ class _UserSearchBoxState extends ConsumerState<_UserSearchBox> {
   Widget _results(String current) {
     final ui = context.ui;
     if (current != _term) {
-      return const UiEmptyState(
-        message: 'Searching...',
-        variant: UiEmptyStateVariant.compact,
-      );
+      return const UiSkeletonBlock(rows: 2, rowHeight: 48);
     }
     final results = ref.watch(userSearchProvider(_term));
     return results.when(
-      loading: () => const UiEmptyState(
-        message: 'Searching...',
-        variant: UiEmptyStateVariant.compact,
-      ),
+      loading: () => const UiSkeletonBlock(rows: 2, rowHeight: 48),
       error: (_, _) => const UiEmptyState(
         message: 'Could not search',
         variant: UiEmptyStateVariant.compact,
@@ -163,10 +158,7 @@ class _SuggestedList extends ConsumerWidget {
     final ui = context.ui;
     final async = ref.watch(suggestedPeopleProvider);
     return async.when(
-      loading: () => const UiEmptyState(
-        message: 'Finding members...',
-        variant: UiEmptyStateVariant.compact,
-      ),
+      loading: () => const UiSkeletonBlock(rows: 2, rowHeight: 48),
       error: (_, _) => const UiEmptyState(
         message: 'Could not load members',
         variant: UiEmptyStateVariant.compact,

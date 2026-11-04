@@ -9,7 +9,7 @@ import 'package:upfler_mobile/shared/theme/ui_colors.dart';
 
 Future<GoRouter> _pump(WidgetTester tester) async {
   tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = const Size(800, 1200);
+  tester.view.physicalSize = const Size(390, 844);
   addTearDown(tester.view.reset);
   final router = GoRouter(
     initialLocation: '/feed',

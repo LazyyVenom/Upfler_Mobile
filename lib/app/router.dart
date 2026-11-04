@@ -122,62 +122,62 @@ List<RouteBase> _detailRoutes() => [
   habitDetailRoute(),
 ];
 
-StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
-    StatefulShellRoute.indexedStack(
-      builder:
-          builder ??
-          (context, state, navigationShell) => TabShellHost(
-            location: state.uri,
-            navigationShell: navigationShell,
+StatefulShellRoute tabShellRoute({
+  StatefulShellRouteBuilder? builder,
+}) => StatefulShellRoute.indexedStack(
+  builder:
+      builder ??
+      (context, state, navigationShell) =>
+          TabShellHost(location: state.uri, navigationShell: navigationShell),
+  branches: [
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: feedPath,
+          builder: (context, state) => const FeedTabScreen(),
+          routes: [notificationsRoute(), savedRoute(), ..._detailRoutes()],
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: todayPath,
+          builder: (context, state) => TodayTabScreen(
+            key: ValueKey(state.uri.toString()),
+            segment: todaySegmentFrom(state.uri.queryParameters['tab']),
+            openCreate: state.uri.queryParameters['create'] == '1',
           ),
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: feedPath,
-              builder: (context, state) => const FeedTabScreen(),
-              routes: [notificationsRoute(), savedRoute(), ..._detailRoutes()],
-            ),
-          ],
+          routes: _detailRoutes(),
         ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: todayPath,
-              builder: (context, state) => TodayTabScreen(
-                key: ValueKey(state.uri.toString()),
-                segment: todaySegmentFrom(state.uri.queryParameters['tab']),
-                openCreate: state.uri.queryParameters['create'] == '1',
-              ),
-              routes: _detailRoutes(),
-            ),
-          ],
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: focusPath,
+          builder: (context, state) => const TimerScreen(),
+          routes: _detailRoutes(),
         ),
-        StatefulShellBranch(
+      ],
+    ),
+    StatefulShellBranch(
+      routes: [
+        GoRoute(
+          path: youPath,
+          builder: (context, state) =>
+              YouScreen(openStudio: state.uri.queryParameters['studio'] == '1'),
           routes: [
-            GoRoute(
-              path: focusPath,
-              builder: (context, state) => const TimerScreen(),
-              routes: _detailRoutes(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: youPath,
-              builder: (context, state) => const YouScreen(),
-              routes: [
-                settingsRoute(),
-                progressRoute(),
-                learningsRoute(),
-                ..._detailRoutes(),
-              ],
-            ),
+            settingsRoute(),
+            progressRoute(),
+            learningsRoute(),
+            ..._detailRoutes(),
           ],
         ),
       ],
-    );
+    ),
+  ],
+);
 
 List<RouteBase> appRoutes() => [
   GoRoute(path: _splashPath, builder: (context, state) => const SplashScreen()),

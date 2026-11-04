@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
-import 'package:upfler_mobile/features/profile/models/account_enums.dart';
-import 'package:upfler_mobile/features/profile/models/social_profile_item.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
-import 'package:upfler_mobile/features/you/models/profile_draft.dart';
 import 'package:upfler_mobile/features/you/providers/you_actions_provider.dart';
 import 'package:upfler_mobile/features/you/utils/timezone_options.dart';
 import 'package:upfler_mobile/features/you/widgets/searchable_picker_field.dart';
@@ -48,24 +45,7 @@ class _TimezoneScreenState extends ConsumerState<TimezoneScreen> {
     }
     setState(() => _saving = true);
     try {
-      await ref
-          .read(youActionsProvider)
-          .saveProfile(
-            current: user,
-            draft: ProfileDraft(
-              firstName: user.firstName,
-              lastName: user.lastName ?? '',
-              username: user.username ?? '',
-              bio: user.bio ?? '',
-              countryCode: user.countryCode,
-              timezone: timezone,
-            ),
-            social: [
-              for (final profile in user.socialProfiles)
-                if (_platform(profile.platform) case final platform?)
-                  SocialProfileItem(platform: platform, url: profile.url),
-            ],
-          );
+      await ref.read(youActionsProvider).saveTimezone(timezone);
     } on Object catch (error) {
       if (mounted) {
         UiToast.of(context)
@@ -76,15 +56,6 @@ class _TimezoneScreenState extends ConsumerState<TimezoneScreen> {
         setState(() => _saving = false);
       }
     }
-  }
-
-  SocialPlatform? _platform(String value) {
-    for (final platform in SocialPlatform.values) {
-      if (platform.name.toUpperCase() == value.toUpperCase()) {
-        return platform;
-      }
-    }
-    return null;
   }
 
   @override
