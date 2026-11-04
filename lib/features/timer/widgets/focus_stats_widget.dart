@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
-import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class FocusStatsWidget extends ConsumerWidget {
   const FocusStatsWidget({super.key});
@@ -32,7 +32,7 @@ class FocusStatsWidget extends ConsumerWidget {
       }
       return const UiSkeleton(
         width: double.infinity,
-        height: 48,
+        height: 88,
         radius: UiRadius.xl,
       );
     }
@@ -42,14 +42,38 @@ class FocusStatsWidget extends ConsumerWidget {
     final sessions = day?.sessions ?? 0;
     final minutes = (day?.seconds ?? 0) ~/ 60;
 
-    return UiCard(
-      size: UiCardSize.sm,
-      child: UiText(
-        'Today \u00b7 $sessions ${sessions == 1 ? 'session' : 'sessions'} \u00b7 $minutes min',
-        size: UiTextSize.sm,
-        weight: UiWeight.medium,
-        color: ui.text,
-      ),
+    return Row(
+      spacing: UiSpace.s3,
+      children: [
+        Expanded(
+          child: UiStatTile(
+            label: 'Sessions',
+            value: '$sessions',
+            icon: FontAwesomeIcons.bolt,
+            iconColor: ui.accent,
+            align: UiStatTileAlign.center,
+            valueSize: UiTextSize.xl,
+            padding: const EdgeInsets.symmetric(
+              horizontal: UiSpace.s4,
+              vertical: UiSpace.s4,
+            ),
+          ),
+        ),
+        Expanded(
+          child: UiStatTile(
+            label: 'Focus time',
+            value: '$minutes min',
+            icon: FontAwesomeIcons.hourglassHalf,
+            iconColor: ui.accent,
+            align: UiStatTileAlign.center,
+            valueSize: UiTextSize.xl,
+            padding: const EdgeInsets.symmetric(
+              horizontal: UiSpace.s4,
+              vertical: UiSpace.s4,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

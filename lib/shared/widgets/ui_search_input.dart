@@ -16,6 +16,7 @@ class UiSearchInput extends StatefulWidget {
     this.size = UiInputSize.md,
     this.debounce,
     this.enabled = true,
+    this.autofocus = false,
   });
 
   final TextEditingController? controller;
@@ -24,6 +25,7 @@ class UiSearchInput extends StatefulWidget {
   final UiInputSize size;
   final Duration? debounce;
   final bool enabled;
+  final bool autofocus;
 
   @override
   State<UiSearchInput> createState() => _UiSearchInputState();
@@ -98,6 +100,7 @@ class _UiSearchInputState extends State<UiSearchInput> {
       hint: widget.placeholder,
       size: widget.size,
       enabled: widget.enabled,
+      autofocus: widget.autofocus,
       onChanged: _handleChanged,
       prefix: const FaIcon(FontAwesomeIcons.magnifyingGlass),
       suffix: _controller.text.isEmpty

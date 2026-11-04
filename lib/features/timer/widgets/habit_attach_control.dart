@@ -5,7 +5,7 @@ import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/features/timer/widgets/time_habit_tile.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_list_row.dart';
+import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -27,42 +27,80 @@ class HabitAttachControl extends StatelessWidget {
     final attached = habits
         .where((habit) => habit.templateId == selectedHabitId)
         .firstOrNull;
-    if (attached != null) {
-      return UiListRow(
-        title: attached.name,
-        leading: FaIcon(
-          FontAwesomeIcons.paperclip,
-          size: UiIconSize.sm,
-          color: ui.accent,
-        ),
-        trailing: UiButton(
-          iconOnly: true,
-          size: UiButtonSize.xs,
-          variant: UiButtonVariant.ghost,
-          leftIcon: FaIcon(
-            FontAwesomeIcons.xmark,
-            size: UiIconSize.xs,
-            color: ui.textMuted,
-          ),
-          semanticLabel: 'Detach habit',
-          onPressed: () => onSelect(null),
-        ),
-        onTap: () => _open(context),
-      );
-    }
-    return UiListRow(
-      title: 'Attach Habit',
-      leading: FaIcon(
-        FontAwesomeIcons.paperclip,
-        size: UiIconSize.sm,
-        color: ui.textMuted,
-      ),
-      trailing: FaIcon(
-        FontAwesomeIcons.chevronRight,
-        size: UiIconSize.xs,
-        color: ui.textMuted,
-      ),
+    final hasHabit = attached != null;
+    return UiPressable(
       onTap: () => _open(context),
+      builder: (context, pressed) => Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+        decoration: BoxDecoration(
+          color: pressed ? ui.hover : ui.surface,
+          borderRadius: UiRadius.brXl,
+          border: Border.all(color: ui.border, width: UiBorder.width),
+        ),
+        child: Row(
+          spacing: UiSpace.s3,
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: (hasHabit ? ui.accent : ui.textMuted).withValues(
+                  alpha: 0.12,
+                ),
+                borderRadius: UiRadius.brLg,
+              ),
+              child: FaIcon(
+                FontAwesomeIcons.paperclip,
+                size: UiIconSize.sm,
+                color: hasHabit ? ui.accent : ui.textMuted,
+              ),
+            ),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  UiText(
+                    hasHabit ? attached.name : 'Attach Habit',
+                    size: UiTextSize.sm,
+                    weight: UiWeight.semibold,
+                    color: ui.text,
+                    maxLines: 1,
+                  ),
+                  if (hasHabit)
+                    UiText(
+                      'Attached habit',
+                      size: UiTextSize.s11,
+                      color: ui.textMuted,
+                      maxLines: 1,
+                    ),
+                ],
+              ),
+            ),
+            if (hasHabit)
+              UiButton(
+                iconOnly: true,
+                size: UiButtonSize.xs,
+                variant: UiButtonVariant.ghost,
+                leftIcon: FaIcon(
+                  FontAwesomeIcons.xmark,
+                  size: UiIconSize.xs,
+                  color: ui.textMuted,
+                ),
+                semanticLabel: 'Detach habit',
+                onPressed: () => onSelect(null),
+              )
+            else
+              FaIcon(
+                FontAwesomeIcons.chevronRight,
+                size: 11,
+                color: ui.textFaded,
+              ),
+          ],
+        ),
+      ),
     );
   }
 

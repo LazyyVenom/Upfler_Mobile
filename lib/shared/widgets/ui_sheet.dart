@@ -13,6 +13,7 @@ Future<T?> showUiSheet<T>(
   bool showCloseButton = true,
   bool isDismissible = true,
   bool fullHeight = false,
+  EdgeInsets? padding,
 }) {
   final ui = context.ui;
   final screenHeight = MediaQuery.sizeOf(context).height;
@@ -61,10 +62,10 @@ Future<T?> showUiSheet<T>(
               )
             : SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
-                  UiSpace.s6,
-                  UiSpace.s2,
-                  UiSpace.s6,
-                  UiSpace.s6 + bottomInset,
+                  padding?.left ?? UiSpace.s6,
+                  padding?.top ?? UiSpace.s2,
+                  padding?.right ?? UiSpace.s6,
+                  (padding?.bottom ?? UiSpace.s6) + bottomInset,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

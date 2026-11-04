@@ -94,4 +94,26 @@ void main() {
     expect(router.state.uri.path, '/today/templates');
     expect(find.text('templates page'), findsOneWidget);
   });
+
+  testWidgets('title and rows share the same horizontal margin', (
+    tester,
+  ) async {
+    await _pump(tester);
+    final titleLeft = tester.getTopLeft(find.text('Create')).dx;
+    final group = tester.getRect(
+      find.ancestor(
+        of: find.text('New task'),
+        matching: find.byType(ClipRRect),
+      ),
+    );
+    expect(titleLeft, 16);
+    expect(group.left, 16);
+    expect(group.right, 390 - 16);
+    final row = tester.getSize(
+      find
+          .ancestor(of: find.text('New task'), matching: find.byType(Container))
+          .first,
+    );
+    expect(row.height, greaterThanOrEqualTo(52));
+  });
 }

@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/feed/screens/feed_screen.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
-import 'package:upfler_mobile/features/social/widgets/people_with_your_interests.dart';
 import 'package:upfler_mobile/shared/widgets/ui_habit_ring.dart';
 
 import '../../support/fake_responder_adapter.dart';
@@ -262,25 +261,21 @@ void main() {
     expect(find.text('Done'), findsNothing);
   });
 
-  testWidgets('suggestions card appears after the third post', (tester) async {
-    final backend = _Backend(feedItems: _posts(5));
-    await _pump(tester, backend);
+  testWidgets('feed is posts only with no suggestions card', (tester) async {
+    await _pump(tester, _Backend(feedItems: _posts(5)));
 
-    final third = tester.getTopLeft(find.text('Post 2')).dy;
-    final card = tester.getTopLeft(find.byType(PeopleWithYourInterests)).dy;
-    final fourth = tester.getTopLeft(find.text('Post 3')).dy;
-    expect(third, lessThan(card));
-    expect(card, lessThan(fourth));
-    expect(find.text('Grace Hopper'), findsOneWidget);
+    expect(find.text('Post 4'), findsOneWidget);
+    expect(find.text('Cool People'), findsNothing);
+    expect(find.text('Grace Hopper'), findsNothing);
   });
 
-  testWidgets('suggestions card follows a short feed', (tester) async {
-    final backend = _Backend(feedItems: _posts(2));
-    await _pump(tester, backend);
-
-    final last = tester.getTopLeft(find.text('Post 1')).dy;
-    final card = tester.getTopLeft(find.byType(PeopleWithYourInterests)).dy;
-    expect(last, lessThan(card));
+  testWidgets('search icon sits left of the bookmark and opens search', (
+    tester,
+  ) async {
+    await _pump(tester, _Backend());
+    final search = find.bySemanticsLabel('Search');
+    final saved = find.bySemanticsLabel('Saved');
+    expect(tester.getTopLeft(search).dx, lessThan(tester.getTopLeft(saved).dx));
   });
 
   testWidgets('bell shows the unread dot', (tester) async {

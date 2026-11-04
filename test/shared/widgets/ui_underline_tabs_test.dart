@@ -11,6 +11,7 @@ const _tabs = [
 ];
 
 void main() {
+  _fillTabsTest();
   for (final brightness in Brightness.values) {
     for (final size in UiUnderlineTabsSize.values) {
       testWidgets('renders ${size.name} in $brightness', (tester) async {
@@ -116,5 +117,30 @@ void main() {
     await tester.pump();
     expect(tester.takeException(), isNull);
     expect(find.text('Completed'), findsOneWidget);
+  });
+}
+
+void _fillTabsTest() {
+  testWidgets('fill keeps every tab inside the width', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const labels = ['Posts', 'Habits', 'Goals', 'Progress', 'Learnings'];
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiUnderlineTabs<String>(
+          fill: true,
+          tabs: [for (final l in labels) UiUnderlineTab(value: l, label: l)],
+          activeValue: 'Progress',
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    for (final l in labels) {
+      final rect = tester.getRect(find.text(l));
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(320));
+    }
   });
 }
