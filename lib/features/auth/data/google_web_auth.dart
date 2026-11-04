@@ -26,7 +26,7 @@ class GoogleAuthException implements Exception {
   final String reason;
 
   String get message => switch (reason) {
-    'access_denied' => 'Google sign-in was cancelled',
+    'account_inactive' => 'This account is not active',
     'no_email' => 'Your Google account has no email address',
     'email_not_verified' => 'Your Google email is not verified',
     _ => 'Google sign-in failed',
@@ -41,9 +41,12 @@ String googleStartUrl(String baseUrl) {
   return uri.replace(queryParameters: {'platform': 'mobile'}).toString();
 }
 
-String googleCodeFrom(String callbackUrl) {
+String? googleCodeFrom(String callbackUrl) {
   final params = Uri.parse(callbackUrl).queryParameters;
   final error = params['error'];
+  if (error == 'access_denied') {
+    return null;
+  }
   if (error != null) {
     throw GoogleAuthException(error);
   }
