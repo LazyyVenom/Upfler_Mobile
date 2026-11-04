@@ -150,7 +150,14 @@ void main() {
 
   testWidgets('tapping the timestamp opens the post', (tester) async {
     final adapter = FakeResponderAdapter((_) => (200, null));
-    await _pumpCard(tester, adapter: adapter, post: _post());
+    await _pumpCard(
+      tester,
+      adapter: adapter,
+      post: _post(),
+      overrides: [
+        clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 14, 11)),
+      ],
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.textContaining(' ago'));

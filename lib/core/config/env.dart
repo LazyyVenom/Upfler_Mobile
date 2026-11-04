@@ -13,8 +13,4 @@ final class Env {
     }
     return 'http://localhost:8000';
   }
-
-  static const googleServerClientId = String.fromEnvironment(
-    'GOOGLE_SERVER_CLIENT_ID',
-  );
 }

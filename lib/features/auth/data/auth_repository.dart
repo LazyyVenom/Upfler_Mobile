@@ -2,8 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
-import 'package:upfler_mobile/features/auth/models/google_mobile_request.dart';
-import 'package:upfler_mobile/features/auth/models/login_request.dart';
 import 'package:upfler_mobile/features/auth/models/token.dart';
 
 class AuthRepository {
@@ -11,18 +9,10 @@ class AuthRepository {
 
   final Dio _dio;
 
-  Future<Token> login(LoginRequest request) async {
+  Future<Token> exchangeGoogleCode(String code) async {
     final res = await _dio.post<Map<String, dynamic>>(
-      Endpoints.login,
-      data: request.toJson(),
-    );
-    return Token.fromJson(res.data!);
-  }
-
-  Future<Token> loginWithGoogle(GoogleMobileRequest request) async {
-    final res = await _dio.post<Map<String, dynamic>>(
-      Endpoints.googleMobile,
-      data: request.toJson(),
+      Endpoints.googleMobileExchange,
+      data: {'code': code},
     );
     return Token.fromJson(res.data!);
   }

@@ -15,13 +15,3 @@ String? validateUsername(String value) {
   }
   return null;
 }
-
-String? validateLoginIdentifier(String value) {
-  if (value.trim().isEmpty) return 'Username or email is required';
-  return null;
-}
-
-String? validateLoginPassword(String value) {
-  if (value.isEmpty) return 'Password is required';
-  return null;
-}

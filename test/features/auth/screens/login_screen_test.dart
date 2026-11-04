@@ -1,30 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
+import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 import 'package:upfler_mobile/features/auth/screens/login_screen.dart';
-import 'package:upfler_mobile/features/auth/screens/signup_screen.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../../support/fake_responder_adapter.dart';
+import '../../../support/in_memory_token_storage.dart';
 import '../../../support/test_app.dart';
 import '../auth_fonts.dart';
 
-const _loginResponse = <String, dynamic>{
+const _tokenResponse = <String, dynamic>{
   'access_token': 'access',
   'refresh_token': 'refresh',
   'token_type': 'bearer',
 };
 
-Widget _app(Widget home) {
-  return MaterialApp(
-    theme: themeFor(Brightness.light, AccentId.indigo),
-    home: UiToastHost(child: home),
-  );
-}
+const _me = <String, dynamic>{
+  'email': 'demo@upfler.test',
+  'username': 'demo',
+  'first_name': 'Demo',
+  'xp_points': 0,
+  'timezone': 'UTC',
+};
 
 void _phoneSize(WidgetTester tester) {
   tester.view.physicalSize = const Size(390, 844);
@@ -32,98 +36,151 @@ void _phoneSize(WidgetTester tester) {
   addTearDown(tester.view.resetPhysicalSize);
 }
 
+Future<void> _pumpLogin(
+  WidgetTester tester, {
+  required FakeResponderAdapter adapter,
+  required AuthSheet sheet,
+  InMemoryTokenStorage? storage,
+}) async {
+  _phoneSize(tester);
+  final overrides = await testOverrides(adapter: adapter, storage: storage);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [...overrides, authSheetProvider.overrideWithValue(sheet)],
+      child: MaterialApp(
+        theme: themeFor(Brightness.light, AccentId.indigo),
+        home: const UiToastHost(child: LoginScreen()),
+      ),
+    ),
+  );
+}
+
 void main() {
   useAuthFonts();
 
-  testWidgets('shows required field messages without calling the API', (
-    tester,
-  ) async {
-    _phoneSize(tester);
-    final adapter = FakeResponderAdapter.json(_loginResponse);
-    final overrides = await testOverrides(adapter: adapter);
-    await tester.pumpWidget(
-      ProviderScope(overrides: overrides, child: _app(const LoginScreen())),
+  testWidgets('shows only the Continue with Google option', (tester) async {
+    await _pumpLogin(
+      tester,
+      adapter: FakeResponderAdapter.json(_tokenResponse),
+      sheet: (url, scheme) async => 'upfler://auth/callback?code=c',
     );
 
-    await tester.tap(find.text('Log In'));
-    await tester.pump();
-
-    expect(find.text('Username or email is required'), findsOneWidget);
-    expect(adapter.requests, isEmpty);
+    expect(find.text('Welcome to Upfler'), findsOneWidget);
+    expect(
+      find.text('Join the community and start building daily habits'),
+      findsOneWidget,
+    );
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.byType(UiButton), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('OR'), findsNothing);
+    expect(find.text('Sign up'), findsNothing);
+    expect(find.text('Log in'), findsNothing);
   });
 
-  testWidgets('posts identifier and password to the login endpoint', (
+  testWidgets('exchanges the returned code and stores the session', (
     tester,
   ) async {
-    _phoneSize(tester);
+    final storage = InMemoryTokenStorage();
+    final opened = <String>[];
     final adapter = FakeResponderAdapter((options) {
-      if (options.path == '/auth/login') {
-        return (200, _loginResponse);
+      if (options.path == '/auth/google/mobile/exchange') {
+        return (200, _tokenResponse);
       }
-      return (500, <String, dynamic>{'detail': 'unused'});
+      return (200, _me);
     });
-    final overrides = await testOverrides(adapter: adapter);
-    await tester.pumpWidget(
-      ProviderScope(overrides: overrides, child: _app(const LoginScreen())),
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      storage: storage,
+      sheet: (url, scheme) async {
+        opened.add('$url $scheme');
+        return 'upfler://auth/callback?code=one-time';
+      },
     );
 
-    await tester.enterText(find.byType(TextField).at(0), 'alice');
-    await tester.enterText(find.byType(TextField).at(1), 'Abcdefg1');
-    await tester.tap(find.text('Log In'));
+    await tester.tap(find.text('Continue with Google'));
     await tester.pumpAndSettle();
 
-    final login = adapter.requests.firstWhere((r) => r.path == '/auth/login');
-    expect(login.method, 'POST');
-    expect(login.data, {'identifier': 'alice', 'password': 'Abcdefg1'});
-  });
-
-  testWidgets('shows the API error in a toast on 401', (tester) async {
-    _phoneSize(tester);
-    final adapter = FakeResponderAdapter((options) {
-      if (options.path == '/auth/login') {
-        return (401, <String, dynamic>{'detail': 'Incorrect credentials'});
-      }
-      return (500, <String, dynamic>{'detail': 'unused'});
-    });
-    final overrides = await testOverrides(adapter: adapter);
-    await tester.pumpWidget(
-      ProviderScope(overrides: overrides, child: _app(const LoginScreen())),
+    expect(opened, hasLength(1));
+    expect(opened.single, endsWith('/auth/google?platform=mobile upfler'));
+    final exchange = adapter.requests.firstWhere(
+      (r) => r.path == '/auth/google/mobile/exchange',
     );
-
-    await tester.enterText(find.byType(TextField).at(0), 'alice');
-    await tester.enterText(find.byType(TextField).at(1), 'wrong');
-    await tester.tap(find.text('Log In'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Incorrect credentials'), findsNWidgets(2));
-    await tester.pump(const Duration(seconds: 3));
+    expect(exchange.method, 'POST');
+    expect(exchange.data, {'code': 'one-time'});
+    expect(await storage.readAccess(), 'access');
+    expect(await storage.readRefresh(), 'refresh');
   });
 
-  testWidgets('shows the not configured toast for Google without a client id', (
+  testWidgets('shows a toast when the backend returns an error', (
     tester,
   ) async {
-    _phoneSize(tester);
-    final adapter = FakeResponderAdapter.json(_loginResponse);
-    final overrides = await testOverrides(adapter: adapter);
-    await tester.pumpWidget(
-      ProviderScope(overrides: overrides, child: _app(const LoginScreen())),
+    final adapter = FakeResponderAdapter.json(_tokenResponse);
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      sheet: (url, scheme) async =>
+          'upfler://auth/callback?error=email_not_verified',
     );
 
-    await tester.tap(find.text('Log In with Google'));
-    await tester.pump();
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
 
-    expect(find.text('Google sign-in is not configured'), findsOneWidget);
+    expect(find.text('Your Google email is not verified'), findsOneWidget);
     expect(adapter.requests, isEmpty);
     await tester.pump(const Duration(seconds: 3));
   });
 
-  testWidgets('sign up link keeps the from parameter', (tester) async {
+  testWidgets('shows the API error when the code exchange is rejected', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter(
+      (options) =>
+          (401, <String, dynamic>{'detail': 'Invalid or expired code'}),
+    );
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      sheet: (url, scheme) async => 'upfler://auth/callback?code=stale',
+    );
+
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Invalid or expired code'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('cancelling the sheet stops loading without an error', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter.json(_tokenResponse);
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      sheet: (url, scheme) async => throw PlatformException(code: 'CANCELED'),
+    );
+
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+
+    expect(adapter.requests, isEmpty);
+    expect(find.text('Google sign-in failed'), findsNothing);
+    final button = tester.widget<UiButton>(find.byType(UiButton));
+    expect(button.loading, isFalse);
+    expect(button.onPressed, isNotNull);
+  });
+
+  testWidgets('the sign up route redirects to login keeping from', (
+    tester,
+  ) async {
     _phoneSize(tester);
     final overrides = await testOverrides(
-      adapter: FakeResponderAdapter.json(_loginResponse),
+      adapter: FakeResponderAdapter.json(_tokenResponse),
     );
     final router = GoRouter(
-      initialLocation: '/login?from=%2Ftasks',
+      initialLocation: '/signup?from=%2Ftasks',
       routes: authRoutes,
     );
     addTearDown(router.dispose);
@@ -137,12 +194,9 @@ void main() {
         ),
       ),
     );
-
-    await tester.tap(find.text('Sign up'));
     await tester.pumpAndSettle();
 
-    expect(router.state.uri.toString(), '/signup?from=%2Ftasks');
-    expect(find.byType(SignupScreen), findsOneWidget);
-    expect(find.byType(TextField), findsNothing);
+    expect(router.state.uri.toString(), '/login?from=%2Ftasks');
+    expect(find.byType(LoginScreen), findsOneWidget);
   });
 }

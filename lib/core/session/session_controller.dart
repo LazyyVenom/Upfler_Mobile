@@ -9,8 +9,7 @@ import 'package:upfler_mobile/core/session/user_scope.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 import 'package:upfler_mobile/features/auth/data/auth_repository.dart';
-import 'package:upfler_mobile/features/auth/models/google_mobile_request.dart';
-import 'package:upfler_mobile/features/auth/models/login_request.dart';
+import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 import 'package:upfler_mobile/features/auth/models/token.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
@@ -106,17 +105,14 @@ class SessionController extends Notifier<SessionState> {
     await _loadUser();
   }
 
-  Future<void> login(String identifier, String password) async {
+  Future<void> loginWithGoogle() async {
+    final code = await requestGoogleCode(ref.read(authSheetProvider));
+    if (code == null) {
+      return;
+    }
     final token = await ref
         .read(authRepositoryProvider)
-        .login(LoginRequest(identifier: identifier, password: password));
-    await _signIn(token);
-  }
-
-  Future<void> loginWithGoogle(String idToken) async {
-    final token = await ref
-        .read(authRepositoryProvider)
-        .loginWithGoogle(GoogleMobileRequest(idToken: idToken));
+        .exchangeGoogleCode(code);
     await _signIn(token);
   }
 
