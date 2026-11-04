@@ -275,10 +275,7 @@ void main() {
     await _pump(tester, _Backend());
     final search = find.bySemanticsLabel('Search');
     final saved = find.bySemanticsLabel('Saved');
-    expect(
-      tester.getTopLeft(search).dx,
-      lessThan(tester.getTopLeft(saved).dx),
-    );
+    expect(tester.getTopLeft(search).dx, lessThan(tester.getTopLeft(saved).dx));
   });
 
   testWidgets('bell shows the unread dot', (tester) async {

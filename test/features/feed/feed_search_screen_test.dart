@@ -26,6 +26,19 @@ FakeResponderAdapter _adapter({int? followStatus, bool noResults = false}) {
         ]),
       );
     }
+    if (options.path == '/social/feed') {
+      final q = options.queryParameters['q'] as String?;
+      if (q == 'none') return (200, pageJson([]));
+      final page = options.queryParameters['page'] as int? ?? 1;
+      return (
+        200,
+        pageJson(
+          [postJson(id: 'sp$page', content: 'Match page $page')],
+          total: 2,
+          page: page,
+        ),
+      );
+    }
     if (options.path == '/users') {
       return (
         200,
@@ -57,10 +70,7 @@ Future<void> _pump(WidgetTester tester, FakeResponderAdapter adapter) {
     tester,
     adapter: adapter,
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const FeedSearchScreen(),
-      ),
+      GoRoute(path: '/', builder: (context, state) => const FeedSearchScreen()),
     ],
   );
 }
@@ -139,5 +149,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No people found'), findsOneWidget);
+  });
+
+  testWidgets('posts mode hints when empty and searches posts with q', (
+    tester,
+  ) async {
+    final adapter = _adapter();
+    await _pump(tester, adapter);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Posts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Search posts by title or content'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'match');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    final feed = adapter.requests.firstWhere((r) => r.path == '/social/feed');
+    expect(feed.queryParameters['q'], 'match');
+    expect(find.text('Match page 1'), findsOneWidget);
+  });
+
+  testWidgets('posts mode shows an empty state for no matches', (tester) async {
+    await _pump(tester, _adapter());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Posts'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'none');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No posts found'), findsOneWidget);
   });
 }
