@@ -17,6 +17,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
+import 'package:upfler_mobile/shared/widgets/ui_reward_burst.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
@@ -30,6 +31,8 @@ class PetsScreen extends ConsumerStatefulWidget {
 }
 
 class _PetsScreenState extends ConsumerState<PetsScreen> {
+  final _primaryKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -54,11 +57,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     }
     final visit = await pets.recordDailyVisit();
     if (mounted && visit != null && visit.rewarded) {
-      _toast(
-        '+5 Bond',
-        icon: const FaIcon(FontAwesomeIcons.heart, size: UiIconSize.sm),
-      );
-      _notifyLevel(visit);
+      _burst([_bondItem], visit);
     }
   }
 
@@ -73,13 +72,24 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     }
   }
 
-  void _notifyLevel(PetAction action) {
-    if (action.leveledUp) {
-      _toast(
-        'Level ${action.pet.level}',
-        icon: const FaIcon(FontAwesomeIcons.trophy, size: UiIconSize.sm),
-      );
-    }
+  static const _bondItem = UiRewardBurstItem(
+    icon: FontAwesomeIcons.heart,
+    label: '+5 Bond',
+  );
+
+  void _burst(List<UiRewardBurstItem> items, PetAction action) {
+    UiRewardBurst.show(
+      _primaryKey.currentContext ?? context,
+      items: [
+        ...items,
+        if (action.leveledUp)
+          UiRewardBurstItem(
+            icon: FontAwesomeIcons.trophy,
+            label: 'Level ${action.pet.level}',
+          ),
+      ],
+      emphasized: action.leveledUp,
+    );
   }
 
   Future<void> _bond(Pet pet) async {
@@ -96,17 +106,11 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
       _toast('Resting, try again later');
       return;
     }
-    _toast(
-      '+5 Bond',
-      icon: const FaIcon(FontAwesomeIcons.heart, size: UiIconSize.sm),
-    );
-    if (action.treats > before) {
-      _toast(
-        '+1 treat',
-        icon: const FaIcon(FontAwesomeIcons.coins, size: UiIconSize.sm),
-      );
-    }
-    _notifyLevel(action);
+    _burst([
+      _bondItem,
+      if (action.treats > before)
+        const UiRewardBurstItem(icon: FontAwesomeIcons.coins, label: '+1'),
+    ], action);
   }
 
   Future<void> _feed(Pet pet) async {
@@ -122,11 +126,9 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
       _toastError();
       return;
     }
-    _toast(
-      '+50 Pet XP',
-      icon: const FaIcon(FontAwesomeIcons.heart, size: UiIconSize.sm),
-    );
-    _notifyLevel(action);
+    _burst([
+      const UiRewardBurstItem(icon: FontAwesomeIcons.bolt, label: '+50 Pet XP'),
+    ], action);
   }
 
   Future<void> _makePrimary(Pet pet) async {
@@ -150,9 +152,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     if (!mounted) {
       return;
     }
-    if (pet != null) {
-      _toast('Welcome, ${pet.nickname}');
-    } else {
+    if (pet == null) {
       _toastError();
     }
   }
@@ -191,6 +191,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
             )
           else ...[
             PetPrimaryCard(
+              key: _primaryKey,
               pet: primary,
               species: _speciesFor(state.species, primary.speciesId),
               treats: state.treats,

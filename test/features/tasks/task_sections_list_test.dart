@@ -227,6 +227,45 @@ void main() {
     expect(find.text('1 of 1 done today · 1 this week'), findsOneWidget);
   });
 
+  testWidgets('swipe-complete still syncs XP after the row moves to Done', (
+    tester,
+  ) async {
+    final adapter = _adapter(
+      [_taskJson('a', 'File taxes')],
+      patched: {
+        ..._taskJson(
+          'a',
+          'File taxes',
+          completed: true,
+          completedAt: '2026-10-21T11:00:00Z',
+        ),
+        'rewards': {
+          'xp': 10,
+          'treats': 1,
+          'pet_xp': 0,
+          'chest_tier': null,
+          'leveled_up': false,
+          'new_level': null,
+        },
+      },
+    );
+    await _pump(tester, adapter);
+    final before = adapter.requests.where((r) => r.path == '/pets/me').length;
+
+    await tester.fling(find.text('File taxes'), const Offset(400, 0), 2000);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('File taxes'), findsNothing);
+
+    expect(
+      adapter.requests.where((r) => r.path == '/pets/me').length,
+      greaterThan(before),
+    );
+    expect(find.text('+10 XP'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
   List<RecordedRequest> deletes(FakeResponderAdapter adapter) =>
       adapter.requests.where((r) => r.method == 'DELETE').toList();
 

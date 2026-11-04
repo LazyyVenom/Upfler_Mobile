@@ -10,6 +10,7 @@ import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_reward_burst.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../../support/fake_responder_adapter.dart';
@@ -194,7 +195,7 @@ void main() {
     expect(find.text('Failed to load habits'), findsOneWidget);
   });
 
-  testWidgets('logs a daily habit with SET and shows reward toast', (
+  testWidgets('logs a daily habit with SET and bursts the reward', (
     tester,
   ) async {
     final adapter = _adapter(habits: [_water, _reading]);
@@ -214,7 +215,8 @@ void main() {
     );
     await tester.pump();
     await tester.tap(find.text('Submit Progress'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     final post = adapter.requests.firstWhere(
       (r) => r.method == 'POST' && r.path == '/habits/logs',
@@ -222,7 +224,14 @@ void main() {
     expect(post.data, containsPair('mode', 'SET'));
     expect(post.data, containsPair('value', 5.0));
     expect(post.data, containsPair('date', _today));
-    expect(find.text('+10 XP'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(UiRewardBurst),
+        matching: find.text('+10 XP'),
+      ),
+      findsOneWidget,
+    );
+    await tester.pumpAndSettle();
   });
 
   testWidgets('logs a weekly habit with INCREMENT', (tester) async {

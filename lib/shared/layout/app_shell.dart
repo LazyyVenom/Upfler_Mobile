@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/ui.dart';
+import '../widgets/ui_toast.dart';
 import 'bottom_nav_item.dart';
 import 'create_sheet.dart';
 
@@ -12,6 +13,8 @@ class TabDestination {
   final String label;
   final FaIconData icon;
 }
+
+const double uiTabBarHeight = 60;
 
 const tabDestinations = <TabDestination>[
   TabDestination(label: 'Feed', icon: FontAwesomeIcons.house),
@@ -59,8 +62,6 @@ class UiTabShell extends StatelessWidget {
   }
 }
 
-const double tabBarHeight = 60;
-
 class UiTabScaffold extends StatelessWidget {
   const UiTabScaffold({
     super.key,
@@ -98,10 +99,13 @@ class UiTabScaffold extends StatelessWidget {
                 ),
               ),
               if (!keyboardUp)
-                _TabBar(
-                  currentIndex: currentIndex,
-                  onSelect: onSelect,
-                  onCreate: onCreate,
+                UiToastInset(
+                  height: uiTabBarHeight,
+                  child: _TabBar(
+                    currentIndex: currentIndex,
+                    onSelect: onSelect,
+                    onCreate: onCreate,
+                  ),
                 ),
             ],
           ),
@@ -117,8 +121,6 @@ class _TabBar extends StatelessWidget {
     required this.onSelect,
     required this.onCreate,
   });
-
-  static const double barHeight = tabBarHeight;
 
   final int currentIndex;
   final ValueChanged<int> onSelect;
@@ -145,7 +147,7 @@ class _TabBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: barHeight,
+          height: uiTabBarHeight,
           child: Row(
             children: [
               _item(0),

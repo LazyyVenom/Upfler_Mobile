@@ -1028,7 +1028,60 @@ class _UiKitScreenState extends State<UiKitScreen> {
                     variant: UiButtonVariant.outline,
                     onPressed: () => UiToast.of(context).push(
                       text: 'Saved to your habits',
-                      icon: _icon(context, FontAwesomeIcons.circleCheck),
+                      tone: UiToastTone.success,
+                    ),
+                  ),
+                  UiButton(
+                    label: 'Undo toast',
+                    variant: UiButtonVariant.outline,
+                    onPressed: () => UiToast.of(context).push(
+                      text: 'Task deleted',
+                      actionLabel: 'Undo',
+                      onAction: () {},
+                      duration: const Duration(seconds: 4),
+                    ),
+                  ),
+                  UiButton(
+                    label: 'Error toast',
+                    variant: UiButtonVariant.outline,
+                    onPressed: () => UiToast.of(context).push(
+                      text: 'Could not save changes',
+                      tone: UiToastTone.error,
+                    ),
+                  ),
+                  Builder(
+                    builder: (burstContext) => UiButton(
+                      label: 'Reward burst',
+                      variant: UiButtonVariant.outline,
+                      onPressed: () => UiRewardBurst.show(
+                        burstContext,
+                        items: const [
+                          UiRewardBurstItem(
+                            icon: FontAwesomeIcons.bolt,
+                            label: '+20 XP',
+                          ),
+                          UiRewardBurstItem(
+                            icon: FontAwesomeIcons.coins,
+                            label: '+2',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Builder(
+                    builder: (burstContext) => UiButton(
+                      label: 'Level up burst',
+                      variant: UiButtonVariant.outline,
+                      onPressed: () => UiRewardBurst.show(
+                        burstContext,
+                        emphasized: true,
+                        items: const [
+                          UiRewardBurstItem(
+                            icon: FontAwesomeIcons.trophy,
+                            label: 'Level 5',
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],

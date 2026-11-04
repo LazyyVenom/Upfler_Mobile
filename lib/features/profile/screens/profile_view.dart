@@ -221,7 +221,8 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
 
   Widget _content(PublicProfile data) {
     final mine = widget.mine;
-    final bottomInset = tabBarHeight + MediaQuery.viewPaddingOf(context).bottom;
+    final bottomInset =
+        uiTabBarHeight + MediaQuery.viewPaddingOf(context).bottom;
     return ListView(
       controller: _scroll,
       padding: EdgeInsets.only(bottom: bottomInset),

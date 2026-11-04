@@ -25,6 +25,7 @@ export 'ui_pressable.dart';
 export 'ui_progress.dart';
 export 'ui_progress_ring.dart';
 export 'ui_publishing_badge.dart';
+export 'ui_reward_burst.dart';
 export 'ui_search_input.dart';
 export 'ui_section_card.dart';
 export 'ui_segmented_toggle.dart';

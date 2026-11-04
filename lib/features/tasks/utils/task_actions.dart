@@ -3,24 +3,34 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
-import 'package:upfler_mobile/features/gamification/providers/reward_announcer.dart';
+import 'package:upfler_mobile/features/gamification/providers/reward_refresh.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
+import 'package:upfler_mobile/shared/utils/reward_toasts.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 Future<void> toggleTaskCompletion(
   BuildContext context,
   WidgetRef ref,
-  Task task,
-) async {
+  Task task, {
+  BuildContext? origin,
+}) async {
   final controller = ref.read(tasksProvider.notifier);
   final completed = !task.completed;
   try {
     final rewards = completed
         ? await controller.complete(task.id)
         : await controller.uncomplete(task.id);
-    if (context.mounted) {
-      announceRewardsAndSyncXp(context, ref, rewards);
+    if (!context.mounted) {
+      return;
+    }
+    refreshAfterRewardsFromWidget(ref, rewards);
+    if (origin == null) {
+      announceRewards(context, rewards);
+    } else if (origin.mounted) {
+      announceRewards(origin, rewards);
+    } else {
+      announceRewards(context, rewards, anchored: false);
     }
   } catch (error) {
     if (!context.mounted || isCancelled(error)) {
@@ -57,7 +67,6 @@ void deleteTaskWithToast(BuildContext context, WidgetRef ref, Task task) {
   final pending = container.read(pendingTaskDeletesProvider.notifier);
   if (container.read(pendingTaskDeletesProvider).contains(task.id)) return;
   pending.add(task.id);
-  Timer? timer;
   var undone = false;
   Future<void> commit() async {
     try {
@@ -71,17 +80,16 @@ void deleteTaskWithToast(BuildContext context, WidgetRef ref, Task task) {
     }
   }
 
-  timer = Timer(taskDeleteUndoWindow, () {
-    if (!undone) commit();
-  });
   toast.push(
     text: 'Task deleted',
     actionLabel: 'Undo',
     duration: taskDeleteUndoWindow,
     onAction: () {
       undone = true;
-      timer?.cancel();
       pending.remove(task.id);
+    },
+    onDismissed: () {
+      if (!undone) commit();
     },
   );
 }

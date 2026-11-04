@@ -78,24 +78,19 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
     return null;
   }
 
-  Future<void> _quickAdd(double amount, String unit) async {
+  Future<void> _quickAdd(double amount) async {
     final ok = await ref
         .read(customProgressProvider.notifier)
         .addProgress(widget.trackerId, amount, note: _note.text);
     if (!mounted) return;
-    if (ok) {
-      _note.clear();
-      UiToast.of(context)
-          .push(text: 'Added +${formatAmount(amount)} $unit'.trimRight());
-    }
+    if (ok) _note.clear();
   }
 
-  Future<void> _submit(String unit) async {
+  Future<void> _submit() async {
     if (_submitting) return;
     final notifier = ref.read(customProgressProvider.notifier);
     setState(() => _submitting = true);
     bool ok = false;
-    String? message;
     if (!_setMode) {
       final num = double.tryParse(_amount.text);
       if (num != null && num != 0) {
@@ -104,7 +99,6 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
           num,
           note: _note.text,
         );
-        message = 'Added +${formatAmount(num)} $unit';
         if (ok) _amount.clear();
       } else {
         ok = true;
@@ -117,7 +111,6 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
           num < 0 ? 0 : num,
           note: _note.text,
         );
-        message = 'Updated to ${formatAmount(num)} $unit';
       } else {
         ok = true;
       }
@@ -126,7 +119,6 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
     setState(() => _submitting = false);
     if (ok) {
       _note.clear();
-      if (message != null) UiToast.of(context).push(text: message.trimRight());
     } else {
       final error = ref.read(customProgressProvider).error;
       if (error != null) UiToast.of(context).push(text: error);
@@ -306,7 +298,7 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
                     FontAwesomeIcons.plus,
                     size: UiIconSize.xs,
                   ),
-                  onPressed: () => _quickAdd(chips[i], unit),
+                  onPressed: () => _quickAdd(chips[i]),
                 ),
               ),
             ],
@@ -352,7 +344,7 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
           label: _setMode ? 'Update Total' : 'Log Progress Update',
           loading: _submitting,
           fullWidth: true,
-          onPressed: _submitting ? null : () => _submit(unit),
+          onPressed: _submitting ? null : _submit,
         ),
         const SizedBox(height: UiSpace.s5),
         Row(
