@@ -88,7 +88,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
           UiSpace.s4,
           UiSpace.s2,
           UiSpace.s4,
-          UiSpace.s8,
+          UiSpace.s10,
         ),
         children: [
           UiTabs(
@@ -107,7 +107,7 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
           ),
           const SizedBox(height: UiSpace.s4),
           if (_tab == 0) const FocusStage() else const StopwatchStage(),
-          const SizedBox(height: UiSpace.s6),
+          const SizedBox(height: UiSpace.s4),
           const FocusStatsWidget(),
           const SizedBox(height: UiSpace.s4),
           const FocusHistoryWidget(),

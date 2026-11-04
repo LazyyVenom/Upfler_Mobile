@@ -97,7 +97,11 @@ void main() {
     expect(find.text('No saved sessions yet.'), findsOneWidget);
     expect(find.text('Focus Routines'), findsOneWidget);
     expect(find.text('No time-based habits detected.'), findsOneWidget);
-    expect(find.text('Today \u00b7 0 sessions \u00b7 0 min'), findsOneWidget);
+    expect(find.text('Sessions'), findsOneWidget);
+    expect(find.text('Focus time'), findsOneWidget);
+    expect(find.text('0 min'), findsOneWidget);
+    expect(find.text('Attach Habit'), findsOneWidget);
+    expect(find.text('25m'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
   });
 
@@ -115,6 +119,7 @@ void main() {
     await tester.tap(find.text('Start'));
     await tester.pump();
     expect(find.text('Pause'), findsOneWidget);
+    expect(find.text('25m'), findsNothing);
 
     clock.now = t0 + 5 * 1000;
     await tester.tap(find.text('Pause'));

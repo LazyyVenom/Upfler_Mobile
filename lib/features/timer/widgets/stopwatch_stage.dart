@@ -34,9 +34,10 @@ class StopwatchStage extends ConsumerWidget {
       spacing: UiSpace.s4,
       children: [
         Container(
+          width: double.infinity,
           padding: const EdgeInsets.symmetric(
-            horizontal: UiSpace.s6,
-            vertical: UiSpace.s12,
+            horizontal: UiSpace.s5,
+            vertical: UiSpace.s8,
           ),
           decoration: BoxDecoration(
             color: ui.surfaceRaised,
@@ -44,7 +45,10 @@ class StopwatchStage extends ConsumerWidget {
             border: Border.all(color: ui.border),
           ),
           child: Column(
-            spacing: UiSpace.s8,
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            spacing: UiSpace.s6,
             children: [
               OdometerClock(totalSeconds: elapsed),
               Wrap(
