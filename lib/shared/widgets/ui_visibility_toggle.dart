@@ -6,15 +6,22 @@ import '../theme/ui.dart';
 import 'ui_segmented_toggle.dart';
 
 class UiVisibilityToggle extends StatelessWidget {
-  const UiVisibilityToggle({super.key, required this.value, this.onChanged});
+  const UiVisibilityToggle({
+    super.key,
+    required this.value,
+    this.onChanged,
+    this.expand = true,
+  });
 
   final PublishingType value;
   final ValueChanged<PublishingType>? onChanged;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
     return UiSegmentedToggle<PublishingType>(
       size: UiSegmentedSize.sm,
+      expand: expand,
       activeValue: value,
       onChanged: onChanged,
       options: const [

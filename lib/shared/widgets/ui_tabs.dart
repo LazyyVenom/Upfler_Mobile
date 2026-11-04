@@ -23,6 +23,7 @@ class UiTabs extends StatelessWidget {
     required this.onChanged,
     this.variant = UiTabsVariant.segmented,
     this.compact = false,
+    this.expand = true,
   });
 
   final List<UiTab> tabs;
@@ -30,12 +31,14 @@ class UiTabs extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final UiTabsVariant variant;
   final bool compact;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
     return switch (variant) {
       UiTabsVariant.segmented => UiSegmentedToggle<int>(
         size: compact ? UiSegmentedSize.sm : UiSegmentedSize.md,
+        expand: expand,
         activeValue: selectedIndex,
         onChanged: onChanged,
         options: [

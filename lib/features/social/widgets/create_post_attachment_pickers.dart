@@ -159,6 +159,7 @@ class _LearningAttachmentPickerState
       iconColor: ui.accent,
       trailing: UiTabs(
         compact: true,
+        expand: false,
         tabs: const [
           UiTab(label: 'Create New'),
           UiTab(label: 'From Library'),
