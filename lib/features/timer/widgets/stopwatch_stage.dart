@@ -91,17 +91,17 @@ class StopwatchStage extends ConsumerWidget {
             ],
           ),
         ),
+        HabitAttachControl(
+          habits: habits,
+          selectedHabitId: selectedId,
+          onSelect: notifier.selectHabit,
+        ),
         Wrap(
           alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: UiSpace.s2_5,
           runSpacing: UiSpace.s2_5,
           children: [
-            HabitAttachControl(
-              habits: habits,
-              selectedHabitId: selectedId,
-              onSelect: notifier.selectHabit,
-            ),
             if (!watch.isRunning &&
                 elapsed >= _minLogSeconds &&
                 attached != null)

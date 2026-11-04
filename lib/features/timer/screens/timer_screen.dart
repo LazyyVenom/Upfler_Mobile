@@ -7,11 +7,13 @@ import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dar
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/widgets/detected_habits_widget.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_history_widget.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_settings_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stage.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stats_widget.dart';
 import 'package:upfler_mobile/features/timer/widgets/stopwatch_stage.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -135,6 +137,21 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
                           align: TextAlign.end,
                         ),
                       ),
+                      if (_tab == 0) ...[
+                        const SizedBox(width: UiSpace.s2),
+                        UiButton(
+                          iconOnly: true,
+                          variant: UiButtonVariant.ghost,
+                          size: UiButtonSize.sm,
+                          semanticLabel: 'Timer settings',
+                          leftIcon: FaIcon(
+                            FontAwesomeIcons.gear,
+                            size: UiIconSize.md,
+                            color: ui.textMuted,
+                          ),
+                          onPressed: () => showFocusSettingsSheet(context),
+                        ),
+                      ],
                     ],
                   ),
                 ),

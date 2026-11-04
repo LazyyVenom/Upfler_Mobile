@@ -14,43 +14,29 @@ class OdometerClock extends StatelessWidget {
     final hours = safe ~/ 3600;
     final minutes = (safe % 3600) ~/ 60;
     final seconds = safe % 60;
-    final showHours = hours > 0;
-    final groups = <Widget>[
-      if (showHours) ...[
-        _DigitPair(value: hours),
+    final children = <Widget>[
+      if (hours > 0) ...[
+        ..._digits(hours, pad: false),
         _Separator(color: ui.textMuted),
       ],
-      _DigitPair(value: minutes),
+      ..._digits(minutes),
       _Separator(color: ui.textMuted),
-      _DigitPair(value: seconds),
+      ..._digits(seconds),
     ];
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 6,
-      runSpacing: 8,
-      children: groups,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        spacing: 6,
+        children: children,
+      ),
     );
   }
-}
 
-class _DigitPair extends StatelessWidget {
-  const _DigitPair({required this.value});
-
-  final int value;
-
-  @override
-  Widget build(BuildContext context) {
-    final tens = (value ~/ 10) % 10;
-    final ones = value % 10;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      spacing: 6,
-      children: [
-        OdometerDigit(digit: tens),
-        OdometerDigit(digit: ones),
-      ],
-    );
+  List<Widget> _digits(int value, {bool pad = true}) {
+    final text = pad ? value.toString().padLeft(2, '0') : value.toString();
+    return [for (final unit in text.codeUnits) OdometerDigit(digit: unit - 48)];
   }
 }
 
