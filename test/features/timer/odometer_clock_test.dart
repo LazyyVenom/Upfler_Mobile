@@ -68,4 +68,24 @@ void main() {
     final over = await sizeFor(3600);
     expect(under, over);
   });
+
+  testWidgets('reserved hours keep visible digits centred', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: themeFor(Brightness.light, AccentId.indigo),
+        home: const Scaffold(
+          body: Center(
+            child: OdometerClock(totalSeconds: 3599, reserveHours: true),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final digits = find.byType(OdometerDigit);
+    expect(digits, findsNWidgets(9));
+    final left = tester.getTopLeft(digits.at(5)).dx;
+    final right = tester.getTopRight(digits.last).dx;
+    final clock = tester.getRect(find.byType(OdometerClock));
+    expect((left + right) / 2, closeTo(clock.center.dx, 1));
+  });
 }

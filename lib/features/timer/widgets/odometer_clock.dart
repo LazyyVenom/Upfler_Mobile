@@ -19,37 +19,49 @@ class OdometerClock extends StatelessWidget {
     final hours = safe ~/ 3600;
     final minutes = (safe % 3600) ~/ 60;
     final seconds = safe % 60;
-    final children = <Widget>[
-      if (hours > 0) ...[
-        ..._digits(hours, pad: false),
-        _Separator(color: ui.textMuted),
-      ] else if (reserveHours)
-        Visibility(
-          visible: false,
-          maintainSize: true,
-          maintainAnimation: true,
-          maintainState: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              ..._digits(0, pad: false),
-              _Separator(color: ui.textMuted),
-            ],
-          ),
-        ),
+    final time = <Widget>[
       ..._digits(minutes),
       _Separator(color: ui.textMuted),
       ..._digits(seconds),
     ];
+    final visible = _row([
+      if (hours > 0) ...[
+        ..._digits(hours, pad: false),
+        _Separator(color: ui.textMuted),
+      ],
+      ...time,
+    ]);
+    if (hours > 0 || !reserveHours) {
+      return FittedBox(fit: BoxFit.scaleDown, child: visible);
+    }
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: 6,
-        children: children,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Visibility(
+            visible: false,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: _row([
+              ..._digits(0, pad: false),
+              _Separator(color: ui.textMuted),
+              ...time,
+            ]),
+          ),
+          visible,
+        ],
       ),
+    );
+  }
+
+  Widget _row(List<Widget> children) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      spacing: 6,
+      children: children,
     );
   }
 

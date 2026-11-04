@@ -5,7 +5,6 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
-import 'package:upfler_mobile/features/timer/widgets/detected_habits_widget.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_history_widget.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_settings_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stage.dart';
@@ -121,8 +120,6 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
           const FocusStatsWidget(),
           const SizedBox(height: UiSpace.s4),
           const FocusHistoryWidget(),
-          const SizedBox(height: UiSpace.s4),
-          const DetectedHabitsWidget(),
         ],
       ),
     );
