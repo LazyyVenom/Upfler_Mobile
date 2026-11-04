@@ -7,7 +7,6 @@ import 'package:upfler_mobile/features/habits/widgets/today_habit_rings.dart';
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
-import 'package:upfler_mobile/features/social/widgets/people_with_your_interests.dart';
 import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
@@ -16,8 +15,6 @@ import 'package:upfler_mobile/shared/widgets/ui_page.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _loadMoreExtent = 400.0;
-const _suggestionsAfter = 3;
-const _suggestionsLimit = 3;
 
 class FeedScreen extends ConsumerStatefulWidget {
   const FeedScreen({super.key});
@@ -79,6 +76,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         ),
         actions: [
           UiIconAction(
+            icon: FontAwesomeIcons.magnifyingGlass,
+            semanticLabel: 'Search',
+            onTap: () => context.push('/feed/search'),
+          ),
+          UiIconAction(
             icon: FontAwesomeIcons.bookmark,
             semanticLabel: 'Saved',
             onTap: () => context.push('/feed/saved'),
@@ -104,10 +106,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
               UiSpace.s4,
               UiSpace.s4,
             ),
-            sliver: UserFeedSlivers(
-              interstitialAfter: _suggestionsAfter,
-              interstitial: PeopleWithYourInterests(limit: _suggestionsLimit),
-            ),
+            sliver: UserFeedSlivers(),
           ),
         ],
       ),

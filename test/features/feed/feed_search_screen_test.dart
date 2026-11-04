@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/features/social/widgets/people_with_your_interests.dart';
+import 'package:upfler_mobile/features/feed/screens/feed_search_screen.dart';
 
-import '../../../support/fake_responder_adapter.dart';
-import '../support/social_test_support.dart';
+import '../../support/fake_responder_adapter.dart';
+import '../social/support/social_test_support.dart';
 
 Map<String, dynamic> _person(String username, String name) => {
   'username': username,
@@ -14,7 +14,7 @@ Map<String, dynamic> _person(String username, String name) => {
   'xp_points': 0,
 };
 
-FakeResponderAdapter _adapter({int? followStatus}) {
+FakeResponderAdapter _adapter({int? followStatus, bool noResults = false}) {
   return FakeResponderAdapter((options) {
     if (options.path == '/users/suggested') {
       return (
@@ -29,14 +29,18 @@ FakeResponderAdapter _adapter({int? followStatus}) {
     if (options.path == '/users') {
       return (
         200,
-        pageJson([
-          {
-            'username': 'grace',
-            'first_name': 'Grace',
-            'last_name': 'Hopper',
-            'avatar_url': null,
-          },
-        ]),
+        pageJson(
+          noResults
+              ? []
+              : [
+                  {
+                    'username': 'grace',
+                    'first_name': 'Grace',
+                    'last_name': 'Hopper',
+                    'avatar_url': null,
+                  },
+                ],
+        ),
       );
     }
     if (options.method == 'PUT' || options.method == 'DELETE') {
@@ -55,20 +59,28 @@ Future<void> _pump(WidgetTester tester, FakeResponderAdapter adapter) {
     routes: [
       GoRoute(
         path: '/',
-        builder: (context, state) => const Scaffold(
-          body: SingleChildScrollView(child: PeopleWithYourInterests()),
-        ),
+        builder: (context, state) => const FeedSearchScreen(),
       ),
     ],
   );
 }
 
 void main() {
-  testWidgets('lists suggestions without the signed-in user', (tester) async {
+  testWidgets('autofocuses the search field', (tester) async {
     await _pump(tester, _adapter());
     await tester.pumpAndSettle();
 
-    expect(find.text('Cool People'), findsOneWidget);
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.autofocus, isTrue);
+  });
+
+  testWidgets('empty query lists suggested people without the viewer', (
+    tester,
+  ) async {
+    await _pump(tester, _adapter());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Suggested people'), findsOneWidget);
     expect(find.text('Ada Lovelace'), findsOneWidget);
     expect(find.text('@ada'), findsOneWidget);
     expect(find.text('@demo'), findsNothing);
@@ -107,11 +119,25 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'gr');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(adapter.requests.where((r) => r.path == '/users'), isEmpty);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
     final search = adapter.requests.firstWhere((r) => r.path == '/users');
     expect(search.queryParameters['query'], 'gr');
-    expect(find.text('Grace Hopper'), findsNWidgets(2));
+    expect(find.text('Grace Hopper'), findsOneWidget);
+    expect(find.text('Suggested people'), findsNothing);
+  });
+
+  testWidgets('shows an empty state when nobody matches', (tester) async {
+    await _pump(tester, _adapter(noResults: true));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No people found'), findsOneWidget);
   });
 }
