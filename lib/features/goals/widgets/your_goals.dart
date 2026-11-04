@@ -10,6 +10,7 @@ import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class YourGoals extends ConsumerStatefulWidget {
   const YourGoals({super.key});
@@ -37,11 +38,7 @@ class _YourGoalsState extends ConsumerState<YourGoals> {
 
     final Widget body;
     if (state.loading) {
-      body = UiText(
-        'Loading goals...',
-        size: UiTextSize.xs,
-        color: ui.textFaded,
-      );
+      body = const UiSkeletonBlock(rows: 2, rowHeight: 72);
     } else if (state.error != null) {
       body = UiText(state.error!, size: UiTextSize.xs, color: ui.danger);
     } else if (goals.isEmpty) {

@@ -147,3 +147,21 @@ class UiSkeletonGrid extends StatelessWidget {
     );
   }
 }
+
+class UiSkeletonBlock extends StatelessWidget {
+  const UiSkeletonBlock({super.key, this.rows = 3, this.rowHeight = 40});
+
+  final int rows;
+  final double rowHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      spacing: UiSpace.s2,
+      children: [
+        for (var i = 0; i < rows; i++)
+          UiSkeleton(height: rowHeight, radius: UiRadius.lg),
+      ],
+    );
+  }
+}

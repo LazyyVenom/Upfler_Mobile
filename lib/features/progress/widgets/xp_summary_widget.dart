@@ -9,6 +9,7 @@ import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class XpSummaryWidget extends ConsumerWidget {
   const XpSummaryWidget({super.key});
@@ -23,10 +24,7 @@ class XpSummaryWidget extends ConsumerWidget {
       heading: 'Your Level',
       count: level == null || level == 0 ? null : 'Lvl $level',
       child: xp.when(
-        loading: () => const UiEmptyState(
-          message: 'Loading XP...',
-          variant: UiEmptyStateVariant.compact,
-        ),
+        loading: () => const UiSkeletonBlock(rows: 2, rowHeight: 32),
         error: (_, _) => const UiEmptyState(
           message: 'Failed to load XP data',
           variant: UiEmptyStateVariant.compact,

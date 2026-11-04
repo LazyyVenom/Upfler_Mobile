@@ -7,8 +7,8 @@ import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class UserFeed extends ConsumerStatefulWidget {
   const UserFeed({super.key});
@@ -99,12 +99,8 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
         const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s4)),
         if (state.loading && posts.isEmpty)
           const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: UiSpace.s12),
-              child: UiEmptyState(
-                message: 'Loading social feed...',
-                variant: UiEmptyStateVariant.compact,
-              ),
+            child: Column(
+              children: [UiSkeletonPost(), UiSkeletonPost(), UiSkeletonPost()],
             ),
           )
         else if (state.error != null && posts.isEmpty)
@@ -121,10 +117,7 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
             separatorBuilder: (_, _) => const SizedBox(height: UiSpace.s4),
             itemBuilder: (context, index) {
               if (index >= posts.length) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: UiSpace.s2),
-                  child: Center(child: UiSpinner(size: UiSpinnerSize.md)),
-                );
+                return const UiSkeletonPost();
               }
               final post = posts[index];
               return FeedPostCard(key: ValueKey(post.id), post: post);

@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 enum CardAlbumFilter { all, skin, pet, unlocked, inProgress }
 
@@ -87,7 +88,7 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
     final ui = context.ui;
     final treasure = ref.watch(treasureProvider);
     if (!treasure.loaded || !treasure.catalogLoaded) {
-      return UiText('Loading...', size: UiTextSize.xs, color: ui.textMuted);
+      return const UiSkeletonGrid(count: 6);
     }
 
     final cards = treasure.cards;

@@ -9,6 +9,7 @@ import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 const _sourceLabels = <String, String>{
   'TASK_COMPLETE': 'Task',
@@ -53,10 +54,7 @@ class RecentRewardsWidget extends ConsumerWidget {
     return UiSectionCard(
       heading: 'Recent Rewards',
       child: rewards.when(
-        loading: () => const UiEmptyState(
-          message: 'Loading...',
-          variant: UiEmptyStateVariant.compact,
-        ),
+        loading: () => const UiSkeletonBlock(rows: 3, rowHeight: 36),
         error: (_, _) => const UiEmptyState(
           message: 'Could not load rewards',
           variant: UiEmptyStateVariant.compact,

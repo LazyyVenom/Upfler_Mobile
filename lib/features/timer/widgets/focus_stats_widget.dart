@@ -12,6 +12,7 @@ import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class FocusStatsWidget extends ConsumerWidget {
   const FocusStatsWidget({super.key});
@@ -37,7 +38,7 @@ class FocusStatsWidget extends ConsumerWidget {
                 onAction: () =>
                     ref.read(focusSessionsProvider.notifier).fetchStats(),
               )
-            : const UiEmptyState(message: 'Loading...'),
+            : const UiSkeletonBlock(rows: 2, rowHeight: 48),
       );
     }
 

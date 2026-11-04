@@ -18,6 +18,7 @@ import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class TodaysProgress extends ConsumerWidget {
   const TodaysProgress({super.key});
@@ -80,10 +81,7 @@ class _TodaysProgressBody extends StatelessWidget {
       );
     }
     if (habits.isLoading && list.isEmpty) {
-      return const UiEmptyState(
-        message: 'Loading habit progress...',
-        variant: UiEmptyStateVariant.compact,
-      );
+      return const UiSkeletonRingRow();
     }
     if (list.isEmpty) {
       return Row(

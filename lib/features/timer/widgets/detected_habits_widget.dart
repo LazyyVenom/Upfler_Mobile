@@ -9,6 +9,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/features/timer/widgets/time_habit_tile.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class DetectedHabitsWidget extends ConsumerWidget {
   const DetectedHabitsWidget({super.key});
@@ -25,7 +26,7 @@ class DetectedHabitsWidget extends ConsumerWidget {
 
     final Widget body;
     if (habitsAsync.isLoading && detected.isEmpty) {
-      body = const UiEmptyState(message: 'Loading...');
+      body = const UiSkeletonBlock(rows: 2, rowHeight: 44);
     } else if (detected.isEmpty) {
       body = const UiEmptyState(
         icon: FontAwesomeIcons.clock,
