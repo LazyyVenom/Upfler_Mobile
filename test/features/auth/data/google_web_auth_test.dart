@@ -52,6 +52,13 @@ void main() {
     );
   });
 
+  test('treats cancelling on the Google page like closing the sheet', () async {
+    final code = await requestGoogleCode(
+      (url, scheme) async => 'upfler://auth/callback?error=access_denied',
+    );
+    expect(code, isNull);
+  });
+
   test('treats a callback without a code as a failure', () {
     expect(
       () => googleCodeFrom('upfler://auth/callback'),
@@ -67,8 +74,8 @@ void main() {
 
   test('maps each backend reason to a short message', () {
     expect(
-      const GoogleAuthException('access_denied').message,
-      'Google sign-in was cancelled',
+      const GoogleAuthException('account_inactive').message,
+      'This account is not active',
     );
     expect(
       const GoogleAuthException('email_not_verified').message,

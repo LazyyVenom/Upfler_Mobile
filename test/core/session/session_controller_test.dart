@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:upfler_mobile/core/storage/watch_sync_token_storage.dart';
 import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
@@ -104,6 +105,28 @@ void main() {
       expect(adapter.requests.first.data, {'code': 'one-time'});
     },
   );
+
+  test('Google login pushes the new session to the watch', () async {
+    final bridge = RecordingWatchBridge();
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/google/mobile/exchange'
+          ? (200, _token)
+          : (200, _me),
+    );
+    final container = await _container(
+      adapter,
+      WatchSyncTokenStorage(InMemoryTokenStorage(), bridge),
+      bridge,
+      (url, scheme) async => 'upfler://auth/callback?code=one-time',
+    );
+    await _settled(container);
+    await container.read(sessionProvider.notifier).loginWithGoogle();
+    expect(bridge.sessions.last, (
+      access: 'new-access',
+      refresh: 'new-refresh',
+      baseUrl: Env.apiBaseUrl,
+    ));
+  });
 
   test('a cancelled Google sheet leaves the user signed out', () async {
     final storage = InMemoryTokenStorage();
