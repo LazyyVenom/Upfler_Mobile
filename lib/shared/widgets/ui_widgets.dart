@@ -12,6 +12,7 @@ export 'ui_divider.dart';
 export 'ui_dropdown.dart';
 export 'ui_empty_state.dart';
 export 'ui_follow_button.dart';
+export 'ui_habit_ring.dart';
 export 'ui_icon_action.dart';
 export 'ui_input.dart';
 export 'ui_keyboard_dismiss.dart';

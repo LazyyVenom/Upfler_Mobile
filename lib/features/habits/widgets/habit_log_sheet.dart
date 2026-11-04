@@ -22,18 +22,23 @@ import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const habitLogBackfillDays = 30;
 
-Future<void> showHabitLogSheet(BuildContext context, UserHabit habit) {
+Future<void> showHabitLogSheet(
+  BuildContext context,
+  UserHabit habit, {
+  bool quick = false,
+}) {
   return showUiSheet<void>(
     context,
-    title: 'Log: ${habit.name}',
-    builder: (_) => HabitLogForm(habit: habit),
+    title: quick ? habit.name : 'Log: ${habit.name}',
+    builder: (_) => HabitLogForm(habit: habit, quick: quick),
   );
 }
 
 class HabitLogForm extends ConsumerStatefulWidget {
-  const HabitLogForm({super.key, required this.habit});
+  const HabitLogForm({super.key, required this.habit, this.quick = false});
 
   final UserHabit habit;
+  final bool quick;
 
   @override
   ConsumerState<HabitLogForm> createState() => _HabitLogFormState();
@@ -135,29 +140,32 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
           hint: 'e.g. ${plainAmount(habit.targetValue)}',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
-        UiInput(
-          controller: _note,
-          label: 'Note (optional)',
-          hint: 'Add a reflection note...',
-        ),
-        _DateField(
-          date: _date,
-          isToday: _date == _today,
-          onTap: _submitting ? null : _pickDate,
-        ),
+        if (!widget.quick) ...[
+          UiInput(
+            controller: _note,
+            label: 'Note (optional)',
+            hint: 'Add a reflection note...',
+          ),
+          _DateField(
+            date: _date,
+            isToday: _date == _today,
+            onTap: _submitting ? null : _pickDate,
+          ),
+        ],
         if (_error != null)
           UiEmptyState(
             message: _error!,
             messageColor: ui.danger,
             variant: UiEmptyStateVariant.compact,
           ),
-        HabitLogList(
-          templateId: habit.templateId,
-          unitAbbreviation: habit.unitAbbreviation,
-          date: _date,
-        ),
+        if (!widget.quick)
+          HabitLogList(
+            templateId: habit.templateId,
+            unitAbbreviation: habit.unitAbbreviation,
+            date: _date,
+          ),
         UiButton(
-          label: 'Submit Progress',
+          label: widget.quick ? 'Done' : 'Submit Progress',
           fullWidth: true,
           loading: _submitting,
           onPressed: _submitting ? null : _submit,
