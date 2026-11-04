@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/profile/models/public_profile.dart';
@@ -54,5 +55,50 @@ void main() {
     expect(find.byTooltip('2 Week Streak'), findsOneWidget);
     expect(find.byTooltip('5 Day Streak'), findsOneWidget);
     expect(find.byTooltip('2 Day Streak'), findsNothing);
+  });
+
+  testWidgets('New habit pushes the templates page', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(
+            body: SingleChildScrollView(
+              child: HabitsTab(
+                mine: true,
+                profile: PublicProfile(name: 'Ada', username: 'ada'),
+              ),
+            ),
+          ),
+          routes: [
+            GoRoute(
+              path: 'today/templates',
+              builder: (context, state) =>
+                  const Scaffold(body: Text('TEMPLATES PAGE')),
+            ),
+          ],
+        ),
+        GoRoute(
+          path: '/today/templates',
+          builder: (context, state) =>
+              const Scaffold(body: Text('TEMPLATES PAGE')),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(
+          theme: themeFor(Brightness.light, AccentId.indigo),
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('New habit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('TEMPLATES PAGE'), findsOneWidget);
+    expect(router.canPop(), isTrue);
   });
 }

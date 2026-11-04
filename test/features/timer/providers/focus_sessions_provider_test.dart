@@ -21,6 +21,21 @@ FocusSessionCreate _body(String clientSessionId) {
 void main() {
   ensureBinding();
 
+  test('fetchStats requests only today', () async {
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: FakeClock(t0));
+
+    await c.read(focusSessionsProvider.notifier).fetchStats();
+
+    final request = adapter.requests.singleWhere(
+      (r) => r.path == '/focus/stats',
+    );
+    expect(
+      request.queryParameters['from_date'],
+      request.queryParameters['to_date'],
+    );
+  });
+
   test('queued sessions of another account are not loaded', () async {
     final c = await focusContainer(
       adapter: focusAdapter(),

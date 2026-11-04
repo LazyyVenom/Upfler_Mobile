@@ -93,7 +93,9 @@ class TaskSectionsList extends ConsumerStatefulWidget {
 }
 
 class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
-  bool _doneExpanded = true;
+  static const _doneLimit = 20;
+  bool _doneExpanded = false;
+  bool _showAllDone = false;
 
   @override
   void initState() {
@@ -132,15 +134,17 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
     );
   }
 
-  List<Widget> _section(
+  List<Widget Function()> _section(
     String title,
     List<Task> tasks, {
     bool collapsible = false,
   }) {
     if (tasks.isEmpty) return const [];
     final expanded = !collapsible || _doneExpanded;
+    final limited = collapsible && !_showAllDone && tasks.length > _doneLimit;
+    final visible = limited ? tasks.take(_doneLimit).toList() : tasks;
     return [
-      _SectionHeader(
+      () => _SectionHeader(
         title: title,
         count: tasks.length,
         expanded: collapsible ? _doneExpanded : null,
@@ -148,12 +152,33 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
             ? () => setState(() => _doneExpanded = !_doneExpanded)
             : null,
       ),
-      if (expanded)
-        Column(
-          spacing: UiSpace.s2,
-          children: [for (final task in tasks) _row(task)],
-        ),
-      const SizedBox(height: UiSpace.s4),
+      if (expanded) ...[
+        for (final task in visible)
+          () => Padding(
+            padding: const EdgeInsets.only(bottom: UiSpace.s2),
+            child: _row(task),
+          ),
+        if (limited)
+          () => Padding(
+            padding: const EdgeInsets.only(bottom: UiSpace.s2),
+            child: UiPressable(
+              onTap: () => setState(() => _showAllDone = true),
+              builder: (context, pressed) => Semantics(
+                button: true,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: UiSpace.s2),
+                  child: UiText(
+                    'Show all',
+                    size: UiTextSize.sm,
+                    weight: UiWeight.medium,
+                    color: context.ui.accent,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+      () => const SizedBox(height: UiSpace.s4),
     ];
   }
 
@@ -161,17 +186,57 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final state = ref.watch(tasksProvider);
+    final hidden = ref.watch(pendingTaskDeletesProvider);
     final timeZone = ref.watch(profileTimeZoneProvider);
     final now = ref.watch(clockProvider)();
-    final tasks = state.tasks;
+    final tasks = hidden.isEmpty
+        ? state.tasks
+        : [
+            for (final task in state.tasks)
+              if (!hidden.contains(task.id)) task,
+          ];
     final sections = sectionTasks(tasks, timeZone, now);
     final loading = state.loading && tasks.isEmpty;
     final empty = tasks.isEmpty && !loading && state.error == null;
 
+    final items = <Widget Function()>[
+      if (loading) () => const UiSkeletonList(rows: 4, rowHeight: 48),
+      if (state.error != null)
+        () => Padding(
+          padding: const EdgeInsets.only(bottom: UiSpace.s3),
+          child: UiEmptyState(
+            message: state.error!,
+            messageColor: ui.danger,
+            variant: UiEmptyStateVariant.compact,
+          ),
+        ),
+      if (empty)
+        () => UiEmptyState(
+          message: 'No tasks',
+          icon: FontAwesomeIcons.listCheck,
+          iconColor: ui.textMuted,
+          variant: UiEmptyStateVariant.hero,
+          actionLabel: 'Add task',
+          actionIcon: FontAwesomeIcons.plus,
+          onAction: () => showTaskSheet(context),
+        ),
+      if (tasks.isNotEmpty) ...[
+        () => UiText(
+          taskStatsLine(tasks, sections, timeZone, now),
+          size: UiTextSize.xs,
+          color: ui.textMuted,
+        ),
+        () => const SizedBox(height: UiSpace.s4),
+        ..._section('Today', sections.today),
+        ..._section('Upcoming', sections.upcoming),
+        ..._section('Done', sections.done, collapsible: true),
+      ],
+    ];
+
     return RefreshIndicator(
       color: ui.accent,
       onRefresh: _refresh,
-      child: ListView(
+      child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.fromLTRB(
@@ -180,39 +245,8 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
           UiSpace.s4,
           UiSpace.s8,
         ),
-        children: [
-          if (loading) const UiSkeletonList(rows: 4, rowHeight: 48),
-          if (state.error != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: UiSpace.s3),
-              child: UiEmptyState(
-                message: state.error!,
-                messageColor: ui.danger,
-                variant: UiEmptyStateVariant.compact,
-              ),
-            ),
-          if (empty)
-            UiEmptyState(
-              message: 'No tasks',
-              icon: FontAwesomeIcons.listCheck,
-              iconColor: ui.textMuted,
-              variant: UiEmptyStateVariant.hero,
-              actionLabel: 'Add task',
-              actionIcon: FontAwesomeIcons.plus,
-              onAction: () => showTaskSheet(context),
-            ),
-          if (tasks.isNotEmpty) ...[
-            UiText(
-              taskStatsLine(tasks, sections, timeZone, now),
-              size: UiTextSize.xs,
-              color: ui.textMuted,
-            ),
-            const SizedBox(height: UiSpace.s4),
-            ..._section('Today', sections.today),
-            ..._section('Upcoming', sections.upcoming),
-            ..._section('Done', sections.done, collapsible: true),
-          ],
-        ],
+        itemCount: items.length,
+        itemBuilder: (context, index) => items[index](),
       ),
     );
   }

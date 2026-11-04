@@ -101,6 +101,18 @@ class ProfileHeader extends ConsumerWidget {
               ),
               if (bio.isNotEmpty)
                 UiText(bio, size: UiTextSize.sm, color: ui.textSecondary),
+              if (profile.interests.isNotEmpty)
+                SingleChildScrollView(
+                  key: const ValueKey('profile-interests'),
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    spacing: UiSpace.s1_5,
+                    children: [
+                      for (final interest in profile.interests)
+                        UiChip(label: interest.name),
+                    ],
+                  ),
+                ),
               _LevelLine(profile: profile),
             ],
           ),

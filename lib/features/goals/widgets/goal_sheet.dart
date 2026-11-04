@@ -7,6 +7,7 @@ import 'package:upfler_mobile/features/goals/models/goal.dart';
 import 'package:upfler_mobile/features/goals/providers/goals_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
@@ -111,6 +112,15 @@ class _GoalFormState extends ConsumerState<GoalForm> {
   Future<void> _delete() async {
     final goal = widget.goal;
     if (goal == null || _deleting) {
+      return;
+    }
+    final confirmed = await showUiConfirm(
+      context,
+      title: 'Delete "${goal.title}"?',
+      confirmLabel: 'Delete',
+      destructive: true,
+    );
+    if (!confirmed || !mounted) {
       return;
     }
     setState(() {

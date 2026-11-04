@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/feed/screens/feed_screen.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
-import 'package:upfler_mobile/features/social/widgets/add_post.dart';
 import 'package:upfler_mobile/features/social/widgets/people_with_your_interests.dart';
 import 'package:upfler_mobile/shared/widgets/ui_habit_ring.dart';
 
@@ -79,6 +78,12 @@ class _Backend {
           'rewards': null,
         },
       );
+    }
+    if (options.method == 'DELETE' && options.path == '/habits/logs/log-1') {
+      habits = [
+        for (final h in habits) {...h, 'value': 0},
+      ];
+      return (204, null);
     }
     switch (options.path) {
       case '/habits/me':
@@ -180,6 +185,53 @@ void main() {
     expect(tester.widget<UiHabitRing>(find.byType(UiHabitRing)).done, isTrue);
   });
 
+  testWidgets('Undo after a weekly ring log removes that log', (tester) async {
+    final backend = _Backend(
+      habits: [_habit('med', 'Meditate', type: 'WEEKLY')],
+    );
+    await _pump(tester, backend);
+
+    await tester.tap(find.byType(UiHabitRing));
+    await tester.pumpAndSettle();
+    expect(tester.widget<UiHabitRing>(find.byType(UiHabitRing)).done, isTrue);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    final deletes = backend.adapter.requests.where((r) => r.method == 'DELETE');
+    expect(deletes.map((r) => r.path), ['/habits/logs/log-1']);
+    expect(tester.widget<UiHabitRing>(find.byType(UiHabitRing)).done, isFalse);
+  });
+
+  testWidgets('quick log sheet offers Undo that removes the log', (
+    tester,
+  ) async {
+    final backend = _Backend(
+      habits: [_habit('read', 'Read', value: 5, target: 20)],
+    );
+    await _pump(tester, backend);
+
+    await tester.tap(find.byType(UiHabitRing));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(HabitLogForm),
+        matching: find.byType(TextField),
+      ),
+      '12',
+    );
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(
+      backend.adapter.requests.where((r) => r.method == 'DELETE').single.path,
+      '/habits/logs/log-1',
+    );
+  });
+
   testWidgets('tapping a numeric ring opens the quick log sheet', (
     tester,
   ) async {
@@ -243,7 +295,6 @@ void main() {
 
   testWidgets('feed has no post composer', (tester) async {
     await _pump(tester, _Backend(feedItems: _posts(1)));
-    expect(find.byType(AddPost), findsNothing);
     expect(
       find.text('Share your progress, learnings, or milestone...'),
       findsNothing,

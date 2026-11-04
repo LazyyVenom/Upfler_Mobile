@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
@@ -35,18 +37,51 @@ Future<void> toggleTaskCompletion(
   }
 }
 
-Future<void> deleteTaskWithToast(
-  BuildContext context,
-  WidgetRef ref,
-  Task task,
-) async {
-  try {
-    await ref.read(tasksProvider.notifier).delete(task.id);
-  } catch (error) {
-    if (!context.mounted || isCancelled(error)) {
-      return;
+const taskDeleteUndoWindow = Duration(seconds: 4);
+
+class PendingTaskDeletes extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void add(String id) => state = {...state, id};
+
+  void remove(String id) => state = {...state}..remove(id);
+}
+
+final pendingTaskDeletesProvider =
+    NotifierProvider<PendingTaskDeletes, Set<String>>(PendingTaskDeletes.new);
+
+void deleteTaskWithToast(BuildContext context, WidgetRef ref, Task task) {
+  final container = ProviderScope.containerOf(context);
+  final toast = UiToast.of(context);
+  final pending = container.read(pendingTaskDeletesProvider.notifier);
+  if (container.read(pendingTaskDeletesProvider).contains(task.id)) return;
+  pending.add(task.id);
+  Timer? timer;
+  var undone = false;
+  Future<void> commit() async {
+    try {
+      await container.read(tasksProvider.notifier).delete(task.id);
+    } catch (error) {
+      if (!isCancelled(error)) {
+        toast.push(text: apiErrorMessage(error, 'Failed to delete task'));
+      }
+    } finally {
+      pending.remove(task.id);
     }
-    UiToast.of(context)
-        .push(text: apiErrorMessage(error, 'Failed to delete task'));
   }
+
+  timer = Timer(taskDeleteUndoWindow, () {
+    if (!undone) commit();
+  });
+  toast.push(
+    text: 'Task deleted',
+    actionLabel: 'Undo',
+    duration: taskDeleteUndoWindow,
+    onAction: () {
+      undone = true;
+      timer?.cancel();
+      pending.remove(task.id);
+    },
+  );
 }

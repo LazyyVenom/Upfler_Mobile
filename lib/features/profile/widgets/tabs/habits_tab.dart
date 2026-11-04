@@ -7,6 +7,7 @@ import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_icon.dart';
+import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
 import 'package:upfler_mobile/features/profile/models/public_profile.dart';
 import 'package:upfler_mobile/features/profile/utils/profile_habit_link.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_templates_section.dart';
@@ -75,7 +76,7 @@ class _HabitList extends StatelessWidget {
       action: mine
           ? ProfileTabAction(
               label: 'New habit',
-              onTap: () => context.go(todayTabPath('habits')),
+              onTap: () => context.push(habitTemplatesPath),
             )
           : null,
       children: [

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
+import 'ui_pressable.dart';
 import 'ui_text.dart';
 
 const _toastDuration = Duration(milliseconds: 2500);
@@ -20,9 +21,24 @@ class _UiToastHostState extends State<UiToastHost> {
   final List<_ToastEntry> _toasts = [];
   int _nextId = 0;
 
-  void _push({required String text, Widget? icon}) {
+  void _push({
+    required String text,
+    Widget? icon,
+    String? actionLabel,
+    VoidCallback? onAction,
+    Duration duration = _toastDuration,
+  }) {
     setState(() {
-      _toasts.add(_ToastEntry(id: _nextId++, text: text, icon: icon));
+      _toasts.add(
+        _ToastEntry(
+          id: _nextId++,
+          text: text,
+          icon: icon,
+          actionLabel: actionLabel,
+          onAction: onAction,
+          duration: duration,
+        ),
+      );
     });
   }
 
@@ -40,21 +56,25 @@ class _UiToastHostState extends State<UiToastHost> {
           Positioned(
             right: UiSpace.s4,
             bottom: UiSpace.s4,
-            child: IgnorePointer(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                spacing: UiSpace.s2,
-                children: [
-                  for (final toast in _toasts)
-                    _UiToastTile(
-                      key: ValueKey(toast.id),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: UiSpace.s2,
+              children: [
+                for (final toast in _toasts)
+                  IgnorePointer(
+                    key: ValueKey(toast.id),
+                    ignoring: toast.onAction == null,
+                    child: _UiToastTile(
                       text: toast.text,
                       icon: toast.icon,
+                      actionLabel: toast.actionLabel,
+                      onAction: toast.onAction,
+                      duration: toast.duration,
                       onRemoved: () => _remove(toast.id),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ],
@@ -76,8 +96,20 @@ class UiToast {
     return UiToast._(scope.state);
   }
 
-  void push({required String text, Widget? icon}) {
-    _state._push(text: text, icon: icon);
+  void push({
+    required String text,
+    Widget? icon,
+    String? actionLabel,
+    VoidCallback? onAction,
+    Duration duration = _toastDuration,
+  }) {
+    _state._push(
+      text: text,
+      icon: icon,
+      actionLabel: actionLabel,
+      onAction: onAction,
+      duration: duration,
+    );
   }
 }
 
@@ -91,23 +123,38 @@ class _UiToastScope extends InheritedWidget {
 }
 
 class _ToastEntry {
-  const _ToastEntry({required this.id, required this.text, this.icon});
+  const _ToastEntry({
+    required this.id,
+    required this.text,
+    required this.duration,
+    this.icon,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final int id;
   final String text;
   final Widget? icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final Duration duration;
 }
 
 class _UiToastTile extends StatefulWidget {
   const _UiToastTile({
-    super.key,
     required this.text,
     required this.onRemoved,
+    required this.duration,
     this.icon,
+    this.actionLabel,
+    this.onAction,
   });
 
   final String text;
   final Widget? icon;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final Duration duration;
   final VoidCallback onRemoved;
 
   @override
@@ -121,17 +168,27 @@ class _UiToastTileState extends State<_UiToastTile>
     duration: UiMotion.normal,
   );
   late final Timer _timer;
+  bool _actioned = false;
 
   @override
   void initState() {
     super.initState();
     _controller.addStatusListener(_onStatus);
     _controller.forward();
-    _timer = Timer(_toastDuration, () => _controller.reverse());
+    _timer = Timer(widget.duration, () => _controller.reverse());
   }
 
   void _onStatus(AnimationStatus status) {
     if (status == AnimationStatus.dismissed) widget.onRemoved();
+  }
+
+  void _runAction() {
+    final action = widget.onAction;
+    if (action == null || _actioned) return;
+    _actioned = true;
+    action();
+    _timer.cancel();
+    _controller.reverse();
   }
 
   @override
@@ -186,6 +243,24 @@ class _UiToastTileState extends State<_UiToastTile>
                   tabular: true,
                 ),
               ),
+              if (widget.actionLabel != null && widget.onAction != null)
+                UiPressable(
+                  onTap: _runAction,
+                  builder: (context, pressed) => Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      UiSpace.s1,
+                      UiSpace.s1,
+                      0,
+                      UiSpace.s1,
+                    ),
+                    child: UiText(
+                      widget.actionLabel!,
+                      size: UiTextSize.xs,
+                      weight: UiWeight.semibold,
+                      color: ui.accent,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
