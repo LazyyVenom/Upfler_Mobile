@@ -50,5 +50,5 @@ final composerLearningsProvider = FutureProvider.autoDispose<List<Learning>>((
   ref,
 ) {
   ref.watch(currentUsernameProvider);
-  return ref.read(learningsRepositoryProvider).fetchMine();
+  return ref.read(learningsRepositoryProvider).list();
 });

@@ -2,15 +2,30 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
-import 'package:upfler_mobile/core/api/pagination.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 
 class LearningsRepository {
   LearningsRepository(this._dio);
   final Dio _dio;
 
-  Future<List<Learning>> fetchMine() {
-    return fetchAllPages(_dio, Endpoints.learnings, Learning.fromJson);
+  Future<List<Learning>> list() async {
+    final learnings = <Learning>[];
+    for (var page = 1; page <= 50; page++) {
+      final res = await _dio.get<Map<String, dynamic>>(
+        Endpoints.learnings,
+        queryParameters: {'page': page, 'size': 100},
+      );
+      final data = res.data!;
+      final items = (data['items'] as List<dynamic>? ?? const [])
+          .map((e) => Learning.fromJson(e as Map<String, dynamic>))
+          .toList();
+      learnings.addAll(items);
+      final total = (data['total'] as num?)?.toInt() ?? learnings.length;
+      if (items.isEmpty || learnings.length >= total) {
+        break;
+      }
+    }
+    return learnings;
   }
 
   Future<Learning> create(LearningCreate body) async {
