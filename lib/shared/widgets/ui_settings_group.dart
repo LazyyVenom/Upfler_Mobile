@@ -113,7 +113,8 @@ class _Row extends StatelessWidget {
               ),
             ),
             if (item.trailing != null)
-              Flexible(
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
                 child: UiText(
                   item.trailing!,
                   size: UiTextSize.xs,

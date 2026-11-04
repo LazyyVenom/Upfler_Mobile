@@ -88,15 +88,14 @@ void main() {
     expect(settings, findsNothing);
   });
 
-  testWidgets('renders the timer with empty history and routines panels', (
+  testWidgets('renders the timer with empty history and no routines panel', (
     tester,
   ) async {
     await _pumpScreen(tester, focusAdapter());
 
     expect(find.text('Session History'), findsOneWidget);
     expect(find.text('No saved sessions yet.'), findsOneWidget);
-    expect(find.text('Focus Routines'), findsOneWidget);
-    expect(find.text('No time-based habits detected.'), findsOneWidget);
+    expect(find.text('Focus Routines'), findsNothing);
     expect(find.text('Sessions'), findsOneWidget);
     expect(find.text('Focus time'), findsOneWidget);
     expect(find.text('0 min'), findsOneWidget);

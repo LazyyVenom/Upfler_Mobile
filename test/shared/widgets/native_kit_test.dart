@@ -179,6 +179,41 @@ void main() {
     expect(tapped, isTrue);
   });
 
+  testWidgets('UiSettingsGroup pins trailing values to the right edge', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        Scaffold(
+          body: UiSettingsGroup(
+            items: [
+              UiSettingsItem(
+                icon: FontAwesomeIcons.gem,
+                title: 'Treasures',
+                trailing: '5',
+                onTap: () {},
+              ),
+              UiSettingsItem(
+                icon: FontAwesomeIcons.bookmark,
+                title: 'Saved',
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final chevrons = _fa(FontAwesomeIcons.chevronRight);
+    final first = tester.getTopRight(chevrons.at(0)).dx;
+    final second = tester.getTopRight(chevrons.at(1)).dx;
+    expect(first, second);
+    final value = tester.getTopRight(find.text('5')).dx;
+    expect(
+      value,
+      greaterThan(tester.getSize(find.byType(Scaffold)).width * 0.8),
+    );
+  });
+
   testWidgets('skeletons render without overflow at 320px', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 640);
