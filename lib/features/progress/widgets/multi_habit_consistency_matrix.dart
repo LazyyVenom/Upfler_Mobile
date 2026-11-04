@@ -8,12 +8,32 @@ import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
-const _nameWidth = 150.0;
-const _cellSize = 28.0;
-const _cellGap = UiSpace.s1_5;
-const _columns = 10;
-const _matrixWidth =
-    _nameWidth + UiSpace.s2 + _columns * _cellSize + (_columns - 1) * _cellGap;
+const _maxCell = 28.0;
+const _minCell = 20.0;
+const _gap = 3.0;
+const _nameGap = UiSpace.s2;
+const _minName = 72.0;
+
+class _Metrics {
+  const _Metrics({required this.name, required this.cell});
+
+  factory _Metrics.fit(double available, int columns) {
+    final gaps = (columns - 1) * _gap;
+    final cell = ((available - _minName - _nameGap - gaps) / columns).clamp(
+      _minCell,
+      _maxCell,
+    );
+    final name = available - _nameGap - gaps - columns * cell;
+    return _Metrics(name: name < _minName ? _minName : name, cell: cell);
+  }
+
+  final double name;
+  final double cell;
+
+  double get nameColumn => name + _nameGap;
+  double width(int columns) =>
+      nameColumn + columns * cell + (columns - 1) * _gap;
+}
 
 class MultiHabitConsistencyMatrix extends StatefulWidget {
   const MultiHabitConsistencyMatrix({super.key, required this.data});
@@ -39,32 +59,42 @@ class _MultiHabitConsistencyMatrixState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SizedBox(
-              width: _matrixWidth,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _HeaderRow(data: data),
-                  for (final row in data.rows)
-                    _HabitRow(
-                      row: row,
-                      selectedDate: selected?.row.templateId == row.templateId
-                          ? selected?.day.date
-                          : null,
-                      onSelect: (day) => setState(() {
-                        _selected = (row: row, day: day);
-                      }),
-                    ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: UiSpace.s2),
-                    child: UiDivider(),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = data.dailySynergy.length;
+              final m = _Metrics.fit(constraints.maxWidth, columns);
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: m.width(columns) > constraints.maxWidth
+                      ? m.width(columns)
+                      : constraints.maxWidth,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _HeaderRow(data: data, m: m),
+                      for (final row in data.rows)
+                        _HabitRow(
+                          m: m,
+                          row: row,
+                          selectedDate:
+                              selected?.row.templateId == row.templateId
+                              ? selected?.day.date
+                              : null,
+                          onSelect: (day) => setState(() {
+                            _selected = (row: row, day: day);
+                          }),
+                        ),
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: UiSpace.s2),
+                        child: UiDivider(),
+                      ),
+                      _SynergyRow(data: data, m: m),
+                    ],
                   ),
-                  _SynergyRow(data: data),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: UiSpace.s2_5),
           if (selected != null)
@@ -92,9 +122,10 @@ class _MultiHabitConsistencyMatrixState
 }
 
 class _HeaderRow extends StatelessWidget {
-  const _HeaderRow({required this.data});
+  const _HeaderRow({required this.data, required this.m});
 
   final MultiHabitAnalyticsData data;
+  final _Metrics m;
 
   @override
   Widget build(BuildContext context) {
@@ -105,7 +136,7 @@ class _HeaderRow extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: _nameWidth + UiSpace.s2,
+            width: m.nameColumn,
             child: UiText(
               'Habit',
               size: UiTextSize.xs,
@@ -114,8 +145,9 @@ class _HeaderRow extends StatelessWidget {
             ),
           ),
           for (var i = 0; i < days.length; i++) ...[
-            if (i > 0) const SizedBox(width: _cellGap),
+            if (i > 0) const SizedBox(width: _gap),
             _DayHeader(
+              m: m,
               dayOfWeek: days[i].dayOfWeek,
               dayNumber: days[i].dayNumber,
               isToday: i == days.length - 1,
@@ -129,11 +161,13 @@ class _HeaderRow extends StatelessWidget {
 
 class _DayHeader extends StatelessWidget {
   const _DayHeader({
+    required this.m,
     required this.dayOfWeek,
     required this.dayNumber,
     required this.isToday,
   });
 
+  final _Metrics m;
   final String dayOfWeek;
   final String dayNumber;
   final bool isToday;
@@ -142,8 +176,8 @@ class _DayHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return Container(
-      width: _cellSize,
-      height: _cellSize,
+      width: m.cell,
+      height: m.cell,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: isToday ? ui.accentMuted : null,
@@ -175,11 +209,13 @@ class _DayHeader extends StatelessWidget {
 
 class _HabitRow extends StatelessWidget {
   const _HabitRow({
+    required this.m,
     required this.row,
     required this.selectedDate,
     required this.onSelect,
   });
 
+  final _Metrics m;
   final MultiHabitRow row;
   final String? selectedDate;
   final ValueChanged<HabitDayLog> onSelect;
@@ -193,7 +229,7 @@ class _HabitRow extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: _nameWidth + UiSpace.s2,
+            width: m.nameColumn,
             child: UiText(
               row.name,
               size: UiTextSize.xs,
@@ -204,8 +240,9 @@ class _HabitRow extends StatelessWidget {
             ),
           ),
           for (var i = 0; i < row.days.length; i++) ...[
-            if (i > 0) const SizedBox(width: _cellGap),
+            if (i > 0) const SizedBox(width: _gap),
             _DayCell(
+              m: m,
               day: row.days[i],
               color: color,
               selected: row.days[i].date == selectedDate,
@@ -220,12 +257,14 @@ class _HabitRow extends StatelessWidget {
 
 class _DayCell extends StatelessWidget {
   const _DayCell({
+    required this.m,
     required this.day,
     required this.color,
     required this.selected,
     required this.onTap,
   });
 
+  final _Metrics m;
   final HabitDayLog day;
   final Color color;
   final bool selected;
@@ -245,8 +284,8 @@ class _DayCell extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        width: _cellSize,
-        height: _cellSize,
+        width: m.cell,
+        height: m.cell,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: background,
@@ -277,9 +316,10 @@ class _DayCell extends StatelessWidget {
 }
 
 class _SynergyRow extends StatelessWidget {
-  const _SynergyRow({required this.data});
+  const _SynergyRow({required this.data, required this.m});
 
   final MultiHabitAnalyticsData data;
+  final _Metrics m;
 
   @override
   Widget build(BuildContext context) {
@@ -287,7 +327,7 @@ class _SynergyRow extends StatelessWidget {
     return Row(
       children: [
         SizedBox(
-          width: _nameWidth + UiSpace.s2,
+          width: m.nameColumn,
           child: Row(
             children: [
               FaIcon(
@@ -309,8 +349,8 @@ class _SynergyRow extends StatelessWidget {
           ),
         ),
         for (var i = 0; i < data.dailySynergy.length; i++) ...[
-          if (i > 0) const SizedBox(width: _cellGap),
-          _SynergyCell(summary: data.dailySynergy[i]),
+          if (i > 0) const SizedBox(width: _gap),
+          _SynergyCell(m: m, summary: data.dailySynergy[i]),
         ],
       ],
     );
@@ -318,8 +358,9 @@ class _SynergyRow extends StatelessWidget {
 }
 
 class _SynergyCell extends StatelessWidget {
-  const _SynergyCell({required this.summary});
+  const _SynergyCell({required this.m, required this.summary});
 
+  final _Metrics m;
   final DailySynergy summary;
 
   @override
@@ -346,8 +387,8 @@ class _SynergyCell extends StatelessWidget {
       border = null;
     }
     return Container(
-      width: _cellSize,
-      height: _cellSize,
+      width: m.cell,
+      height: m.cell,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: background,

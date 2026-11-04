@@ -23,6 +23,7 @@ import 'package:upfler_mobile/features/progress/providers/custom_progress_provid
 import 'package:upfler_mobile/features/progress/providers/multi_habit_analytics_provider.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/you/providers/profile_appearance_provider.dart';
+import 'package:upfler_mobile/shared/layout/app_shell.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
 
@@ -220,8 +221,10 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
 
   Widget _content(PublicProfile data) {
     final mine = widget.mine;
+    final bottomInset = tabBarHeight + MediaQuery.viewPaddingOf(context).bottom;
     return ListView(
       controller: _scroll,
+      padding: EdgeInsets.only(bottom: bottomInset),
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         ProfileHeader(profile: data, mine: mine),
@@ -232,6 +235,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
               UiUnderlineTab(value: tab, label: tab.label),
           ],
           activeValue: _tab,
+          fill: true,
           onChanged: (tab) => setState(() => _tab = tab),
         ),
         switch (_tab) {

@@ -44,6 +44,8 @@ void main() {
 
     expect(find.text('No active habits yet.'), findsOneWidget);
     expect(find.text('No progress trackers yet'), findsOneWidget);
+    expect(find.text('Create tracker'), findsOneWidget);
+    expect(find.text('New'), findsNothing);
   });
 
   testWidgets('shows the error message and retry when trackers fail', (
