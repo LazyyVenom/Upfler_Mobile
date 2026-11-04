@@ -8,7 +8,7 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
   Future<List<Learning>> build() async {
     final username = ref.watch(currentUsernameProvider);
     if (username == null) return const [];
-    return ref.read(learningsRepositoryProvider).fetchMine();
+    return ref.read(learningsRepositoryProvider).list();
   }
 
   bool _stillSignedInAs(String? username) =>

@@ -18,7 +18,7 @@ Map<String, dynamic> _learningJson({String? category, Object? rewards}) => {
 };
 
 void main() {
-  test('fetchMine pages until the total is collected', () async {
+  test('list pages until the total is collected', () async {
     final adapter = FakeResponderAdapter((options) {
       final page = options.queryParameters['page'] as int;
       return (
@@ -26,15 +26,12 @@ void main() {
         {
           'items': [_learningJson(category: page == 1 ? 'Finance' : null)],
           'total': 2,
-          'page': page,
-          'size': 100,
-          'pages': 2,
         },
       );
     });
     final repo = LearningsRepository(buildFakeDio(adapter));
 
-    final learnings = await repo.fetchMine();
+    final learnings = await repo.list();
 
     expect(adapter.requests, hasLength(2));
     for (final r in adapter.requests) {
@@ -49,17 +46,14 @@ void main() {
     expect(learnings.last.category, isNull);
   });
 
-  test('fetchMine stops after one page when the list is empty', () async {
+  test('list stops after one page when the list is empty', () async {
     final adapter = FakeResponderAdapter.json({
       'items': <Map<String, dynamic>>[],
       'total': 0,
-      'page': 1,
-      'size': 100,
-      'pages': 1,
     });
     final repo = LearningsRepository(buildFakeDio(adapter));
 
-    final learnings = await repo.fetchMine();
+    final learnings = await repo.list();
 
     expect(learnings, isEmpty);
     expect(adapter.requests, hasLength(1));
