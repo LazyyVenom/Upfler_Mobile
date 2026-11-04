@@ -162,8 +162,8 @@ void main() {
       await settleAsync();
 
       expect(
-        c.read(focusNoticesProvider).map((n) => n.text),
-        contains('GOLD chest'),
+        c.read(focusNoticesProvider).map((n) => n.rewards?.chestTier),
+        contains('GOLD'),
       );
       expect(requestsTo(adapter, 'GET', '/treasure/me'), hasLength(2));
     },

@@ -120,14 +120,16 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
           const CustomSemanticsAction(label: 'Delete'): () =>
               deleteTaskWithToast(context, ref, task),
         },
-        child: UiSwipeRow(
-          onComplete: task.completed
-              ? null
-              : () => toggleTaskCompletion(context, ref, task),
-          onDelete: () => deleteTaskWithToast(context, ref, task),
-          child: TaskItem(
-            task: task,
-            onTap: () => showTaskSheet(context, task: task),
+        child: Builder(
+          builder: (rowContext) => UiSwipeRow(
+            onComplete: task.completed
+                ? null
+                : () => toggleTaskCompletion(rowContext, ref, task),
+            onDelete: () => deleteTaskWithToast(context, ref, task),
+            child: TaskItem(
+              task: task,
+              onTap: () => showTaskSheet(context, task: task),
+            ),
           ),
         ),
       ),

@@ -128,6 +128,15 @@ void main() {
     expect(find.text('Saved to your habits'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
     await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.ensureVisible(find.text('Reward burst'));
+    await tester.pump();
+    await tester.tap(find.text('Reward burst'));
+    await tester.pump();
+    expect(find.text('+20 XP'), findsOneWidget);
+    await tester.pump(UiRewardBurst.duration);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('+20 XP'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

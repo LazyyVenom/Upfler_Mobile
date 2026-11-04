@@ -11,6 +11,7 @@ import 'package:upfler_mobile/features/timer/widgets/focus_settings_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stage.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_stats_widget.dart';
 import 'package:upfler_mobile/features/timer/widgets/stopwatch_stage.dart';
+import 'package:upfler_mobile/shared/utils/reward_toasts.dart';
 import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
 
 class TimerScreen extends ConsumerStatefulWidget {
@@ -21,6 +22,7 @@ class TimerScreen extends ConsumerStatefulWidget {
 }
 
 class _TimerScreenState extends ConsumerState<TimerScreen> {
+  final _stageKey = GlobalKey();
   int _tab = 0;
 
   @override
@@ -54,11 +56,16 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
       if (next.isEmpty) {
         return;
       }
-      final toast = UiToast.of(context);
       for (final notice in next) {
+        final rewards = notice.rewards;
+        if (rewards != null) {
+          announceRewards(_stageKey.currentContext ?? context, rewards);
+          continue;
+        }
         final icon = notice.icon;
-        toast.push(
+        UiToast.of(context).push(
           text: notice.text,
+          tone: UiToastTone.error,
           icon: icon == null ? null : FaIcon(icon, size: UiIconSize.sm),
         );
       }
@@ -106,7 +113,10 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
             onChanged: (index) => setState(() => _tab = index),
           ),
           const SizedBox(height: UiSpace.s4),
-          if (_tab == 0) const FocusStage() else const StopwatchStage(),
+          KeyedSubtree(
+            key: _stageKey,
+            child: _tab == 0 ? const FocusStage() : const StopwatchStage(),
+          ),
           const SizedBox(height: UiSpace.s6),
           const FocusStatsWidget(),
           const SizedBox(height: UiSpace.s4),

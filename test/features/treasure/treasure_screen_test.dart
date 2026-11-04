@@ -5,6 +5,7 @@ import 'package:upfler_mobile/features/treasure/screens/treasure_screen.dart';
 import 'package:upfler_mobile/features/treasure/widgets/collectible_card_view.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/widgets/ui_reward_burst.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../support/fake_responder_adapter.dart';
@@ -119,7 +120,7 @@ void main() {
     expect(find.text('Recent Rewards'), findsOneWidget);
   });
 
-  testWidgets('daily chest claim posts the claim and shows a toast', (
+  testWidgets('daily chest claim posts the claim and bursts the chest', (
     tester,
   ) async {
     final adapter = _adapter();
@@ -134,7 +135,13 @@ void main() {
       ),
       isTrue,
     );
-    expect(find.text('Iron Chest claimed'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(UiRewardBurst),
+        matching: find.text('Iron Chest'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('daily chest is disabled when already claimed', (tester) async {

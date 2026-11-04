@@ -46,7 +46,7 @@ class TodayHabitRings extends ConsumerStatefulWidget {
 class _TodayHabitRingsState extends ConsumerState<TodayHabitRings> {
   final Set<String> _pending = {};
 
-  Future<void> _onTap(UserHabit habit) async {
+  Future<void> _onTap(UserHabit habit, BuildContext source) async {
     if (!isBooleanHabit(habit) || isHabitDone(habit)) {
       await showHabitLogSheet(context, habit, quick: true);
       return;
@@ -65,7 +65,13 @@ class _TodayHabitRingsState extends ConsumerState<TodayHabitRings> {
           mode: daily ? LogMode.set : LogMode.increment,
         ),
       );
-      if (mounted) announceRewardsAndSyncXp(context, ref, response.rewards);
+      if (mounted) {
+        announceRewardsAndSyncXp(
+          source.mounted ? source : context,
+          ref,
+          response.rewards,
+        );
+      }
       undoHabitLogToast(toast, notifier, response.id);
     } on Object catch (error) {
       if (mounted && !isCancelled(error)) {
@@ -104,15 +110,17 @@ class _TodayHabitRingsState extends ConsumerState<TodayHabitRings> {
         separatorBuilder: (_, _) => const SizedBox(width: UiSpace.s2),
         itemBuilder: (context, index) {
           final habit = ordered[index];
-          return UiHabitRing(
+          return Builder(
             key: ValueKey(habit.templateId),
-            icon: habitIconFor(habit.name),
-            label: habit.name,
-            progress: habitProgress(habit),
-            done: isHabitDone(habit),
-            onTap: () => _onTap(habit),
-            onLongPress: () =>
-                context.push(tabPath(context, 'habits/${habit.templateId}')),
+            builder: (ringContext) => UiHabitRing(
+              icon: habitIconFor(habit.name),
+              label: habit.name,
+              progress: habitProgress(habit),
+              done: isHabitDone(habit),
+              onTap: () => _onTap(habit, ringContext),
+              onLongPress: () =>
+                  context.push(tabPath(context, 'habits/${habit.templateId}')),
+            ),
           );
         },
       ),

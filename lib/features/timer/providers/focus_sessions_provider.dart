@@ -312,22 +312,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     if (empty) {
       return;
     }
-    final notices = ref.read(focusNoticesProvider.notifier);
-    if (rewards.xp != 0) {
-      notices.push('+${rewards.xp} XP', icon: FontAwesomeIcons.bolt);
-    }
-    if (rewards.treats != 0) {
-      notices.push('+${rewards.treats} treats', icon: FontAwesomeIcons.coins);
-    }
-    if (rewards.hasChest) {
-      notices.push(
-        '${rewards.chestTier} chest',
-        icon: FontAwesomeIcons.boxOpen,
-      );
-    }
-    if (rewards.leveledUp && rewards.newLevel != null) {
-      notices.push('Level ${rewards.newLevel}', icon: FontAwesomeIcons.trophy);
-    }
+    ref.read(focusNoticesProvider.notifier).pushRewards(rewards);
   }
 }
 

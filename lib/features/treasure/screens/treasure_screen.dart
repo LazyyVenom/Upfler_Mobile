@@ -13,11 +13,11 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
+import 'package:upfler_mobile/shared/widgets/ui_reward_burst.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
-import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class TreasureScreen extends ConsumerStatefulWidget {
   const TreasureScreen({super.key});
@@ -27,6 +27,7 @@ class TreasureScreen extends ConsumerStatefulWidget {
 }
 
 class _TreasureScreenState extends ConsumerState<TreasureScreen> {
+  final _claimKey = GlobalKey();
   int _tab = 0;
   bool _sheetOpen = false;
 
@@ -58,9 +59,12 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
     if (!mounted || tier == null) {
       return;
     }
-    UiToast.of(context).push(
-      text: '${tier.chestName} claimed',
-      icon: const FaIcon(FontAwesomeIcons.gift, size: UiIconSize.sm),
+    UiRewardBurst.show(
+      _claimKey.currentContext ?? context,
+      items: [
+        UiRewardBurstItem(icon: FontAwesomeIcons.gift, label: tier.chestName),
+      ],
+      emphasized: true,
     );
   }
 
@@ -90,6 +94,7 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
           Padding(
             padding: const EdgeInsets.only(right: UiSpace.s3),
             child: UiButton(
+              key: _claimKey,
               label: 'Daily Chest',
               variant: UiButtonVariant.outline,
               size: UiButtonSize.sm,
