@@ -26,6 +26,7 @@ class UiInput extends StatefulWidget {
     this.textInputAction,
     this.onChanged,
     this.onSubmitted,
+    this.autofocus = false,
   });
 
   final TextEditingController? controller;
@@ -44,6 +45,7 @@ class UiInput extends StatefulWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
 
   @override
   State<UiInput> createState() => _UiInputState();
@@ -146,6 +148,7 @@ class _UiInputState extends State<UiInput> {
               child: TextField(
                 controller: widget.controller,
                 focusNode: _focusNode,
+                autofocus: widget.autofocus,
                 enabled: widget.enabled,
                 obscureText: _obscured,
                 minLines: widget.obscure ? null : widget.minLines,

@@ -18,10 +18,16 @@ class SocialRepository {
     FeedFilter filter = FeedFilter.all,
     int page = 1,
     int size = 20,
+    String? q,
   }) async {
     final res = await _dio.get<Map<String, dynamic>>(
       Endpoints.socialFeed,
-      queryParameters: {'filter': filter.wire, 'page': page, 'size': size},
+      queryParameters: {
+        'filter': filter.wire,
+        'page': page,
+        'size': size,
+        'q': ?q,
+      },
     );
     return FeedPage.fromJson(res.data!);
   }

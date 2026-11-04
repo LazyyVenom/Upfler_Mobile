@@ -8,6 +8,7 @@ import 'package:upfler_mobile/dev/ui_kit_screen.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
 import 'package:upfler_mobile/features/habits/habits_routes.dart';
+import 'package:upfler_mobile/features/feed/feed_routes.dart';
 import 'package:upfler_mobile/features/feed/screens/feed_screen.dart';
 import 'package:upfler_mobile/features/notifications/notifications_routes.dart';
 import 'package:upfler_mobile/features/profile/profile_routes.dart';
@@ -138,7 +139,12 @@ StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
             GoRoute(
               path: feedPath,
               builder: (context, state) => const FeedScreen(),
-              routes: [notificationsRoute(), savedRoute(), ..._detailRoutes()],
+              routes: [
+                notificationsRoute(),
+                savedRoute(),
+                feedSearchRoute(),
+                ..._detailRoutes(),
+              ],
             ),
           ],
         ),

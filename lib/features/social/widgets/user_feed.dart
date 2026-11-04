@@ -59,14 +59,7 @@ class _UserFeedState extends ConsumerState<UserFeed> {
 }
 
 class UserFeedSlivers extends ConsumerStatefulWidget {
-  const UserFeedSlivers({
-    super.key,
-    this.interstitial,
-    this.interstitialAfter = 3,
-  });
-
-  final Widget? interstitial;
-  final int interstitialAfter;
+  const UserFeedSlivers({super.key});
 
   @override
   ConsumerState<UserFeedSlivers> createState() => _UserFeedSliversState();
@@ -87,13 +80,6 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
     final notifier = ref.read(socialFeedProvider.notifier);
     final posts = state.posts;
     final hasMore = posts.length < state.total;
-    final interstitial = widget.interstitial;
-    final insertAt = interstitial == null
-        ? -1
-        : (posts.length < widget.interstitialAfter
-              ? posts.length
-              : widget.interstitialAfter);
-    final extra = interstitial == null ? 0 : 1;
 
     return SliverMainAxisGroup(
       slivers: [
@@ -127,30 +113,18 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
           )
         else if (posts.isNotEmpty)
           SliverList.separated(
-            itemCount:
-                posts.length + extra + (hasMore && state.loading ? 1 : 0),
+            itemCount: posts.length + (hasMore && state.loading ? 1 : 0),
             separatorBuilder: (_, _) => const SizedBox(height: UiSpace.s4),
             itemBuilder: (context, index) {
-              if (extra == 1 && index == insertAt) {
-                return interstitial!;
-              }
-              final postIndex = extra == 1 && index > insertAt
-                  ? index - 1
-                  : index;
-              if (postIndex >= posts.length) {
+              if (index >= posts.length) {
                 return const UiSkeletonPost();
               }
-              final post = posts[postIndex];
+              final post = posts[index];
               return FeedPostCard(key: ValueKey(post.id), post: post);
             },
           )
-        else ...[
+        else
           SliverToBoxAdapter(child: _EmptyFeed(filter: state.filter)),
-          if (interstitial != null) ...[
-            const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s4)),
-            SliverToBoxAdapter(child: interstitial),
-          ],
-        ],
         const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s6)),
       ],
     );
