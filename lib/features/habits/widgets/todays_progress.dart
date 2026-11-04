@@ -17,6 +17,7 @@ import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class TodaysProgress extends ConsumerWidget {
   const TodaysProgress({super.key});
@@ -52,7 +53,7 @@ class TodaysProgress extends ConsumerWidget {
                 size: UiIconSize.xs,
                 color: ui.textMuted,
               ),
-              onPressed: () => context.go('/habits'),
+              onPressed: () => context.go(todayTabPath('habits')),
             ),
           ],
         ),
@@ -109,7 +110,7 @@ class _TodaysProgressBody extends StatelessWidget {
               size: UiIconSize.xs,
               color: ui.accent,
             ),
-            onPressed: () => context.go('/habits'),
+            onPressed: () => context.go(todayTabPath('habits')),
           ),
         ],
       );
@@ -136,7 +137,7 @@ class _ProgressRow extends StatelessWidget {
       variant: percent >= 100
           ? UiCardVariant.completed
           : UiCardVariant.standard,
-      onTap: () => context.push('/h/${habit.templateId}'),
+      onTap: () => context.push(tabPath(context, 'habits/${habit.templateId}')),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: UiSpace.s1_5,

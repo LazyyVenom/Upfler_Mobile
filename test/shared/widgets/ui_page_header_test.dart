@@ -36,6 +36,31 @@ void main() {
     expect(find.byType(TextButton), findsNothing);
   });
 
+  testWidgets('shows a back chevron only on a pushed page', (tester) async {
+    final navigator = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        navigatorKey: navigator,
+        theme: themeFor(Brightness.light, AccentId.indigo),
+        home: const Material(child: UiPageHeader(title: 'Root')),
+      ),
+    );
+    expect(find.bySemanticsLabel('Back'), findsNothing);
+
+    navigator.currentState!.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Material(child: UiPageHeader(title: 'Inner')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Back'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Root'), findsOneWidget);
+    expect(find.text('Inner'), findsNothing);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('title is lg bold heading text in $brightness', (tester) async {
       await tester.pumpWidget(

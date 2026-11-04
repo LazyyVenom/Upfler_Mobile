@@ -21,8 +21,9 @@ String? notificationLink(NotificationResponse item) {
   final actor = item.actor;
   final entityId = item.entityId;
   return switch (item.type) {
-    NotificationType.follow when actor != null => '/u/${actor.username}',
-    NotificationType.reaction when entityId != null => '/p/$entityId',
+    NotificationType.follow when actor != null =>
+      '/feed/users/${actor.username}',
+    NotificationType.reaction when entityId != null => '/feed/posts/$entityId',
     _ => null,
   };
 }

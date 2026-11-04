@@ -16,6 +16,7 @@ import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 enum _HabitFilter { all, daily, weekly, monthly }
 
@@ -47,7 +48,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/habits');
+      context.go(todayTabPath('habits'));
     }
   }
 

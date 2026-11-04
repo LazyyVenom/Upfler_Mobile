@@ -37,10 +37,10 @@ void main() {
       adapter: FakeResponderAdapter((_) => (404, {'detail': 'none'})),
     );
     final router = GoRouter(
-      initialLocation: '/habits',
+      initialLocation: '/today',
       routes: [
         GoRoute(
-          path: '/habits',
+          path: '/today',
           builder: (context, state) => Scaffold(
             body: Padding(
               padding: const EdgeInsets.all(16),
@@ -49,7 +49,7 @@ void main() {
           ),
         ),
         GoRoute(
-          path: '/h/:habit_id',
+          path: '/today/habits/:habit_id',
           builder: (context, state) => Scaffold(
             body: Text('Detail ${state.pathParameters['habit_id']}'),
           ),
@@ -74,7 +74,7 @@ void main() {
     await tester.tap(find.text('Water'));
     await tester.pumpAndSettle();
 
-    expect(router.state.uri.path, '/h/t-water');
+    expect(router.state.uri.path, '/today/habits/t-water');
     expect(find.text('Detail t-water'), findsOneWidget);
   });
 }

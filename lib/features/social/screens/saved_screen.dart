@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 const _savedPageSize = 20;
 
@@ -221,7 +222,10 @@ class _SavedRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final isPost = item.targetType == BookmarkTarget.post;
-    final link = isPost ? '/p/${item.targetId}' : '/h/${item.targetId}';
+    final link = tabPath(
+      context,
+      isPost ? 'posts/${item.targetId}' : 'habits/${item.targetId}',
+    );
     final author = item.author;
     return Container(
       padding: const EdgeInsets.all(UiSpace.s3),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/auth/providers/username_availability_provider.dart';
 import 'package:upfler_mobile/features/you/utils/timezone_options.dart';
@@ -24,6 +25,8 @@ import 'package:upfler_mobile/features/you/widgets/social_profiles_section.dart'
 import 'package:upfler_mobile/features/you/widgets/you_profile_header.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_icon_action.dart';
+import 'package:upfler_mobile/shared/widgets/ui_settings_group.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -245,6 +248,11 @@ class _YouContentState extends ConsumerState<_YouContent> {
           child: UiPageHeader(
             title: 'You',
             actions: [
+              UiIconAction(
+                icon: FontAwesomeIcons.gear,
+                semanticLabel: 'Settings',
+                onTap: () => context.push('/you/settings'),
+              ),
               UiButton(
                 label: _saved ? 'Saved' : 'Save Changes',
                 size: UiButtonSize.sm,
@@ -275,6 +283,21 @@ class _YouContentState extends ConsumerState<_YouContent> {
               ),
               children: [
                 YouProfileHeader(user: user),
+                const SizedBox(height: UiSpace.s4),
+                UiSettingsGroup(
+                  items: [
+                    UiSettingsItem(
+                      icon: FontAwesomeIcons.chartLine,
+                      title: 'Progress',
+                      onTap: () => context.push('/you/progress'),
+                    ),
+                    UiSettingsItem(
+                      icon: FontAwesomeIcons.lightbulb,
+                      title: 'Learnings',
+                      onTap: () => context.push('/you/learnings'),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: UiSpace.s4),
                 ProfileDetailsSection(
                   firstNameController: _firstName,

@@ -36,20 +36,21 @@ const _password = String.fromEnvironment(
 );
 
 const _pages = [
-  '/home',
-  '/habits',
-  '/tasks',
-  '/timer',
+  '/feed',
+  '/today?tab=habits',
+  '/today?tab=tasks',
+  '/focus',
   '/you',
-  '/notifications',
-  '/saved',
-  '/progress',
-  '/learnings',
-  '/pets',
-  '/treasures',
-  '/u/$_username',
-  '/u/$_username/followers',
-  '/u/$_username/following',
+  '/feed/notifications',
+  '/feed/saved',
+  '/you/progress',
+  '/you/learnings',
+  '/you/settings',
+  '/you/settings/pets',
+  '/you/settings/treasures',
+  '/feed/users/$_username',
+  '/feed/users/$_username/followers',
+  '/feed/users/$_username/following',
 ];
 
 Future<void> _settleRoute(WidgetTester tester) async {
@@ -221,9 +222,9 @@ void main() {
         if (exception != null) {
           errors.add('$prefix$path: $exception');
         }
-        expect(router.routerDelegate.currentConfiguration.uri.path, path);
-        final name =
-            '$prefix${(index + 1).toString().padLeft(2, '0')}_${path.replaceAll('/', '_')}';
+        expect(router.state.uri.toString(), path);
+        final slug = path.replaceAll(RegExp('[/?=]'), '_');
+        final name = '$prefix${(index + 1).toString().padLeft(2, '0')}_$slug';
         await binding.takeScreenshot(name);
       }
     }
@@ -258,7 +259,7 @@ void main() {
 
     await shootPages('light_');
 
-    await _visit(tester, router, '/habits');
+    await _visit(tester, router, '/today?tab=habits');
     final habitItems = find.byType(HabitItem);
     await _pumpUntilFound(tester, habitItems);
     final firstHabit = tester.widget<HabitItem>(habitItems.first);
@@ -306,7 +307,7 @@ void main() {
 
     final taskTitle = 'Tour task ${DateTime.now().millisecondsSinceEpoch}';
     createdTaskTitle = taskTitle;
-    await _visit(tester, router, '/tasks');
+    await _visit(tester, router, '/today?tab=tasks');
     final taskInput = find.descendant(
       of: find.byType(TaskQuickAdd),
       matching: find.byType(EditableText),
@@ -336,7 +337,7 @@ void main() {
     }, 'task "$taskTitle" to be struck through');
     await binding.takeScreenshot('m04_task_completed');
 
-    await _visit(tester, router, '/timer');
+    await _visit(tester, router, '/focus');
     final startControl = find.widgetWithText(UiButton, 'Start');
     final pauseControl = find.widgetWithText(UiButton, 'Pause');
     final resumeControl = find.widgetWithText(UiButton, 'Resume');
@@ -376,7 +377,7 @@ void main() {
 
     final postText = 'Tour post ${DateTime.now().millisecondsSinceEpoch}';
     createdPostText = postText;
-    await _visit(tester, router, '/home');
+    await _visit(tester, router, '/feed');
     await _tap(
       tester,
       find.text('Share your progress, learnings, or milestone...'),
@@ -397,11 +398,11 @@ void main() {
     await _tap(tester, find.widgetWithText(UiButton, 'Publish Post'));
     await _pumpUntilGone(tester, find.widgetWithText(UiButton, 'Publish Post'));
 
-    await _visit(tester, router, '/u/$_username');
+    await _visit(tester, router, '/feed/users/$_username');
     await _pumpUntilFound(tester, _textContaining(postText));
     await binding.takeScreenshot('m08_post_created');
 
-    await _visit(tester, router, '/home');
+    await _visit(tester, router, '/feed');
     final homeFeedPost = find.descendant(
       of: find.byType(FeedPostCard),
       matching: _textContaining(postText),
@@ -419,20 +420,21 @@ void main() {
     expect(homeFeedPost, findsAtLeastNWidgets(1));
     await binding.takeScreenshot('m08b_home_feed_post');
 
-    await _visit(tester, router, '/u/$_username');
+    await _visit(tester, router, '/feed/users/$_username');
     final postId = find
         .byType(FeedPostCard)
         .evaluate()
         .map((element) => element.widget as FeedPostCard)
         .firstWhere(
           (card) => card.post.content.contains(postText),
-          orElse: () =>
-              fail('No FeedPostCard on /u/$_username shows "$postText"'),
+          orElse: () => fail(
+            'No FeedPostCard on /feed/users/$_username shows "$postText"',
+          ),
         )
         .post
         .id;
     await _visit(tester, router, '/p/$postId');
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/p/$postId');
+    expect(router.state.uri.path, '/feed/posts/$postId');
     expect(
       find.descendant(
         of: find.byType(FeedPostCard),
@@ -442,7 +444,7 @@ void main() {
     );
     await binding.takeScreenshot('d02_post_detail');
 
-    await _visit(tester, router, '/home');
+    await _visit(tester, router, '/feed');
     await _pumpUntil(
       tester,
       () => container.read(suggestedPeopleProvider).value != null,
@@ -488,7 +490,7 @@ void main() {
     await _tap(tester, find.widgetWithText(UiButton, 'Cancel'));
     await _pumpUntilGone(tester, find.text('Save Avatar'));
 
-    await _visit(tester, router, '/habits');
+    await _visit(tester, router, '/today?tab=habits');
     final habitNameInList = find.descendant(
       of: find.byType(HabitItem),
       matching: find.text(habitName),
@@ -496,10 +498,7 @@ void main() {
     await _tap(tester, habitNameInList);
     await _pumpUntilFound(tester, find.byType(HabitDetailScreen));
     await _pumpUntilLoaded(tester);
-    expect(
-      router.routerDelegate.currentConfiguration.last.matchedLocation,
-      startsWith('/h/'),
-    );
+    expect(router.state.uri.path, startsWith('/today/habits/'));
     expect(
       find.descendant(
         of: find.byType(HabitDetailHeader),

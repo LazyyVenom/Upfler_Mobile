@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class FollowListScreen extends ConsumerStatefulWidget {
   const FollowListScreen({
@@ -82,7 +83,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
           children: [
             ProfileDetailTopBar(
               title: '@${widget.username}',
-              fallback: '/u/${widget.username}',
+              fallback: tabPath(context, 'users/${widget.username}'),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
@@ -93,8 +94,11 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                 ],
                 selectedIndex: mode.index,
                 variant: UiTabsVariant.underline,
-                onChanged: (index) => context.go(
-                  '/u/${widget.username}/${FollowListMode.values[index].name}',
+                onChanged: (index) => context.pushReplacement(
+                  tabPath(
+                    context,
+                    'users/${widget.username}/${FollowListMode.values[index].name}',
+                  ),
                 ),
               ),
             ),
@@ -144,7 +148,9 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
                         return FollowListRow(
                           item: item,
                           isSelf: item.username == self,
-                          onOpen: () => context.push('/u/${item.username}'),
+                          onOpen: () => context.push(
+                            tabPath(context, 'users/${item.username}'),
+                          ),
                           onToggleFollow: () => ref
                               .read(followListProvider(_key).notifier)
                               .toggleFollow(item.username),

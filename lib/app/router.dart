@@ -8,19 +8,19 @@ import 'package:upfler_mobile/dev/ui_kit_screen.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
 import 'package:upfler_mobile/features/habits/habits_routes.dart';
-import 'package:upfler_mobile/features/home/home_routes.dart';
+import 'package:upfler_mobile/features/home/screens/feed_tab_screen.dart';
 import 'package:upfler_mobile/features/learnings/learnings_routes.dart';
 import 'package:upfler_mobile/features/notifications/notifications_routes.dart';
-import 'package:upfler_mobile/features/pets/pets_routes.dart';
 import 'package:upfler_mobile/features/profile/profile_routes.dart';
 import 'package:upfler_mobile/features/progress/progress_routes.dart';
 import 'package:upfler_mobile/features/social/social_routes.dart';
-import 'package:upfler_mobile/features/tasks/tasks_routes.dart';
-import 'package:upfler_mobile/features/timer/timer_routes.dart';
-import 'package:upfler_mobile/features/treasure/treasure_routes.dart';
+import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
+import 'package:upfler_mobile/features/today/screens/today_tab_screen.dart';
+import 'package:upfler_mobile/features/you/screens/you_screen.dart';
 import 'package:upfler_mobile/features/you/you_routes.dart';
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/shared/layout/app_shell.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 const _publicOnlyPaths = {'/login', '/signup'};
 const _splashPath = '/splash';
@@ -28,12 +28,57 @@ const _uiKitPath = '/dev/ui-kit';
 
 bool _isPublicPath(String path) => path.startsWith('/p/');
 
+String _withQuery(String path, Map<String, String> query) =>
+    Uri(path: path, queryParameters: query.isEmpty ? null : query).toString();
+
+String? legacyRedirect(Uri uri) {
+  final path = uri.path;
+  final query = uri.queryParameters;
+  switch (path) {
+    case '/':
+    case '/home':
+      return feedPath;
+    case '/habits':
+      return todayTabPath('habits');
+    case '/habits/create':
+      return _withQuery(todayPath, {'tab': 'habits', 'create': '1'});
+    case '/tasks':
+      return todayTabPath('tasks');
+    case '/timer':
+      return focusPath;
+    case '/progress':
+      return _withQuery(youPath, {'tab': 'progress'});
+    case '/learnings':
+      return _withQuery(youPath, {'tab': 'learnings'});
+    case '/pets':
+      return '$youPath/settings/pets';
+    case '/treasure':
+    case '/treasures':
+      return '$youPath/settings/treasures';
+    case '/notifications':
+      return '$feedPath/notifications';
+    case '/saved':
+      return '$feedPath/saved';
+  }
+  final segments = uri.pathSegments;
+  if (segments.length >= 2) {
+    final rest = segments.skip(1).join('/');
+    switch (segments.first) {
+      case 'u':
+      case 'users':
+        return _withQuery('$feedPath/users/$rest', query);
+      case 'posts':
+        return _withQuery('$feedPath/posts/$rest', query);
+      case 'h':
+        return _withQuery('$todayPath/habits/$rest', query);
+    }
+  }
+  return null;
+}
+
 String? sessionRedirect(SessionStatus status, Uri uri) {
   final path = uri.path;
   final from = uri.queryParameters['from'];
-  if (path == '/') {
-    return '/home';
-  }
   switch (status) {
     case SessionStatus.restoring:
       if (path == _splashPath) {
@@ -48,35 +93,98 @@ String? sessionRedirect(SessionStatus status, Uri uri) {
         return null;
       }
       final target = path == _splashPath ? from : uri.toString();
-      if (target == null || target == '/home') {
+      if (target == null || target == feedPath || target == '/') {
         return '/login';
       }
       return Uri(path: '/login', queryParameters: {'from': target}).toString();
     case SessionStatus.signedIn:
       if (_publicOnlyPaths.contains(path) || path == _splashPath) {
-        return from ?? '/home';
+        return from ?? feedPath;
+      }
+      if (_isPublicPath(path) && uri.pathSegments.length == 2) {
+        return '$feedPath/posts/${uri.pathSegments[1]}';
       }
       return null;
   }
 }
+
+String? appRedirect(SessionStatus status, Uri uri) =>
+    legacyRedirect(uri) ?? sessionRedirect(status, uri);
 
 List<RouteBase> devRoutes({bool enabled = kDebugMode}) => [
   if (enabled)
     GoRoute(path: _uiKitPath, builder: (context, state) => const UiKitScreen()),
 ];
 
-List<RouteBase> get _shellRoutes => [
-  ...homeShellRoutes,
-  ...habitsShellRoutes,
-  ...tasksShellRoutes,
-  ...timerShellRoutes,
-  ...progressShellRoutes,
-  ...learningsShellRoutes,
-  ...petsShellRoutes,
-  ...treasureShellRoutes,
-  ...notificationsShellRoutes,
-  ...socialShellRoutes,
-  ...youShellRoutes,
+List<RouteBase> _detailRoutes() => [
+  postDetailRoute(),
+  userProfileRoute(),
+  habitDetailRoute(),
+];
+
+StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
+    StatefulShellRoute.indexedStack(
+      builder:
+          builder ??
+          (context, state, navigationShell) => TabShellHost(
+            location: state.uri,
+            navigationShell: navigationShell,
+          ),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: feedPath,
+              builder: (context, state) => const FeedTabScreen(),
+              routes: [notificationsRoute(), savedRoute(), ..._detailRoutes()],
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: todayPath,
+              builder: (context, state) => TodayTabScreen(
+                key: ValueKey(state.uri.toString()),
+                segment: todaySegmentFrom(state.uri.queryParameters['tab']),
+                openCreate: state.uri.queryParameters['create'] == '1',
+              ),
+              routes: _detailRoutes(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: focusPath,
+              builder: (context, state) => const TimerScreen(),
+              routes: _detailRoutes(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: youPath,
+              builder: (context, state) => const YouScreen(),
+              routes: [
+                settingsRoute(),
+                progressRoute(),
+                learningsRoute(),
+                ..._detailRoutes(),
+              ],
+            ),
+          ],
+        ),
+      ],
+    );
+
+List<RouteBase> appRoutes() => [
+  GoRoute(path: _splashPath, builder: (context, state) => const SplashScreen()),
+  ...authRoutes,
+  ...devRoutes(),
+  tabShellRoute(),
+  ...socialRoutes,
 ];
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -86,28 +194,12 @@ final routerProvider = Provider<GoRouter>((ref) {
     (_, _) => refresh.value++,
   );
   final router = GoRouter(
-    initialLocation: '/home',
+    initialLocation: feedPath,
     refreshListenable: refresh,
     redirect: (context, state) =>
-        sessionRedirect(ref.read(sessionProvider).status, state.uri),
+        appRedirect(ref.read(sessionProvider).status, state.uri),
     errorBuilder: (context, state) => const NotFoundScreen(),
-    routes: [
-      GoRoute(
-        path: _splashPath,
-        builder: (context, state) => const SplashScreen(),
-      ),
-      ...authRoutes,
-      ...devRoutes(),
-      if (_shellRoutes.isNotEmpty)
-        ShellRoute(
-          builder: (context, state, child) =>
-              ShellScaffold(location: state.uri.path, child: child),
-          routes: _shellRoutes,
-        ),
-      ...habitsRoutes,
-      ...socialRoutes,
-      ...profileRoutes,
-    ],
+    routes: appRoutes(),
   );
   ref.onDispose(() {
     router.dispose();
@@ -116,19 +208,23 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-class ShellScaffold extends ConsumerStatefulWidget {
-  const ShellScaffold({super.key, required this.location, required this.child});
+class TabShellHost extends ConsumerStatefulWidget {
+  const TabShellHost({
+    super.key,
+    required this.location,
+    required this.navigationShell,
+  });
 
-  final String location;
-  final Widget child;
+  final Uri location;
+  final StatefulNavigationShell navigationShell;
 
   @override
-  ConsumerState<ShellScaffold> createState() => _ShellScaffoldState();
+  ConsumerState<TabShellHost> createState() => _TabShellHostState();
 }
 
-class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
+class _TabShellHostState extends ConsumerState<TabShellHost> {
   @override
-  void didUpdateWidget(ShellScaffold oldWidget) {
+  void didUpdateWidget(TabShellHost oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.location != widget.location) {
       ref.read(unreadCountProvider.notifier).refresh();
@@ -137,12 +233,6 @@ class _ShellScaffoldState extends ConsumerState<ShellScaffold> {
 
   @override
   Widget build(BuildContext context) {
-    final unread = ref.watch(unreadCountProvider).value ?? 0;
-    return AppShell(
-      location: widget.location,
-      onNavigate: (path) => context.go(path),
-      unreadCount: unread,
-      child: widget.child,
-    );
+    return UiTabShell(navigationShell: widget.navigationShell);
   }
 }

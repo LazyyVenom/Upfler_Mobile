@@ -113,18 +113,41 @@ Future<void> pumpSocialApp(
             Scaffold(body: Text('POST ${state.pathParameters['post_id']}')),
       ),
       GoRoute(
-        path: '/u/:username',
-        builder: (context, state) =>
-            Scaffold(body: Text('PROFILE ${state.pathParameters['username']}')),
+        path: '/feed',
+        builder: (context, state) => const Scaffold(body: Text('FEED PAGE')),
+        routes: [
+          GoRoute(
+            path: 'posts/:post_id',
+            builder: (context, state) =>
+                Scaffold(body: Text('POST ${state.pathParameters['post_id']}')),
+          ),
+          GoRoute(
+            path: 'users/:username',
+            builder: (context, state) => Scaffold(
+              body: Text('PROFILE ${state.pathParameters['username']}'),
+            ),
+          ),
+          GoRoute(
+            path: 'habits/:habit_id',
+            builder: (context, state) =>
+                const Scaffold(body: Text('HABIT PAGE')),
+          ),
+        ],
       ),
       GoRoute(
-        path: '/h/:habit_id',
-        builder: (context, state) => const Scaffold(body: Text('HABIT PAGE')),
+        path: '/today',
+        builder: (context, state) => const Scaffold(body: Text('TODAY PAGE')),
       ),
       GoRoute(
-        path: '/learnings',
-        builder: (context, state) =>
-            const Scaffold(body: Text('LEARNINGS PAGE')),
+        path: '/you',
+        builder: (context, state) => const Scaffold(body: Text('YOU PAGE')),
+        routes: [
+          GoRoute(
+            path: 'learnings',
+            builder: (context, state) =>
+                const Scaffold(body: Text('LEARNINGS PAGE')),
+          ),
+        ],
       ),
     ],
   );

@@ -6,6 +6,7 @@ import 'package:upfler_mobile/features/social/providers/social_feed_provider.dar
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 const _moreFromLimit = 3;
 
@@ -70,7 +71,8 @@ class _MoreFromUserState extends ConsumerState<MoreFromUser> {
               color: ui.textHeading,
             ),
             GestureDetector(
-              onTap: () => context.push('/u/${widget.username}'),
+              onTap: () =>
+                  context.push(tabPath(context, 'users/${widget.username}')),
               child: UiText(
                 '@${widget.username}',
                 size: UiTextSize.sm,
@@ -83,7 +85,7 @@ class _MoreFromUserState extends ConsumerState<MoreFromUser> {
         for (final post in visible)
           UiPressable(
             key: ValueKey(post.id),
-            onTap: () => context.push('/p/${post.id}'),
+            onTap: () => context.push(tabPath(context, 'posts/${post.id}')),
             builder: (context, pressed) => Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(

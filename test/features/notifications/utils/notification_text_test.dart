@@ -72,7 +72,7 @@ void main() {
 
   group('notificationLink', () {
     test('follows link to the actor profile', () {
-      expect(notificationLink(_item(actor: _ravi)), '/u/ravi');
+      expect(notificationLink(_item(actor: _ravi)), '/feed/users/ravi');
       expect(notificationLink(_item()), isNull);
     });
 
@@ -85,7 +85,7 @@ void main() {
             actor: _ravi,
           ),
         ),
-        '/p/post-1',
+        '/feed/posts/post-1',
       );
       expect(
         notificationLink(_item(type: NotificationType.reaction, actor: _ravi)),

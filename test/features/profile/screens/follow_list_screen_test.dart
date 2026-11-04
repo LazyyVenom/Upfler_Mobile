@@ -33,8 +33,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada/followers',
-      routes: profileRoutes,
+      location: '/feed/users/ada/followers',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -59,8 +59,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada/following',
-      routes: profileRoutes,
+      location: '/feed/users/ada/following',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -71,7 +71,8 @@ void main() {
   testWidgets('a failed load shows the error with retry', (tester) async {
     _tallSurface(tester);
     var calls = 0;
-    final adapter = FakeResponderAdapter((_) {
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path != '/users/ada/followers') return (200, null);
       calls++;
       if (calls == 1) return (500, {'detail': 'Lists are down'});
       return (200, pageJson([followItemJson(username: 'grace')], total: 1));
@@ -80,8 +81,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada/followers',
-      routes: profileRoutes,
+      location: '/feed/users/ada/followers',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -111,8 +112,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada/followers',
-      routes: profileRoutes,
+      location: '/feed/users/ada/followers',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -135,8 +136,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada/followers',
-      routes: profileRoutes,
+      location: '/feed/users/ada/followers',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -163,8 +164,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada/followers',
-      routes: profileRoutes,
+      location: '/feed/users/ada/followers',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 

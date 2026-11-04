@@ -46,7 +46,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go(isSignedIn ? '/home' : '/');
+      context.go(isSignedIn ? '/feed' : '/');
     }
   }
 
@@ -58,7 +58,6 @@ class _PostScreenState extends ConsumerState<PostScreen> {
     final post = state.currentPost?.id == widget.postId
         ? state.currentPost
         : null;
-    final fallback = isSignedIn ? '/home' : '/';
 
     return Scaffold(
       backgroundColor: ui.base,
@@ -125,7 +124,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       key: ValueKey(post.id),
                       post: post,
                       isDetail: true,
-                      onDeleted: () => context.go(fallback),
+                      onDeleted: () => _goBack(isSignedIn),
                     ),
                     const SizedBox(height: UiSpace.s4),
                     MoreFromUser(
@@ -135,7 +134,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                   ] else if (state.currentPostError != null)
                     _UnavailablePost(
                       isSignedIn: isSignedIn,
-                      onAction: () => context.go(fallback),
+                      onAction: () => _goBack(isSignedIn),
                     )
                   else
                     const Padding(

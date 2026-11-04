@@ -15,6 +15,7 @@ import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 const _searchDebounce = Duration(milliseconds: 350);
 const _searchMaxLength = 25;
@@ -244,7 +245,7 @@ class _PersonRow extends StatelessWidget {
           Expanded(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => context.push('/u/$username'),
+              onTap: () => context.push(tabPath(context, 'users/$username')),
               child: Row(
                 spacing: UiSpace.s2_5,
                 children: [

@@ -13,7 +13,7 @@ void main() {
       initialLocation: '/missing',
       routes: [
         GoRoute(path: '/missing', builder: (_, _) => const NotFoundScreen()),
-        GoRoute(path: '/home', builder: (_, _) => const Text('home screen')),
+        GoRoute(path: '/feed', builder: (_, _) => const Text('home screen')),
       ],
     );
     await tester.pumpWidget(

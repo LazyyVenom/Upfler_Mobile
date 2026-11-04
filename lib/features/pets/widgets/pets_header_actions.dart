@@ -18,7 +18,7 @@ class PetsHeaderActions extends StatelessWidget {
       runSpacing: UiSpace.s2,
       children: [
         UiPressable(
-          onTap: () => context.go('/treasures'),
+          onTap: () => context.push('/you/settings/treasures'),
           builder: (context, pressed) {
             return DecoratedBox(
               decoration: BoxDecoration(

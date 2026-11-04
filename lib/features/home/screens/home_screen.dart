@@ -11,11 +11,9 @@ import 'package:upfler_mobile/features/social/widgets/people_with_your_interests
 import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/widgets/your_todays_tasks.dart';
-import 'package:upfler_mobile/shared/layout/app_shell.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
 const _loadMoreExtent = 400.0;
-const _rightColumnWidth = 320.0;
 const _gap = UiSpace.s4;
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -66,23 +64,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     return Scaffold(
-      backgroundColor: ui.base,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            if (constraints.maxWidth >= AppShell.tabletBreakpoint) {
-              return _buildTablet(context);
-            }
-            return _buildPhone(context);
-          },
-        ),
-      ),
+      backgroundColor: context.ui.base,
+      body: _buildFeed(context),
     );
   }
 
-  Widget _buildPhone(BuildContext context) {
+  Widget _buildFeed(BuildContext context) {
     return RefreshIndicator(
       color: context.ui.accent,
       onRefresh: _refresh,
@@ -115,87 +103,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildTablet(BuildContext context) {
-    final ui = context.ui;
-    return Padding(
-      padding: const EdgeInsets.all(UiSpace.s4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: _Panel(
-              child: RefreshIndicator(
-                color: ui.accent,
-                onRefresh: _refresh,
-                child: CustomScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  controller: _scroll,
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: const [
-                    SliverPadding(
-                      padding: EdgeInsets.all(UiSpace.s4),
-                      sliver: SliverMainAxisGroup(
-                        slivers: [
-                          SliverToBoxAdapter(child: AddPost()),
-                          SliverToBoxAdapter(child: SizedBox(height: _gap)),
-                          UserFeedSlivers(),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: _gap),
-          SizedBox(
-            width: _rightColumnWidth,
-            child: _Panel(
-              child: RefreshIndicator(
-                color: ui.accent,
-                onRefresh: _refresh,
-                child: const SingleChildScrollView(
-                  physics: AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.all(UiSpace.s4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: _gap,
-                    children: [
-                      TodaysProgress(),
-                      YourGoals(),
-                      YourTodaysTasks(),
-                      PeopleWithYourInterests(),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Panel extends StatelessWidget {
-  const _Panel({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ui.surface,
-        borderRadius: UiRadius.brXl2,
-        border: Border.all(color: ui.border),
-      ),
-      child: ClipRRect(borderRadius: UiRadius.brXl2, child: child),
     );
   }
 }

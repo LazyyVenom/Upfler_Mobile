@@ -114,7 +114,7 @@ Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
         builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
-        path: '/u/:username',
+        path: '/feed/users/:username',
         builder: (context, state) =>
             Scaffold(body: Text('profile ${state.pathParameters['username']}')),
       ),

@@ -25,6 +25,7 @@ import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class HabitDetailScreen extends ConsumerStatefulWidget {
   const HabitDetailScreen({super.key, required this.habitId, this.username});
@@ -232,7 +233,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/habits');
+      context.go(todayTabPath('habits'));
     }
   }
 

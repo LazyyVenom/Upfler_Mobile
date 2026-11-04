@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:upfler_mobile/features/social/social_routes.dart';
+import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/features/social/screens/saved_screen.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../support/social_test_support.dart';
@@ -34,7 +35,9 @@ Future<void> _pump(
     tester,
     adapter: adapter,
     location: '/saved',
-    routes: socialShellRoutes,
+    routes: [
+      GoRoute(path: '/saved', builder: (context, state) => const SavedScreen()),
+    ],
   );
 }
 
