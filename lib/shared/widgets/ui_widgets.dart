@@ -1,5 +1,6 @@
 export '../theme/ui.dart';
 export 'ui_accent_picker.dart';
+export 'ui_avatar_edit_badge.dart';
 export 'ui_badge.dart';
 export 'ui_button.dart';
 export 'ui_card.dart';

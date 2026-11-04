@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_svg.dart';
-import 'package:upfler_mobile/features/avatar/widgets/avatar_profile_picker.dart';
 import 'package:upfler_mobile/features/avatar/widgets/avatar_studio_sheet.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
@@ -200,38 +199,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Unknown item: hairStyle/spiky'), findsOneWidget);
-      expect(find.text('Save Avatar'), findsOneWidget);
-    });
-  });
-
-  group('AvatarProfilePicker', () {
-    testWidgets('tapping the avatar opens the studio', (tester) async {
-      final adapter = _adapter();
-      final overrides = await testOverrides(adapter: adapter);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            ...overrides,
-            currentUsernameProvider.overrideWithValue('ravi'),
-          ],
-          child: MaterialApp(
-            theme: themeFor(Brightness.light, AccentId.indigo),
-            builder: (context, child) => UiToastHost(child: child!),
-            home: const Scaffold(
-              body: Padding(
-                padding: EdgeInsets.all(16),
-                child: AvatarProfilePicker(),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Save Avatar'), findsNothing);
-      await tester.tap(find.bySemanticsLabel('ravi').first);
-      await tester.pumpAndSettle();
-
       expect(find.text('Save Avatar'), findsOneWidget);
     });
   });
