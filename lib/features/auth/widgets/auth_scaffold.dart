@@ -12,7 +12,7 @@ class AuthScaffold extends StatelessWidget {
     required this.isLogin,
     required this.onGoogle,
     required this.googleLoading,
-    required this.inputs,
+    this.inputs,
     required this.footerPrompt,
     required this.footerLinkLabel,
     required this.onFooterLink,
@@ -21,7 +21,7 @@ class AuthScaffold extends StatelessWidget {
   final bool isLogin;
   final VoidCallback? onGoogle;
   final bool googleLoading;
-  final Widget inputs;
+  final Widget? inputs;
   final String footerPrompt;
   final String footerLinkLabel;
   final VoidCallback onFooterLink;
@@ -70,8 +70,7 @@ class AuthScaffold extends StatelessWidget {
                           loading: googleLoading,
                           onPressed: onGoogle,
                         ),
-                        const _OrDivider(),
-                        inputs,
+                        if (inputs != null) ...[const _OrDivider(), inputs!],
                         _FooterLink(
                           prompt: footerPrompt,
                           linkLabel: footerLinkLabel,

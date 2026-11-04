@@ -143,5 +143,6 @@ void main() {
 
     expect(router.state.uri.toString(), '/signup?from=%2Ftasks');
     expect(find.byType(SignupScreen), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 }
