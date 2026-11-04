@@ -16,7 +16,7 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -55,11 +55,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
 
     final Widget body;
     if (records.isEmpty && loading) {
-      body = const UiSkeleton(
-        width: double.infinity,
-        height: 56,
-        radius: UiRadius.xl,
-      );
+      body = const UiSkeletonList(rows: 3, rowHeight: 56);
     } else if (records.isEmpty && error != null) {
       body = UiEmptyState(
         message: error,

@@ -7,11 +7,8 @@ import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
-import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
 
 import '../../auth/auth_fonts.dart';
 import '../../../support/settle.dart';
@@ -72,32 +69,23 @@ Map<String, dynamic> _savedSession() {
 }
 
 void main() {
-  testWidgets('timer settings is an icon-only button at phone width', (
+  testWidgets('shows the large Focus title and a timer settings action', (
     tester,
   ) async {
     await tester.runAsync(loadAuthFonts);
     await _pumpScreen(tester, focusAdapter(), width: 390);
 
+    expect(find.text('Focus'), findsOneWidget);
     final settings = find.byWidgetPredicate(
       (widget) =>
-          widget is UiButton && widget.semanticLabel == 'Timer settings',
+          widget is UiIconAction && widget.semanticLabel == 'Timer settings',
     );
     expect(settings, findsOneWidget);
-    final size = tester.getSize(settings);
-    expect(size.width, lessThan(60));
-    expect(size.height, lessThan(60));
-  });
+    expect(find.byType(UiAppBar), findsOneWidget);
 
-  testWidgets('Focus & Flow lines up with the mode toggle at phone width', (
-    tester,
-  ) async {
-    await tester.runAsync(loadAuthFonts);
-    await _pumpScreen(tester, focusAdapter(), width: 390);
-
-    expect(
-      tester.getCenter(find.text('Focus & Flow')).dy,
-      closeTo(tester.getCenter(find.byType(UiTabs).first).dy, 2),
-    );
+    await tester.tap(find.text('Stopwatch'));
+    await tester.pump();
+    expect(settings, findsNothing);
   });
 
   testWidgets('renders the timer with empty history and routines panels', (
@@ -109,8 +97,7 @@ void main() {
     expect(find.text('No saved sessions yet.'), findsOneWidget);
     expect(find.text('Focus Routines'), findsOneWidget);
     expect(find.text('No time-based habits detected.'), findsOneWidget);
-    expect(find.text('Focus Time'), findsOneWidget);
-    expect(find.text('Focus & Flow'), findsOneWidget);
+    expect(find.text('Today \u00b7 0 sessions \u00b7 0 min'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
   });
 
