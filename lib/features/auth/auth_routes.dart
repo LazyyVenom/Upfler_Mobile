@@ -20,9 +20,7 @@ final List<RouteBase> authRoutes = [
   ),
   GoRoute(
     path: signupPath,
-    builder: (context, state) => SignupScreen(
-      from: state.uri.queryParameters['from'],
-      initialUsername: state.uri.queryParameters['username'],
-    ),
+    builder: (context, state) =>
+        SignupScreen(from: state.uri.queryParameters['from']),
   ),
 ];

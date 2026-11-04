@@ -1,7 +1,6 @@
 abstract final class Endpoints {
   static const refresh = '/auth/refresh-token';
   static const login = '/auth/login';
-  static const register = '/auth/register';
   static const users = '/users';
   static const usernameAvailable = '/users/username-available';
   static const userProfile = '/users/profile';

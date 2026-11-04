@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/auth/data/auth_repository.dart';
 import 'package:upfler_mobile/features/auth/models/google_mobile_request.dart';
 import 'package:upfler_mobile/features/auth/models/login_request.dart';
-import 'package:upfler_mobile/features/auth/models/register_request.dart';
 import 'package:upfler_mobile/features/auth/models/token.dart';
 
 import '../../../support/fake_responder_adapter.dart';
@@ -37,48 +36,6 @@ void main() {
         );
       },
     );
-
-    test('register posts the account fields and parses tokens', () async {
-      final adapter = FakeResponderAdapter.json(_tokenJson);
-      final repo = AuthRepository(buildFakeDio(adapter));
-
-      final token = await repo.register(
-        const RegisterRequest(
-          email: 'ada@example.com',
-          username: 'ada',
-          firstName: 'Ada',
-          lastName: 'Lovelace',
-          password: 'password123',
-        ),
-      );
-
-      expect(adapter.last.method, 'POST');
-      expect(adapter.last.uri.path, '/auth/register');
-      expect(adapter.last.data, {
-        'email': 'ada@example.com',
-        'username': 'ada',
-        'first_name': 'Ada',
-        'last_name': 'Lovelace',
-        'password': 'password123',
-      });
-      expect(token.accessToken, 'access-1');
-    });
-
-    test('register defaults last name to an empty string', () async {
-      final adapter = FakeResponderAdapter.json(_tokenJson);
-      final repo = AuthRepository(buildFakeDio(adapter));
-
-      await repo.register(
-        const RegisterRequest(
-          email: 'ada@example.com',
-          username: 'ada',
-          firstName: 'Ada',
-          password: 'password123',
-        ),
-      );
-
-      expect(adapter.last.data, containsPair('last_name', ''));
-    });
 
     test('loginWithGoogle posts the id token and parses tokens', () async {
       final adapter = FakeResponderAdapter.json(_tokenJson);

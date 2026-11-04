@@ -11,7 +11,6 @@ import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 import 'package:upfler_mobile/features/auth/data/auth_repository.dart';
 import 'package:upfler_mobile/features/auth/models/google_mobile_request.dart';
 import 'package:upfler_mobile/features/auth/models/login_request.dart';
-import 'package:upfler_mobile/features/auth/models/register_request.dart';
 import 'package:upfler_mobile/features/auth/models/token.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
@@ -111,11 +110,6 @@ class SessionController extends Notifier<SessionState> {
     final token = await ref
         .read(authRepositoryProvider)
         .login(LoginRequest(identifier: identifier, password: password));
-    await _signIn(token);
-  }
-
-  Future<void> register(RegisterRequest request) async {
-    final token = await ref.read(authRepositoryProvider).register(request);
     await _signIn(token);
   }
 
