@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Tracker {
 
- String get id; String get title;@JsonKey(name: 'current_value') double get currentValue;@JsonKey(name: 'target_value') double get targetValue;@JsonKey(name: 'unit_label') String? get unitLabel;@JsonKey(name: 'unit_position') UnitPosition get unitPosition; double get step;@JsonKey(name: 'color_theme') String? get colorTheme;@JsonKey(name: 'created_at') DateTime get createdAt;
+ String get id; String get title;@JsonKey(name: 'current_value') double get currentValue;@JsonKey(name: 'target_value') double get targetValue;@JsonKey(name: 'unit_label') String? get unitLabel;@JsonKey(name: 'unit_position') UnitPosition get unitPosition; double get step;@JsonKey(name: 'color_theme') String? get colorTheme;@JsonKey(name: 'publishing_type') PublishingType? get publishingType;@JsonKey(name: 'created_at') DateTime get createdAt;
 /// Create a copy of Tracker
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $TrackerCopyWith<Tracker> get copyWith => _$TrackerCopyWithImpl<Tracker>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Tracker;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tracker&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.currentValue, _this.currentValue) || other.currentValue == _this.currentValue)&&(identical(other.targetValue, _this.targetValue) || other.targetValue == _this.targetValue)&&(identical(other.unitLabel, _this.unitLabel) || other.unitLabel == _this.unitLabel)&&(identical(other.unitPosition, _this.unitPosition) || other.unitPosition == _this.unitPosition)&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.colorTheme, _this.colorTheme) || other.colorTheme == _this.colorTheme)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Tracker&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.currentValue, _this.currentValue) || other.currentValue == _this.currentValue)&&(identical(other.targetValue, _this.targetValue) || other.targetValue == _this.targetValue)&&(identical(other.unitLabel, _this.unitLabel) || other.unitLabel == _this.unitLabel)&&(identical(other.unitPosition, _this.unitPosition) || other.unitPosition == _this.unitPosition)&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.colorTheme, _this.colorTheme) || other.colorTheme == _this.colorTheme)&&(identical(other.publishingType, _this.publishingType) || other.publishingType == _this.publishingType)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Tracker;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.currentValue,_this.targetValue,_this.unitLabel,_this.unitPosition,_this.step,_this.colorTheme,_this.createdAt);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.currentValue,_this.targetValue,_this.unitLabel,_this.unitPosition,_this.step,_this.colorTheme,_this.publishingType,_this.createdAt);
 }
 
 @override
 String toString() {
   final _this = this as Tracker;
-  return 'Tracker(id: ${_this.id}, title: ${_this.title}, currentValue: ${_this.currentValue}, targetValue: ${_this.targetValue}, unitLabel: ${_this.unitLabel}, unitPosition: ${_this.unitPosition}, step: ${_this.step}, colorTheme: ${_this.colorTheme}, createdAt: ${_this.createdAt})';
+  return 'Tracker(id: ${_this.id}, title: ${_this.title}, currentValue: ${_this.currentValue}, targetValue: ${_this.targetValue}, unitLabel: ${_this.unitLabel}, unitPosition: ${_this.unitPosition}, step: ${_this.step}, colorTheme: ${_this.colorTheme}, publishingType: ${_this.publishingType}, createdAt: ${_this.createdAt})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $TrackerCopyWith<$Res>  {
   factory $TrackerCopyWith(Tracker value, $Res Function(Tracker) _then) = _$TrackerCopyWithImpl;
 @useResult
 $Res call({
- String id, String title,@JsonKey(name: 'current_value') double currentValue,@JsonKey(name: 'target_value') double targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition unitPosition, double step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(name: 'created_at') DateTime createdAt
+ String id, String title,@JsonKey(name: 'current_value') double currentValue,@JsonKey(name: 'target_value') double targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition unitPosition, double step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(name: 'created_at') DateTime createdAt
 });
 
 
@@ -71,7 +71,7 @@ class _$TrackerCopyWithImpl<$Res>
 
 /// Create a copy of Tracker
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? currentValue = null,Object? targetValue = null,Object? unitLabel = freezed,Object? unitPosition = null,Object? step = null,Object? colorTheme = freezed,Object? createdAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? currentValue = null,Object? targetValue = null,Object? unitLabel = freezed,Object? unitPosition = null,Object? step = null,Object? colorTheme = freezed,Object? publishingType = freezed,Object? createdAt = null,}) {
   return _then(Tracker(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -81,7 +81,8 @@ as double,unitLabel: freezed == unitLabel ? _self.unitLabel : unitLabel // ignor
 as String?,unitPosition: null == unitPosition ? _self.unitPosition : unitPosition // ignore: cast_nullable_to_non_nullable
 as UnitPosition,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as double,colorTheme: freezed == colorTheme ? _self.colorTheme : colorTheme // ignore: cast_nullable_to_non_nullable
-as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
 }
@@ -167,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title, @JsonKey(name: 'current_value')  double currentValue, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'created_at')  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title, @JsonKey(name: 'current_value')  double currentValue, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Tracker() when $default != null:
-return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.createdAt);case _:
+return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType,_that.createdAt);case _:
   return orElse();
 
 }
@@ -188,10 +189,10 @@ return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title, @JsonKey(name: 'current_value')  double currentValue, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'created_at')  DateTime createdAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title, @JsonKey(name: 'current_value')  double currentValue, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt)  $default,) {final _that = this;
 switch (_that) {
 case _Tracker():
-return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.createdAt);case _:
+return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType,_that.createdAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -208,10 +209,10 @@ return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title, @JsonKey(name: 'current_value')  double currentValue, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'created_at')  DateTime createdAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title, @JsonKey(name: 'current_value')  double currentValue, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Tracker() when $default != null:
-return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.createdAt);case _:
+return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType,_that.createdAt);case _:
   return null;
 
 }
@@ -223,7 +224,7 @@ return $default(_that.id,_that.title,_that.currentValue,_that.targetValue,_that.
 @JsonSerializable()
 
 class _Tracker implements Tracker {
-  const _Tracker({required this.id, required this.title, @JsonKey(name: 'current_value') required this.currentValue, @JsonKey(name: 'target_value') required this.targetValue, @JsonKey(name: 'unit_label') this.unitLabel, @JsonKey(name: 'unit_position') required this.unitPosition, required this.step, @JsonKey(name: 'color_theme') this.colorTheme, @JsonKey(name: 'created_at') required this.createdAt});
+  const _Tracker({required this.id, required this.title, @JsonKey(name: 'current_value') required this.currentValue, @JsonKey(name: 'target_value') required this.targetValue, @JsonKey(name: 'unit_label') this.unitLabel, @JsonKey(name: 'unit_position') required this.unitPosition, required this.step, @JsonKey(name: 'color_theme') this.colorTheme, @JsonKey(name: 'publishing_type') this.publishingType, @JsonKey(name: 'created_at') required this.createdAt});
   factory _Tracker.fromJson(Map<String, dynamic> json) => _$TrackerFromJson(json);
 
 @override final  String id;
@@ -234,6 +235,7 @@ class _Tracker implements Tracker {
 @override@JsonKey(name: 'unit_position') final  UnitPosition unitPosition;
 @override final  double step;
 @override@JsonKey(name: 'color_theme') final  String? colorTheme;
+@override@JsonKey(name: 'publishing_type') final  PublishingType? publishingType;
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 
 /// Create a copy of Tracker
@@ -249,18 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tracker&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.currentValue, currentValue) || other.currentValue == currentValue)&&(identical(other.targetValue, targetValue) || other.targetValue == targetValue)&&(identical(other.unitLabel, unitLabel) || other.unitLabel == unitLabel)&&(identical(other.unitPosition, unitPosition) || other.unitPosition == unitPosition)&&(identical(other.step, step) || other.step == step)&&(identical(other.colorTheme, colorTheme) || other.colorTheme == colorTheme)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Tracker&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.currentValue, currentValue) || other.currentValue == currentValue)&&(identical(other.targetValue, targetValue) || other.targetValue == targetValue)&&(identical(other.unitLabel, unitLabel) || other.unitLabel == unitLabel)&&(identical(other.unitPosition, unitPosition) || other.unitPosition == unitPosition)&&(identical(other.step, step) || other.step == step)&&(identical(other.colorTheme, colorTheme) || other.colorTheme == colorTheme)&&(identical(other.publishingType, publishingType) || other.publishingType == publishingType)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,currentValue,targetValue,unitLabel,unitPosition,step,colorTheme,createdAt);
+    return Object.hash(runtimeType,id,title,currentValue,targetValue,unitLabel,unitPosition,step,colorTheme,publishingType,createdAt);
 }
 
 @override
 String toString() {
-    return 'Tracker(id: $id, title: $title, currentValue: $currentValue, targetValue: $targetValue, unitLabel: $unitLabel, unitPosition: $unitPosition, step: $step, colorTheme: $colorTheme, createdAt: $createdAt)';
+    return 'Tracker(id: $id, title: $title, currentValue: $currentValue, targetValue: $targetValue, unitLabel: $unitLabel, unitPosition: $unitPosition, step: $step, colorTheme: $colorTheme, publishingType: $publishingType, createdAt: $createdAt)';
 }
 
 
@@ -271,7 +273,7 @@ abstract mixin class _$TrackerCopyWith<$Res> implements $TrackerCopyWith<$Res> {
   factory _$TrackerCopyWith(_Tracker value, $Res Function(_Tracker) _then) = __$TrackerCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title,@JsonKey(name: 'current_value') double currentValue,@JsonKey(name: 'target_value') double targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition unitPosition, double step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(name: 'created_at') DateTime createdAt
+ String id, String title,@JsonKey(name: 'current_value') double currentValue,@JsonKey(name: 'target_value') double targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition unitPosition, double step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(name: 'created_at') DateTime createdAt
 });
 
 
@@ -288,7 +290,7 @@ class __$TrackerCopyWithImpl<$Res>
 
 /// Create a copy of Tracker
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? currentValue = null,Object? targetValue = null,Object? unitLabel = freezed,Object? unitPosition = null,Object? step = null,Object? colorTheme = freezed,Object? createdAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? currentValue = null,Object? targetValue = null,Object? unitLabel = freezed,Object? unitPosition = null,Object? step = null,Object? colorTheme = freezed,Object? publishingType = freezed,Object? createdAt = null,}) {
   return _then(_Tracker(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -298,7 +300,8 @@ as double,unitLabel: freezed == unitLabel ? _self.unitLabel : unitLabel // ignor
 as String?,unitPosition: null == unitPosition ? _self.unitPosition : unitPosition // ignore: cast_nullable_to_non_nullable
 as UnitPosition,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as double,colorTheme: freezed == colorTheme ? _self.colorTheme : colorTheme // ignore: cast_nullable_to_non_nullable
-as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
 }

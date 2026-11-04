@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/profile/models/follow_list_mode.dart';
 import 'package:upfler_mobile/features/profile/screens/follow_list_screen.dart';
-import 'package:upfler_mobile/features/profile/screens/user_screen.dart';
+import 'package:upfler_mobile/features/profile/screens/profile_view.dart';
 
 GoRoute userProfileRoute() => GoRoute(
   path: 'users/:username',
   builder: (context, state) {
     final username = state.pathParameters['username']!;
-    return UserScreen(key: ValueKey(username), username: username);
+    return UserProfileScreen(key: ValueKey(username), username: username);
   },
   routes: [
     for (final mode in FollowListMode.values)

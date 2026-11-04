@@ -12,6 +12,10 @@ _Learning _$LearningFromJson(Map<String, dynamic> json) => _Learning(
   title: json['title'] as String,
   takeaway: json['takeaway'] as String,
   category: json['category'] as String?,
+  publishingType: $enumDecodeNullable(
+    _$PublishingTypeEnumMap,
+    json['publishing_type'],
+  ),
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
   rewards: json['rewards'] == null
@@ -25,9 +29,16 @@ Map<String, dynamic> _$LearningToJson(_Learning instance) => <String, dynamic>{
   'title': instance.title,
   'takeaway': instance.takeaway,
   'category': instance.category,
+  'publishing_type': _$PublishingTypeEnumMap[instance.publishingType],
   'created_at': instance.createdAt.toIso8601String(),
   'updated_at': instance.updatedAt.toIso8601String(),
   'rewards': instance.rewards,
+};
+
+const _$PublishingTypeEnumMap = {
+  PublishingType.private: 'PRIVATE',
+  PublishingType.public: 'PUBLIC',
+  PublishingType.friends: 'FRIENDS',
 };
 
 _LearningCreate _$LearningCreateFromJson(Map<String, dynamic> json) =>

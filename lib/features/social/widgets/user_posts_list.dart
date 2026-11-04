@@ -59,12 +59,6 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s3_5,
       children: [
-        UiText(
-          'Posts',
-          size: UiTextSize.sm,
-          weight: UiWeight.semibold,
-          color: ui.textHeading,
-        ),
         for (final post in visible)
           FeedPostCard(key: ValueKey(post.id), post: post),
         if (loading && visible.isEmpty)

@@ -15,6 +15,10 @@ _Tracker _$TrackerFromJson(Map<String, dynamic> json) => _Tracker(
   unitPosition: $enumDecode(_$UnitPositionEnumMap, json['unit_position']),
   step: (json['step'] as num).toDouble(),
   colorTheme: json['color_theme'] as String?,
+  publishingType: $enumDecodeNullable(
+    _$PublishingTypeEnumMap,
+    json['publishing_type'],
+  ),
   createdAt: DateTime.parse(json['created_at'] as String),
 );
 
@@ -27,12 +31,19 @@ Map<String, dynamic> _$TrackerToJson(_Tracker instance) => <String, dynamic>{
   'unit_position': _$UnitPositionEnumMap[instance.unitPosition]!,
   'step': instance.step,
   'color_theme': instance.colorTheme,
+  'publishing_type': _$PublishingTypeEnumMap[instance.publishingType],
   'created_at': instance.createdAt.toIso8601String(),
 };
 
 const _$UnitPositionEnumMap = {
   UnitPosition.prefix: 'prefix',
   UnitPosition.suffix: 'suffix',
+};
+
+const _$PublishingTypeEnumMap = {
+  PublishingType.private: 'PRIVATE',
+  PublishingType.public: 'PUBLIC',
+  PublishingType.friends: 'FRIENDS',
 };
 
 _TrackerCreate _$TrackerCreateFromJson(Map<String, dynamic> json) =>

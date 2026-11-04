@@ -9,16 +9,14 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
 import 'package:upfler_mobile/features/habits/habits_routes.dart';
 import 'package:upfler_mobile/features/feed/screens/feed_screen.dart';
-import 'package:upfler_mobile/features/learnings/learnings_routes.dart';
 import 'package:upfler_mobile/features/notifications/notifications_routes.dart';
 import 'package:upfler_mobile/features/profile/profile_routes.dart';
-import 'package:upfler_mobile/features/progress/progress_routes.dart';
+import 'package:upfler_mobile/features/profile/screens/profile_view.dart';
 import 'package:upfler_mobile/features/social/social_routes.dart';
 import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
 import 'package:upfler_mobile/features/habits/screens/habit_templates_screen.dart';
 import 'package:upfler_mobile/features/tasks/screens/task_jar_screen.dart';
 import 'package:upfler_mobile/features/today/screens/today_screen.dart';
-import 'package:upfler_mobile/features/you/screens/you_screen.dart';
 import 'package:upfler_mobile/features/you/you_routes.dart';
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/shared/layout/app_shell.dart';
@@ -49,8 +47,10 @@ String? legacyRedirect(Uri uri) {
     case '/timer':
       return focusPath;
     case '/progress':
+    case '$youPath/progress':
       return _withQuery(youPath, {'tab': 'progress'});
     case '/learnings':
+    case '$youPath/learnings':
       return _withQuery(youPath, {'tab': 'learnings'});
     case '/pets':
       return '$youPath/settings/pets';
@@ -177,12 +177,12 @@ StatefulShellRoute tabShellRoute({
       routes: [
         GoRoute(
           path: youPath,
-          builder: (context, state) =>
-              YouScreen(openStudio: state.uri.queryParameters['studio'] == '1'),
+          builder: (context, state) => YouProfileScreen(
+            tab: profileTabFrom(state.uri.queryParameters['tab']),
+            openStudio: state.uri.queryParameters['studio'] == '1',
+          ),
           routes: [
             settingsRoute(),
-            progressRoute(),
-            learningsRoute(),
             ..._detailRoutes(),
           ],
         ),

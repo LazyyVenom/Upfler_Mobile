@@ -2,9 +2,11 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:upfler_mobile/features/gamification/models/xp_status.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/features/profile/models/category.dart';
 import 'package:upfler_mobile/features/profile/models/profile_goal.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile.dart';
+import 'package:upfler_mobile/features/progress/models/tracker.dart';
 
 part 'public_profile.freezed.dart';
 part 'public_profile.g.dart';
@@ -35,6 +37,10 @@ abstract class PublicProfile with _$PublicProfile {
     Map<String, List<UserHabit>> userProgress,
     @Default(<String, List<ProfileGoal>>{})
     Map<String, List<ProfileGoal>> goals,
+    @JsonKey(name: 'progress_trackers')
+    @Default(<String, List<Tracker>>{})
+    Map<String, List<Tracker>> progressTrackers,
+    @Default(<String, List<Learning>>{}) Map<String, List<Learning>> learnings,
   }) = _PublicProfile;
 
   factory PublicProfile.fromJson(Map<String, dynamic> json) =>

@@ -132,7 +132,7 @@ class _LearningCard extends StatelessWidget {
     final category = _nonEmpty(snapshot?.category);
     return UiCard(
       size: UiCardSize.sm,
-      onTap: () => context.go('/you/learnings'),
+      onTap: () => context.go('/you?tab=learnings'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: UiSpace.s1_5,
@@ -193,7 +193,7 @@ class _GoalCard extends StatelessWidget {
     final ui = context.ui;
     return UiCard(
       size: UiCardSize.sm,
-      onTap: () => context.go('/you'),
+      onTap: () => context.go('/you?tab=goals'),
       child: Row(
         spacing: UiSpace.s2,
         children: [
