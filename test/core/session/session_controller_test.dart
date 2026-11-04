@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,6 +6,7 @@ import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_bridge.dart';
+import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 
 import '../../support/fake_responder_adapter.dart';
 import '../../support/fake_watch_bridge.dart';
@@ -29,13 +31,17 @@ Future<ProviderContainer> _container(
   FakeResponderAdapter adapter,
   TokenStorage storage, [
   WatchBridge? watchBridge,
+  AuthSheet? authSheet,
 ]) async {
   final container = ProviderContainer(
-    overrides: await testOverrides(
-      adapter: adapter,
-      storage: storage,
-      watchBridge: watchBridge,
-    ),
+    overrides: [
+      ...await testOverrides(
+        adapter: adapter,
+        storage: storage,
+        watchBridge: watchBridge,
+      ),
+      if (authSheet != null) authSheetProvider.overrideWithValue(authSheet),
+    ],
   );
   addTearDown(container.dispose);
   return container;
@@ -75,20 +81,44 @@ void main() {
     expect(adapter.requests, isEmpty);
   });
 
-  test('login stores tokens and loads the user', () async {
+  test(
+    'Google login exchanges the code, stores tokens and loads the user',
+    () async {
+      final storage = InMemoryTokenStorage();
+      final adapter = FakeResponderAdapter(
+        (options) => options.path == '/auth/google/mobile/exchange'
+            ? (200, _token)
+            : (200, _me),
+      );
+      final container = await _container(
+        adapter,
+        storage,
+        null,
+        (url, scheme) async => 'upfler://auth/callback?code=one-time',
+      );
+      await _settled(container);
+      await container.read(sessionProvider.notifier).loginWithGoogle();
+      expect(container.read(sessionProvider).user?.username, 'demo');
+      expect(await storage.readAccess(), 'new-access');
+      expect(adapter.requests.first.path, '/auth/google/mobile/exchange');
+      expect(adapter.requests.first.data, {'code': 'one-time'});
+    },
+  );
+
+  test('a cancelled Google sheet leaves the user signed out', () async {
     final storage = InMemoryTokenStorage();
-    final adapter = FakeResponderAdapter(
-      (options) => options.path == '/auth/login' ? (200, _token) : (200, _me),
+    final adapter = FakeResponderAdapter((options) => (200, _token));
+    final container = await _container(
+      adapter,
+      storage,
+      null,
+      (url, scheme) async => throw PlatformException(code: 'CANCELED'),
     );
-    final container = await _container(adapter, storage);
     await _settled(container);
-    await container.read(sessionProvider.notifier).login('demo', 'pw');
-    expect(container.read(sessionProvider).user?.username, 'demo');
-    expect(await storage.readAccess(), 'new-access');
-    expect(adapter.requests.first.data, {
-      'identifier': 'demo',
-      'password': 'pw',
-    });
+    await container.read(sessionProvider.notifier).loginWithGoogle();
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+    expect(adapter.requests, isEmpty);
+    expect(await storage.readAccess(), isNull);
   });
 
   test('logout clears tokens and signs out', () async {

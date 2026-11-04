@@ -1,6 +1,5 @@
 abstract final class Endpoints {
   static const refresh = '/auth/refresh-token';
-  static const login = '/auth/login';
   static const users = '/users';
   static const usernameAvailable = '/users/username-available';
   static const userProfile = '/users/profile';
@@ -52,5 +51,6 @@ abstract final class Endpoints {
   static const petsMe = '/pets/me';
   static const petsSpecies = '/pets/species';
   static const petsDailyVisit = '/pets/daily-visit';
-  static const googleMobile = '/auth/google/mobile';
+  static const googleStart = '/auth/google';
+  static const googleMobileExchange = '/auth/google/mobile/exchange';
 }

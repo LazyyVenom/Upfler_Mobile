@@ -22,13 +22,4 @@ void main() {
       expect(validateUsername('deleted_abc'), 'Username is reserved');
     });
   });
-
-  group('login validation', () {
-    test('requires identifier and password', () {
-      expect(validateLoginIdentifier(' '), 'Username or email is required');
-      expect(validateLoginIdentifier('me@x.io'), isNull);
-      expect(validateLoginPassword(''), 'Password is required');
-      expect(validateLoginPassword('x'), isNull);
-    });
-  });
 }
