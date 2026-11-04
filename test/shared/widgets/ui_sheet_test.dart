@@ -207,4 +207,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nested'), findsNothing);
   });
+
+  testWidgets('closing a sheet with a focused field drops focus', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showUiSheet<void>(
+              context,
+              title: 'Edit',
+              builder: (_) => const TextField(),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+
+    await tester.tap(find.byTooltip('Close dialog'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TextField), findsNothing);
+    expect(
+      FocusManager.instance.primaryFocus?.context?.widget,
+      isNot(isA<EditableText>()),
+    );
+  });
 }

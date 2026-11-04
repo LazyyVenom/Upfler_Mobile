@@ -102,6 +102,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
       color: ui.accent,
       onRefresh: _refresh,
       child: ListView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(

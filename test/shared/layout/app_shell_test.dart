@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/shared/layout/app_shell.dart';
+import 'package:upfler_mobile/shared/layout/bottom_nav_item.dart';
 import 'package:upfler_mobile/shared/theme/app_theme.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
 
@@ -218,6 +219,53 @@ void main() {
       final decoration = container.decoration as BoxDecoration;
       expect(decoration.color, ui.accent);
       expect(_labelColor(tester, 'Treasures'), ui.accentContrast);
+    });
+  });
+
+  group('insets', () {
+    Widget host({double bottomPadding = 0, double keyboard = 0}) {
+      return MaterialApp(
+        theme: buildAppTheme(UiColors.light(), Brightness.light),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            padding: EdgeInsets.only(bottom: bottomPadding),
+            viewPadding: EdgeInsets.only(bottom: bottomPadding),
+            viewInsets: EdgeInsets.only(bottom: keyboard),
+          ),
+          child: child!,
+        ),
+        home: AppShell(
+          location: '/home',
+          onNavigate: (_) {},
+          child: const SizedBox.expand(key: Key('body')),
+        ),
+      );
+    }
+
+    testWidgets('bottom safe area is applied once below the nav', (
+      tester,
+    ) async {
+      _setSize(tester, phone);
+      await tester.pumpWidget(host(bottomPadding: 34));
+
+      final bar = tester.getRect(find.byType(BottomNavItem).first);
+      expect(phone.height - bar.bottom, 34);
+      expect(tester.getRect(find.text('Home')).bottom, lessThan(bar.bottom));
+      final body = tester.getRect(find.byKey(const Key('body')));
+      expect(body.bottom, phone.height - 34 - 60);
+      final bodyPadding = MediaQuery.of(
+        tester.element(find.byKey(const Key('body'))),
+      ).padding.bottom;
+      expect(bodyPadding, 0);
+    });
+
+    testWidgets('body ends at the keyboard top with no gap', (tester) async {
+      _setSize(tester, phone);
+      await tester.pumpWidget(host(bottomPadding: 34, keyboard: 300));
+
+      expect(find.byType(BottomNavItem), findsNothing);
+      final body = tester.getRect(find.byKey(const Key('body')));
+      expect(body.bottom, phone.height - 300);
     });
   });
 }

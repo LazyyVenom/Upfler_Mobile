@@ -90,6 +90,7 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
           color: ui.accent,
           onRefresh: () => ref.read(myHabitsProvider.notifier).refresh(),
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
               UiSpace.s4,

@@ -134,6 +134,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
           color: ui.accent,
           onRefresh: () => _load(_tab, 0),
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
               UiSpace.s4,

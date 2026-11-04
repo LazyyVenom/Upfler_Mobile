@@ -221,6 +221,7 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
             border: Border.all(color: ui.border),
           ),
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: text.isEmpty
                 ? UiText(
                     'Nothing to preview yet. Write something in Markdown!',

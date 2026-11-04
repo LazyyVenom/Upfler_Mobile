@@ -143,6 +143,7 @@ class _PickerListState extends State<_PickerList> {
         ),
         Flexible(
           child: ListView.builder(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             shrinkWrap: true,
             itemCount: visible.length,
             itemBuilder: (context, index) {

@@ -111,6 +111,8 @@ class _PostScreenState extends ConsumerState<PostScreen> {
             ),
             Expanded(
               child: ListView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(
                   UiSpace.s4,
                   UiSpace.s1,

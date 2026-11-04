@@ -81,6 +81,7 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
           color: ui.accent,
           onRefresh: _load,
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
               UiSpace.s4,
