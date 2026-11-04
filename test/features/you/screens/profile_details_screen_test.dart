@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
-import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
-import 'package:upfler_mobile/features/you/screens/you_screen.dart';
+import 'package:upfler_mobile/features/you/screens/profile_details_screen.dart';
+import 'package:upfler_mobile/features/you/widgets/password_section.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -56,7 +56,11 @@ FakeResponderAdapter _adapter({int patchStatus = 200}) {
   });
 }
 
-Future<void> _pumpYou(WidgetTester tester, FakeResponderAdapter adapter) async {
+Future<void> _pump(
+  WidgetTester tester,
+  FakeResponderAdapter adapter, {
+  Map<String, dynamic> user = const {},
+}) async {
   await tester.binding.setSurfaceSize(const Size(800, 6000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final overrides = await testOverrides(adapter: adapter);
@@ -65,13 +69,13 @@ Future<void> _pumpYou(WidgetTester tester, FakeResponderAdapter adapter) async {
       overrides: [
         ...overrides,
         sessionProvider.overrideWith(
-          () => FakeSession(SessionState.signedIn(testUser())),
+          () => FakeSession(SessionState.signedIn(testUser(user))),
         ),
       ],
       child: MaterialApp(
         theme: themeFor(Brightness.light, AccentId.indigo),
         builder: (context, child) => UiToastHost(child: child!),
-        home: const YouScreen(),
+        home: const ProfileDetailsScreen(),
       ),
     ),
   );
@@ -80,44 +84,36 @@ Future<void> _pumpYou(WidgetTester tester, FakeResponderAdapter adapter) async {
 }
 
 void main() {
-  testWidgets('renders the profile header and settings sections', (
+  testWidgets('shows the profile, interests, social and password sections', (
     tester,
   ) async {
-    await _pumpYou(tester, _adapter());
+    await _pump(tester, _adapter());
 
-    expect(find.text('Ada Lovelace'), findsOneWidget);
-    expect(find.text('@ada'), findsOneWidget);
-    expect(find.text('1,250 XP'), findsOneWidget);
+    expect(find.text('Profile details'), findsOneWidget);
     expect(find.text('Public Profile Details'), findsOneWidget);
     expect(find.text('Interests & Focus Areas'), findsOneWidget);
     expect(find.text('Social Profiles & Links'), findsOneWidget);
-    expect(find.text('Appearance & Theme'), findsOneWidget);
-    expect(find.text('Notification Preferences'), findsOneWidget);
-    expect(find.text('Danger Zone'), findsOneWidget);
+    expect(find.byType(PasswordSection), findsOneWidget);
     expect(find.text('Fitness'), findsOneWidget);
   });
 
-  testWidgets('shows one avatar with a badge that opens the studio', (
+  testWidgets('hides the password section when the user has no password', (
     tester,
   ) async {
-    await _pumpYou(tester, _adapter());
+    await _pump(tester, _adapter(), user: {'has_password': false});
 
-    expect(find.byType(UserAvatar), findsOneWidget);
-    expect(find.text('Custom Pixel Avatar'), findsNothing);
-    expect(find.text('Save Avatar'), findsNothing);
-    await tester.tap(find.byKey(const ValueKey('avatar-edit-badge')));
-    await tester.pumpAndSettle();
-    expect(find.text('Save Avatar'), findsOneWidget);
+    expect(find.text('Public Profile Details'), findsOneWidget);
+    expect(find.byType(PasswordSection), findsNothing);
   });
 
   testWidgets('saving sends the profile patch with the edited name', (
     tester,
   ) async {
     final adapter = _adapter();
-    await _pumpYou(tester, adapter);
+    await _pump(tester, adapter);
 
     await tester.enterText(find.widgetWithText(TextField, 'Ada'), 'Grace');
-    await tester.tap(find.text('Save Changes'));
+    await tester.tap(find.text('Save'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
@@ -130,9 +126,9 @@ void main() {
   });
 
   testWidgets('a failed save shows an error toast', (tester) async {
-    await _pumpYou(tester, _adapter(patchStatus: 500));
+    await _pump(tester, _adapter(patchStatus: 500));
 
-    await tester.tap(find.text('Save Changes'));
+    await tester.tap(find.text('Save'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 

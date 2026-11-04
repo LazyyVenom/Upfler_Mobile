@@ -54,6 +54,21 @@ String timezoneLabel(String id) {
   return '${_abbreviation(id)} · ${_place(id)} ($id)';
 }
 
+String timezoneShortLabel(String id) {
+  if (id.isEmpty) {
+    return '';
+  }
+  initTimeZones();
+  if (id == 'UTC') {
+    return 'UTC';
+  }
+  try {
+    return _abbreviation(id);
+  } on Object {
+    return id;
+  }
+}
+
 List<TimezoneOption>? _cachedOptions;
 
 List<TimezoneOption> timezoneOptions() => _cachedOptions ??= _buildOptions();
