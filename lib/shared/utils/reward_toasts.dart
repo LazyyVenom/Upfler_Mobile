@@ -35,7 +35,11 @@ String _titleCase(String value) {
   return value[0].toUpperCase() + value.substring(1).toLowerCase();
 }
 
-void announceRewards(BuildContext context, RewardSummary? rewards) {
+void announceRewards(
+  BuildContext context,
+  RewardSummary? rewards, {
+  bool anchored = true,
+}) {
   if (rewards == null || !context.mounted) {
     return;
   }
@@ -47,5 +51,6 @@ void announceRewards(BuildContext context, RewardSummary? rewards) {
     context,
     items: items,
     emphasized: rewards.leveledUp || rewards.hasChest,
+    anchored: anchored,
   );
 }

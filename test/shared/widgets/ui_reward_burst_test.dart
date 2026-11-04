@@ -114,6 +114,35 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('burst near the top stays clear of the status bar', (
+    tester,
+  ) async {
+    tester.view.padding = const FakeViewPadding(top: 177);
+    addTearDown(tester.view.resetPadding);
+    await tester.pumpWidget(
+      testApp(
+        home: Builder(
+          builder: (context) => Align(
+            alignment: Alignment.topCenter,
+            child: TextButton(
+              onPressed: () => UiRewardBurst.show(context, items: _items),
+              child: const Text('top'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('top'));
+    await tester.pump();
+    await tester.pump();
+
+    final top = 177 / tester.view.devicePixelRatio;
+    final pill = tester.getRect(find.byType(UiRewardBurst));
+    expect(pill.top, greaterThanOrEqualTo(top + 8 + UiRewardBurst.rise));
+    await tester.pump(UiRewardBurst.duration);
+    await tester.pump(const Duration(milliseconds: 100));
+  });
+
   testWidgets('announceRewards shows one combined pill', (tester) async {
     await tester.pumpWidget(
       testApp(

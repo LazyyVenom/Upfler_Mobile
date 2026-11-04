@@ -26,16 +26,26 @@ class UiToastHost extends StatefulWidget {
 
 class _UiToastHostState extends State<UiToastHost> {
   _ToastEntry? _current;
+  final List<_ToastEntry> _queue = [];
   int _nextId = 0;
   final Map<Object, double> _insets = {};
 
   void _push(_ToastEntry Function(int id) build) {
-    setState(() => _current = build(_nextId++));
+    final entry = build(_nextId++);
+    final current = _current;
+    if (current != null && (current.hasAction || _queue.isNotEmpty)) {
+      _queue.add(entry);
+      return;
+    }
+    setState(() => _current = entry);
+    current?.onDismissed?.call();
   }
 
-  void _dismiss(int id) {
-    if (_current?.id != id) return;
-    setState(() => _current = null);
+  void _dismiss(int id, {required bool actioned}) {
+    final current = _current;
+    if (current == null || current.id != id) return;
+    setState(() => _current = _queue.isEmpty ? null : _queue.removeAt(0));
+    if (!actioned) current.onDismissed?.call();
   }
 
   void _setInset(Object owner, double? value) {
@@ -99,7 +109,8 @@ class _UiToastHostState extends State<UiToastHost> {
                   : _UiToastTile(
                       key: ValueKey(current.id),
                       entry: current,
-                      onDismiss: () => _dismiss(current.id),
+                      onDismiss: (actioned) =>
+                          _dismiss(current.id, actioned: actioned),
                     ),
             ),
           ),
@@ -134,6 +145,7 @@ class UiToast {
     VoidCallback? onAction,
     Duration duration = _toastDuration,
     UiToastTone tone = UiToastTone.neutral,
+    VoidCallback? onDismissed,
   }) {
     _state._push(
       (id) => _ToastEntry(
@@ -144,6 +156,7 @@ class UiToast {
         onAction: onAction,
         duration: duration,
         tone: tone,
+        onDismissed: onDismissed,
       ),
     );
   }
@@ -219,6 +232,7 @@ class _ToastEntry {
     this.icon,
     this.actionLabel,
     this.onAction,
+    this.onDismissed,
   });
 
   final int id;
@@ -228,13 +242,16 @@ class _ToastEntry {
   final VoidCallback? onAction;
   final Duration duration;
   final UiToastTone tone;
+  final VoidCallback? onDismissed;
+
+  bool get hasAction => actionLabel != null && onAction != null;
 }
 
 class _UiToastTile extends StatefulWidget {
   const _UiToastTile({super.key, required this.entry, required this.onDismiss});
 
   final _ToastEntry entry;
-  final VoidCallback onDismiss;
+  final ValueChanged<bool> onDismiss;
 
   @override
   State<_UiToastTile> createState() => _UiToastTileState();
@@ -248,7 +265,7 @@ class _UiToastTileState extends State<_UiToastTile> {
   @override
   void initState() {
     super.initState();
-    _timer = Timer(widget.entry.duration, widget.onDismiss);
+    _timer = Timer(widget.entry.duration, () => widget.onDismiss(false));
   }
 
   void _runAction() {
@@ -257,7 +274,7 @@ class _UiToastTileState extends State<_UiToastTile> {
     _actioned = true;
     action();
     _timer.cancel();
-    widget.onDismiss();
+    widget.onDismiss(true);
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
@@ -268,7 +285,7 @@ class _UiToastTileState extends State<_UiToastTile> {
     final velocity = details.primaryVelocity ?? 0;
     if (_drag > _swipeDismissDistance || velocity > _swipeDismissVelocity) {
       _timer.cancel();
-      widget.onDismiss();
+      widget.onDismiss(false);
       return;
     }
     setState(() => _drag = 0);
@@ -306,8 +323,8 @@ class _UiToastTileState extends State<_UiToastTile> {
     final ui = context.ui;
     final entry = widget.entry;
     final leading = _leading(ui);
-    final hasAction = entry.actionLabel != null && entry.onAction != null;
-    return GestureDetector(
+    final hasAction = entry.hasAction;
+    final tile = GestureDetector(
       behavior: HitTestBehavior.opaque,
       onVerticalDragUpdate: _onDragUpdate,
       onVerticalDragEnd: _onDragEnd,
@@ -372,5 +389,6 @@ class _UiToastTileState extends State<_UiToastTile> {
         ),
       ),
     );
+    return IgnorePointer(ignoring: !hasAction, child: tile);
   }
 }

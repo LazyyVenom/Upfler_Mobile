@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -32,20 +34,27 @@ class UiRewardBurst extends StatefulWidget {
     BuildContext context, {
     required List<UiRewardBurstItem> items,
     bool emphasized = false,
+    bool anchored = true,
   }) {
     if (items.isEmpty || !context.mounted) return;
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
     final overlayBox = overlay.context.findRenderObject();
     if (overlayBox is! RenderBox || !overlayBox.hasSize) return;
-    final origin = overlayBox.globalToLocal(_originFor(context, overlay));
+    final origin = overlayBox.globalToLocal(
+      _originFor(context, overlay, anchored: anchored),
+    );
+    final topInset =
+        MediaQuery.paddingOf(overlay.context).top +
+        UiSpace.s2 +
+        UiRewardBurst.rise;
     HapticFeedback.lightImpact();
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => Positioned.fill(
         child: IgnorePointer(
           child: CustomSingleChildLayout(
-            delegate: _BurstLayout(origin),
+            delegate: _BurstLayout(origin, topInset),
             child: UiRewardBurst(
               items: items,
               emphasized: emphasized,
@@ -60,10 +69,15 @@ class UiRewardBurst extends StatefulWidget {
     overlay.insert(entry);
   }
 
-  static Offset _originFor(BuildContext context, OverlayState overlay) {
+  static Offset _originFor(
+    BuildContext context,
+    OverlayState overlay, {
+    required bool anchored,
+  }) {
     final route = ModalRoute.of(context);
     final box = context.findRenderObject();
-    if (route is! PopupRoute &&
+    if (anchored &&
+        route is! PopupRoute &&
         TickerMode.getValuesNotifier(context).value.enabled &&
         box is RenderBox &&
         box.attached &&
@@ -182,9 +196,10 @@ class _UiRewardBurstState extends State<UiRewardBurst>
 }
 
 class _BurstLayout extends SingleChildLayoutDelegate {
-  const _BurstLayout(this.origin);
+  const _BurstLayout(this.origin, this.topInset);
 
   final Offset origin;
+  final double topInset;
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
@@ -200,13 +215,14 @@ class _BurstLayout extends SingleChildLayoutDelegate {
       UiSpace.s4,
       maxX < UiSpace.s4 ? UiSpace.s4 : maxX,
     );
-    final y = (origin.dy - childSize.height / 2).clamp(
-      0.0,
-      size.height - childSize.height,
-    );
+    final maxY = size.height - childSize.height;
+    final y = (origin.dy - childSize.height / 2)
+        .clamp(math.min(topInset, maxY), maxY)
+        .toDouble();
     return Offset(x, y);
   }
 
   @override
-  bool shouldRelayout(_BurstLayout oldDelegate) => oldDelegate.origin != origin;
+  bool shouldRelayout(_BurstLayout oldDelegate) =>
+      oldDelegate.origin != origin || oldDelegate.topInset != topInset;
 }

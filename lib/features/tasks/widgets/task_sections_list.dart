@@ -124,7 +124,12 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
           builder: (rowContext) => UiSwipeRow(
             onComplete: task.completed
                 ? null
-                : () => toggleTaskCompletion(rowContext, ref, task),
+                : () => toggleTaskCompletion(
+                    context,
+                    ref,
+                    task,
+                    origin: rowContext,
+                  ),
             onDelete: () => deleteTaskWithToast(context, ref, task),
             child: TaskItem(
               task: task,
