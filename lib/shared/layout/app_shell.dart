@@ -59,6 +59,8 @@ class UiTabShell extends StatelessWidget {
   }
 }
 
+const double tabBarHeight = 60;
+
 class UiTabScaffold extends StatelessWidget {
   const UiTabScaffold({
     super.key,
@@ -116,7 +118,7 @@ class _TabBar extends StatelessWidget {
     required this.onCreate,
   });
 
-  static const double barHeight = 60;
+  static const double barHeight = tabBarHeight;
 
   final int currentIndex;
   final ValueChanged<int> onSelect;
