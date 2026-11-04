@@ -65,6 +65,13 @@ class YouActions {
     await _ref.read(interestsProvider.notifier).commit();
   }
 
+  Future<void> saveTimezone(String timezone) async {
+    final account = _ref.read(currentUserProvider)?.email;
+    final updated = await _profile.updateMeFields({'timezone': timezone});
+    if (!_sameAccount(account)) return;
+    _applyUser(updated);
+  }
+
   Future<void> setThemeMode(ThemeMode mode) async {
     final previous = _ref.read(themeControllerProvider).mode;
     if (mode == previous) {

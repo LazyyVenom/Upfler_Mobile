@@ -18,8 +18,12 @@ String tabRootOf(String location) {
 }
 
 String tabPath(BuildContext context, String subPath) {
-  final router = GoRouter.maybeOf(context);
-  final location = router?.state.uri.path ?? '';
+  String location;
+  try {
+    location = GoRouterState.of(context).matchedLocation;
+  } catch (_) {
+    location = GoRouter.maybeOf(context)?.state.uri.path ?? '';
+  }
   return '${tabRootOf(location)}/$subPath';
 }
 

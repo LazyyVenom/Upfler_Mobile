@@ -109,7 +109,7 @@ void main() {
     expect(find.text('Treasures'), findsOneWidget);
     await tester.tap(find.text('Edit Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('YOU PAGE'), findsOneWidget);
+    expect(find.text('PROFILE DETAILS PAGE'), findsOneWidget);
   });
 
   testWidgets('follow sends PUT and flips to following', (tester) async {

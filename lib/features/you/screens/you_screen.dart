@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/avatar/widgets/avatar_studio_sheet.dart';
 import 'package:upfler_mobile/features/you/providers/profile_appearance_provider.dart';
 import 'package:upfler_mobile/features/you/widgets/you_profile_header.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -11,11 +12,45 @@ import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
 import 'package:upfler_mobile/shared/widgets/ui_settings_group.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 
-class YouScreen extends ConsumerWidget {
-  const YouScreen({super.key});
+class YouScreen extends ConsumerStatefulWidget {
+  const YouScreen({super.key, this.openStudio = false});
+
+  final bool openStudio;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<YouScreen> createState() => _YouScreenState();
+}
+
+class _YouScreenState extends ConsumerState<YouScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _maybeOpenStudio();
+  }
+
+  @override
+  void didUpdateWidget(YouScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.openStudio) {
+      _maybeOpenStudio();
+    }
+  }
+
+  void _maybeOpenStudio() {
+    if (!widget.openStudio) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      context.go('/you');
+      showAvatarStudio(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     ref.watch(profileAppearanceSyncProvider);
     final user = ref.watch(currentUserProvider);
     return Scaffold(
