@@ -11,6 +11,7 @@ import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class PostAttachmentCard extends StatelessWidget {
   const PostAttachmentCard({super.key, required this.attachment});
@@ -55,7 +56,9 @@ class _HabitLogCard extends StatelessWidget {
     return UiCard(
       size: UiCardSize.sm,
       variant: isComplete ? UiCardVariant.completed : UiCardVariant.standard,
-      onTap: () => _open(context, habitId == null ? '/habits' : '/h/$habitId'),
+      onTap: () => habitId == null
+          ? context.go(todayTabPath('habits'))
+          : context.push(tabPath(context, 'habits/$habitId')),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: UiSpace.s2,
@@ -129,7 +132,7 @@ class _LearningCard extends StatelessWidget {
     final category = _nonEmpty(snapshot?.category);
     return UiCard(
       size: UiCardSize.sm,
-      onTap: () => _open(context, '/learnings'),
+      onTap: () => context.go('/you/learnings'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: UiSpace.s1_5,
@@ -190,7 +193,7 @@ class _GoalCard extends StatelessWidget {
     final ui = context.ui;
     return UiCard(
       size: UiCardSize.sm,
-      onTap: () => _open(context, '/you'),
+      onTap: () => context.go('/you'),
       child: Row(
         spacing: UiSpace.s2,
         children: [
@@ -229,7 +232,7 @@ class _TaskCard extends StatelessWidget {
     final ui = context.ui;
     return UiCard(
       size: UiCardSize.sm,
-      onTap: () => _open(context, '/tasks'),
+      onTap: () => context.go(todayTabPath('tasks')),
       child: Row(
         spacing: UiSpace.s2_5,
         children: [
@@ -255,11 +258,3 @@ class _TaskCard extends StatelessWidget {
 
 String? _nonEmpty(String? value) =>
     value == null || value.isEmpty ? null : value;
-
-void _open(BuildContext context, String path) {
-  if (path.startsWith('/h/')) {
-    context.push(path);
-  } else {
-    context.go(path);
-  }
-}

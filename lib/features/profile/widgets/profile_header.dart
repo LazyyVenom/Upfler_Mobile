@@ -8,6 +8,7 @@ import 'package:upfler_mobile/features/you/data/country_names.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({
@@ -79,13 +80,17 @@ class ProfileHeader extends StatelessWidget {
                         _CountLink(
                           count: profile.followers,
                           label: 'Followers',
-                          onTap: () => context.push('/u/$username/followers'),
+                          onTap: () => context.push(
+                            tabPath(context, 'users/$username/followers'),
+                          ),
                         ),
                         UiText('·', size: UiTextSize.sm, color: ui.borderBold),
                         _CountLink(
                           count: profile.following,
                           label: 'Following',
-                          onTap: () => context.push('/u/$username/following'),
+                          onTap: () => context.push(
+                            tabPath(context, 'users/$username/following'),
+                          ),
                         ),
                       ],
                     ),

@@ -43,7 +43,7 @@ class NotFoundScreen extends StatelessWidget {
               const SizedBox(height: UiSpace.s2),
               UiButton(
                 label: 'Return to Home',
-                onPressed: () => context.go('/home'),
+                onPressed: () => context.go('/feed'),
               ),
             ],
           ),

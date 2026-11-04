@@ -20,6 +20,7 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class FeedPostCard extends ConsumerWidget {
   const FeedPostCard({
@@ -40,8 +41,8 @@ class FeedPostCard extends ConsumerWidget {
     final me = ref.watch(currentUsernameProvider);
     final isAuthor =
         me != null && me.toLowerCase() == post.author.username.toLowerCase();
-    final postPath = '/p/${post.id}';
-    final authorPath = '/u/${post.author.username}';
+    final postPath = tabPath(context, 'posts/${post.id}');
+    final authorPath = tabPath(context, 'users/${post.author.username}');
 
     void openPost() {
       if (!isDetail) context.push(postPath);

@@ -27,7 +27,7 @@ class CardInspectSheet extends StatelessWidget {
       0,
       card.requiredCount,
     );
-    final destination = card.isPet ? '/pets' : '/you?studio=1';
+    final destination = card.isPet ? '/you/settings/pets' : '/you?studio=1';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,

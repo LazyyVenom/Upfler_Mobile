@@ -187,7 +187,7 @@ class TreasureInfoPanels extends ConsumerWidget {
                   size: UiIconSize.sm,
                   color: ui.textMuted,
                 ),
-                onTap: () => context.go('/pets'),
+                onTap: () => context.push('/you/settings/pets'),
               ),
             ],
           ),

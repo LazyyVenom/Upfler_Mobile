@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_templates_provider.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_template_create_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_tile.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -32,7 +32,7 @@ class YourHabitTemplatesSection extends ConsumerWidget {
             size: UiIconSize.xs,
             color: ui.accent,
           ),
-          onPressed: () => context.push('/habits/create'),
+          onPressed: () => showHabitTemplateCreateSheet(context),
         ),
         if (mine.hasError)
           UiEmptyState(

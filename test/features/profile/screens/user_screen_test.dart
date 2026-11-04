@@ -58,8 +58,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada',
-      routes: profileRoutes,
+      location: '/feed/users/ada',
+      routes: [userProfileRoute()],
     );
     await tester.pump();
     expect(find.text('Loading profile...'), findsOneWidget);
@@ -97,8 +97,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/demo',
-      routes: profileRoutes,
+      location: '/feed/users/demo',
+      routes: [userProfileRoute()],
       username: 'demo',
     );
     await tester.pumpAndSettle();
@@ -125,8 +125,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada',
-      routes: profileRoutes,
+      location: '/feed/users/ada',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -154,8 +154,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada',
-      routes: profileRoutes,
+      location: '/feed/users/ada',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -176,8 +176,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ghost',
-      routes: profileRoutes,
+      location: '/feed/users/ghost',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -200,8 +200,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada',
-      routes: profileRoutes,
+      location: '/feed/users/ada',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
@@ -232,8 +232,8 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada',
-      routes: profileRoutes,
+      location: '/feed/users/ada',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
     expect(adapter.countFor('/social/users/ada/posts'), 1);
@@ -269,14 +269,14 @@ void main() {
     await pumpProfileApp(
       tester,
       adapter: adapter,
-      location: '/u/ada',
-      routes: profileRoutes,
+      location: '/feed/users/ada',
+      routes: [userProfileRoute()],
     );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Read'));
     await tester.pumpAndSettle();
 
-    expect(find.text('HABIT /h/tpl-1?user=ada'), findsOneWidget);
+    expect(find.text('HABIT /feed/habits/tpl-1?user=ada'), findsOneWidget);
   });
 }

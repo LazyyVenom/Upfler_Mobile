@@ -13,6 +13,7 @@ import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class ProfileHabitsSection extends StatelessWidget {
   const ProfileHabitsSection({
@@ -40,7 +41,7 @@ class ProfileHabitsSection extends StatelessWidget {
       actions: [
         if (isOwner)
           UiPressable(
-            onTap: () => context.go('/habits'),
+            onTap: () => context.go(todayTabPath('habits')),
             builder: (context, pressed) => Padding(
               padding: const EdgeInsets.all(UiSpace.s1),
               child: FaIcon(
@@ -88,7 +89,13 @@ class _HabitProgressRow extends StatelessWidget {
     final unit = habit.unitAbbreviation ?? '';
     return UiCard(
       onTap: () => context.push(
-        profileHabitPath(habit.templateId, username: isOwner ? null : username),
+        tabPath(
+          context,
+          profileHabitPath(
+            habit.templateId,
+            username: isOwner ? null : username,
+          ),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

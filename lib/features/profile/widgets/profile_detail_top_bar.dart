@@ -9,7 +9,7 @@ class ProfileDetailTopBar extends StatelessWidget {
   const ProfileDetailTopBar({
     super.key,
     required this.title,
-    this.fallback = '/home',
+    this.fallback = '/feed',
   });
 
   final String title;

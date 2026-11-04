@@ -1,6 +1,6 @@
 String profileHabitPath(String templateId, {String? username}) {
   return Uri(
-    path: '/h/$templateId',
+    path: 'habits/$templateId',
     queryParameters: username == null ? null : {'user': username},
   ).toString();
 }

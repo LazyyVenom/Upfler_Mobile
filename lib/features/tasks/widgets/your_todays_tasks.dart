@@ -17,6 +17,7 @@ import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 bool _isHomeTask(Task task, String timeZone, DateTime now) =>
     isTodayTask(task, timeZone, now: now) ||
@@ -95,7 +96,7 @@ class _YourTodaysTasksState extends ConsumerState<YourTodaysTasks> {
         Tooltip(
           message: 'Edit',
           child: UiPressable(
-            onTap: () => context.go('/tasks'),
+            onTap: () => context.go(todayTabPath('tasks')),
             builder: (context, pressed) => Padding(
               padding: const EdgeInsets.all(UiSpace.s1),
               child: FaIcon(

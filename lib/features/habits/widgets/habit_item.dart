@@ -27,6 +27,7 @@ import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 enum _HabitAction { share, edit, delete }
 
@@ -170,7 +171,9 @@ class HabitItem extends ConsumerWidget {
                         button: true,
                         label: habit.name,
                         child: UiPressable(
-                          onTap: () => context.push('/h/${habit.templateId}'),
+                          onTap: () => context.push(
+                            tabPath(context, 'habits/${habit.templateId}'),
+                          ),
                           builder: (context, pressed) => UiText(
                             habit.name,
                             size: UiTextSize.sm,

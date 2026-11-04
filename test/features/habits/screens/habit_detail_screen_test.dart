@@ -114,7 +114,16 @@ Future<void> _pumpDetail(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final overrides = await testOverrides(adapter: adapter);
-  final router = GoRouter(initialLocation: location, routes: habitsRoutes);
+  final router = GoRouter(
+    initialLocation: location,
+    routes: [
+      GoRoute(
+        path: '/today',
+        builder: (context, state) => const Scaffold(body: Text('TODAY PAGE')),
+        routes: [habitDetailRoute()],
+      ),
+    ],
+  );
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -176,7 +185,11 @@ void main() {
     tester,
   ) async {
     final adapter = _ownAdapter();
-    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId',
+    );
 
     expect(find.text('Drink water'), findsNWidgets(2));
     expect(find.text('Your Current Progress'), findsOneWidget);
@@ -215,7 +228,7 @@ void main() {
     await _pumpDetail(
       tester,
       adapter: adapter,
-      location: '/h/$_templateId?user=bob',
+      location: '/today/habits/$_templateId?user=bob',
     );
 
     expect(find.text('Longest Streak'), findsOneWidget);
@@ -233,7 +246,11 @@ void main() {
     tester,
   ) async {
     final adapter = _ownAdapter();
-    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId',
+    );
     final yearRequests = adapter.requests
         .where((r) => r.path == '/habits/me/$_templateId/stats')
         .length;
@@ -260,7 +277,11 @@ void main() {
     tester,
   ) async {
     final adapter = _ownAdapter(adopted: false);
-    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId',
+    );
 
     expect(find.text('Available to adopt'), findsOneWidget);
     expect(find.text('Recent Logs'), findsNothing);
@@ -291,7 +312,11 @@ void main() {
       }
       return (404, null);
     });
-    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId',
+    );
 
     expect(find.text('Activity Calendar'), findsOneWidget);
     expect(find.text('Value Over Time (gl)'), findsNothing);
@@ -301,7 +326,11 @@ void main() {
 
   testWidgets('stats failure shows an error message', (tester) async {
     final adapter = _ownAdapter(statsStatus: 500);
-    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId',
+    );
 
     expect(find.text('Failed to load habit stats'), findsOneWidget);
     expect(find.text('Longest Streak'), findsNothing);
@@ -311,7 +340,11 @@ void main() {
     final adapter = FakeResponderAdapter((options) {
       return (404, {'detail': 'Habit template not found'});
     });
-    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId',
+    );
 
     expect(find.text('Habit template not found.'), findsOneWidget);
   });
@@ -321,7 +354,11 @@ void main() {
   ) async {
     final deleted = <String>[];
     final adapter = _ownAdapter(deletedPaths: deleted);
-    await _pumpDetail(tester, adapter: adapter, location: '/h/$_templateId');
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId',
+    );
 
     expect(find.text('Morning'), findsOneWidget);
     await tester.tap(find.byWidgetPredicate(_isDeleteLogButton).first);
@@ -343,7 +380,7 @@ void main() {
     await _pumpDetail(
       tester,
       adapter: adapter,
-      location: '/h/$_templateId',
+      location: '/today/habits/$_templateId',
       signedIn: false,
     );
 

@@ -118,7 +118,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
   void _openTreasures() {
     final router = GoRouter.of(context);
     Navigator.of(context).pop();
-    router.push('/treasures');
+    router.push('/you/settings/treasures');
   }
 
   Future<void> _save(_StudioView view) async {

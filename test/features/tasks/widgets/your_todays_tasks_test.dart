@@ -49,7 +49,7 @@ Future<void> _pump(WidgetTester tester, FakeResponderAdapter adapter) async {
               ),
             ),
             GoRoute(
-              path: '/tasks',
+              path: '/today',
               builder: (context, state) =>
                   const Scaffold(body: Text('Tasks page')),
             ),

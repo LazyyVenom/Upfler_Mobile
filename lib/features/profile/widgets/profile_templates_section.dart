@@ -8,6 +8,7 @@ import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class ProfileTemplatesSection extends StatelessWidget {
   const ProfileTemplatesSection({
@@ -37,9 +38,12 @@ class ProfileTemplatesSection extends StatelessWidget {
                 for (final template in templates)
                   UiCard(
                     onTap: () => context.push(
-                      profileHabitPath(
-                        template.id,
-                        username: isOwner ? null : username,
+                      tabPath(
+                        context,
+                        profileHabitPath(
+                          template.id,
+                          username: isOwner ? null : username,
+                        ),
                       ),
                     ),
                     child: Row(

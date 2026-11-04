@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
+import 'ui_pressable.dart';
 import 'ui_text.dart';
 
 class UiPageHeader extends StatelessWidget {
@@ -20,6 +22,8 @@ class UiPageHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
+    final route = ModalRoute.of(context);
+    final showBack = route is PageRoute && route.canPop;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
@@ -31,6 +35,25 @@ class UiPageHeader extends StatelessWidget {
         child: Row(
           spacing: UiSpace.s3,
           children: [
+            if (showBack)
+              UiPressable(
+                onTap: () => Navigator.maybePop(context),
+                builder: (context, pressed) => Semantics(
+                  button: true,
+                  label: 'Back',
+                  child: SizedBox(
+                    width: UiSpace.s8,
+                    height: UiSpace.s8,
+                    child: Center(
+                      child: FaIcon(
+                        FontAwesomeIcons.chevronLeft,
+                        size: 18,
+                        color: pressed ? ui.textMuted : ui.text,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,

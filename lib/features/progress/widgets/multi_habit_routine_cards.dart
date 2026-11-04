@@ -9,6 +9,7 @@ import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
 class MultiHabitRoutineCards extends StatelessWidget {
   const MultiHabitRoutineCards({super.key, required this.data});
@@ -65,7 +66,7 @@ class _RoutineCard extends StatelessWidget {
         : row.days;
 
     return UiCard(
-      onTap: () => context.push('/h/${row.templateId}'),
+      onTap: () => context.push(tabPath(context, 'habits/${row.templateId}')),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -121,28 +121,28 @@ Future<void> pumpProfileApp(
   final router = GoRouter(
     initialLocation: location,
     routes: [
-      ...routes,
       GoRoute(
-        path: '/home',
+        path: '/feed',
         builder: (context, state) => const Scaffold(body: Text('HOME PAGE')),
+        routes: [
+          ...routes,
+          GoRoute(
+            path: 'habits/:habit_id',
+            builder: (context, state) =>
+                Scaffold(body: Text('HABIT ${state.uri}')),
+          ),
+        ],
       ),
       GoRoute(
         path: '/you',
         builder: (context, state) => const Scaffold(body: Text('YOU PAGE')),
-      ),
-      GoRoute(
-        path: '/treasures',
-        builder: (context, state) =>
-            const Scaffold(body: Text('TREASURES PAGE')),
-      ),
-      GoRoute(
-        path: '/h/:habit_id',
-        builder: (context, state) => Scaffold(body: Text('HABIT ${state.uri}')),
-      ),
-      GoRoute(
-        path: '/u/:username',
-        builder: (context, state) =>
-            Scaffold(body: Text('PROFILE ${state.pathParameters['username']}')),
+        routes: [
+          GoRoute(
+            path: 'settings/treasures',
+            builder: (context, state) =>
+                const Scaffold(body: Text('TREASURES PAGE')),
+          ),
+        ],
       ),
     ],
   );

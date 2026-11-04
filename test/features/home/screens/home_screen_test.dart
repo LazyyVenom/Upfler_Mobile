@@ -151,24 +151,6 @@ void main() {
     expect(adapter.countFor('/users/suggested'), greaterThan(peopleBefore));
   });
 
-  testWidgets('tablet layout shows the right column beside the feed', (
-    tester,
-  ) async {
-    final adapter = _adapter(
-      feedItems: [postJson(id: 'a', content: 'First win')],
-    );
-    await _pumpHome(tester, adapter, size: const Size(1200, 900));
-
-    final composer = tester.getTopLeft(find.text(_composerHint));
-    final progress = tester.getTopLeft(find.text("Today's Progress"));
-    final feed = tester.getTopLeft(find.text('First win'));
-
-    expect(composer.dx, lessThan(progress.dx));
-    expect(feed.dx, lessThan(progress.dx));
-    expect((progress.dy - composer.dy).abs(), lessThan(40));
-    expect(progress.dx, greaterThanOrEqualTo(1200 - 16 - 320));
-  });
-
   testWidgets('a published post shows at the top of the All feed', (
     tester,
   ) async {

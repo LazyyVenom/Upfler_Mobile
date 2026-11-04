@@ -164,7 +164,7 @@ class _UserScreenState extends ConsumerState<UserScreen> {
           variant: UiButtonVariant.accent,
           size: UiButtonSize.sm,
           leftIcon: const FaIcon(FontAwesomeIcons.gem, size: UiIconSize.sm),
-          onPressed: () => context.go('/treasures'),
+          onPressed: () => context.go('/you/settings/treasures'),
         ),
         UiButton(
           label: 'Edit Profile',
