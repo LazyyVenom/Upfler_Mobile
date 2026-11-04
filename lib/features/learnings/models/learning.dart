@@ -29,6 +29,7 @@ abstract class LearningCreate with _$LearningCreate {
     required String title,
     required String takeaway,
     String? category,
+    @JsonKey(name: 'publishing_type') PublishingType? publishingType,
   }) = _LearningCreate;
 
   factory LearningCreate.fromJson(Map<String, dynamic> json) =>
@@ -43,6 +44,7 @@ abstract class LearningUpdate with _$LearningUpdate {
     String? title,
     String? takeaway,
     String? category,
+    @JsonKey(name: 'publishing_type') PublishingType? publishingType,
     @JsonKey(includeToJson: false, includeFromJson: false)
     @Default(false)
     bool clearCategory,

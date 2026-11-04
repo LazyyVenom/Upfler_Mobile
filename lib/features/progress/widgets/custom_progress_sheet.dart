@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/progress/models/tracker.dart';
 import 'package:upfler_mobile/features/progress/models/tracker_display.dart';
 import 'package:upfler_mobile/features/progress/models/unit_position.dart';
@@ -18,6 +19,7 @@ import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 
 Future<void> showCustomProgressSheet(
   BuildContext context, {
@@ -57,6 +59,8 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
       widget.editItem?.unitPosition ?? UnitPosition.suffix;
   late ColorThemeKey _theme =
       widget.editItem?.themeKey ?? ColorThemeKey.emerald;
+  late PublishingType _publishing =
+      widget.editItem?.publishingType ?? PublishingType.private;
   String? _error;
   bool _submitting = false;
 
@@ -114,6 +118,7 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
           unitPosition: _position,
           step: step,
           colorTheme: _theme.name,
+          publishingType: _publishing,
         ),
         currentValue: current,
       );
@@ -128,6 +133,7 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
           unitPosition: _position,
           step: step,
           colorTheme: _theme.name,
+          publishingType: _publishing,
         ),
         currentValue: current,
       );
@@ -319,6 +325,21 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
               if (key != ColorThemeKey.values.last)
                 const SizedBox(width: UiSpace.s1_5),
             ],
+          ],
+        ),
+        const SizedBox(height: UiSpace.s4),
+        Row(
+          children: [
+            const UiText(
+              'Visibility',
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+            ),
+            const Spacer(),
+            UiVisibilityToggle(
+              value: _publishing,
+              onChanged: (value) => setState(() => _publishing = value),
+            ),
           ],
         ),
         const SizedBox(height: UiSpace.s5),

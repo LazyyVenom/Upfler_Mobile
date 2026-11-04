@@ -46,6 +46,10 @@ _LearningCreate _$LearningCreateFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String,
       takeaway: json['takeaway'] as String,
       category: json['category'] as String?,
+      publishingType: $enumDecodeNullable(
+        _$PublishingTypeEnumMap,
+        json['publishing_type'],
+      ),
     );
 
 Map<String, dynamic> _$LearningCreateToJson(_LearningCreate instance) =>
@@ -53,6 +57,7 @@ Map<String, dynamic> _$LearningCreateToJson(_LearningCreate instance) =>
       'title': instance.title,
       'takeaway': instance.takeaway,
       'category': instance.category,
+      'publishing_type': _$PublishingTypeEnumMap[instance.publishingType],
     };
 
 _LearningUpdate _$LearningUpdateFromJson(Map<String, dynamic> json) =>
@@ -60,6 +65,10 @@ _LearningUpdate _$LearningUpdateFromJson(Map<String, dynamic> json) =>
       title: json['title'] as String?,
       takeaway: json['takeaway'] as String?,
       category: json['category'] as String?,
+      publishingType: $enumDecodeNullable(
+        _$PublishingTypeEnumMap,
+        json['publishing_type'],
+      ),
     );
 
 Map<String, dynamic> _$LearningUpdateToJson(_LearningUpdate instance) =>
@@ -67,4 +76,5 @@ Map<String, dynamic> _$LearningUpdateToJson(_LearningUpdate instance) =>
       'title': instance.title,
       'takeaway': instance.takeaway,
       'category': instance.category,
+      'publishing_type': _$PublishingTypeEnumMap[instance.publishingType],
     };

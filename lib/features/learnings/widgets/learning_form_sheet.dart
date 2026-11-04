@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
+
 import 'package:upfler_mobile/features/gamification/providers/reward_announcer.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/features/learnings/providers/learnings_provider.dart';
@@ -9,6 +11,7 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 
 Future<void> showLearningFormSheet(BuildContext context, {Learning? editItem}) {
   return showUiSheet<void>(
@@ -35,6 +38,8 @@ class _LearningFormState extends ConsumerState<LearningForm> {
   late final _takeaway = TextEditingController(
     text: widget.editItem?.takeaway ?? '',
   );
+  late PublishingType _publishing =
+      widget.editItem?.publishingType ?? PublishingType.private;
   String? _error;
   bool _submitting = false;
 
@@ -64,6 +69,7 @@ class _LearningFormState extends ConsumerState<LearningForm> {
             title: title,
             takeaway: takeaway,
             category: category.isEmpty ? null : category,
+            publishingType: _publishing,
           ),
         );
         if (mounted) {
@@ -77,6 +83,7 @@ class _LearningFormState extends ConsumerState<LearningForm> {
             takeaway: takeaway,
             category: category.isEmpty ? null : category,
             clearCategory: category.isEmpty,
+            publishingType: _publishing,
           ),
         );
       }
@@ -117,6 +124,21 @@ class _LearningFormState extends ConsumerState<LearningForm> {
           minLines: 3,
           maxLines: 6,
           onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: UiSpace.s3),
+        Row(
+          children: [
+            const UiText(
+              'Visibility',
+              size: UiTextSize.xs,
+              weight: UiWeight.semibold,
+            ),
+            const Spacer(),
+            UiVisibilityToggle(
+              value: _publishing,
+              onChanged: (value) => setState(() => _publishing = value),
+            ),
+          ],
         ),
         if (_error != null) ...[
           const SizedBox(height: UiSpace.s3),

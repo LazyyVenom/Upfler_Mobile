@@ -313,7 +313,7 @@ as DateTime,
 /// @nodoc
 mixin _$TrackerCreate {
 
- String get title;@JsonKey(name: 'target_value') double get targetValue;@JsonKey(name: 'unit_label') String? get unitLabel;@JsonKey(name: 'unit_position') UnitPosition get unitPosition; double get step;@JsonKey(name: 'color_theme') String? get colorTheme;
+ String get title;@JsonKey(name: 'target_value') double get targetValue;@JsonKey(name: 'unit_label') String? get unitLabel;@JsonKey(name: 'unit_position') UnitPosition get unitPosition; double get step;@JsonKey(name: 'color_theme') String? get colorTheme;@JsonKey(name: 'publishing_type') PublishingType? get publishingType;
 /// Create a copy of TrackerCreate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -327,20 +327,20 @@ $TrackerCreateCopyWith<TrackerCreate> get copyWith => _$TrackerCreateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as TrackerCreate;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackerCreate&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.targetValue, _this.targetValue) || other.targetValue == _this.targetValue)&&(identical(other.unitLabel, _this.unitLabel) || other.unitLabel == _this.unitLabel)&&(identical(other.unitPosition, _this.unitPosition) || other.unitPosition == _this.unitPosition)&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.colorTheme, _this.colorTheme) || other.colorTheme == _this.colorTheme));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackerCreate&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.targetValue, _this.targetValue) || other.targetValue == _this.targetValue)&&(identical(other.unitLabel, _this.unitLabel) || other.unitLabel == _this.unitLabel)&&(identical(other.unitPosition, _this.unitPosition) || other.unitPosition == _this.unitPosition)&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.colorTheme, _this.colorTheme) || other.colorTheme == _this.colorTheme)&&(identical(other.publishingType, _this.publishingType) || other.publishingType == _this.publishingType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TrackerCreate;
-  return Object.hash(runtimeType,_this.title,_this.targetValue,_this.unitLabel,_this.unitPosition,_this.step,_this.colorTheme);
+  return Object.hash(runtimeType,_this.title,_this.targetValue,_this.unitLabel,_this.unitPosition,_this.step,_this.colorTheme,_this.publishingType);
 }
 
 @override
 String toString() {
   final _this = this as TrackerCreate;
-  return 'TrackerCreate(title: ${_this.title}, targetValue: ${_this.targetValue}, unitLabel: ${_this.unitLabel}, unitPosition: ${_this.unitPosition}, step: ${_this.step}, colorTheme: ${_this.colorTheme})';
+  return 'TrackerCreate(title: ${_this.title}, targetValue: ${_this.targetValue}, unitLabel: ${_this.unitLabel}, unitPosition: ${_this.unitPosition}, step: ${_this.step}, colorTheme: ${_this.colorTheme}, publishingType: ${_this.publishingType})';
 }
 
 
@@ -351,7 +351,7 @@ abstract mixin class $TrackerCreateCopyWith<$Res>  {
   factory $TrackerCreateCopyWith(TrackerCreate value, $Res Function(TrackerCreate) _then) = _$TrackerCreateCopyWithImpl;
 @useResult
 $Res call({
- String title,@JsonKey(name: 'target_value') double targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition unitPosition, double step,@JsonKey(name: 'color_theme') String? colorTheme
+ String title,@JsonKey(name: 'target_value') double targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition unitPosition, double step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(name: 'publishing_type') PublishingType? publishingType
 });
 
 
@@ -368,7 +368,7 @@ class _$TrackerCreateCopyWithImpl<$Res>
 
 /// Create a copy of TrackerCreate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? targetValue = null,Object? unitLabel = freezed,Object? unitPosition = null,Object? step = null,Object? colorTheme = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? targetValue = null,Object? unitLabel = freezed,Object? unitPosition = null,Object? step = null,Object? colorTheme = freezed,Object? publishingType = freezed,}) {
   return _then(TrackerCreate(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,targetValue: null == targetValue ? _self.targetValue : targetValue // ignore: cast_nullable_to_non_nullable
@@ -376,7 +376,8 @@ as double,unitLabel: freezed == unitLabel ? _self.unitLabel : unitLabel // ignor
 as String?,unitPosition: null == unitPosition ? _self.unitPosition : unitPosition // ignore: cast_nullable_to_non_nullable
 as UnitPosition,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as double,colorTheme: freezed == colorTheme ? _self.colorTheme : colorTheme // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,
   ));
 }
 
@@ -461,10 +462,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TrackerCreate() when $default != null:
-return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme);case _:
+return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType);case _:
   return orElse();
 
 }
@@ -482,10 +483,10 @@ return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType)  $default,) {final _that = this;
 switch (_that) {
 case _TrackerCreate():
-return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme);case _:
+return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -502,10 +503,10 @@ return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title, @JsonKey(name: 'target_value')  double targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition unitPosition,  double step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType)?  $default,) {final _that = this;
 switch (_that) {
 case _TrackerCreate() when $default != null:
-return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme);case _:
+return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType);case _:
   return null;
 
 }
@@ -517,7 +518,7 @@ return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition
 @JsonSerializable()
 
 class _TrackerCreate implements TrackerCreate {
-  const _TrackerCreate({required this.title, @JsonKey(name: 'target_value') required this.targetValue, @JsonKey(name: 'unit_label') this.unitLabel, @JsonKey(name: 'unit_position') this.unitPosition = UnitPosition.suffix, this.step = 1, @JsonKey(name: 'color_theme') this.colorTheme});
+  const _TrackerCreate({required this.title, @JsonKey(name: 'target_value') required this.targetValue, @JsonKey(name: 'unit_label') this.unitLabel, @JsonKey(name: 'unit_position') this.unitPosition = UnitPosition.suffix, this.step = 1, @JsonKey(name: 'color_theme') this.colorTheme, @JsonKey(name: 'publishing_type') this.publishingType});
   factory _TrackerCreate.fromJson(Map<String, dynamic> json) => _$TrackerCreateFromJson(json);
 
 @override final  String title;
@@ -526,6 +527,7 @@ class _TrackerCreate implements TrackerCreate {
 @override@JsonKey(name: 'unit_position') final  UnitPosition unitPosition;
 @override@JsonKey() final  double step;
 @override@JsonKey(name: 'color_theme') final  String? colorTheme;
+@override@JsonKey(name: 'publishing_type') final  PublishingType? publishingType;
 
 /// Create a copy of TrackerCreate
 /// with the given fields replaced by the non-null parameter values.
@@ -540,18 +542,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackerCreate&&(identical(other.title, title) || other.title == title)&&(identical(other.targetValue, targetValue) || other.targetValue == targetValue)&&(identical(other.unitLabel, unitLabel) || other.unitLabel == unitLabel)&&(identical(other.unitPosition, unitPosition) || other.unitPosition == unitPosition)&&(identical(other.step, step) || other.step == step)&&(identical(other.colorTheme, colorTheme) || other.colorTheme == colorTheme));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackerCreate&&(identical(other.title, title) || other.title == title)&&(identical(other.targetValue, targetValue) || other.targetValue == targetValue)&&(identical(other.unitLabel, unitLabel) || other.unitLabel == unitLabel)&&(identical(other.unitPosition, unitPosition) || other.unitPosition == unitPosition)&&(identical(other.step, step) || other.step == step)&&(identical(other.colorTheme, colorTheme) || other.colorTheme == colorTheme)&&(identical(other.publishingType, publishingType) || other.publishingType == publishingType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,targetValue,unitLabel,unitPosition,step,colorTheme);
+    return Object.hash(runtimeType,title,targetValue,unitLabel,unitPosition,step,colorTheme,publishingType);
 }
 
 @override
 String toString() {
-    return 'TrackerCreate(title: $title, targetValue: $targetValue, unitLabel: $unitLabel, unitPosition: $unitPosition, step: $step, colorTheme: $colorTheme)';
+    return 'TrackerCreate(title: $title, targetValue: $targetValue, unitLabel: $unitLabel, unitPosition: $unitPosition, step: $step, colorTheme: $colorTheme, publishingType: $publishingType)';
 }
 
 
@@ -562,7 +564,7 @@ abstract mixin class _$TrackerCreateCopyWith<$Res> implements $TrackerCreateCopy
   factory _$TrackerCreateCopyWith(_TrackerCreate value, $Res Function(_TrackerCreate) _then) = __$TrackerCreateCopyWithImpl;
 @override @useResult
 $Res call({
- String title,@JsonKey(name: 'target_value') double targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition unitPosition, double step,@JsonKey(name: 'color_theme') String? colorTheme
+ String title,@JsonKey(name: 'target_value') double targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition unitPosition, double step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(name: 'publishing_type') PublishingType? publishingType
 });
 
 
@@ -579,7 +581,7 @@ class __$TrackerCreateCopyWithImpl<$Res>
 
 /// Create a copy of TrackerCreate
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? targetValue = null,Object? unitLabel = freezed,Object? unitPosition = null,Object? step = null,Object? colorTheme = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? targetValue = null,Object? unitLabel = freezed,Object? unitPosition = null,Object? step = null,Object? colorTheme = freezed,Object? publishingType = freezed,}) {
   return _then(_TrackerCreate(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,targetValue: null == targetValue ? _self.targetValue : targetValue // ignore: cast_nullable_to_non_nullable
@@ -587,7 +589,8 @@ as double,unitLabel: freezed == unitLabel ? _self.unitLabel : unitLabel // ignor
 as String?,unitPosition: null == unitPosition ? _self.unitPosition : unitPosition // ignore: cast_nullable_to_non_nullable
 as UnitPosition,step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as double,colorTheme: freezed == colorTheme ? _self.colorTheme : colorTheme // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,
   ));
 }
 
@@ -598,7 +601,7 @@ as String?,
 /// @nodoc
 mixin _$TrackerUpdate {
 
- String? get title;@JsonKey(name: 'target_value') double? get targetValue;@JsonKey(name: 'unit_label') String? get unitLabel;@JsonKey(name: 'unit_position') UnitPosition? get unitPosition; double? get step;@JsonKey(name: 'color_theme') String? get colorTheme;@JsonKey(includeToJson: false, includeFromJson: false) bool get clearUnitLabel;@JsonKey(includeToJson: false, includeFromJson: false) bool get clearColorTheme;
+ String? get title;@JsonKey(name: 'target_value') double? get targetValue;@JsonKey(name: 'unit_label') String? get unitLabel;@JsonKey(name: 'unit_position') UnitPosition? get unitPosition; double? get step;@JsonKey(name: 'color_theme') String? get colorTheme;@JsonKey(name: 'publishing_type') PublishingType? get publishingType;@JsonKey(includeToJson: false, includeFromJson: false) bool get clearUnitLabel;@JsonKey(includeToJson: false, includeFromJson: false) bool get clearColorTheme;
 /// Create a copy of TrackerUpdate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -612,20 +615,20 @@ $TrackerUpdateCopyWith<TrackerUpdate> get copyWith => _$TrackerUpdateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as TrackerUpdate;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackerUpdate&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.targetValue, _this.targetValue) || other.targetValue == _this.targetValue)&&(identical(other.unitLabel, _this.unitLabel) || other.unitLabel == _this.unitLabel)&&(identical(other.unitPosition, _this.unitPosition) || other.unitPosition == _this.unitPosition)&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.colorTheme, _this.colorTheme) || other.colorTheme == _this.colorTheme)&&(identical(other.clearUnitLabel, _this.clearUnitLabel) || other.clearUnitLabel == _this.clearUnitLabel)&&(identical(other.clearColorTheme, _this.clearColorTheme) || other.clearColorTheme == _this.clearColorTheme));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrackerUpdate&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.targetValue, _this.targetValue) || other.targetValue == _this.targetValue)&&(identical(other.unitLabel, _this.unitLabel) || other.unitLabel == _this.unitLabel)&&(identical(other.unitPosition, _this.unitPosition) || other.unitPosition == _this.unitPosition)&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.colorTheme, _this.colorTheme) || other.colorTheme == _this.colorTheme)&&(identical(other.publishingType, _this.publishingType) || other.publishingType == _this.publishingType)&&(identical(other.clearUnitLabel, _this.clearUnitLabel) || other.clearUnitLabel == _this.clearUnitLabel)&&(identical(other.clearColorTheme, _this.clearColorTheme) || other.clearColorTheme == _this.clearColorTheme));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TrackerUpdate;
-  return Object.hash(runtimeType,_this.title,_this.targetValue,_this.unitLabel,_this.unitPosition,_this.step,_this.colorTheme,_this.clearUnitLabel,_this.clearColorTheme);
+  return Object.hash(runtimeType,_this.title,_this.targetValue,_this.unitLabel,_this.unitPosition,_this.step,_this.colorTheme,_this.publishingType,_this.clearUnitLabel,_this.clearColorTheme);
 }
 
 @override
 String toString() {
   final _this = this as TrackerUpdate;
-  return 'TrackerUpdate(title: ${_this.title}, targetValue: ${_this.targetValue}, unitLabel: ${_this.unitLabel}, unitPosition: ${_this.unitPosition}, step: ${_this.step}, colorTheme: ${_this.colorTheme}, clearUnitLabel: ${_this.clearUnitLabel}, clearColorTheme: ${_this.clearColorTheme})';
+  return 'TrackerUpdate(title: ${_this.title}, targetValue: ${_this.targetValue}, unitLabel: ${_this.unitLabel}, unitPosition: ${_this.unitPosition}, step: ${_this.step}, colorTheme: ${_this.colorTheme}, publishingType: ${_this.publishingType}, clearUnitLabel: ${_this.clearUnitLabel}, clearColorTheme: ${_this.clearColorTheme})';
 }
 
 
@@ -636,7 +639,7 @@ abstract mixin class $TrackerUpdateCopyWith<$Res>  {
   factory $TrackerUpdateCopyWith(TrackerUpdate value, $Res Function(TrackerUpdate) _then) = _$TrackerUpdateCopyWithImpl;
 @useResult
 $Res call({
- String? title,@JsonKey(name: 'target_value') double? targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition? unitPosition, double? step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(includeToJson: false, includeFromJson: false) bool clearUnitLabel,@JsonKey(includeToJson: false, includeFromJson: false) bool clearColorTheme
+ String? title,@JsonKey(name: 'target_value') double? targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition? unitPosition, double? step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(includeToJson: false, includeFromJson: false) bool clearUnitLabel,@JsonKey(includeToJson: false, includeFromJson: false) bool clearColorTheme
 });
 
 
@@ -653,7 +656,7 @@ class _$TrackerUpdateCopyWithImpl<$Res>
 
 /// Create a copy of TrackerUpdate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? targetValue = freezed,Object? unitLabel = freezed,Object? unitPosition = freezed,Object? step = freezed,Object? colorTheme = freezed,Object? clearUnitLabel = null,Object? clearColorTheme = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? targetValue = freezed,Object? unitLabel = freezed,Object? unitPosition = freezed,Object? step = freezed,Object? colorTheme = freezed,Object? publishingType = freezed,Object? clearUnitLabel = null,Object? clearColorTheme = null,}) {
   return _then(TrackerUpdate(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,targetValue: freezed == targetValue ? _self.targetValue : targetValue // ignore: cast_nullable_to_non_nullable
@@ -661,7 +664,8 @@ as double?,unitLabel: freezed == unitLabel ? _self.unitLabel : unitLabel // igno
 as String?,unitPosition: freezed == unitPosition ? _self.unitPosition : unitPosition // ignore: cast_nullable_to_non_nullable
 as UnitPosition?,step: freezed == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as double?,colorTheme: freezed == colorTheme ? _self.colorTheme : colorTheme // ignore: cast_nullable_to_non_nullable
-as String?,clearUnitLabel: null == clearUnitLabel ? _self.clearUnitLabel : clearUnitLabel // ignore: cast_nullable_to_non_nullable
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,clearUnitLabel: null == clearUnitLabel ? _self.clearUnitLabel : clearUnitLabel // ignore: cast_nullable_to_non_nullable
 as bool,clearColorTheme: null == clearColorTheme ? _self.clearColorTheme : clearColorTheme // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -748,10 +752,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title, @JsonKey(name: 'target_value')  double? targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition? unitPosition,  double? step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearUnitLabel, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearColorTheme)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title, @JsonKey(name: 'target_value')  double? targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition? unitPosition,  double? step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearUnitLabel, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearColorTheme)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TrackerUpdate() when $default != null:
-return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.clearUnitLabel,_that.clearColorTheme);case _:
+return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType,_that.clearUnitLabel,_that.clearColorTheme);case _:
   return orElse();
 
 }
@@ -769,10 +773,10 @@ return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title, @JsonKey(name: 'target_value')  double? targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition? unitPosition,  double? step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearUnitLabel, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearColorTheme)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title, @JsonKey(name: 'target_value')  double? targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition? unitPosition,  double? step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearUnitLabel, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearColorTheme)  $default,) {final _that = this;
 switch (_that) {
 case _TrackerUpdate():
-return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.clearUnitLabel,_that.clearColorTheme);case _:
+return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType,_that.clearUnitLabel,_that.clearColorTheme);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -789,10 +793,10 @@ return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title, @JsonKey(name: 'target_value')  double? targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition? unitPosition,  double? step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearUnitLabel, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearColorTheme)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title, @JsonKey(name: 'target_value')  double? targetValue, @JsonKey(name: 'unit_label')  String? unitLabel, @JsonKey(name: 'unit_position')  UnitPosition? unitPosition,  double? step, @JsonKey(name: 'color_theme')  String? colorTheme, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearUnitLabel, @JsonKey(includeToJson: false, includeFromJson: false)  bool clearColorTheme)?  $default,) {final _that = this;
 switch (_that) {
 case _TrackerUpdate() when $default != null:
-return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.clearUnitLabel,_that.clearColorTheme);case _:
+return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition,_that.step,_that.colorTheme,_that.publishingType,_that.clearUnitLabel,_that.clearColorTheme);case _:
   return null;
 
 }
@@ -804,7 +808,7 @@ return $default(_that.title,_that.targetValue,_that.unitLabel,_that.unitPosition
 @JsonSerializable()
 
 class _TrackerUpdate extends TrackerUpdate {
-  const _TrackerUpdate({this.title, @JsonKey(name: 'target_value') this.targetValue, @JsonKey(name: 'unit_label') this.unitLabel, @JsonKey(name: 'unit_position') this.unitPosition, this.step, @JsonKey(name: 'color_theme') this.colorTheme, @JsonKey(includeToJson: false, includeFromJson: false) this.clearUnitLabel = false, @JsonKey(includeToJson: false, includeFromJson: false) this.clearColorTheme = false}): super._();
+  const _TrackerUpdate({this.title, @JsonKey(name: 'target_value') this.targetValue, @JsonKey(name: 'unit_label') this.unitLabel, @JsonKey(name: 'unit_position') this.unitPosition, this.step, @JsonKey(name: 'color_theme') this.colorTheme, @JsonKey(name: 'publishing_type') this.publishingType, @JsonKey(includeToJson: false, includeFromJson: false) this.clearUnitLabel = false, @JsonKey(includeToJson: false, includeFromJson: false) this.clearColorTheme = false}): super._();
   factory _TrackerUpdate.fromJson(Map<String, dynamic> json) => _$TrackerUpdateFromJson(json);
 
 @override final  String? title;
@@ -813,6 +817,7 @@ class _TrackerUpdate extends TrackerUpdate {
 @override@JsonKey(name: 'unit_position') final  UnitPosition? unitPosition;
 @override final  double? step;
 @override@JsonKey(name: 'color_theme') final  String? colorTheme;
+@override@JsonKey(name: 'publishing_type') final  PublishingType? publishingType;
 @override@JsonKey(includeToJson: false, includeFromJson: false) final  bool clearUnitLabel;
 @override@JsonKey(includeToJson: false, includeFromJson: false) final  bool clearColorTheme;
 
@@ -829,18 +834,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackerUpdate&&(identical(other.title, title) || other.title == title)&&(identical(other.targetValue, targetValue) || other.targetValue == targetValue)&&(identical(other.unitLabel, unitLabel) || other.unitLabel == unitLabel)&&(identical(other.unitPosition, unitPosition) || other.unitPosition == unitPosition)&&(identical(other.step, step) || other.step == step)&&(identical(other.colorTheme, colorTheme) || other.colorTheme == colorTheme)&&(identical(other.clearUnitLabel, clearUnitLabel) || other.clearUnitLabel == clearUnitLabel)&&(identical(other.clearColorTheme, clearColorTheme) || other.clearColorTheme == clearColorTheme));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrackerUpdate&&(identical(other.title, title) || other.title == title)&&(identical(other.targetValue, targetValue) || other.targetValue == targetValue)&&(identical(other.unitLabel, unitLabel) || other.unitLabel == unitLabel)&&(identical(other.unitPosition, unitPosition) || other.unitPosition == unitPosition)&&(identical(other.step, step) || other.step == step)&&(identical(other.colorTheme, colorTheme) || other.colorTheme == colorTheme)&&(identical(other.publishingType, publishingType) || other.publishingType == publishingType)&&(identical(other.clearUnitLabel, clearUnitLabel) || other.clearUnitLabel == clearUnitLabel)&&(identical(other.clearColorTheme, clearColorTheme) || other.clearColorTheme == clearColorTheme));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,title,targetValue,unitLabel,unitPosition,step,colorTheme,clearUnitLabel,clearColorTheme);
+    return Object.hash(runtimeType,title,targetValue,unitLabel,unitPosition,step,colorTheme,publishingType,clearUnitLabel,clearColorTheme);
 }
 
 @override
 String toString() {
-    return 'TrackerUpdate(title: $title, targetValue: $targetValue, unitLabel: $unitLabel, unitPosition: $unitPosition, step: $step, colorTheme: $colorTheme, clearUnitLabel: $clearUnitLabel, clearColorTheme: $clearColorTheme)';
+    return 'TrackerUpdate(title: $title, targetValue: $targetValue, unitLabel: $unitLabel, unitPosition: $unitPosition, step: $step, colorTheme: $colorTheme, publishingType: $publishingType, clearUnitLabel: $clearUnitLabel, clearColorTheme: $clearColorTheme)';
 }
 
 
@@ -851,7 +856,7 @@ abstract mixin class _$TrackerUpdateCopyWith<$Res> implements $TrackerUpdateCopy
   factory _$TrackerUpdateCopyWith(_TrackerUpdate value, $Res Function(_TrackerUpdate) _then) = __$TrackerUpdateCopyWithImpl;
 @override @useResult
 $Res call({
- String? title,@JsonKey(name: 'target_value') double? targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition? unitPosition, double? step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(includeToJson: false, includeFromJson: false) bool clearUnitLabel,@JsonKey(includeToJson: false, includeFromJson: false) bool clearColorTheme
+ String? title,@JsonKey(name: 'target_value') double? targetValue,@JsonKey(name: 'unit_label') String? unitLabel,@JsonKey(name: 'unit_position') UnitPosition? unitPosition, double? step,@JsonKey(name: 'color_theme') String? colorTheme,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(includeToJson: false, includeFromJson: false) bool clearUnitLabel,@JsonKey(includeToJson: false, includeFromJson: false) bool clearColorTheme
 });
 
 
@@ -868,7 +873,7 @@ class __$TrackerUpdateCopyWithImpl<$Res>
 
 /// Create a copy of TrackerUpdate
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? targetValue = freezed,Object? unitLabel = freezed,Object? unitPosition = freezed,Object? step = freezed,Object? colorTheme = freezed,Object? clearUnitLabel = null,Object? clearColorTheme = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? targetValue = freezed,Object? unitLabel = freezed,Object? unitPosition = freezed,Object? step = freezed,Object? colorTheme = freezed,Object? publishingType = freezed,Object? clearUnitLabel = null,Object? clearColorTheme = null,}) {
   return _then(_TrackerUpdate(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,targetValue: freezed == targetValue ? _self.targetValue : targetValue // ignore: cast_nullable_to_non_nullable
@@ -876,7 +881,8 @@ as double?,unitLabel: freezed == unitLabel ? _self.unitLabel : unitLabel // igno
 as String?,unitPosition: freezed == unitPosition ? _self.unitPosition : unitPosition // ignore: cast_nullable_to_non_nullable
 as UnitPosition?,step: freezed == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as double?,colorTheme: freezed == colorTheme ? _self.colorTheme : colorTheme // ignore: cast_nullable_to_non_nullable
-as String?,clearUnitLabel: null == clearUnitLabel ? _self.clearUnitLabel : clearUnitLabel // ignore: cast_nullable_to_non_nullable
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,clearUnitLabel: null == clearUnitLabel ? _self.clearUnitLabel : clearUnitLabel // ignore: cast_nullable_to_non_nullable
 as bool,clearColorTheme: null == clearColorTheme ? _self.clearColorTheme : clearColorTheme // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

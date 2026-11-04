@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/progress/data/trackers_repository.dart';
 import 'package:upfler_mobile/features/progress/models/tracker.dart';
 import 'package:upfler_mobile/features/progress/models/tracker_unit.dart';
@@ -68,6 +69,7 @@ void main() {
         targetValue: 24,
         unitLabel: 'books',
         colorTheme: 'emerald',
+        publishingType: PublishingType.private,
       ),
     );
 
@@ -81,6 +83,7 @@ void main() {
       'unit_position': 'suffix',
       'step': 1.0,
       'color_theme': 'emerald',
+      'publishing_type': 'PRIVATE',
     });
     expect(tracker.targetValue, 24.0);
   });
