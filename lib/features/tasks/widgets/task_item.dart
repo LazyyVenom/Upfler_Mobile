@@ -5,13 +5,10 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_actions.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_dates.dart';
-import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
-import 'package:upfler_mobile/shared/widgets/ui_menu.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
@@ -19,10 +16,16 @@ import 'package:upfler_mobile/shared/utils/clock.dart';
 const double _narrowRowWidth = 440;
 
 class TaskItem extends ConsumerWidget {
-  const TaskItem({super.key, required this.task, this.compact = false});
+  const TaskItem({
+    super.key,
+    required this.task,
+    this.compact = false,
+    this.onTap,
+  });
 
   final Task task;
   final bool compact;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -65,46 +68,12 @@ class TaskItem extends ConsumerWidget {
     final publishing = !compact
         ? UiPublishingBadge(type: task.publishingType, muted: true)
         : null;
-    final options = !compact
-        ? Builder(
-            builder: (buttonContext) => Tooltip(
-              message: 'Task options',
-              child: UiIconButton(
-                icon: FaIcon(
-                  FontAwesomeIcons.ellipsisVertical,
-                  size: UiIconSize.sm,
-                  color: ui.textMuted,
-                ),
-                semanticLabel: 'Task options',
-                variant: UiButtonVariant.ghost,
-                size: UiButtonSize.xs,
-                onPressed: () => showUiMenu(
-                  buttonContext,
-                  items: [
-                    UiMenuItem(
-                      label: 'Edit',
-                      icon: const FaIcon(FontAwesomeIcons.penToSquare),
-                      onSelected: () => showTaskSheet(context, task: task),
-                    ),
-                    UiMenuItem(
-                      label: 'Delete',
-                      icon: const FaIcon(FontAwesomeIcons.trash),
-                      destructive: true,
-                      onSelected: () => deleteTaskWithToast(context, ref, task),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          )
-        : null;
-
     return UiCard(
       size: compact ? UiCardSize.sm : UiCardSize.md,
       variant: task.completed
           ? UiCardVariant.completed
           : UiCardVariant.standard,
-      onTap: () => toggleTaskCompletion(context, ref, task),
+      onTap: onTap ?? () => toggleTaskCompletion(context, ref, task),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final narrow = constraints.maxWidth < _narrowRowWidth;
@@ -132,7 +101,6 @@ class TaskItem extends ConsumerWidget {
                     ],
                   ),
                 ),
-                ?options,
               ],
             );
           }
@@ -143,7 +111,6 @@ class TaskItem extends ConsumerWidget {
               checkbox,
               Expanded(child: titleText(maxLines: 1)),
               ...meta,
-              ?options,
             ],
           );
         },

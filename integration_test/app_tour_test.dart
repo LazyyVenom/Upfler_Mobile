@@ -19,11 +19,13 @@ import 'package:upfler_mobile/features/social/providers/suggested_people_provide
 import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/features/tasks/data/tasks_repository.dart';
-import 'package:upfler_mobile/features/tasks/widgets/task_quick_add.dart';
+import 'package:upfler_mobile/features/tasks/widgets/task_item.dart';
+import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
 import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_theme_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
@@ -308,23 +310,24 @@ void main() {
     final taskTitle = 'Tour task ${DateTime.now().millisecondsSinceEpoch}';
     createdTaskTitle = taskTitle;
     await _visit(tester, router, '/today?tab=tasks');
+    await _tap(tester, find.byKey(const Key('today-add')));
     final taskInput = find.descendant(
-      of: find.byType(TaskQuickAdd),
+      of: find.byType(TaskForm),
       matching: find.byType(EditableText),
     );
     await _pumpUntilFound(tester, taskInput);
-    await tester.enterText(taskInput, taskTitle);
+    await tester.enterText(taskInput.first, taskTitle);
     await tester.pump();
+    await _tap(tester, find.widgetWithText(UiButton, 'Add Task'));
+    await _pumpUntilFound(tester, find.text(taskTitle));
+    await binding.takeScreenshot('m03_task_created');
     await _tap(
       tester,
       find.descendant(
-        of: find.byType(TaskQuickAdd),
-        matching: find.widgetWithText(UiButton, 'Add'),
+        of: find.widgetWithText(TaskItem, taskTitle),
+        matching: find.byType(UiCheckbox),
       ),
     );
-    await _pumpUntilFound(tester, find.text(taskTitle));
-    await binding.takeScreenshot('m03_task_created');
-    await _tap(tester, find.text(taskTitle));
     await _pumpUntil(tester, () {
       final texts = find
           .byType(Text)

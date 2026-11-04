@@ -28,7 +28,9 @@ const _dropStops = [0.0, 0.5, 0.75, 1.0];
 const _jiggleStops = [0.0, 0.25, 0.5, 0.75, 1.0];
 
 class TaskJar extends ConsumerStatefulWidget {
-  const TaskJar({super.key});
+  const TaskJar({super.key, this.heading = 'Task Jar'});
+
+  final String heading;
 
   @override
   ConsumerState<TaskJar> createState() => _TaskJarState();
@@ -146,7 +148,7 @@ class _TaskJarState extends ConsumerState<TaskJar>
     final collectionCount = _sealingPause ? completedJars - 1 : completedJars;
 
     return UiSectionCard(
-      heading: 'Task Jar',
+      heading: widget.heading,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,

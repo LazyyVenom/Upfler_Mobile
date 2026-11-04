@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/habits/screens/habit_templates_screen.dart';
+import 'package:upfler_mobile/features/habits/screens/habits_screen.dart';
+import 'package:upfler_mobile/features/tasks/screens/task_jar_screen.dart';
+import 'package:upfler_mobile/features/tasks/widgets/task_jar.dart';
+import 'package:upfler_mobile/features/tasks/widgets/task_sections_list.dart';
+import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
+import 'package:upfler_mobile/features/today/screens/today_screen.dart';
+import 'package:upfler_mobile/shared/theme/accents.dart';
+import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+
+import '../../support/fake_responder_adapter.dart';
+import '../../support/test_app.dart';
+import '../auth/auth_fonts.dart';
+
+Map<String, Object?> _page(List<Object?> items) => {
+  'items': items,
+  'total': items.length,
+  'page': 1,
+  'size': 100,
+  'pages': 1,
+};
+
+Map<String, Object?> _template(String id, String name) => {
+  'id': id,
+  'category_name': 'Health',
+  'name': name,
+  'icon_url': null,
+  'habit_type': 'POSITIVE',
+  'unit_name': 'Minutes',
+  'unit_abbreviation': 'min',
+};
+
+final _templates = [
+  for (var i = 1; i <= 8; i++) _template('t$i', 'Template $i'),
+];
+
+FakeResponderAdapter _adapter() {
+  return FakeResponderAdapter((options) {
+    final path = options.path;
+    if (path == '/habits/me') return (200, <Object?>[]);
+    if (path == '/habits/logs') return (200, <Object?>[]);
+    if (path == '/habits/templates') return (200, _page(_templates));
+    if (path == '/habits/templates/me') return (200, _page([]));
+    if (path == '/categories') return (200, _page([]));
+    if (path == '/tasks/me/stats') {
+      return (200, {'completed_total': 3, 'open_total': 0});
+    }
+    if (path == '/tasks/me') return (200, _page([]));
+    return (404, {'detail': 'not found: $path'});
+  });
+}
+
+Future<GoRouter> _pump(WidgetTester tester, String location) async {
+  tester.view.physicalSize = const Size(402, 874);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    initialLocation: location,
+    routes: [
+      GoRoute(
+        path: '/today',
+        builder: (context, state) => TodayScreen(
+          key: ValueKey(state.uri.toString()),
+          segment: todaySegmentFrom(state.uri.queryParameters['tab']),
+        ),
+        routes: [
+          GoRoute(
+            path: 'templates',
+            builder: (context, state) => const HabitTemplatesScreen(),
+          ),
+          GoRoute(
+            path: 'jar',
+            builder: (context, state) => const TaskJarScreen(),
+          ),
+        ],
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  final overrides = await testOverrides(adapter: _adapter());
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        ...overrides,
+        currentUsernameProvider.overrideWithValue('anubhav'),
+        profileTimeZoneProvider.overrideWithValue('UTC'),
+        clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 21, 12)),
+      ],
+      child: MaterialApp.router(
+        theme: themeFor(Brightness.light, AccentId.indigo),
+        builder: (context, child) => UiToastHost(child: child!),
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return router;
+}
+
+String _location(GoRouter router) => router.state.uri.toString();
+
+void main() {
+  useAuthFonts();
+
+  testWidgets('defaults to Habits with a six-template row', (tester) async {
+    await _pump(tester, '/today');
+
+    expect(find.text('Today'), findsOneWidget);
+    expect(find.byType(HabitsScreen), findsOneWidget);
+    expect(find.byType(TaskSectionsList), findsNothing);
+    expect(find.text('Start a new habit'), findsOneWidget);
+    expect(find.text('Template 1'), findsOneWidget);
+    await tester.drag(find.text('Template 1'), const Offset(-2000, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Template 6'), findsOneWidget);
+    expect(find.text('Template 7'), findsNothing);
+    expect(find.byKey(const Key('today-jar')), findsNothing);
+  });
+
+  testWidgets('?tab=tasks opens Tasks with the jar action', (tester) async {
+    await _pump(tester, '/today?tab=tasks');
+
+    expect(find.byType(TaskSectionsList), findsOneWidget);
+    expect(find.byType(HabitsScreen), findsNothing);
+    expect(find.text('No tasks'), findsOneWidget);
+    expect(find.byKey(const Key('today-jar')), findsOneWidget);
+  });
+
+  testWidgets('switching segments updates ?tab', (tester) async {
+    final router = await _pump(tester, '/today');
+
+    await tester.tap(find.text('Tasks'));
+    await tester.pumpAndSettle();
+
+    expect(_location(router), '/today?tab=tasks');
+    expect(find.byType(TaskSectionsList), findsOneWidget);
+  });
+
+  testWidgets('See all pushes the templates page', (tester) async {
+    final router = await _pump(tester, '/today');
+
+    await tester.tap(find.text('See all'));
+    await tester.pumpAndSettle();
+
+    expect(_location(router), '/today/templates');
+    expect(find.byType(HabitTemplatesScreen), findsOneWidget);
+    expect(find.text('Template 8'), findsOneWidget);
+    expect(find.text('Your templates'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(HabitsScreen), findsOneWidget);
+  });
+
+  testWidgets('plus on Habits pushes the templates page', (tester) async {
+    final router = await _pump(tester, '/today');
+
+    await tester.tap(find.byKey(const Key('today-add')));
+    await tester.pumpAndSettle();
+
+    expect(_location(router), '/today/templates');
+  });
+
+  testWidgets('plus on Tasks opens the task sheet', (tester) async {
+    await _pump(tester, '/today?tab=tasks');
+
+    await tester.tap(find.byKey(const Key('today-add')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(TaskForm), findsOneWidget);
+  });
+
+  testWidgets('jar icon pushes the Task Jar page', (tester) async {
+    final router = await _pump(tester, '/today?tab=tasks');
+
+    await tester.tap(find.byKey(const Key('today-jar')));
+    await tester.pumpAndSettle();
+
+    expect(_location(router), '/today/jar');
+    expect(find.byType(TaskJar), findsOneWidget);
+    expect(find.text('Jar #1 Active'), findsOneWidget);
+  });
+}
