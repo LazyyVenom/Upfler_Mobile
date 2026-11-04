@@ -169,4 +169,60 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('segments share the track width equally by default', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      themedHost(
+        const SizedBox(
+          width: 300,
+          child: UiSegmentedToggle<String>(
+            options: _options,
+            activeValue: 'day',
+          ),
+        ),
+        Brightness.light,
+      ),
+    );
+    final widths = [
+      for (final label in ['Day', 'Week', 'Month'])
+        tester
+            .getSize(
+              find.ancestor(
+                of: find.text(label),
+                matching: find.byType(AnimatedContainer),
+              ),
+            )
+            .width,
+    ];
+    expect(tester.getSize(find.byType(UiSegmentedToggle<String>)).width, 300);
+    for (final w in widths) {
+      expect(w, closeTo(widths.first, 0.01));
+      expect(w, closeTo(94, 3));
+    }
+  });
+
+  testWidgets('expand false shrinks to content', (tester) async {
+    await tester.pumpWidget(
+      themedHost(
+        const SizedBox(
+          width: 300,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: UiSegmentedToggle<String>(
+              options: _options,
+              activeValue: 'day',
+              expand: false,
+            ),
+          ),
+        ),
+        Brightness.light,
+      ),
+    );
+    expect(
+      tester.getSize(find.byType(UiSegmentedToggle<String>)).width,
+      lessThan(300),
+    );
+  });
 }

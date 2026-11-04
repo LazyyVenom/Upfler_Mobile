@@ -23,45 +23,58 @@ class UiSegmentedToggle<T> extends StatelessWidget {
     required this.activeValue,
     this.onChanged,
     this.size = UiSegmentedSize.md,
+    this.expand = true,
   });
 
   final List<UiSegmentedOption<T>> options;
   final T activeValue;
   final ValueChanged<T>? onChanged;
   final UiSegmentedSize size;
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
     final spec = _UiSegmentedSpec.of(size);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: ui.surfaceRaised,
-        borderRadius: UiRadius.brXl,
-        border: Border.all(color: ui.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(UiSpace.s1),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: UiSpace.s1,
-            children: [
-              for (final option in options)
-                _UiSegment(
-                  option: option,
-                  active: option.value == activeValue,
-                  spec: spec,
-                  onTap: onChanged == null
-                      ? null
-                      : () => onChanged!(option.value),
-                ),
-            ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fill = expand && constraints.hasBoundedWidth;
+        final segments = [
+          for (final option in options)
+            _UiSegment(
+              option: option,
+              active: option.value == activeValue,
+              spec: spec,
+              onTap: onChanged == null ? null : () => onChanged!(option.value),
+            ),
+        ];
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            color: ui.surfaceRaised,
+            borderRadius: UiRadius.brXl,
+            border: Border.all(color: ui.border),
           ),
-        ),
-      ),
+          child: Padding(
+            padding: const EdgeInsets.all(UiSpace.s1),
+            child: fill
+                ? Row(
+                    spacing: UiSpace.s1,
+                    children: [
+                      for (final segment in segments) Expanded(child: segment),
+                    ],
+                  )
+                : FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: UiSpace.s1,
+                      children: segments,
+                    ),
+                  ),
+          ),
+        );
+      },
     );
   }
 }
@@ -104,26 +117,29 @@ class _UiSegment<T> extends StatelessWidget {
             borderRadius: UiRadius.brLg,
             boxShadow: active ? UiShadow.xs : null,
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: UiSpace.s1_5,
-            children: [
-              if (icon != null)
-                IconTheme(
-                  data: IconThemeData(color: foreground),
-                  child: icon,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: UiSpace.s1_5,
+              children: [
+                if (icon != null)
+                  IconTheme(
+                    data: IconThemeData(color: foreground),
+                    child: icon,
+                  ),
+                Text(
+                  option.label,
+                  style: context.text(
+                    UiTextSize.xs,
+                    weight: UiWeight.semibold,
+                    color: foreground,
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
                 ),
-              Text(
-                option.label,
-                style: context.text(
-                  UiTextSize.xs,
-                  weight: UiWeight.semibold,
-                  color: foreground,
-                ),
-                maxLines: 1,
-                softWrap: false,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -60,6 +60,7 @@ class PeriodSelector extends StatelessWidget {
                 : AnalyticsPeriod(year: period.year, month: todayMonth),
           ),
           compact: true,
+          expand: false,
         ),
         SizedBox(
           width: UiSpace.s28,
