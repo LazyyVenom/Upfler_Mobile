@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/you/data/country_names.dart';
-import 'package:upfler_mobile/features/you/utils/timezone_options.dart';
 import 'package:upfler_mobile/features/you/widgets/searchable_picker_field.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
@@ -14,22 +13,6 @@ final _countryOptions = [
       .map((entry) => PickerOption(value: entry.key, label: entry.value)),
 ];
 
-final _timezonePickerOptions = [
-  for (final zone in timezoneOptions())
-    PickerOption(value: zone.id, label: zone.label),
-];
-
-List<PickerOption> _timezonePickerOptionsFor(String current) {
-  if (current.isEmpty ||
-      _timezonePickerOptions.any((option) => option.value == current)) {
-    return _timezonePickerOptions;
-  }
-  return [
-    PickerOption(value: current, label: current),
-    ..._timezonePickerOptions,
-  ];
-}
-
 class ProfileDetailsSection extends StatelessWidget {
   const ProfileDetailsSection({
     super.key,
@@ -39,8 +22,6 @@ class ProfileDetailsSection extends StatelessWidget {
     required this.bioController,
     required this.countryCode,
     required this.onCountryChanged,
-    required this.timezone,
-    required this.onTimezoneChanged,
     required this.usernameChanged,
     required this.usernameError,
     required this.usernameAvailable,
@@ -53,8 +34,6 @@ class ProfileDetailsSection extends StatelessWidget {
   final TextEditingController bioController;
   final String countryCode;
   final ValueChanged<String> onCountryChanged;
-  final String timezone;
-  final ValueChanged<String> onTimezoneChanged;
   final bool usernameChanged;
   final String? usernameError;
   final bool? usernameAvailable;
@@ -134,15 +113,6 @@ class ProfileDetailsSection extends StatelessWidget {
                       options: _countryOptions,
                       value: countryCode,
                       onChanged: onCountryChanged,
-                    ),
-                  ),
-                  SizedBox(
-                    width: half,
-                    child: SearchablePickerField(
-                      label: 'Timezone',
-                      options: _timezonePickerOptionsFor(timezone),
-                      value: timezone,
-                      onChanged: onTimezoneChanged,
                     ),
                   ),
                 ],
