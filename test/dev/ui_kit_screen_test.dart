@@ -87,6 +87,7 @@ void main() {
 
     await _scrollTo(tester, 'Overlays');
     await tester.ensureVisible(find.text('Open sheet'));
+    await tester.pump();
     await tester.tap(find.text('Open sheet'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Sheet title'), findsOneWidget);
@@ -97,26 +98,31 @@ void main() {
     expect(find.text('Sheet body'), findsNothing);
 
     await tester.ensureVisible(find.text('Open confirm'));
+    await tester.pump();
     await tester.tap(find.text('Open confirm'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Delete habit?'), findsOneWidget);
     expect(find.text('This cannot be undone.'), findsOneWidget);
     await tester.ensureVisible(find.text('Cancel'));
+    await tester.pump();
     await tester.tap(find.text('Cancel'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Delete habit?'), findsNothing);
 
     await tester.ensureVisible(find.text('Open menu'));
+    await tester.pump();
     await tester.tap(find.text('Open menu'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Edit'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
     await tester.ensureVisible(find.text('Edit'));
+    await tester.pump();
     await tester.tap(find.text('Edit'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Edit'), findsNothing);
 
     await tester.ensureVisible(find.text('Show toast'));
+    await tester.pump();
     await tester.tap(find.text('Show toast'));
     await tester.pump();
     expect(find.text('Saved to your habits'), findsOneWidget);

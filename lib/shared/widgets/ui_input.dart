@@ -157,6 +157,12 @@ class _UiInputState extends State<UiInput> {
                   required isFocused,
                   maxLength,
                 }) => null,
+                scrollPadding: EdgeInsets.fromLTRB(
+                  20,
+                  20,
+                  20,
+                  20 + (showDoneBar ? uiKeyboardDoneBarHeight : 0),
+                ),
                 keyboardType: widget.keyboardType,
                 textInputAction: widget.textInputAction,
                 onChanged: widget.onChanged,

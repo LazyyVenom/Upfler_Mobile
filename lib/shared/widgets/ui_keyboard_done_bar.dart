@@ -4,6 +4,15 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'ui_pressable.dart';
 import 'ui_text.dart';
 
+const double uiKeyboardDoneBarHeight = 40;
+
+double uiKeyboardAccessoryInset(BuildContext context) {
+  final keyboardUp = MediaQuery.viewInsetsOf(context).bottom > 0;
+  return keyboardUp && Theme.of(context).platform == TargetPlatform.iOS
+      ? uiKeyboardDoneBarHeight
+      : 0;
+}
+
 class UiKeyboardDoneBar extends StatefulWidget {
   const UiKeyboardDoneBar({
     super.key,
@@ -36,7 +45,11 @@ class _UiKeyboardDoneBarState extends State<UiKeyboardDoneBar> {
       oldWidget.focusNode.removeListener(_sync);
       widget.focusNode.addListener(_sync);
     }
-    _sync();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _sync();
+      }
+    });
   }
 
   @override
@@ -88,24 +101,27 @@ class _DoneBar extends StatelessWidget {
       bottom: keyboard,
       child: Material(
         color: ui.surface,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: ui.border)),
-          ),
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: UiPressable(
-              onTap: onDone,
-              builder: (context, pressed) => Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: UiSpace.s4,
-                  vertical: UiSpace.s2_5,
-                ),
-                child: UiText(
-                  'Done',
-                  size: UiTextSize.sm,
-                  weight: UiWeight.semibold,
-                  color: pressed ? ui.textHeading : ui.accent,
+        child: SizedBox(
+          height: uiKeyboardDoneBarHeight,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: ui.border)),
+            ),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: UiPressable(
+                onTap: onDone,
+                builder: (context, pressed) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+                  child: Center(
+                    widthFactor: 1,
+                    child: UiText(
+                      'Done',
+                      size: UiTextSize.sm,
+                      weight: UiWeight.semibold,
+                      color: pressed ? ui.textHeading : ui.accent,
+                    ),
+                  ),
                 ),
               ),
             ),

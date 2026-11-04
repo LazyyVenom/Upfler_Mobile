@@ -45,4 +45,27 @@ void main() {
     expect(find.byType(OdometerDigit), findsNWidgets(4));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('reserved hours keep the clock size across the hour boundary', (
+    tester,
+  ) async {
+    Future<Size> sizeFor(int seconds) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themeFor(Brightness.light, AccentId.indigo),
+          home: Scaffold(
+            body: Center(
+              child: OdometerClock(totalSeconds: seconds, reserveHours: true),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getSize(find.byType(OdometerClock));
+    }
+
+    final under = await sizeFor(3599);
+    final over = await sizeFor(3600);
+    expect(under, over);
+  });
 }

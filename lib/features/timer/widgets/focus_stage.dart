@@ -76,7 +76,10 @@ class FocusStage extends ConsumerWidget {
               Column(
                 spacing: UiSpace.s6,
                 children: [
-                  OdometerClock(totalSeconds: timer.timeLeftSeconds),
+                  OdometerClock(
+                    totalSeconds: timer.timeLeftSeconds,
+                    reserveHours: totalSeconds >= 3600,
+                  ),
                   SizedBox(
                     width: UiSpace.s48,
                     child: UiProgressCapsule(

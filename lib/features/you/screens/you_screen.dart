@@ -98,7 +98,12 @@ class _YouContentState extends ConsumerState<_YouContent> {
     _username = TextEditingController(text: user.username ?? '');
     _bio = TextEditingController(text: user.bio ?? '');
     _country = user.countryCode ?? '';
-    _timezone = user.timezone.isEmpty ? deviceTimezoneId() : user.timezone;
+    _timezone = user.timezone.isEmpty
+        ? fallbackDeviceTimezoneId()
+        : user.timezone;
+    if (user.timezone.isEmpty) {
+      _resolveDeviceTimezone();
+    }
     String socialUrl(String platform) {
       return user.socialProfiles
               .where((profile) => profile.platform == platform)
@@ -115,6 +120,14 @@ class _YouContentState extends ConsumerState<_YouContent> {
     );
     _linkedin = TextEditingController(text: socialUrl('LINKEDIN'));
     _website = TextEditingController(text: socialUrl('WEBSITE'));
+  }
+
+  Future<void> _resolveDeviceTimezone() async {
+    final initial = _timezone;
+    final id = await deviceTimezoneId();
+    if (mounted && _timezone == initial && id != initial) {
+      setState(() => _timezone = id);
+    }
   }
 
   @override

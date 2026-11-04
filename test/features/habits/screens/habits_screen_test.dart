@@ -352,6 +352,20 @@ void main() {
 
     await _tapText(tester, 'open');
     expect(find.text('Create Habit Template'), findsOneWidget);
+    expect(find.text('Name'), findsOneWidget);
+    expect(find.text('Category'), findsOneWidget);
+    expect(find.text('Habit Type'), findsOneWidget);
+    expect(find.text('Unit'), findsOneWidget);
+    expect(find.text('Name:'), findsNothing);
+    final cancel = find.ancestor(
+      of: find.text('Cancel'),
+      matching: find.byType(UiButton),
+    );
+    final create = find.ancestor(
+      of: find.text('Create'),
+      matching: find.byType(UiButton),
+    );
+    expect(tester.getSize(cancel), tester.getSize(create));
 
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
@@ -366,7 +380,9 @@ void main() {
     await _pump(
       tester,
       adapter,
-      home: const Scaffold(body: HabitTemplateCreateForm(onCreated: _noop)),
+      home: const Scaffold(
+        body: HabitTemplateCreateForm(onCreated: _noop, onCancel: _noop),
+      ),
     );
 
     await tester.enterText(

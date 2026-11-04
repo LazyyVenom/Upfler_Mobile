@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
+import 'ui_keyboard_done_bar.dart';
 import 'ui_pressable.dart';
 import 'ui_text.dart';
 
@@ -32,7 +33,9 @@ Future<T?> showUiSheet<T>(
       borderRadius: BorderRadius.vertical(top: Radius.circular(UiRadius.xl2)),
     ),
     builder: (sheetContext) {
-      final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
+      final bottomInset =
+          MediaQuery.viewInsetsOf(sheetContext).bottom +
+          uiKeyboardAccessoryInset(sheetContext);
       final header = title == null && !showCloseButton
           ? null
           : _UiSheetHeader(
