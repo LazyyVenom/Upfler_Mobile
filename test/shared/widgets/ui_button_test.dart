@@ -588,4 +588,32 @@ void main() {
       FontWeight.w700,
     );
   });
+
+  testWidgets('outline and filled variants render at identical sizes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      widgetTestHost(
+        Column(
+          children: [
+            UiButton(
+              key: const ValueKey('outline'),
+              label: 'Cancel',
+              variant: UiButtonVariant.outline,
+              onPressed: () {},
+            ),
+            UiButton(
+              key: const ValueKey('filled'),
+              label: 'Cancel',
+              onPressed: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester.getSize(find.byKey(const ValueKey('outline'))),
+      tester.getSize(find.byKey(const ValueKey('filled'))),
+    );
+  });
 }

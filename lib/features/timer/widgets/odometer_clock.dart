@@ -3,9 +3,14 @@ import 'package:upfler_mobile/features/timer/widgets/odometer_digit.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
 class OdometerClock extends StatelessWidget {
-  const OdometerClock({super.key, required this.totalSeconds});
+  const OdometerClock({
+    super.key,
+    required this.totalSeconds,
+    this.reserveHours = false,
+  });
 
   final int totalSeconds;
+  final bool reserveHours;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +23,21 @@ class OdometerClock extends StatelessWidget {
       if (hours > 0) ...[
         ..._digits(hours, pad: false),
         _Separator(color: ui.textMuted),
-      ],
+      ] else if (reserveHours)
+        Visibility(
+          visible: false,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              ..._digits(0, pad: false),
+              _Separator(color: ui.textMuted),
+            ],
+          ),
+        ),
       ..._digits(minutes),
       _Separator(color: ui.textMuted),
       ..._digits(seconds),

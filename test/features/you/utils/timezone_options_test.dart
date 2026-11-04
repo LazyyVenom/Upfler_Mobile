@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/you/utils/timezone_options.dart';
 
@@ -21,9 +22,38 @@ void main() {
     expect(byId['Asia/Kolkata'], endsWith('(Asia/Kolkata)'));
   });
 
-  test('device zone resolves to a known id', () {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  void mockPlatform(Future<Object?> Function() handler) {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('flutter_timezone'),
+          (call) => handler(),
+        );
+  }
+
+  tearDown(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('flutter_timezone'),
+          null,
+        );
+  });
+
+  test('device zone comes from the platform when known', () async {
+    mockPlatform(() async => 'Asia/Tokyo');
+    expect(await deviceTimezoneId(), 'Asia/Tokyo');
+  });
+
+  test('device zone falls back when the platform id is unknown', () async {
+    mockPlatform(() async => 'Mars/Base');
     final ids = timezoneOptions().map((option) => option.id);
-    expect(ids, contains(deviceTimezoneId()));
+    expect(ids, contains(await deviceTimezoneId()));
+  });
+
+  test('device zone falls back when the platform throws', () async {
+    mockPlatform(() async => throw PlatformException(code: 'fail'));
+    expect(await deviceTimezoneId(), fallbackDeviceTimezoneId());
   });
 
   test('timezoneOptionsFor keeps an unknown current value', () {

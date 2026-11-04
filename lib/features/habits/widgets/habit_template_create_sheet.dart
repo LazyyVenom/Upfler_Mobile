@@ -21,6 +21,7 @@ Future<void> showHabitTemplateCreateSheet(BuildContext context) {
     title: 'Create Habit Template',
     builder: (sheetContext) => HabitTemplateCreateForm(
       onCreated: () => Navigator.of(sheetContext).pop(),
+      onCancel: () => Navigator.of(sheetContext).pop(),
     ),
   );
 }
@@ -32,9 +33,14 @@ const _habitTypeOptions = [
 ];
 
 class HabitTemplateCreateForm extends ConsumerStatefulWidget {
-  const HabitTemplateCreateForm({super.key, required this.onCreated});
+  const HabitTemplateCreateForm({
+    super.key,
+    required this.onCreated,
+    required this.onCancel,
+  });
 
   final VoidCallback onCreated;
+  final VoidCallback onCancel;
 
   @override
   ConsumerState<HabitTemplateCreateForm> createState() =>
@@ -125,9 +131,9 @@ class _HabitTemplateCreateFormState
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s3_5,
       children: [
-        UiInput(controller: _name, label: 'Name:'),
+        UiInput(controller: _name, label: 'Name'),
         HabitFieldLabel(
-          label: 'Category:',
+          label: 'Category',
           child: UiDropdown<String>(
             options: categoryOptions,
             value: _categoryId,
@@ -138,7 +144,7 @@ class _HabitTemplateCreateFormState
           ),
         ),
         HabitFieldLabel(
-          label: 'Habit Type:',
+          label: 'Habit Type',
           child: UiDropdown<HabitType>(
             options: _habitTypeOptions,
             value: _habitType,
@@ -146,7 +152,7 @@ class _HabitTemplateCreateFormState
           ),
         ),
         HabitFieldLabel(
-          label: 'Unit:',
+          label: 'Unit',
           child: UiDropdown<String>(
             options: unitOptions,
             value: _unitId,
@@ -168,10 +174,26 @@ class _HabitTemplateCreateFormState
             messageColor: ui.danger,
             variant: UiEmptyStateVariant.compact,
           ),
-        UiButton(
-          label: 'Create',
-          loading: _submitting,
-          onPressed: optionsReady && !_submitting ? _submit : null,
+        Row(
+          spacing: UiSpace.s3,
+          children: [
+            Expanded(
+              child: UiButton(
+                label: 'Cancel',
+                variant: UiButtonVariant.outline,
+                fullWidth: true,
+                onPressed: widget.onCancel,
+              ),
+            ),
+            Expanded(
+              child: UiButton(
+                label: 'Create',
+                loading: _submitting,
+                fullWidth: true,
+                onPressed: optionsReady && !_submitting ? _submit : null,
+              ),
+            ),
+          ],
         ),
       ],
     );

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/shared/theme/app_theme.dart';
+import 'package:upfler_mobile/shared/theme/ui_colors.dart';
+import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 
 import 'test_app.dart';
@@ -242,5 +245,49 @@ void main() {
       FocusManager.instance.primaryFocus?.context?.widget,
       isNot(isA<EditableText>()),
     );
+  });
+
+  testWidgets('last button clears the iOS Done bar above the keyboard', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(
+          UiColors.light(),
+          Brightness.light,
+        ).copyWith(platform: TargetPlatform.iOS),
+        home: Scaffold(
+          resizeToAvoidBottomInset: false,
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showUiSheet<void>(
+                context,
+                title: 'Numbers',
+                builder: (_) => Column(
+                  children: [
+                    const UiInput(keyboardType: TextInputType.number),
+                    UiButton(label: 'Save', onPressed: () {}),
+                  ],
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+
+    final doneTop = tester.getTopLeft(find.text('Done')).dy;
+    final saveBottom = tester.getBottomLeft(find.byType(UiButton)).dy;
+    expect(saveBottom, lessThanOrEqualTo(doneTop));
+    expect(tester.getSize(find.byType(UiButton)).height, greaterThan(0));
   });
 }

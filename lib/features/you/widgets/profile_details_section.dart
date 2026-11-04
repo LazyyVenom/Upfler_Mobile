@@ -14,6 +14,22 @@ final _countryOptions = [
       .map((entry) => PickerOption(value: entry.key, label: entry.value)),
 ];
 
+final _timezonePickerOptions = [
+  for (final zone in timezoneOptions())
+    PickerOption(value: zone.id, label: zone.label),
+];
+
+List<PickerOption> _timezonePickerOptionsFor(String current) {
+  if (current.isEmpty ||
+      _timezonePickerOptions.any((option) => option.value == current)) {
+    return _timezonePickerOptions;
+  }
+  return [
+    PickerOption(value: current, label: current),
+    ..._timezonePickerOptions,
+  ];
+}
+
 class ProfileDetailsSection extends StatelessWidget {
   const ProfileDetailsSection({
     super.key,
@@ -124,10 +140,7 @@ class ProfileDetailsSection extends StatelessWidget {
                     width: half,
                     child: SearchablePickerField(
                       label: 'Timezone',
-                      options: [
-                        for (final zone in timezoneOptionsFor(timezone))
-                          PickerOption(value: zone.id, label: zone.label),
-                      ],
+                      options: _timezonePickerOptionsFor(timezone),
                       value: timezone,
                       onChanged: onTimezoneChanged,
                     ),

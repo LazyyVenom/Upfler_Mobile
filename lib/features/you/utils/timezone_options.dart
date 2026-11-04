@@ -1,3 +1,4 @@
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
@@ -53,7 +54,11 @@ String timezoneLabel(String id) {
   return '${_abbreviation(id)} · ${_place(id)} ($id)';
 }
 
-List<TimezoneOption> timezoneOptions() {
+List<TimezoneOption>? _cachedOptions;
+
+List<TimezoneOption> timezoneOptions() => _cachedOptions ??= _buildOptions();
+
+List<TimezoneOption> _buildOptions() {
   initTimeZones();
   final all = tz.timeZoneDatabase.locations.keys.toSet();
   final common = commonTimezoneIds.where(all.contains).toList();
@@ -64,7 +69,21 @@ List<TimezoneOption> timezoneOptions() {
   ];
 }
 
-String deviceTimezoneId() {
+Future<String> deviceTimezoneId() async {
+  initTimeZones();
+  try {
+    final info = await FlutterTimezone.getLocalTimezone();
+    final id = info.identifier;
+    if (tz.timeZoneDatabase.locations.containsKey(id)) {
+      return id;
+    }
+  } on Object {
+    return fallbackDeviceTimezoneId();
+  }
+  return fallbackDeviceTimezoneId();
+}
+
+String fallbackDeviceTimezoneId() {
   initTimeZones();
   final now = DateTime.now();
   final name = now.timeZoneName;

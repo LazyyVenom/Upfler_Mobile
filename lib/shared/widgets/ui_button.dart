@@ -103,9 +103,7 @@ class UiButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.background,
             borderRadius: BorderRadius.circular(spec.radius),
-            border: colors.border == null
-                ? null
-                : Border.all(color: colors.border!),
+            border: Border.all(color: colors.border ?? Colors.transparent),
           ),
           child: content,
         );
@@ -217,7 +215,10 @@ class UiButton extends StatelessWidget {
     return _CenterWhenTight(
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          minWidth: math.max(0, minWidth - spec.paddingX * 2),
+          minWidth: math.max(
+            0,
+            minWidth - spec.paddingX * 2 - UiBorder.width * 2,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
