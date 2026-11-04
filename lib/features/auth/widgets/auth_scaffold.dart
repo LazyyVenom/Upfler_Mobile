@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/upfler_logo.dart';
 
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({
@@ -20,52 +21,72 @@ class AuthScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: ui.base,
       body: SafeArea(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.symmetric(
-            horizontal: UiSpace.s4,
-            vertical: UiSpace.s8,
-          ),
-          child: Center(
+        child: LayoutBuilder(
+          builder: (context, viewport) => SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(
+              horizontal: UiSpace.s4,
+              vertical: UiSpace.s8,
+            ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 448),
-              child: Column(
-                spacing: UiSpace.s4,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(UiSpace.s6),
-                    decoration: BoxDecoration(
-                      color: ui.surface,
-                      borderRadius: UiRadius.brXl2,
-                      border: Border.all(color: ui.border),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: UiSpace.s5,
-                      children: [
-                        const _Heading(),
-                        UiButton(
-                          label: 'Continue with Google',
-                          variant: UiButtonVariant.outline,
-                          size: UiButtonSize.md,
-                          fullWidth: true,
-                          leftIcon: const FaIcon(
-                            FontAwesomeIcons.google,
-                            size: UiIconSize.lg,
-                          ),
-                          loading: googleLoading,
-                          onPressed: onGoogle,
+              constraints: BoxConstraints(
+                minHeight: (viewport.maxHeight - UiSpace.s8 * 2).clamp(
+                  0,
+                  double.infinity,
+                ),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 448),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: UiSpace.s4,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(UiSpace.s6),
+                        decoration: BoxDecoration(
+                          color: ui.surface,
+                          borderRadius: UiRadius.brXl2,
+                          border: Border.all(color: ui.border),
                         ),
-                      ],
-                    ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: UiSpace.s5,
+                          children: [
+                            const _Heading(),
+                            UiButton(
+                              label: 'Continue with Google',
+                              variant: UiButtonVariant.outline,
+                              size: UiButtonSize.md,
+                              fullWidth: true,
+                              leftIcon: const FaIcon(
+                                FontAwesomeIcons.google,
+                                size: UiIconSize.lg,
+                              ),
+                              loading: googleLoading,
+                              onPressed: onGoogle,
+                            ),
+                            const UiButton(
+                              label: 'Continue with Apple',
+                              variant: UiButtonVariant.outline,
+                              size: UiButtonSize.md,
+                              fullWidth: true,
+                              leftIcon: FaIcon(
+                                FontAwesomeIcons.apple,
+                                size: UiIconSize.lg,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      UiText(
+                        '© ${DateTime.now().year} UpFler. Distraction-free habit growth.',
+                        size: UiTextSize.xs,
+                        color: ui.textFaded,
+                        align: TextAlign.center,
+                      ),
+                    ],
                   ),
-                  UiText(
-                    '© ${DateTime.now().year} UpFler. Distraction-free habit growth.',
-                    size: UiTextSize.xs,
-                    color: ui.textFaded,
-                    align: TextAlign.center,
-                  ),
-                ],
+                ),
               ),
             ),
           ),
@@ -83,6 +104,10 @@ class _Heading extends StatelessWidget {
     return Column(
       spacing: UiSpace.s2,
       children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: UiSpace.s2),
+          child: UpflerLogo(),
+        ),
         UiText(
           'Welcome to Upfler',
           size: UiTextSize.xl2,

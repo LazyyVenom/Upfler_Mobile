@@ -10,6 +10,7 @@ import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/upfler_logo.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/in_memory_token_storage.dart';
@@ -58,7 +59,9 @@ Future<void> _pumpLogin(
 void main() {
   useAuthFonts();
 
-  testWidgets('shows only the Continue with Google option', (tester) async {
+  testWidgets('shows the logo, Google, and a disabled Apple option', (
+    tester,
+  ) async {
     await _pumpLogin(
       tester,
       adapter: FakeResponderAdapter.json(_tokenResponse),
@@ -70,8 +73,14 @@ void main() {
       find.text('Join the community and start building daily habits'),
       findsOneWidget,
     );
+    expect(find.byType(UpflerLogo), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.byType(UiButton), findsOneWidget);
+    expect(find.text('Continue with Apple'), findsOneWidget);
+    expect(find.byType(UiButton), findsNWidgets(2));
+    final apple = tester.widget<UiButton>(
+      find.widgetWithText(UiButton, 'Continue with Apple'),
+    );
+    expect(apple.onPressed, isNull);
     expect(find.byType(TextField), findsNothing);
     expect(find.text('OR'), findsNothing);
     expect(find.text('Sign up'), findsNothing);
@@ -167,7 +176,9 @@ void main() {
 
     expect(adapter.requests, isEmpty);
     expect(find.text('Google sign-in failed'), findsNothing);
-    final button = tester.widget<UiButton>(find.byType(UiButton));
+    final button = tester.widget<UiButton>(
+      find.widgetWithText(UiButton, 'Continue with Google'),
+    );
     expect(button.loading, isFalse);
     expect(button.onPressed, isNotNull);
   });
