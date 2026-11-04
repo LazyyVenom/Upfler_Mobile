@@ -124,6 +124,34 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('UiHabitRing taps, long-presses and marks done', (tester) async {
+    var taps = 0;
+    var holds = 0;
+    Widget build({required bool done}) => _app(
+      Scaffold(
+        body: Center(
+          child: UiHabitRing(
+            icon: FontAwesomeIcons.bookOpen,
+            label: 'Read',
+            progress: 0.5,
+            done: done,
+            onTap: () => taps++,
+            onLongPress: () => holds++,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(build(done: false));
+    expect(find.text('Read'), findsOneWidget);
+    expect(_fa(FontAwesomeIcons.check), findsNothing);
+    await tester.tap(find.byType(UiHabitRing));
+    await tester.longPress(find.byType(UiHabitRing));
+    expect(taps, 1);
+    expect(holds, 1);
+    await tester.pumpWidget(build(done: true));
+    expect(_fa(FontAwesomeIcons.check), findsOneWidget);
+  });
+
   testWidgets('UiSettingsGroup renders items and handles taps', (tester) async {
     var tapped = false;
     await tester.pumpWidget(

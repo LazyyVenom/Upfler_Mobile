@@ -22,7 +22,9 @@ const _searchDebounce = Duration(milliseconds: 350);
 const _searchMaxLength = 25;
 
 class PeopleWithYourInterests extends StatelessWidget {
-  const PeopleWithYourInterests({super.key});
+  const PeopleWithYourInterests({super.key, this.limit});
+
+  final int? limit;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +48,7 @@ class PeopleWithYourInterests extends StatelessWidget {
             color: ui.textHeading,
           ),
           const _UserSearchBox(),
-          const _SuggestedList(),
+          _SuggestedList(limit: limit),
         ],
       ),
     );
@@ -151,7 +153,9 @@ String _searchName(UserSearch user) => [
 ].where((p) => p != null && p.isNotEmpty).join(' ');
 
 class _SuggestedList extends ConsumerWidget {
-  const _SuggestedList();
+  const _SuggestedList({this.limit});
+
+  final int? limit;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -176,7 +180,7 @@ class _SuggestedList extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: UiSpace.s1_5,
           children: [
-            for (final user in people.users)
+            for (final user in people.users.take(limit ?? people.users.length))
               _PersonRow(
                 key: ValueKey(user.username),
                 username: user.username,

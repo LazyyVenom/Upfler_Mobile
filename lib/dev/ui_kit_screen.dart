@@ -1082,6 +1082,25 @@ class _UiKitScreenState extends State<UiKitScreen> {
                   ),
                 ],
               ),
+              Row(
+                spacing: UiSpace.s2,
+                children: [
+                  UiHabitRing(
+                    icon: FontAwesomeIcons.bookOpen,
+                    label: 'Read',
+                    progress: 0.4,
+                    done: false,
+                    onTap: () {},
+                  ),
+                  UiHabitRing(
+                    icon: FontAwesomeIcons.dumbbell,
+                    label: 'Workout',
+                    progress: 1,
+                    done: true,
+                    onTap: () {},
+                  ),
+                ],
+              ),
               UiSwipeRow(
                 onComplete: () {},
                 onDelete: () {},

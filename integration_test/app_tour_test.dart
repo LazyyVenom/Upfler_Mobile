@@ -378,10 +378,9 @@ void main() {
     final postText = 'Tour post ${DateTime.now().millisecondsSinceEpoch}';
     createdPostText = postText;
     await _visit(tester, router, '/feed');
-    await _tap(
-      tester,
-      find.text('Share your progress, learnings, or milestone...'),
-    );
+    await _tap(tester, find.byKey(const Key('tab-create')));
+    await _pumpUntilFound(tester, find.text('New post'));
+    await _tap(tester, find.text('New post'));
     await _pumpUntilFound(
       tester,
       find.widgetWithText(UiButton, 'Publish Post'),
@@ -452,14 +451,25 @@ void main() {
     );
     final people = container.read(suggestedPeopleProvider).requireValue;
     if (people.users.isEmpty) {
-      fail('No suggested people on /home to follow');
+      fail('No suggested people on /feed to follow');
     }
-    final target = people.users.firstWhere(
+    final shown = people.users.take(3);
+    final target = shown.firstWhere(
       (user) => !people.isFollowing(user.username),
-      orElse: () => people.users.first,
+      orElse: () => shown.first,
     );
     final startedFollowing = people.isFollowing(target.username);
     final targetRow = find.byKey(ValueKey(target.username));
+    final feedScrollable = find.descendant(
+      of: find.byType(CustomScrollView),
+      matching: find.byType(Scrollable),
+    );
+    for (var i = 0; i < 20 && targetRow.evaluate().isEmpty; i++) {
+      await tester.drag(feedScrollable.first, const Offset(0, -300));
+      await tester.pump(const Duration(milliseconds: 200));
+    }
+    await tester.ensureVisible(targetRow.first);
+    await tester.pump();
     final followButton = find.descendant(
       of: targetRow,
       matching: find.byType(UiFollowButton),
