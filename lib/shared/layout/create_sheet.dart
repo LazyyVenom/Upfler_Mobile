@@ -18,13 +18,14 @@ class _CreateOption {
   final void Function(BuildContext context) run;
 }
 
-void _goHabits(BuildContext context) => context.go(todayTabPath('habits'));
+void _openTemplates(BuildContext context) =>
+    context.push('$todayPath/templates');
 
 void _goFocus(BuildContext context) => context.go(focusPath);
 
 const _options = <_CreateOption>[
   _CreateOption(FontAwesomeIcons.listCheck, 'New task', showTaskSheet),
-  _CreateOption(FontAwesomeIcons.seedling, 'New habit', _goHabits),
+  _CreateOption(FontAwesomeIcons.seedling, 'New habit', _openTemplates),
   _CreateOption(FontAwesomeIcons.bullseye, 'New goal', showGoalSheet),
   _CreateOption(FontAwesomeIcons.penToSquare, 'New post', showCreatePostSheet),
   _CreateOption(

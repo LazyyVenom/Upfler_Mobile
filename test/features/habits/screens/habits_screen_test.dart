@@ -168,22 +168,21 @@ Future<void> _tapText(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('shows loading then habits with the active count', (
-    tester,
-  ) async {
+  testWidgets('shows loading then habits with the count', (tester) async {
     final adapter = _adapter(habits: [_water, _reading]);
     await _pump(tester, adapter);
 
     expect(find.text('Water'), findsOneWidget);
     expect(find.text('Reading'), findsOneWidget);
-    expect(find.text('2 Active Habits'), findsOneWidget);
-    expect(find.text('2/8 gl'), findsNWidgets(2));
+    expect(find.text('Habits'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('2/8 gl'), findsOneWidget);
   });
 
   testWidgets('shows the empty state when there are no habits', (tester) async {
     await _pump(tester, _adapter());
 
-    expect(find.text('0 Active Habits'), findsOneWidget);
+    expect(find.text('0'), findsNothing);
     expect(find.text('No habits found'), findsOneWidget);
   });
 

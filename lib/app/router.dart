@@ -15,7 +15,9 @@ import 'package:upfler_mobile/features/profile/profile_routes.dart';
 import 'package:upfler_mobile/features/progress/progress_routes.dart';
 import 'package:upfler_mobile/features/social/social_routes.dart';
 import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
-import 'package:upfler_mobile/features/today/screens/today_tab_screen.dart';
+import 'package:upfler_mobile/features/habits/screens/habit_templates_screen.dart';
+import 'package:upfler_mobile/features/tasks/screens/task_jar_screen.dart';
+import 'package:upfler_mobile/features/today/screens/today_screen.dart';
 import 'package:upfler_mobile/features/you/screens/you_screen.dart';
 import 'package:upfler_mobile/features/you/you_routes.dart';
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
@@ -143,12 +145,22 @@ StatefulShellRoute tabShellRoute({
       routes: [
         GoRoute(
           path: todayPath,
-          builder: (context, state) => TodayTabScreen(
+          builder: (context, state) => TodayScreen(
             key: ValueKey(state.uri.toString()),
             segment: todaySegmentFrom(state.uri.queryParameters['tab']),
             openCreate: state.uri.queryParameters['create'] == '1',
           ),
-          routes: _detailRoutes(),
+          routes: [
+            GoRoute(
+              path: 'templates',
+              builder: (context, state) => const HabitTemplatesScreen(),
+            ),
+            GoRoute(
+              path: 'jar',
+              builder: (context, state) => const TaskJarScreen(),
+            ),
+            ..._detailRoutes(),
+          ],
         ),
       ],
     ),

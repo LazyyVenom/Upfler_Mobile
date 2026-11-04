@@ -120,6 +120,8 @@ void main() {
       '/feed/users/ada/followers',
       '/feed/users/ada/following',
       '/today',
+      '/today/templates',
+      '/today/jar',
       '/today/habits/tpl-1',
       '/today/users/ada',
       '/focus',

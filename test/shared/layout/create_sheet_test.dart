@@ -33,6 +33,13 @@ Future<GoRouter> _pump(WidgetTester tester) async {
         path: '/today',
         builder: (context, state) =>
             Scaffold(body: Text('today ${state.uri.queryParameters['tab']}')),
+        routes: [
+          GoRoute(
+            path: 'templates',
+            builder: (context, state) =>
+                const Scaffold(body: Text('templates page')),
+          ),
+        ],
       ),
     ],
   );
@@ -80,10 +87,11 @@ void main() {
     expect(find.text('focus page'), findsOneWidget);
   });
 
-  testWidgets('New habit goes to the habits tab', (tester) async {
-    await _pump(tester);
+  testWidgets('New habit pushes the templates page', (tester) async {
+    final router = await _pump(tester);
     await tester.tap(find.text('New habit'));
     await tester.pumpAndSettle();
-    expect(find.text('today habits'), findsOneWidget);
+    expect(router.state.uri.path, '/today/templates');
+    expect(find.text('templates page'), findsOneWidget);
   });
 }
