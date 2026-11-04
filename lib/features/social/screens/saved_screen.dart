@@ -11,7 +11,8 @@ import 'package:upfler_mobile/features/bookmarks/providers/template_bookmarks_pr
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
+import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
+import 'package:upfler_mobile/shared/widgets/ui_page.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
@@ -128,41 +129,31 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
-    return Scaffold(
-      backgroundColor: ui.base,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: ui.accent,
-          onRefresh: () => _load(_tab, 0),
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              UiSpace.s4,
-              UiSpace.s4,
-              UiSpace.s4,
-              UiSpace.s6,
-            ),
-            children: [
-              const UiPageHeader(title: 'Saved'),
-              const SizedBox(height: UiSpace.s3_5),
-              UiTabs(
-                variant: UiTabsVariant.underline,
-                compact: true,
-                tabs: const [
-                  UiTab(label: 'All'),
-                  UiTab(label: 'Posts'),
-                  UiTab(label: 'Templates'),
-                ],
-                selectedIndex: _tab.index,
-                onChanged: (index) => _selectTab(_SavedTab.values[index]),
-              ),
-              const SizedBox(height: UiSpace.s3_5),
-              _buildBody(context),
-            ],
-          ),
+    return UiPage(
+      appBar: const UiAppBar(title: 'Saved'),
+      onRefresh: () => _load(_tab, 0),
+      body: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          UiSpace.s4,
+          UiSpace.s2,
+          UiSpace.s4,
+          UiSpace.s6,
         ),
+        children: [
+          UiTabs(
+            tabs: const [
+              UiTab(label: 'All'),
+              UiTab(label: 'Posts'),
+              UiTab(label: 'Templates'),
+            ],
+            selectedIndex: _tab.index,
+            onChanged: (index) => _selectTab(_SavedTab.values[index]),
+            variant: UiTabsVariant.segmented,
+          ),
+          const SizedBox(height: UiSpace.s4),
+          _buildBody(context),
+        ],
       ),
     );
   }

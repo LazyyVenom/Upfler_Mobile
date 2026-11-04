@@ -158,7 +158,6 @@ void main() {
     await _pumpScreen(tester, server);
 
     expect(find.text('Notifications'), findsOneWidget);
-    expect(find.text('1 new'), findsOneWidget);
     expect(find.text('Ravi K followed you'), findsOneWidget);
     expect(find.text('Asha reacted to your post'), findsOneWidget);
     expect(find.text('Notification Preferences'), findsOneWidget);
@@ -232,7 +231,7 @@ void main() {
 
     final patch = server.where('PATCH', '/notifications/a').single;
     expect(patch.data, {'read': true});
-    expect(find.text('1 new'), findsNothing);
+    expect(find.text('Mark all read'), findsNothing);
   });
 
   testWidgets('mark all read posts to read-all', (tester) async {

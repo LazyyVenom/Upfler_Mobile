@@ -13,12 +13,12 @@ import 'package:upfler_mobile/features/notifications/widgets/notification_row.da
 import 'package:upfler_mobile/features/you/widgets/notification_preferences_section.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
-import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
+import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
+import 'package:upfler_mobile/shared/widgets/ui_page.dart';
+import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
-import 'package:upfler_mobile/shared/widgets/ui_underline_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
@@ -97,139 +97,122 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     const filters = NotificationFilter.values;
     final now = ref.watch(clockProvider)();
 
-    return Scaffold(
-      backgroundColor: ui.base,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: ui.accent,
-          onRefresh: controller.reload,
-          child: CustomScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            controller: _scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  UiSpace.s4,
-                  UiSpace.s4,
-                  UiSpace.s4,
-                  0,
+    return UiPage(
+      appBar: UiAppBar(
+        title: 'Notifications',
+        actions: [
+          if (unread > 0)
+            Padding(
+              padding: const EdgeInsets.only(right: UiSpace.s3),
+              child: UiButton(
+                label: 'Mark all read',
+                size: UiButtonSize.xs,
+                variant: UiButtonVariant.outline,
+                leftIcon: FaIcon(
+                  FontAwesomeIcons.checkDouble,
+                  size: UiIconSize.xs,
+                  color: ui.accent,
                 ),
-                sliver: SliverList.list(
-                  children: [
-                    UiPageHeader(
-                      title: 'Notifications',
-                      badge: unread > 0
-                          ? UiBadge(
-                              label: '$unread new',
-                              variant: UiBadgeVariant.accentSubtle,
-                              size: UiBadgeSize.sm,
-                              pill: true,
-                            )
-                          : null,
-                      actions: [
-                        if (unread > 0)
-                          UiButton(
-                            label: 'Mark all read',
-                            size: UiButtonSize.xs,
-                            variant: UiButtonVariant.outline,
-                            leftIcon: FaIcon(
-                              FontAwesomeIcons.checkDouble,
-                              size: UiIconSize.xs,
-                              color: ui.accent,
-                            ),
-                            onPressed: controller.markAllRead,
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: UiSpace.s3_5),
-                    UiUnderlineTabs<NotificationFilter>(
-                      size: UiUnderlineTabsSize.sm,
-                      tabs: [
-                        for (final filter in filters)
-                          UiUnderlineTab(
-                            value: filter,
-                            label: _filterLabel(filter),
-                          ),
-                      ],
-                      activeValue: state.filter,
-                      onChanged: controller.setFilter,
-                    ),
-                    const SizedBox(height: UiSpace.s3),
+                onPressed: controller.markAllRead,
+              ),
+            ),
+        ],
+      ),
+      onRefresh: controller.reload,
+      body: CustomScrollView(
+        controller: _scroll,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s2,
+              UiSpace.s4,
+              0,
+            ),
+            sliver: SliverList.list(
+              children: [
+                UiTabs(
+                  variant: UiTabsVariant.underline,
+                  compact: true,
+                  tabs: [
+                    for (final filter in filters)
+                      UiTab(label: _filterLabel(filter)),
                   ],
+                  selectedIndex: filters.indexOf(state.filter),
+                  onChanged: (index) => controller.setFilter(filters[index]),
                 ),
-              ),
-              if (state.error != null && state.items.isEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-                  sliver: SliverToBoxAdapter(
-                    child: UiEmptyState(
-                      message: state.error!,
-                      actionLabel: 'Retry',
-                      onAction: controller.reload,
-                    ),
-                  ),
-                )
-              else if (state.items.isNotEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-                  sliver: SliverList.separated(
-                    itemCount: state.items.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: UiSpace.s1_5),
-                    itemBuilder: (context, index) {
-                      final item = state.items[index];
-                      return NotificationRow(
-                        key: ValueKey(item.id),
-                        item: item,
-                        now: now,
-                        onOpen: () => unawaited(_open(item)),
-                        onToggleRead: () =>
-                            unawaited(_markRead(item.id, read: !item.read)),
-                        onDelete: () => unawaited(_delete(item.id)),
-                      );
-                    },
-                  ),
-                )
-              else if (state.loading)
-                const SliverToBoxAdapter(
-                  child: UiSkeletonList(rows: 6, rowHeight: 72),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-                  sliver: SliverToBoxAdapter(
-                    child: UiEmptyState(
-                      message: 'No notifications',
-                      icon: FontAwesomeIcons.bell,
-                      messageColor: ui.textHeading,
-                    ),
-                  ),
-                ),
-              if (state.loading && state.items.isNotEmpty)
-                const SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: UiSpace.s4,
-                      vertical: UiSpace.s2,
-                    ),
-                    child: UiSkeleton(height: 72, radius: UiRadius.lg),
-                  ),
-                ),
-              const SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  UiSpace.s4,
-                  UiSpace.s6,
-                  UiSpace.s4,
-                  UiSpace.s6,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: NotificationPreferencesSection(),
-                ),
-              ),
-            ],
+                const SizedBox(height: UiSpace.s3),
+              ],
+            ),
           ),
-        ),
+          if (state.error != null && state.items.isEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+              sliver: SliverToBoxAdapter(
+                child: UiEmptyState(
+                  message: state.error!,
+                  actionLabel: 'Retry',
+                  onAction: controller.reload,
+                ),
+              ),
+            )
+          else if (state.items.isNotEmpty)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+              sliver: SliverList.separated(
+                itemCount: state.items.length,
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: UiSpace.s1_5),
+                itemBuilder: (context, index) {
+                  final item = state.items[index];
+                  return NotificationRow(
+                    key: ValueKey(item.id),
+                    item: item,
+                    now: now,
+                    onOpen: () => unawaited(_open(item)),
+                    onToggleRead: () =>
+                        unawaited(_markRead(item.id, read: !item.read)),
+                    onDelete: () => unawaited(_delete(item.id)),
+                  );
+                },
+              ),
+            )
+          else if (state.loading)
+            const SliverToBoxAdapter(
+              child: UiSkeletonList(rows: 6, rowHeight: 72),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+              sliver: SliverToBoxAdapter(
+                child: UiEmptyState(
+                  message: 'No notifications',
+                  icon: FontAwesomeIcons.bell,
+                  messageColor: ui.textHeading,
+                ),
+              ),
+            ),
+          if (state.loading && state.items.isNotEmpty)
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: UiSpace.s4,
+                  vertical: UiSpace.s2,
+                ),
+                child: UiSkeleton(height: 72, radius: UiRadius.lg),
+              ),
+            ),
+          const SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s6,
+              UiSpace.s4,
+              UiSpace.s6,
+            ),
+            sliver: SliverToBoxAdapter(child: NotificationPreferencesSection()),
+          ),
+        ],
       ),
     );
   }

@@ -11,7 +11,9 @@ import 'package:upfler_mobile/features/treasure/widgets/chest_view.dart';
 import 'package:upfler_mobile/features/treasure/widgets/treasure_info_panels.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_page_header.dart';
+import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
+import 'package:upfler_mobile/shared/widgets/ui_page.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -81,85 +83,79 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
     final treasure = ref.watch(treasureProvider);
     final busy = treasure.loading || treasure.claiming;
 
-    return Scaffold(
-      backgroundColor: ui.base,
-      body: SafeArea(
-        child: RefreshIndicator(
-          color: ui.accent,
-          onRefresh: _refresh,
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              UiSpace.s4,
-              UiSpace.s4,
-              UiSpace.s4,
-              UiSpace.s8,
+    return UiPage(
+      appBar: UiAppBar(
+        title: 'Treasures',
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: UiSpace.s3),
+            child: UiButton(
+              label: 'Daily Chest',
+              variant: UiButtonVariant.outline,
+              size: UiButtonSize.sm,
+              leftIcon: const FaIcon(
+                FontAwesomeIcons.gift,
+                size: UiIconSize.sm,
+              ),
+              onPressed: treasure.canClaimDaily && !busy ? _claimDaily : null,
             ),
-            children: [
-              UiPageHeader(
-                title: 'Treasures',
-                actions: [
-                  UiButton(
-                    label: 'Daily Chest',
-                    variant: UiButtonVariant.outline,
-                    size: UiButtonSize.sm,
-                    leftIcon: const FaIcon(
-                      FontAwesomeIcons.gift,
-                      size: UiIconSize.sm,
-                    ),
-                    onPressed: treasure.canClaimDaily && !busy
-                        ? _claimDaily
-                        : null,
-                  ),
-                ],
-              ),
-              const SizedBox(height: UiSpace.s5),
-              if (treasure.error != null && !_sheetOpen) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: UiText(
-                        treasure.error!,
-                        size: UiTextSize.xs,
-                        color: ui.danger,
-                      ),
-                    ),
-                    UiButton(
-                      label: 'Retry',
-                      variant: UiButtonVariant.ghost,
-                      size: UiButtonSize.xs,
-                      onPressed: treasure.loading ? null : _load,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: UiSpace.s3),
-              ],
-              UiTabs(
-                tabs: const [
-                  UiTab(label: 'Open Chests'),
-                  UiTab(label: 'Card Album'),
-                ],
-                selectedIndex: _tab,
-                onChanged: (index) => setState(() => _tab = index),
-                variant: UiTabsVariant.segmented,
-                compact: true,
-              ),
-              const SizedBox(height: UiSpace.s5),
-              if (_tab == 0)
-                _ChestsTab(
-                  onOpen: _openChest,
-                  onViewAlbum: () => setState(() => _tab = 1),
-                )
-              else
-                const CardAlbumView(),
-              const SizedBox(height: UiSpace.s6),
-              const RecentRewardsWidget(),
-              const SizedBox(height: UiSpace.s6),
-              const TreasureInfoPanels(),
-            ],
           ),
+        ],
+      ),
+      onRefresh: _refresh,
+      body: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          UiSpace.s4,
+          UiSpace.s2,
+          UiSpace.s4,
+          UiSpace.s8,
         ),
+        children: [
+          if (treasure.error != null && !_sheetOpen) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: UiText(
+                    treasure.error!,
+                    size: UiTextSize.xs,
+                    color: ui.danger,
+                  ),
+                ),
+                UiButton(
+                  label: 'Retry',
+                  variant: UiButtonVariant.ghost,
+                  size: UiButtonSize.xs,
+                  onPressed: treasure.loading ? null : _load,
+                ),
+              ],
+            ),
+            const SizedBox(height: UiSpace.s3),
+          ],
+          UiTabs(
+            tabs: const [
+              UiTab(label: 'Open Chests'),
+              UiTab(label: 'Card Album'),
+            ],
+            selectedIndex: _tab,
+            onChanged: (index) => setState(() => _tab = index),
+            variant: UiTabsVariant.segmented,
+          ),
+          const SizedBox(height: UiSpace.s4),
+          if (!treasure.loaded && treasure.loading)
+            const UiSkeletonBlock(rows: 3, rowHeight: 160)
+          else if (_tab == 0)
+            _ChestsTab(
+              onOpen: _openChest,
+              onViewAlbum: () => setState(() => _tab = 1),
+            )
+          else
+            const CardAlbumView(),
+          const SizedBox(height: UiSpace.s6),
+          const RecentRewardsWidget(),
+          const SizedBox(height: UiSpace.s6),
+          const TreasureInfoPanels(),
+        ],
       ),
     );
   }
@@ -182,10 +178,10 @@ class _ChestsTab extends ConsumerWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: UiSpace.s5,
+      spacing: UiSpace.s4,
       children: [
         Column(
-          spacing: UiSpace.s4,
+          spacing: UiSpace.s3,
           children: [
             for (final tier in ChestTier.values)
               _ChestTile(
@@ -258,7 +254,7 @@ class _ChestsTab extends ConsumerWidget {
                       ),
               ),
               UiButton(
-                label: 'View Card Album →',
+                label: 'View album',
                 variant: UiButtonVariant.ghost,
                 size: UiButtonSize.xs,
                 weight: UiWeight.bold,
@@ -292,7 +288,7 @@ class _ChestTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(UiSpace.s5),
+        padding: const EdgeInsets.all(UiSpace.s4),
         decoration: BoxDecoration(
           color: ui.surface,
           borderRadius: UiRadius.brXl2,
@@ -344,8 +340,8 @@ class _ChestTile extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: UiSpace.s8),
-              child: Center(child: ChestView(tier: tier, size: 128)),
+              padding: const EdgeInsets.symmetric(vertical: UiSpace.s5),
+              child: Center(child: ChestView(tier: tier, size: 112)),
             ),
           ],
         ),

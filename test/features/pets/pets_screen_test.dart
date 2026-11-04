@@ -130,7 +130,7 @@ void main() {
   ) async {
     await _mount(tester, _adapter());
 
-    expect(find.text('Companions & Sanctuary'), findsOneWidget);
+    expect(find.text('Companions'), findsOneWidget);
     expect(find.text('5 Treats Available'), findsOneWidget);
     expect(find.text('Ember'), findsNWidgets(2));
     expect(find.text('Level 3'), findsNWidgets(2));
@@ -190,7 +190,7 @@ void main() {
     await tester.runAsync(loadAuthFonts);
     await _mount(tester, _adapter(), width: 390);
 
-    final title = find.text('Companions & Sanctuary');
+    final title = find.text('Companions');
     final vault = find.text('Treasure Vault');
     expect(title, findsOneWidget);
     expect(vault, findsOneWidget);
