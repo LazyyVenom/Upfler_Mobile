@@ -7,6 +7,7 @@ import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
@@ -75,11 +76,11 @@ class _CreateGroup extends StatelessWidget {
           children: [
             for (var i = 0; i < _options.length; i++) ...[
               if (i > 0)
-                Divider(
-                  height: UiBorder.width,
-                  thickness: UiBorder.width,
-                  indent: UiSpace.s4 + _tile + UiSpace.s3,
-                  color: ui.borderSubtle,
+                const Padding(
+                  padding: EdgeInsets.only(
+                    left: UiSpace.s4 + _tile + UiSpace.s3,
+                  ),
+                  child: UiDivider(),
                 ),
               _CreateRow(option: _options[i], onTap: () => onPick(_options[i])),
             ],
