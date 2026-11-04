@@ -49,6 +49,7 @@ class _UserFeedState extends ConsumerState<UserFeed> {
       color: ui.accent,
       onRefresh: () => notifier.fetchFeed(),
       child: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: const [UserFeedSlivers()],

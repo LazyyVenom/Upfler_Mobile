@@ -87,6 +87,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       color: context.ui.accent,
       onRefresh: _refresh,
       child: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: const [
@@ -130,6 +131,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 color: ui.accent,
                 onRefresh: _refresh,
                 child: CustomScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   controller: _scroll,
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: const [

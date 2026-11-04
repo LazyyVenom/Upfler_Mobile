@@ -103,6 +103,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           color: ui.accent,
           onRefresh: controller.reload,
           child: CustomScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [

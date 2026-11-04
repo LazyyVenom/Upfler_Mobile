@@ -69,17 +69,32 @@ class _PhoneShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final keyboardUp = media.viewInsets.bottom > 0;
     return ColoredBox(
       color: context.ui.base,
-      child: Column(
-        children: [
-          Expanded(child: child),
-          _BottomNavBar(
-            location: location,
-            onNavigate: onNavigate,
-            unreadCount: unreadCount,
-          ),
-        ],
+      child: Padding(
+        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+        child: Column(
+          children: [
+            Expanded(
+              child: MediaQuery(
+                data: media.copyWith(
+                  padding: media.padding.copyWith(bottom: 0),
+                  viewPadding: media.viewPadding.copyWith(bottom: 0),
+                  viewInsets: media.viewInsets.copyWith(bottom: 0),
+                ),
+                child: child,
+              ),
+            ),
+            if (!keyboardUp)
+              _BottomNavBar(
+                location: location,
+                onNavigate: onNavigate,
+                unreadCount: unreadCount,
+              ),
+          ],
+        ),
       ),
     );
   }

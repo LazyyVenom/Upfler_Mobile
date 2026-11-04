@@ -75,6 +75,7 @@ class _LearningsScreenState extends ConsumerState<LearningsScreen> {
             await ref.read(learningsProvider.future);
           },
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(
               UiSpace.s4,

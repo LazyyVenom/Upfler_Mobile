@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/theme/app_theme.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
+import 'package:upfler_mobile/shared/widgets/ui_keyboard_dismiss.dart';
 
 import 'widget_test_host.dart';
 
@@ -163,5 +165,96 @@ void main() {
       ),
     );
     expect(boxes, hasLength(1));
+  });
+
+  testWidgets('tapping outside a focused input unfocuses it', (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await tester.pumpWidget(
+      widgetTestHost(
+        UiKeyboardDismiss(
+          child: Column(
+            children: [
+              const SizedBox(width: 300, height: 100, key: Key('outside')),
+              Focus(focusNode: node, child: const UiInput()),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(TextField));
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.hasPrimaryFocus, isTrue);
+    expect(find.byType(EditableText), findsOneWidget);
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isTrue,
+    );
+
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump();
+    expect(
+      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      isFalse,
+    );
+  });
+
+  group('numeric keyboard done bar', () {
+    Future<void> pumpField(
+      WidgetTester tester,
+      TargetPlatform platform,
+      TextInputType type,
+    ) async {
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildAppTheme(
+            UiColors.light(),
+            Brightness.light,
+          ).copyWith(platform: platform),
+          home: Scaffold(
+            resizeToAvoidBottomInset: false,
+            body: Center(child: UiInput(keyboardType: type)),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+    }
+
+    testWidgets('shows Done on iOS and Done unfocuses', (tester) async {
+      await pumpField(tester, TargetPlatform.iOS, TextInputType.number);
+      expect(find.text('Done'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pump();
+      expect(find.text('Done'), findsNothing);
+      expect(
+        tester
+            .widget<EditableText>(find.byType(EditableText))
+            .focusNode
+            .hasFocus,
+        isFalse,
+      );
+    });
+
+    testWidgets('shows Done for decimal keyboards on iOS', (tester) async {
+      await pumpField(
+        tester,
+        TargetPlatform.iOS,
+        const TextInputType.numberWithOptions(decimal: true),
+      );
+      expect(find.text('Done'), findsOneWidget);
+    });
+
+    testWidgets('no Done bar on Android or for text input', (tester) async {
+      await pumpField(tester, TargetPlatform.android, TextInputType.number);
+      expect(find.text('Done'), findsNothing);
+    });
+
+    testWidgets('no Done bar for text keyboards on iOS', (tester) async {
+      await pumpField(tester, TargetPlatform.iOS, TextInputType.text);
+      expect(find.text('Done'), findsNothing);
+    });
   });
 }

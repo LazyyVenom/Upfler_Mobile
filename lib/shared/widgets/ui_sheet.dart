@@ -15,7 +15,7 @@ Future<T?> showUiSheet<T>(
 }) {
   final ui = context.ui;
   final screenHeight = MediaQuery.sizeOf(context).height;
-  return showModalBottomSheet<T>(
+  final result = showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
@@ -38,7 +38,10 @@ Future<T?> showUiSheet<T>(
           : _UiSheetHeader(
               title: title,
               showCloseButton: showCloseButton,
-              onClose: () => Navigator.of(sheetContext).pop(),
+              onClose: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                Navigator.of(sheetContext).pop();
+              },
             );
       return Semantics(
         scopesRoute: true,
@@ -72,6 +75,9 @@ Future<T?> showUiSheet<T>(
               ),
       );
     },
+  );
+  return result.whenComplete(
+    () => FocusManager.instance.primaryFocus?.unfocus(),
   );
 }
 

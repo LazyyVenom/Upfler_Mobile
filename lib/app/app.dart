@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/app/router.dart';
 import 'package:upfler_mobile/features/you/providers/profile_appearance_provider.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/widgets/ui_keyboard_dismiss.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class UpflerApp extends ConsumerWidget {
@@ -19,7 +20,8 @@ class UpflerApp extends ConsumerWidget {
       darkTheme: themeFor(Brightness.dark, settings.accent),
       themeMode: settings.mode,
       routerConfig: ref.watch(routerProvider),
-      builder: (context, child) => UiToastHost(child: child!),
+      builder: (context, child) =>
+          UiKeyboardDismiss(child: UiToastHost(child: child!)),
     );
   }
 }

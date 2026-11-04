@@ -313,6 +313,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
         ),
         Expanded(
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(
               UiSpace.s4,
               UiSpace.s3_5,

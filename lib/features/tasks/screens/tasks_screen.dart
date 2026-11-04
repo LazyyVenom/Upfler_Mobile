@@ -77,6 +77,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           color: ui.accent,
           onRefresh: _refresh,
           child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.fromLTRB(
               UiSpace.s4,
               UiSpace.s4,

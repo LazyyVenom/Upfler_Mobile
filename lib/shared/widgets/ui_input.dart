@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 
+import 'ui_keyboard_done_bar.dart';
 import 'ui_pressable.dart';
 
 enum UiInputSize { sm, md }
@@ -106,6 +107,13 @@ class _UiInputState extends State<UiInput> {
         ),
     ];
 
+    final numeric =
+        widget.keyboardType != null &&
+        (widget.keyboardType!.index == TextInputType.number.index ||
+            widget.keyboardType!.index == TextInputType.phone.index);
+    final showDoneBar =
+        numeric && Theme.of(context).platform == TargetPlatform.iOS;
+
     final field = AnimatedContainer(
       duration: UiMotion.fast,
       padding: EdgeInsets.symmetric(
@@ -193,7 +201,11 @@ class _UiInputState extends State<UiInput> {
           ),
           const SizedBox(height: UiSpace.s1_5),
         ],
-        Opacity(opacity: widget.enabled ? 1 : 0.5, child: field),
+        UiKeyboardDoneBar(
+          focusNode: _focusNode,
+          enabled: showDoneBar,
+          child: Opacity(opacity: widget.enabled ? 1 : 0.5, child: field),
+        ),
         if (hasError) ...[
           const SizedBox(height: UiSpace.s2),
           Text(

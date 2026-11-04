@@ -253,6 +253,7 @@ class _YouContentState extends ConsumerState<_YouContent> {
             color: ui.accent,
             onRefresh: () => ref.read(sessionProvider.notifier).refreshUser(),
             child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.fromLTRB(
                 UiSpace.s4,
                 UiSpace.s4,
