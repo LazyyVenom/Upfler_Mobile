@@ -35,6 +35,7 @@ const List<String> uiKitSections = [
   'Overlays',
   'Page header',
   'Skeletons',
+  'Native kit',
   'Pressable',
 ];
 
@@ -1060,6 +1061,60 @@ class _UiKitScreenState extends State<UiKitScreen> {
                   UiSkeleton(width: 40, height: 40, radius: UiRadius.full),
                 ],
               ),
+            ]),
+            _section('Native kit', [
+              const SizedBox(
+                height: 100,
+                child: UiAppBar(title: 'Title', large: true),
+              ),
+              Row(
+                children: [
+                  UiIconAction(
+                    icon: FontAwesomeIcons.bell,
+                    onTap: () {},
+                    badgeCount: 2,
+                    semanticLabel: 'Notifications',
+                  ),
+                  UiIconAction(
+                    icon: FontAwesomeIcons.bookmark,
+                    onTap: () {},
+                    semanticLabel: 'Saved',
+                  ),
+                ],
+              ),
+              UiSwipeRow(
+                onComplete: () {},
+                onDelete: () {},
+                child: ColoredBox(
+                  color: ui.surface,
+                  child: const SizedBox(
+                    height: UiSpace.s12,
+                    child: Center(child: UiText('Swipe me')),
+                  ),
+                ),
+              ),
+              UiSettingsGroup(
+                label: 'Account',
+                items: [
+                  UiSettingsItem(
+                    icon: FontAwesomeIcons.user,
+                    title: 'Profile',
+                    trailing: 'On',
+                    onTap: () {},
+                  ),
+                  UiSettingsItem(
+                    icon: FontAwesomeIcons.rightFromBracket,
+                    title: 'Log out',
+                    destructive: true,
+                    onTap: () {},
+                  ),
+                ],
+              ),
+              const UiSkeletonList(rows: 2),
+              const UiSkeletonPost(),
+              const UiSkeletonRingRow(),
+              const UiSkeletonProfileHeader(),
+              const UiSkeletonGrid(count: 3),
             ]),
             _section('Pressable', [
               UiPressable(
