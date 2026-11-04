@@ -56,6 +56,26 @@ _PublicProfile _$PublicProfileFromJson(Map<String, dynamic> json) =>
             ),
           ) ??
           const <String, List<ProfileGoal>>{},
+      progressTrackers:
+          (json['progress_trackers'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(
+              k,
+              (e as List<dynamic>)
+                  .map((e) => Tracker.fromJson(e as Map<String, dynamic>))
+                  .toList(),
+            ),
+          ) ??
+          const <String, List<Tracker>>{},
+      learnings:
+          (json['learnings'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(
+              k,
+              (e as List<dynamic>)
+                  .map((e) => Learning.fromJson(e as Map<String, dynamic>))
+                  .toList(),
+            ),
+          ) ??
+          const <String, List<Learning>>{},
     );
 
 Map<String, dynamic> _$PublicProfileToJson(_PublicProfile instance) =>
@@ -76,4 +96,6 @@ Map<String, dynamic> _$PublicProfileToJson(_PublicProfile instance) =>
       'social_profiles': instance.socialProfiles,
       'user_progress': instance.userProgress,
       'goals': instance.goals,
+      'progress_trackers': instance.progressTrackers,
+      'learnings': instance.learnings,
     };

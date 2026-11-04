@@ -140,14 +140,13 @@ Future<void> pumpSocialApp(
       ),
       GoRoute(
         path: '/you',
-        builder: (context, state) => const Scaffold(body: Text('YOU PAGE')),
-        routes: [
-          GoRoute(
-            path: 'learnings',
-            builder: (context, state) =>
-                const Scaffold(body: Text('LEARNINGS PAGE')),
+        builder: (context, state) => Scaffold(
+          body: Text(
+            state.uri.queryParameters['tab'] == 'learnings'
+                ? 'LEARNINGS PAGE'
+                : 'YOU PAGE ${state.uri}',
           ),
-        ],
+        ),
       ),
     ],
   );

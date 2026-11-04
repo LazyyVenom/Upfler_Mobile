@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
+import 'package:upfler_mobile/features/gamification/widgets/recent_rewards_widget.dart';
 import 'package:upfler_mobile/features/treasure/models/chest_tier.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 import 'package:upfler_mobile/features/treasure/widgets/card_album_view.dart';
@@ -34,6 +36,11 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
         _load();
       }
     });
+  }
+
+  Future<void> _refresh() async {
+    ref.invalidate(rewardHistoryProvider);
+    await _load();
   }
 
   Future<void> _load() async {
@@ -79,7 +86,7 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
       body: SafeArea(
         child: RefreshIndicator(
           color: ui.accent,
-          onRefresh: _load,
+          onRefresh: _refresh,
           child: ListView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -146,6 +153,8 @@ class _TreasureScreenState extends ConsumerState<TreasureScreen> {
                 )
               else
                 const CardAlbumView(),
+              const SizedBox(height: UiSpace.s6),
+              const RecentRewardsWidget(),
               const SizedBox(height: UiSpace.s6),
               const TreasureInfoPanels(),
             ],

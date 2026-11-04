@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/core/models/reward_summary.dart';
 
 part 'learning.freezed.dart';
@@ -12,6 +13,7 @@ abstract class Learning with _$Learning {
     required String title,
     required String takeaway,
     String? category,
+    @JsonKey(name: 'publishing_type') PublishingType? publishingType,
     @JsonKey(name: 'created_at') required DateTime createdAt,
     @JsonKey(name: 'updated_at') required DateTime updatedAt,
     RewardSummary? rewards,

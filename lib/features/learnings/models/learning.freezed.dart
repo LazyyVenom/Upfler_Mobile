@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$Learning {
 
- String get id;@JsonKey(name: 'user_id') String get userId; String get title; String get takeaway; String? get category;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt; RewardSummary? get rewards;
+ String get id;@JsonKey(name: 'user_id') String get userId; String get title; String get takeaway; String? get category;@JsonKey(name: 'publishing_type') PublishingType? get publishingType;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt; RewardSummary? get rewards;
 /// Create a copy of Learning
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $LearningCopyWith<Learning> get copyWith => _$LearningCopyWithImpl<Learning>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as Learning;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Learning&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.takeaway, _this.takeaway) || other.takeaway == _this.takeaway)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.rewards, _this.rewards) || other.rewards == _this.rewards));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Learning&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.takeaway, _this.takeaway) || other.takeaway == _this.takeaway)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.publishingType, _this.publishingType) || other.publishingType == _this.publishingType)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.rewards, _this.rewards) || other.rewards == _this.rewards));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Learning;
-  return Object.hash(runtimeType,_this.id,_this.userId,_this.title,_this.takeaway,_this.category,_this.createdAt,_this.updatedAt,_this.rewards);
+  return Object.hash(runtimeType,_this.id,_this.userId,_this.title,_this.takeaway,_this.category,_this.publishingType,_this.createdAt,_this.updatedAt,_this.rewards);
 }
 
 @override
 String toString() {
   final _this = this as Learning;
-  return 'Learning(id: ${_this.id}, userId: ${_this.userId}, title: ${_this.title}, takeaway: ${_this.takeaway}, category: ${_this.category}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, rewards: ${_this.rewards})';
+  return 'Learning(id: ${_this.id}, userId: ${_this.userId}, title: ${_this.title}, takeaway: ${_this.takeaway}, category: ${_this.category}, publishingType: ${_this.publishingType}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, rewards: ${_this.rewards})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $LearningCopyWith<$Res>  {
   factory $LearningCopyWith(Learning value, $Res Function(Learning) _then) = _$LearningCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(name: 'user_id') String userId, String title, String takeaway, String? category,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, RewardSummary? rewards
+ String id,@JsonKey(name: 'user_id') String userId, String title, String takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, RewardSummary? rewards
 });
 
 
@@ -71,14 +71,15 @@ class _$LearningCopyWithImpl<$Res>
 
 /// Create a copy of Learning
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? title = null,Object? takeaway = null,Object? category = freezed,Object? createdAt = null,Object? updatedAt = null,Object? rewards = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? title = null,Object? takeaway = null,Object? category = freezed,Object? publishingType = freezed,Object? createdAt = null,Object? updatedAt = null,Object? rewards = freezed,}) {
   return _then(Learning(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,takeaway: null == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
 as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,rewards: freezed == rewards ? _self.rewards : rewards // ignore: cast_nullable_to_non_nullable
 as RewardSummary?,
@@ -178,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'user_id')  String userId,  String title,  String takeaway,  String? category, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  RewardSummary? rewards)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'user_id')  String userId,  String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  RewardSummary? rewards)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Learning() when $default != null:
-return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,_that.createdAt,_that.updatedAt,_that.rewards);case _:
+return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,_that.publishingType,_that.createdAt,_that.updatedAt,_that.rewards);case _:
   return orElse();
 
 }
@@ -199,10 +200,10 @@ return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'user_id')  String userId,  String title,  String takeaway,  String? category, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  RewardSummary? rewards)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(name: 'user_id')  String userId,  String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  RewardSummary? rewards)  $default,) {final _that = this;
 switch (_that) {
 case _Learning():
-return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,_that.createdAt,_that.updatedAt,_that.rewards);case _:
+return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,_that.publishingType,_that.createdAt,_that.updatedAt,_that.rewards);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -219,10 +220,10 @@ return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'user_id')  String userId,  String title,  String takeaway,  String? category, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  RewardSummary? rewards)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(name: 'user_id')  String userId,  String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  RewardSummary? rewards)?  $default,) {final _that = this;
 switch (_that) {
 case _Learning() when $default != null:
-return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,_that.createdAt,_that.updatedAt,_that.rewards);case _:
+return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,_that.publishingType,_that.createdAt,_that.updatedAt,_that.rewards);case _:
   return null;
 
 }
@@ -234,7 +235,7 @@ return $default(_that.id,_that.userId,_that.title,_that.takeaway,_that.category,
 @JsonSerializable()
 
 class _Learning implements Learning {
-  const _Learning({required this.id, @JsonKey(name: 'user_id') required this.userId, required this.title, required this.takeaway, this.category, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, this.rewards});
+  const _Learning({required this.id, @JsonKey(name: 'user_id') required this.userId, required this.title, required this.takeaway, this.category, @JsonKey(name: 'publishing_type') this.publishingType, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, this.rewards});
   factory _Learning.fromJson(Map<String, dynamic> json) => _$LearningFromJson(json);
 
 @override final  String id;
@@ -242,6 +243,7 @@ class _Learning implements Learning {
 @override final  String title;
 @override final  String takeaway;
 @override final  String? category;
+@override@JsonKey(name: 'publishing_type') final  PublishingType? publishingType;
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
 @override@JsonKey(name: 'updated_at') final  DateTime updatedAt;
 @override final  RewardSummary? rewards;
@@ -259,18 +261,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Learning&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.title, title) || other.title == title)&&(identical(other.takeaway, takeaway) || other.takeaway == takeaway)&&(identical(other.category, category) || other.category == category)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.rewards, rewards) || other.rewards == rewards));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Learning&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.title, title) || other.title == title)&&(identical(other.takeaway, takeaway) || other.takeaway == takeaway)&&(identical(other.category, category) || other.category == category)&&(identical(other.publishingType, publishingType) || other.publishingType == publishingType)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.rewards, rewards) || other.rewards == rewards));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,userId,title,takeaway,category,createdAt,updatedAt,rewards);
+    return Object.hash(runtimeType,id,userId,title,takeaway,category,publishingType,createdAt,updatedAt,rewards);
 }
 
 @override
 String toString() {
-    return 'Learning(id: $id, userId: $userId, title: $title, takeaway: $takeaway, category: $category, createdAt: $createdAt, updatedAt: $updatedAt, rewards: $rewards)';
+    return 'Learning(id: $id, userId: $userId, title: $title, takeaway: $takeaway, category: $category, publishingType: $publishingType, createdAt: $createdAt, updatedAt: $updatedAt, rewards: $rewards)';
 }
 
 
@@ -281,7 +283,7 @@ abstract mixin class _$LearningCopyWith<$Res> implements $LearningCopyWith<$Res>
   factory _$LearningCopyWith(_Learning value, $Res Function(_Learning) _then) = __$LearningCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(name: 'user_id') String userId, String title, String takeaway, String? category,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, RewardSummary? rewards
+ String id,@JsonKey(name: 'user_id') String userId, String title, String takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, RewardSummary? rewards
 });
 
 
@@ -298,14 +300,15 @@ class __$LearningCopyWithImpl<$Res>
 
 /// Create a copy of Learning
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? title = null,Object? takeaway = null,Object? category = freezed,Object? createdAt = null,Object? updatedAt = null,Object? rewards = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? title = null,Object? takeaway = null,Object? category = freezed,Object? publishingType = freezed,Object? createdAt = null,Object? updatedAt = null,Object? rewards = freezed,}) {
   return _then(_Learning(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,takeaway: null == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
 as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
+as PublishingType?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,rewards: freezed == rewards ? _self.rewards : rewards // ignore: cast_nullable_to_non_nullable
 as RewardSummary?,

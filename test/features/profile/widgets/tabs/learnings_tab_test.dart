@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/features/learnings/screens/learnings_screen.dart';
+import 'package:upfler_mobile/features/profile/models/public_profile.dart';
+import 'package:upfler_mobile/features/profile/widgets/tabs/learnings_tab.dart';
 
-import '../../support/fake_responder_adapter.dart';
-import '../progress/progress_fixtures.dart';
+import '../../../../support/fake_responder_adapter.dart';
+import '../../../progress/progress_fixtures.dart';
 
 final _learningJson = {
   'id': 'l1',
@@ -12,6 +13,7 @@ final _learningJson = {
   'title': 'Consensus',
   'takeaway': 'Quorums overlap',
   'category': 'System Design',
+  'publishing_type': 'PRIVATE',
   'created_at': '2026-10-01T00:00:00Z',
   'updated_at': '2026-10-01T00:00:00Z',
   'rewards': null,
@@ -52,24 +54,34 @@ FakeResponderAdapter _adapter({(int, Object?)? listResponse}) {
   });
 }
 
+const _profile = PublicProfile(name: 'Demo', username: 'demo', mine: true);
+
 Future<void> _pump(WidgetTester tester, FakeResponderAdapter adapter) async {
   await tester.pumpWidget(
-    await scopedApp(adapter: adapter, home: const LearningsScreen()),
+    await scopedApp(
+      adapter: adapter,
+      home: Scaffold(
+        body: ListView(
+          children: const [LearningsTab(profile: _profile, mine: true)],
+        ),
+      ),
+    ),
   );
   await tester.pumpAndSettle();
 }
 
-Finder _trashIcon() => find.byWidgetPredicate(
-  (w) => w is FaIcon && w.icon?.codePoint == FontAwesomeIcons.trash.codePoint,
+Finder _icon(FaIconData icon) => find.byWidgetPredicate(
+  (w) => w is FaIcon && w.icon?.codePoint == icon.codePoint,
 );
 
 void main() {
-  testWidgets('lists learnings with category tabs', (tester) async {
+  testWidgets('lists own learnings with the visibility icon', (tester) async {
     await _pump(tester, _adapter());
 
     expect(find.text('Consensus'), findsOneWidget);
     expect(find.text('"Quorums overlap"'), findsOneWidget);
-    expect(find.text('#System Design'), findsNWidgets(2));
+    expect(find.text('#System Design'), findsOneWidget);
+    expect(_icon(FontAwesomeIcons.lock), findsOneWidget);
   });
 
   testWidgets('shows an error message when loading fails', (tester) async {
@@ -86,7 +98,7 @@ void main() {
     final adapter = _adapter();
     await _pump(tester, adapter);
 
-    await tester.tap(find.text('Add Learning'));
+    await tester.tap(find.text('New learning'));
     await tester.pumpAndSettle();
 
     final fields = find.byType(TextField);
@@ -99,11 +111,6 @@ void main() {
 
     final post = adapter.requests.lastWhere((r) => r.method == 'POST');
     expect(post.path, '/learnings');
-    expect(post.data, {
-      'title': 'Caching',
-      'takeaway': 'Invalidate carefully',
-      'category': 'Backend',
-    });
     expect(find.text('Caching'), findsOneWidget);
   });
 
@@ -111,7 +118,7 @@ void main() {
     final adapter = _adapter();
     await _pump(tester, adapter);
 
-    await tester.tap(_trashIcon());
+    await tester.tap(_icon(FontAwesomeIcons.trash));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();

@@ -1,24 +1,29 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:upfler_mobile/features/progress/screens/progress_screen.dart';
+import 'package:upfler_mobile/features/profile/models/public_profile.dart';
+import 'package:upfler_mobile/features/profile/widgets/tabs/progress_tab.dart';
 
-import 'progress_fixtures.dart';
+import '../../../progress/progress_fixtures.dart';
+
+const _profile = PublicProfile(name: 'Demo', username: 'demo', mine: true);
+
+Widget _tab() => Scaffold(
+  body: ListView(children: const [ProgressTab(profile: _profile, mine: true)]),
+);
 
 void main() {
-  testWidgets('renders analytics, trackers and XP after loading', (
+  testWidgets('own progress tab shows trackers and habit analytics only', (
     tester,
   ) async {
-    final adapter = progressAdapter();
     await tester.pumpWidget(
-      await scopedApp(adapter: adapter, home: const ProgressScreen()),
+      await scopedApp(adapter: progressAdapter(), home: _tab()),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('Consistency Matrix'), findsOneWidget);
     expect(find.text('Book Chapters'), findsOneWidget);
-    expect(find.text('Your Level'), findsOneWidget);
-    expect(find.text('Recent Rewards'), findsOneWidget);
-    expect(find.text('No rewards yet'), findsOneWidget);
-    expect(find.text('340 XP'), findsOneWidget);
+    expect(find.text('Your Level'), findsNothing);
+    expect(find.text('Recent Rewards'), findsNothing);
   });
 
   testWidgets('shows empty states when there are no habits or trackers', (
@@ -34,9 +39,7 @@ void main() {
       },
       trackers: <Object?>[],
     );
-    await tester.pumpWidget(
-      await scopedApp(adapter: adapter, home: const ProgressScreen()),
-    );
+    await tester.pumpWidget(await scopedApp(adapter: adapter, home: _tab()));
     await tester.pumpAndSettle();
 
     expect(find.text('No active habits yet.'), findsOneWidget);
@@ -49,9 +52,7 @@ void main() {
     final adapter = progressAdapter(
       trackersResponse: (500, {'detail': 'Trackers are down'}),
     );
-    await tester.pumpWidget(
-      await scopedApp(adapter: adapter, home: const ProgressScreen()),
-    );
+    await tester.pumpWidget(await scopedApp(adapter: adapter, home: _tab()));
     await tester.pumpAndSettle();
 
     expect(find.text('Trackers are down'), findsOneWidget);

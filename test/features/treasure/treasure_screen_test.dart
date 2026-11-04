@@ -30,6 +30,8 @@ FakeResponderAdapter _adapter({
         return (200, treasureCatalogJson());
       case 'GET /treasure/history':
         return (200, <Object>[]);
+      case 'GET /rewards/me':
+        return (200, <Object>[]);
       case 'POST /treasure/chests/WOODEN/open':
         if (openStatus != 200) {
           return (openStatus, {'detail': 'Chest vault is sealed'});
@@ -114,6 +116,7 @@ void main() {
     expect(find.text('Collection Progress'), findsOneWidget);
     expect(find.text('1 / 2 (50%)'), findsOneWidget);
     expect(find.text('Daily Chest'), findsOneWidget);
+    expect(find.text('Recent Rewards'), findsOneWidget);
   });
 
   testWidgets('daily chest claim posts the claim and shows a toast', (

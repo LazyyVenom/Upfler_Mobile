@@ -8,19 +8,22 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class LearningCard extends ConsumerWidget {
   const LearningCard({
     super.key,
     required this.item,
-    required this.onEdit,
-    required this.onDelete,
+    this.onEdit,
+    this.onDelete,
+    this.showVisibility = false,
   });
 
   final Learning item;
-  final VoidCallback onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+  final bool showVisibility;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,28 +61,31 @@ class LearningCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              UiPressable(
-                onTap: onEdit,
-                builder: (context, _) => Padding(
-                  padding: const EdgeInsets.all(UiSpace.s1_5),
-                  child: FaIcon(
-                    FontAwesomeIcons.penToSquare,
-                    size: UiIconSize.compact,
-                    color: ui.textMuted,
+              if (showVisibility) UiPublishingBadge(type: item.publishingType),
+              if (onEdit != null)
+                UiPressable(
+                  onTap: onEdit,
+                  builder: (context, _) => Padding(
+                    padding: const EdgeInsets.all(UiSpace.s1_5),
+                    child: FaIcon(
+                      FontAwesomeIcons.penToSquare,
+                      size: UiIconSize.compact,
+                      color: ui.textMuted,
+                    ),
                   ),
                 ),
-              ),
-              UiPressable(
-                onTap: onDelete,
-                builder: (context, _) => Padding(
-                  padding: const EdgeInsets.all(UiSpace.s1_5),
-                  child: FaIcon(
-                    FontAwesomeIcons.trash,
-                    size: UiIconSize.compact,
-                    color: ui.textMuted,
+              if (onDelete != null)
+                UiPressable(
+                  onTap: onDelete,
+                  builder: (context, _) => Padding(
+                    padding: const EdgeInsets.all(UiSpace.s1_5),
+                    child: FaIcon(
+                      FontAwesomeIcons.trash,
+                      size: UiIconSize.compact,
+                      color: ui.textMuted,
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           const SizedBox(height: UiSpace.s2),

@@ -31,6 +31,8 @@ Map<String, dynamic> publicProfileJson({
   Map<String, Object?> goals = const {},
   List<Map<String, dynamic>> habitTemplates = const [],
   Map<String, dynamic>? xpStatus,
+  Map<String, Object?> progressTrackers = const {},
+  Map<String, Object?> learnings = const {},
 }) {
   return {
     'name': name,
@@ -63,6 +65,8 @@ Map<String, dynamic> publicProfileJson({
     'user_progress': userProgress,
     'goals': goals,
     'tasks': <String, Object?>{},
+    'progress_trackers': progressTrackers,
+    'learnings': learnings,
   };
 }
 
@@ -109,6 +113,7 @@ Future<void> pumpProfileApp(
   required String location,
   required List<RouteBase> routes,
   String username = demoUsername,
+  Widget Function(GoRouterState state)? youBuilder,
 }) async {
   final overrides = [
     ...await testOverrides(adapter: adapter),
@@ -135,8 +140,15 @@ Future<void> pumpProfileApp(
       ),
       GoRoute(
         path: '/you',
-        builder: (context, state) => const Scaffold(body: Text('YOU PAGE')),
+        builder: (context, state) =>
+            youBuilder?.call(state) ?? const Scaffold(body: Text('YOU PAGE')),
         routes: [
+          ...routes,
+          GoRoute(
+            path: 'settings',
+            builder: (context, state) =>
+                const Scaffold(body: Text('SETTINGS PAGE')),
+          ),
           GoRoute(
             path: 'settings/treasures',
             builder: (context, state) =>

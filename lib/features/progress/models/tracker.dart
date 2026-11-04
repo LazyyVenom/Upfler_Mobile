@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/progress/models/unit_position.dart';
 
 part 'tracker.freezed.dart';
@@ -15,6 +16,7 @@ abstract class Tracker with _$Tracker {
     @JsonKey(name: 'unit_position') required UnitPosition unitPosition,
     required double step,
     @JsonKey(name: 'color_theme') String? colorTheme,
+    @JsonKey(name: 'publishing_type') PublishingType? publishingType,
     @JsonKey(name: 'created_at') required DateTime createdAt,
   }) = _Tracker;
 

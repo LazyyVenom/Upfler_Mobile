@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
+import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -191,6 +192,10 @@ class _TrackerRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (item.publishingType != null) ...[
+                  const SizedBox(width: UiSpace.s1_5),
+                  UiPublishingBadge(type: item.publishingType),
+                ],
                 if (completed) ...[
                   const SizedBox(width: UiSpace.s1_5),
                   FaIcon(
