@@ -8,7 +8,6 @@ import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/features/timer/widgets/custom_duration_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart';
-import 'package:upfler_mobile/features/timer/widgets/focus_settings_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/habit_attach_control.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_clock.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -124,16 +123,13 @@ class FocusStage extends ConsumerWidget {
             ],
           ),
         ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: UiSpace.s2_5,
-          runSpacing: UiSpace.s2_5,
-          children: [
-            Opacity(
-              opacity: durationLocked ? 0.4 : 1,
-              child: IgnorePointer(
-                ignoring: durationLocked,
+        Opacity(
+          opacity: durationLocked ? 0.4 : 1,
+          child: IgnorePointer(
+            ignoring: durationLocked,
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: ui.surface,
@@ -174,27 +170,12 @@ class FocusStage extends ConsumerWidget {
                 ),
               ),
             ),
-            IntrinsicWidth(
-              child: HabitAttachControl(
-                habits: habits,
-                selectedHabitId: timer.selectedHabitId,
-                onSelect: notifier.selectHabit,
-              ),
-            ),
-            UiButton(
-              iconOnly: true,
-              variant: UiButtonVariant.outline,
-              size: UiButtonSize.md,
-              radius: UiRadius.xl2,
-              semanticLabel: 'Timer settings',
-              leftIcon: FaIcon(
-                FontAwesomeIcons.gear,
-                size: UiIconSize.md,
-                color: ui.textMuted,
-              ),
-              onPressed: () => showFocusSettingsSheet(context),
-            ),
-          ],
+          ),
+        ),
+        HabitAttachControl(
+          habits: habits,
+          selectedHabitId: timer.selectedHabitId,
+          onSelect: notifier.selectHabit,
         ),
         if (timer.lastCelebration != null)
           FocusCelebrationCard(

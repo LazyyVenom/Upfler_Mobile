@@ -5,7 +5,7 @@ import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/features/timer/widgets/time_habit_tile.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
+import 'package:upfler_mobile/shared/widgets/ui_list_row.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -28,62 +28,41 @@ class HabitAttachControl extends StatelessWidget {
         .where((habit) => habit.templateId == selectedHabitId)
         .firstOrNull;
     if (attached != null) {
-      return Container(
-        padding: const EdgeInsets.only(
-          left: UiSpace.s3,
-          right: UiSpace.s1,
-          top: UiSpace.s1,
-          bottom: UiSpace.s1,
+      return UiListRow(
+        title: attached.name,
+        leading: FaIcon(
+          FontAwesomeIcons.paperclip,
+          size: UiIconSize.sm,
+          color: ui.accent,
         ),
-        decoration: BoxDecoration(
-          color: ui.surface,
-          borderRadius: UiRadius.brXl2,
-          border: Border.all(color: ui.accent.withValues(alpha: 0.4)),
+        trailing: UiButton(
+          iconOnly: true,
+          size: UiButtonSize.xs,
+          variant: UiButtonVariant.ghost,
+          leftIcon: FaIcon(
+            FontAwesomeIcons.xmark,
+            size: UiIconSize.xs,
+            color: ui.textMuted,
+          ),
+          semanticLabel: 'Detach habit',
+          onPressed: () => onSelect(null),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: UiSpace.s1_5,
-          children: [
-            UiPressable(
-              onTap: () => _open(context),
-              builder: (context, pressed) => ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 200),
-                child: UiText(
-                  attached.name,
-                  size: UiTextSize.xs,
-                  weight: UiWeight.bold,
-                  maxLines: 1,
-                  color: ui.accent,
-                ),
-              ),
-            ),
-            UiButton(
-              iconOnly: true,
-              size: UiButtonSize.xs,
-              variant: UiButtonVariant.ghost,
-              leftIcon: FaIcon(
-                FontAwesomeIcons.xmark,
-                size: UiIconSize.xs,
-                color: ui.textMuted,
-              ),
-              semanticLabel: 'Detach habit',
-              onPressed: () => onSelect(null),
-            ),
-          ],
-        ),
+        onTap: () => _open(context),
       );
     }
-    return UiButton(
-      label: 'Attach Habit',
-      size: UiButtonSize.sm,
-      variant: UiButtonVariant.outline,
-      radius: UiRadius.xl2,
-      leftIcon: FaIcon(
+    return UiListRow(
+      title: 'Attach Habit',
+      leading: FaIcon(
         FontAwesomeIcons.paperclip,
         size: UiIconSize.sm,
         color: ui.textMuted,
       ),
-      onPressed: () => _open(context),
+      trailing: FaIcon(
+        FontAwesomeIcons.chevronRight,
+        size: UiIconSize.xs,
+        color: ui.textMuted,
+      ),
+      onTap: () => _open(context),
     );
   }
 
