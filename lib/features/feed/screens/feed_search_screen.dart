@@ -12,6 +12,7 @@ import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/features/social/widgets/person_row.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
@@ -58,7 +59,9 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
   }
 
   void _onScroll() {
-    if (_mode != _SearchMode.posts || _term.isEmpty) return;
+    if (_mode != _SearchMode.posts || _term.isEmpty || _current != _term) {
+      return;
+    }
     if (_scroll.hasClients && _scroll.position.extentAfter < _loadMoreExtent) {
       ref.read(postSearchProvider(_term).notifier).loadMore();
     }
@@ -177,8 +180,27 @@ class _PostResults extends ConsumerWidget {
       spacing: UiSpace.s4,
       children: [
         for (final post in state.posts)
-          FeedPostCard(key: ValueKey(post.id), post: post),
+          FeedPostCard(key: ValueKey(post.id), post: post, searchTerm: term),
         if (state.loading) const UiSkeletonPost(),
+        if (state.error != null)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: UiSpace.s2,
+            children: [
+              UiText(
+                state.error!,
+                size: UiTextSize.xs,
+                color: context.ui.textMuted,
+              ),
+              UiButton(
+                label: 'Retry',
+                variant: UiButtonVariant.outline,
+                size: UiButtonSize.xs,
+                onPressed: () =>
+                    ref.read(postSearchProvider(term).notifier).retry(),
+              ),
+            ],
+          ),
       ],
     );
   }
