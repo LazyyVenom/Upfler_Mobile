@@ -12,6 +12,12 @@ abstract interface class Analytics {
 
   void screen(String name);
 
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, Object> context = const {},
+  });
+
   NavigatorObserver? navigatorObserver();
 }
 
@@ -34,17 +40,24 @@ class NoopAnalytics implements Analytics {
   void screen(String name) {}
 
   @override
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, Object> context = const {},
+  }) {}
+
+  @override
   NavigatorObserver? navigatorObserver() => null;
 }
 
 final analyticsProvider = Provider<Analytics>((ref) => const NoopAnalytics());
 
 extension AnalyticsRef on Ref {
-  void track(String event, [Map<String, Object> properties = const {}]) {
-    try {
+  void track(String event, [Map<String, Object> properties = const {}]) =>
       read(analyticsProvider).capture(event, properties);
-    } on Object {
-      return;
-    }
-  }
+}
+
+extension AnalyticsWidgetRef on WidgetRef {
+  void track(String event, [Map<String, Object> properties = const {}]) =>
+      read(analyticsProvider).capture(event, properties);
 }

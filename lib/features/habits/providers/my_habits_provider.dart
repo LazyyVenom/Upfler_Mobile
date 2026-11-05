@@ -55,8 +55,8 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
         .read(habitLogsRepositoryProvider)
         .create(request);
     ref.track(AnalyticsEvents.habitLogged, {
-      'habit_id': request.templateId,
-      'source': source.name,
+      AnalyticsProps.templateId: request.templateId,
+      AnalyticsProps.source: source.name,
     });
     if (!ref.isCurrentUser(user)) return response;
     ref.invalidate(habitLogsForDayProvider);

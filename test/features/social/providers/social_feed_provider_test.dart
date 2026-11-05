@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/features/bookmarks/data/bookmarks_repository.dart';
+import 'package:upfler_mobile/features/social/models/attachment_type.dart';
 import 'package:upfler_mobile/features/social/data/social_repository.dart';
 import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/models/feed_filter.dart';
@@ -12,13 +14,18 @@ import 'package:upfler_mobile/features/social/models/reaction_type.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 
+import '../../../support/fake_analytics.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../support/social_test_support.dart';
 
-ProviderContainer _container(FakeResponderAdapter adapter) {
+ProviderContainer _container(
+  FakeResponderAdapter adapter, {
+  FakeAnalytics? analytics,
+}) {
   final dio = buildFakeDio(adapter);
   return ProviderContainer.test(
     overrides: [
+      if (analytics != null) analyticsProvider.overrideWithValue(analytics),
       socialRepositoryProvider.overrideWithValue(SocialRepository(dio)),
       bookmarksRepositoryProvider.overrideWithValue(BookmarksRepository(dio)),
       currentUsernameProvider.overrideWithValue(demoUsername),
@@ -274,6 +281,45 @@ void main() {
       final state = container.read(socialFeedProvider);
       expect(state.posts.map((p) => p.id), ['new', 'a']);
       expect(state.loading, isFalse);
+    },
+  );
+
+  test(
+    'addPost tracks post_created and learning_created for a new learning',
+    () async {
+      final analytics = FakeAnalytics();
+      final adapter = FakeResponderAdapter(
+        (options) => (200, postJson(id: 'new', content: 'Fresh')),
+      );
+      final container = _container(adapter, analytics: analytics);
+      await container
+          .read(socialFeedProvider.notifier)
+          .addPost(
+            const CreatePostRequest(
+              content: 'Fresh',
+              publishingType: PublishingType.friends,
+              attachments: [
+                CreateAttachmentRequest(
+                  attachmentType: AttachmentType.learning,
+                  newLearning: NewLearningRequest(title: 't', takeaway: 'k'),
+                ),
+                CreateAttachmentRequest(
+                  attachmentType: AttachmentType.learning,
+                  learningId: 'existing',
+                ),
+              ],
+            ),
+          );
+
+      expect(analytics.events, hasLength(2));
+      expect(analytics.events.first.name, 'post_created');
+      expect(analytics.events.first.properties, {
+        'has_attachment': true,
+        'attachment_count': 2,
+        'publishing_type': 'friends',
+      });
+      expect(analytics.events.last.name, 'learning_created');
+      expect(analytics.events.last.properties, {'source': 'post'});
     },
   );
 }

@@ -19,7 +19,9 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
   Future<Learning> add(LearningCreate body) async {
     final username = ref.read(currentUsernameProvider);
     final created = await ref.read(learningsRepositoryProvider).create(body);
-    ref.track(AnalyticsEvents.learningCreated);
+    ref.track(AnalyticsEvents.learningCreated, {
+      AnalyticsProps.source: LearningSource.form.name,
+    });
     if (!_stillSignedInAs(username)) return created;
     final current = state.value ?? const <Learning>[];
     state = AsyncData([created, ...current]);

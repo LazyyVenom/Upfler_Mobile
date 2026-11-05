@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/api/auth_interceptor.dart';
+import 'package:upfler_mobile/core/api/error_reporting_interceptor.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 
 class ApiClient {
@@ -17,6 +19,7 @@ ApiClient createApiClient({
   required void Function() onAuthFailure,
   void Function(String access)? onTokensRefreshed,
   HttpClientAdapter? adapter,
+  Analytics analytics = const NoopAnalytics(),
 }) {
   final options = BaseOptions(
     baseUrl: baseUrl,
@@ -37,6 +40,8 @@ ApiClient createApiClient({
     onAuthFailure: onAuthFailure,
     onTokensRefreshed: onTokensRefreshed,
   );
-  dio.interceptors.add(auth);
+  dio.interceptors
+    ..add(auth)
+    ..add(ErrorReportingInterceptor(analytics));
   return ApiClient._(dio, auth);
 }

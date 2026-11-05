@@ -78,7 +78,7 @@ class TasksController extends Notifier<TasksState> {
     final token = _token;
     final task = await _repo.create(body);
     ref.track(AnalyticsEvents.taskCreated, {
-      'has_due_date': body.endTime != null,
+      AnalyticsProps.hasDueDate: body.endTime != null,
     });
     if (!_alive(token)) return;
     state = state.copyWith(
@@ -123,7 +123,9 @@ class TasksController extends Notifier<TasksState> {
         TaskUpdate(completed: completed),
       );
       if (completed) {
-        ref.track(AnalyticsEvents.taskCompleted, {'task_id': taskId});
+        ref.track(AnalyticsEvents.taskCompleted, {
+          AnalyticsProps.taskId: taskId,
+        });
       }
       if (!isLatest()) return null;
       state = state.copyWith(
