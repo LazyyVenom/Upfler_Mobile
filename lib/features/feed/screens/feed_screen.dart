@@ -7,6 +7,7 @@ import 'package:upfler_mobile/features/habits/widgets/today_habit_rings.dart';
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
+import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
 import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
@@ -75,6 +76,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
           maxLines: 1,
         ),
         actions: [
+          UiIconAction(
+            icon: FontAwesomeIcons.squarePlus,
+            semanticLabel: 'New post',
+            onTap: () => showCreatePostSheet(context),
+          ),
           UiIconAction(
             icon: FontAwesomeIcons.magnifyingGlass,
             semanticLabel: 'Search',

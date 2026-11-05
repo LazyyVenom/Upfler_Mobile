@@ -8,7 +8,6 @@ import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/models/reaction_helpers.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
-import 'package:upfler_mobile/features/social/providers/post_search_provider.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/post_markdown_style.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
@@ -29,13 +28,11 @@ class FeedPostCard extends ConsumerWidget {
     required this.post,
     this.isDetail = false,
     this.onDeleted,
-    this.searchTerm,
   });
 
   final FeedPost post;
   final bool isDetail;
   final VoidCallback? onDeleted;
-  final String? searchTerm;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -270,15 +267,9 @@ class FeedPostCard extends ConsumerWidget {
                         ),
                         onPressed: () => runSocialAction(
                           context,
-                          () => searchTerm == null
-                              ? ref
-                                    .read(socialFeedProvider.notifier)
-                                    .toggleBookmark(post.id)
-                              : ref
-                                    .read(
-                                      postSearchProvider(searchTerm!).notifier,
-                                    )
-                                    .toggleBookmark(post.id),
+                          () => ref
+                              .read(socialFeedProvider.notifier)
+                              .toggleBookmark(post.id),
                           failure: 'Could not update bookmark',
                         ),
                       ),
@@ -304,11 +295,7 @@ class FeedPostCard extends ConsumerWidget {
     }
     runSocialAction(
       context,
-      () => searchTerm == null
-          ? ref.read(socialFeedProvider.notifier).toggleReaction(post.id, type)
-          : ref
-                .read(postSearchProvider(searchTerm!).notifier)
-                .toggleReaction(post.id, type),
+      () => ref.read(socialFeedProvider.notifier).toggleReaction(post.id, type),
       failure: 'Could not update reaction',
     );
   }
@@ -322,13 +309,7 @@ class FeedPostCard extends ConsumerWidget {
     );
     if (!confirmed || !context.mounted) return;
     await runSocialAction(context, () async {
-      if (searchTerm == null) {
-        await ref.read(socialFeedProvider.notifier).deletePost(post.id);
-      } else {
-        await ref
-            .read(postSearchProvider(searchTerm!).notifier)
-            .deletePost(post.id);
-      }
+      await ref.read(socialFeedProvider.notifier).deletePost(post.id);
       onDeleted?.call();
     }, failure: 'Could not delete post');
   }
