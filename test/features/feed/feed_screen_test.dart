@@ -278,6 +278,21 @@ void main() {
     expect(tester.getTopLeft(search).dx, lessThan(tester.getTopLeft(saved).dx));
   });
 
+  testWidgets('new post button sits left of search and opens the composer', (
+    tester,
+  ) async {
+    await _pump(tester, _Backend());
+    final create = find.bySemanticsLabel('New post');
+    final search = find.bySemanticsLabel('Search');
+    expect(
+      tester.getTopLeft(create).dx,
+      lessThan(tester.getTopLeft(search).dx),
+    );
+    await tester.tap(create);
+    await tester.pumpAndSettle();
+    expect(find.text('Headline / Title (optional)'), findsOneWidget);
+  });
+
   testWidgets('bell shows the unread dot', (tester) async {
     await _pump(tester, _Backend(unread: 3));
     expect(find.byKey(_dot), findsOneWidget);

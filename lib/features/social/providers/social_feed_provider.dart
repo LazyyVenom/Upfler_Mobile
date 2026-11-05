@@ -215,7 +215,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     if (original == null) return;
     _reacting.add(postId);
     final username = ref.read(currentUsernameProvider);
-    state = _mapPost(postId, (post) => applyReaction(post, reaction));
+    state = _mapPost(postId, (post) => _applyReaction(post, reaction));
     try {
       final result = await _social.toggleReaction(postId, reaction);
       if (!_stillSignedInAs(username)) return;
@@ -326,7 +326,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   }
 }
 
-FeedPost applyReaction(FeedPost post, ReactionType reaction) {
+FeedPost _applyReaction(FeedPost post, ReactionType reaction) {
   var reactions = post.reactions;
   var userReactions = post.userReactions;
   if (userReactions.isOn(reaction)) {
