@@ -54,6 +54,9 @@ class PosthogAnalytics implements Analytics {
   }
 
   @override
+  void screen(String name) => _run(() => _client.screen(screenName: name));
+
+  @override
   NavigatorObserver navigatorObserver() => PosthogObserver(
     nameExtractor: (settings) => screenNameFor(settings.name),
   );

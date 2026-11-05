@@ -10,6 +10,8 @@ abstract interface class Analytics {
 
   void reset();
 
+  void screen(String name);
+
   NavigatorObserver? navigatorObserver();
 }
 
@@ -27,6 +29,9 @@ class NoopAnalytics implements Analytics {
 
   @override
   void reset() {}
+
+  @override
+  void screen(String name) {}
 
   @override
   NavigatorObserver? navigatorObserver() => null;

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/app/not_found_screen.dart';
 import 'package:upfler_mobile/app/splash_screen.dart';
 import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/screen_name.dart';
 import 'package:upfler_mobile/dev/ui_kit_screen.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
@@ -264,6 +265,17 @@ class _TabShellHostState extends ConsumerState<TabShellHost> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.location != widget.location) {
       ref.read(unreadCountProvider.notifier).refresh();
+    }
+    if (oldWidget.navigationShell.currentIndex !=
+        widget.navigationShell.currentIndex) {
+      final name = screenNameFor(widget.location.path);
+      if (name != null) {
+        try {
+          ref.read(analyticsProvider).screen(name);
+        } on Object {
+          return;
+        }
+      }
     }
   }
 

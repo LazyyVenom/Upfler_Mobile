@@ -6,6 +6,7 @@ typedef CapturedEvent = ({String name, Map<String, Object> properties});
 class FakeAnalytics implements Analytics {
   final events = <CapturedEvent>[];
   final identified = <({String userId, Map<String, Object> properties})>[];
+  final screens = <String>[];
   int resets = 0;
 
   @override
@@ -21,6 +22,9 @@ class FakeAnalytics implements Analytics {
 
   @override
   void reset() => resets++;
+
+  @override
+  void screen(String name) => screens.add(name);
 
   @override
   NavigatorObserver? navigatorObserver() => null;
