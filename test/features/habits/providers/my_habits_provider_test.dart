@@ -275,7 +275,7 @@ void main() {
 
     expect(analytics.events.single.name, 'habit_logged');
     expect(analytics.events.single.properties, {
-      'habit_id': 't-water',
+      'template_id': 't-water',
       'source': 'ring',
     });
   });

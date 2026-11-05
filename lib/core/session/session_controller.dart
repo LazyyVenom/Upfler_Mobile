@@ -101,25 +101,21 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> _identify(UserMe me) async {
+    final String? token;
     try {
-      final userId = userIdFromAccessToken(await _storage.readAccess());
-      if (userId == null || !ref.mounted) return;
-      final username = me.username;
-      ref
-          .read(analyticsProvider)
-          .identify(userId, properties: {'username': ?username});
+      token = await _storage.readAccess();
     } on Object {
       return;
     }
+    final userId = userIdFromAccessToken(token);
+    if (userId == null || !ref.mounted) return;
+    final username = me.username;
+    ref
+        .read(analyticsProvider)
+        .identify(userId, properties: {AnalyticsProps.username: ?username});
   }
 
-  void _resetAnalytics() {
-    try {
-      ref.read(analyticsProvider).reset();
-    } on Object {
-      return;
-    }
-  }
+  void _resetAnalytics() => ref.read(analyticsProvider).reset();
 
   Future<void> _clearSession() async {
     await _storage.clear();
@@ -134,7 +130,7 @@ class SessionController extends Notifier<SessionState> {
   Future<void> _logIn(Token token, String method) async {
     await _signIn(token);
     if (ref.mounted && state.isSignedIn) {
-      ref.track(AnalyticsEvents.userLoggedIn, {'method': method});
+      ref.track(AnalyticsEvents.userLoggedIn, {AnalyticsProps.method: method});
     }
   }
 
@@ -146,7 +142,7 @@ class SessionController extends Notifier<SessionState> {
     final token = await ref
         .read(authRepositoryProvider)
         .exchangeGoogleCode(code);
-    await _logIn(token, 'google');
+    await _logIn(token, LoginMethods.google);
   }
 
   Future<void> applyTokens(Token token) => _signIn(token);

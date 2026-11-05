@@ -296,4 +296,22 @@ void main() {
     await container.read(sessionProvider.notifier).logout();
     expect(analytics.resets, 1);
   });
+
+  test('handleAuthFailure resets analytics for a signed in user', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: _jwt('user-uuid'), refresh: 'r'),
+      null,
+      null,
+      analytics,
+    );
+    await _settled(container);
+
+    container.read(sessionProvider.notifier).handleAuthFailure();
+
+    expect(analytics.resets, 1);
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+  });
 }

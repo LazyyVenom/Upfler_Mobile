@@ -40,7 +40,9 @@ class PublicProfileController extends AsyncNotifier<PublicProfile> {
     try {
       if (follow) {
         await repository.follow(username);
-        ref.track(AnalyticsEvents.userFollowed, {'source': 'profile'});
+        ref.track(AnalyticsEvents.userFollowed, {
+          AnalyticsProps.source: FollowSources.profile,
+        });
       } else {
         await repository.unfollow(username);
       }

@@ -178,26 +178,26 @@ class FeedPostCard extends ConsumerWidget {
           GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: openPost,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: UiSpace.s2_5,
-              children: [
-                if (post.title != null && post.title!.isNotEmpty)
-                  UiText(
-                    post.title!,
-                    size: UiTextSize.base,
-                    weight: UiWeight.semibold,
-                    color: ui.textHeading,
-                  ),
-                ReplayMask(
-                  child: MarkdownBody(
+            child: ReplayMask(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: UiSpace.s2_5,
+                children: [
+                  if (post.title != null && post.title!.isNotEmpty)
+                    UiText(
+                      post.title!,
+                      size: UiTextSize.base,
+                      weight: UiWeight.semibold,
+                      color: ui.textHeading,
+                    ),
+                  MarkdownBody(
                     data: post.content,
                     shrinkWrap: true,
                     styleSheet: postMarkdownStyle(context),
                     checkboxBuilder: (value) => postCheckbox(context, value),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           if (post.attachments.isNotEmpty)

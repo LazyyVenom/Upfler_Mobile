@@ -204,8 +204,17 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     final username = ref.read(currentUsernameProvider);
     final created = await _social.createPost(request);
     ref.track(AnalyticsEvents.postCreated, {
-      'has_attachment': request.attachments.isNotEmpty,
+      AnalyticsProps.hasAttachment: request.attachments.isNotEmpty,
+      AnalyticsProps.attachmentCount: request.attachments.length,
+      AnalyticsProps.publishingType: request.publishingType.name,
     });
+    for (final attachment in request.attachments) {
+      if (attachment.newLearning != null) {
+        ref.track(AnalyticsEvents.learningCreated, {
+          AnalyticsProps.source: LearningSource.post.name,
+        });
+      }
+    }
     if (!_stillSignedInAs(username)) return;
     state = state.copyWith(
       posts: [created, ...state.posts],
@@ -224,7 +233,9 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     try {
       final result = await _social.toggleReaction(postId, reaction);
       if (result.isActive) {
-        ref.track(AnalyticsEvents.reactionAdded, {'type': reaction.name});
+        ref.track(AnalyticsEvents.reactionAdded, {
+          AnalyticsProps.type: reaction.name,
+        });
       }
       if (!_stillSignedInAs(username)) return;
       state = _mapPost(

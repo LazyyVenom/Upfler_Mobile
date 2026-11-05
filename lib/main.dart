@@ -13,10 +13,10 @@ import 'package:upfler_mobile/shared/utils/dates.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initTimeZones();
-  final analytics = await setupAnalytics(
-    AnalyticsConfig.fromEnvironment(Env.apiBaseUrl),
-  );
-  final prefs = await SharedPreferences.getInstance();
+  final (analytics, prefs) = await (
+    setupAnalytics(AnalyticsConfig.fromEnvironment(Env.apiBaseUrl)),
+    SharedPreferences.getInstance(),
+  ).wait;
   final app = ProviderScope(
     overrides: [
       ...appOverrides(prefs),

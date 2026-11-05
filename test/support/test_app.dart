@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/api/api_client.dart';
 import 'package:upfler_mobile/core/api/api_client_provider.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
@@ -33,6 +34,7 @@ Future<List<Override>> testOverrides({
         adapter: adapter,
         onAuthFailure: () =>
             ref.read(sessionProvider.notifier).handleAuthFailure(),
+        analytics: ref.watch(analyticsProvider),
       ),
     ),
     dioProvider.overrideWith((ref) => ref.watch(apiClientProvider).dio),

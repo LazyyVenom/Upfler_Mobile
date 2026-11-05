@@ -50,7 +50,9 @@ class SuggestedPeopleNotifier extends AsyncNotifier<SuggestedPeople> {
         await follows.unfollow(username);
       } else {
         await follows.follow(username);
-        ref.track(AnalyticsEvents.userFollowed, {'source': 'suggested'});
+        ref.track(AnalyticsEvents.userFollowed, {
+          AnalyticsProps.source: FollowSources.suggested,
+        });
       }
     } catch (_) {
       final latest = state.value;

@@ -7,6 +7,8 @@ import 'ui_text.dart';
 
 const double _listMaxHeight = 240;
 
+Widget _identity(Widget menu) => menu;
+
 class UiDropdownOption<T> {
   const UiDropdownOption({
     required this.value,
@@ -30,6 +32,7 @@ class UiDropdown<T> extends StatelessWidget {
     this.placeholder = 'Select an option',
     this.icon,
     this.compact = false,
+    this.wrapMenu,
   });
 
   final List<UiDropdownOption<T>> options;
@@ -38,6 +41,7 @@ class UiDropdown<T> extends StatelessWidget {
   final String placeholder;
   final Widget? icon;
   final bool compact;
+  final Widget Function(Widget menu)? wrapMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -63,23 +67,25 @@ class UiDropdown<T> extends StatelessWidget {
         ),
       ),
       menuChildren: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: _listMaxHeight),
-          child: SingleChildScrollView(
-            primary: false,
-            child: IntrinsicWidth(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final option in options)
-                    _UiDropdownItem<T>(
-                      option: option,
-                      selected: option.value == value,
-                      onSelected: onChanged,
-                      compact: compact,
-                    ),
-                ],
+        (wrapMenu ?? _identity)(
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: _listMaxHeight),
+            child: SingleChildScrollView(
+              primary: false,
+              child: IntrinsicWidth(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final option in options)
+                      _UiDropdownItem<T>(
+                        option: option,
+                        selected: option.value == value,
+                        onSelected: onChanged,
+                        compact: compact,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -174,10 +174,9 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
       final res = await _repo.createSession(input);
       if (input.completed) {
         ref.track(AnalyticsEvents.focusSessionCompleted, {
-          'mode': input.mode.name,
-          'kind': input.kind.name,
-          'duration_min': (input.durationSeconds / 60).round(),
-          'habit_attached': input.templateId != null,
+          AnalyticsProps.mode: input.kind.name,
+          AnalyticsProps.durationMin: (input.durationSeconds / 60).round(),
+          AnalyticsProps.habitAttached: input.templateId != null,
         });
       }
       if (_stale(startEpoch)) {

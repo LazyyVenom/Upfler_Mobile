@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/features/goals/models/goal.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/features/social/models/attachment_type.dart';
@@ -207,20 +208,23 @@ class _LearningAttachmentPickerState
                 ),
               ],
             )
-          : UiDropdown<String>(
-              options: [
-                for (final learning in learnings.value ?? const <Learning>[])
-                  UiDropdownOption(
-                    value: learning.id,
-                    label:
-                        '${learning.title}: ${_preview(learning.takeaway)}...',
-                  ),
-              ],
-              value: _libraryId,
-              placeholder: learnings.isLoading
-                  ? 'Loading...'
-                  : 'Select saved learning...',
-              onChanged: (value) => setState(() => _libraryId = value),
+          : ReplayMask(
+              child: UiDropdown<String>(
+                options: [
+                  for (final learning in learnings.value ?? const <Learning>[])
+                    UiDropdownOption(
+                      value: learning.id,
+                      label:
+                          '${learning.title}: ${_preview(learning.takeaway)}...',
+                    ),
+                ],
+                value: _libraryId,
+                placeholder: learnings.isLoading
+                    ? 'Loading...'
+                    : 'Select saved learning...',
+                onChanged: (value) => setState(() => _libraryId = value),
+                wrapMenu: (menu) => ReplayMask(child: menu),
+              ),
             ),
     );
   }

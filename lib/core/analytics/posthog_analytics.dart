@@ -1,18 +1,22 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/analytics/analytics_config.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/analytics/screen_name.dart';
 
 const _setupTimeout = Duration(seconds: 3);
 
 class PosthogAnalytics implements Analytics {
-  PosthogAnalytics(this.environment, {Posthog? client})
-    : _client = client ?? Posthog();
+  PosthogAnalytics(this.environment, {String? platform, Posthog? client})
+    : platform = platform ?? platformName(),
+      _client = client ?? Posthog();
 
   final String environment;
+  final String platform;
   final Posthog _client;
 
   @override
@@ -26,8 +30,10 @@ class PosthogAnalytics implements Analytics {
     }
   }
 
-  void registerEnvironment() =>
-      _run(() => _client.register('environment', environment));
+  void registerSuperProperties() {
+    _run(() => _client.register(AnalyticsProps.environment, environment));
+    _run(() => _client.register(AnalyticsProps.platform, platform));
+  }
 
   @override
   void capture(String event, [Map<String, Object> properties = const {}]) =>
@@ -50,16 +56,38 @@ class PosthogAnalytics implements Analytics {
   @override
   void reset() {
     _run(_client.reset);
-    registerEnvironment();
+    registerSuperProperties();
   }
 
   @override
   void screen(String name) => _run(() => _client.screen(screenName: name));
 
   @override
+  void reportError(
+    Object error,
+    StackTrace? stackTrace, {
+    Map<String, Object> context = const {},
+  }) => _run(
+    () => _client.captureException(
+      error: error,
+      stackTrace: stackTrace,
+      properties: context.isEmpty ? null : context,
+    ),
+  );
+
+  @override
   NavigatorObserver navigatorObserver() => PosthogObserver(
     nameExtractor: (settings) => screenNameFor(settings.name),
   );
+}
+
+String platformName() {
+  if (kIsWeb) return 'web';
+  return switch (defaultTargetPlatform) {
+    TargetPlatform.iOS => 'ios',
+    TargetPlatform.android => 'android',
+    final other => other.name.toLowerCase(),
+  };
 }
 
 PostHogTextMask _maskInputsOnly(String text, Widget widget) =>
@@ -89,9 +117,9 @@ Future<Analytics> setupAnalytics(AnalyticsConfig config) async {
   try {
     await Posthog().setup(posthogConfigFor(config)).timeout(_setupTimeout);
   } on TimeoutException {
-    return PosthogAnalytics(config.environment)..registerEnvironment();
+    return PosthogAnalytics(config.environment)..registerSuperProperties();
   } on Object {
     return const NoopAnalytics();
   }
-  return PosthogAnalytics(config.environment)..registerEnvironment();
+  return PosthogAnalytics(config.environment)..registerSuperProperties();
 }

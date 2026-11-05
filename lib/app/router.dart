@@ -260,23 +260,25 @@ class TabShellHost extends ConsumerStatefulWidget {
 }
 
 class _TabShellHostState extends ConsumerState<TabShellHost> {
+  final _visited = <int>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _visited.add(widget.navigationShell.currentIndex);
+  }
+
   @override
   void didUpdateWidget(TabShellHost oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.location != widget.location) {
       ref.read(unreadCountProvider.notifier).refresh();
     }
-    if (oldWidget.navigationShell.currentIndex !=
-        widget.navigationShell.currentIndex) {
-      final name = screenNameFor(widget.location.path);
-      if (name != null) {
-        try {
-          ref.read(analyticsProvider).screen(name);
-        } on Object {
-          return;
-        }
-      }
-    }
+    final index = widget.navigationShell.currentIndex;
+    if (oldWidget.navigationShell.currentIndex == index) return;
+    if (_visited.add(index)) return;
+    final name = screenNameFor(widget.location.path);
+    if (name != null) ref.read(analyticsProvider).screen(name);
   }
 
   @override
