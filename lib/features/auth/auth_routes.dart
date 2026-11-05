@@ -1,11 +1,15 @@
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/auth/screens/login_screen.dart';
+import 'package:upfler_mobile/shared/layout/native_route.dart';
 
 const loginPath = '/login';
 const signupPath = '/signup';
 
 final List<RouteBase> authRoutes = [
-  GoRoute(path: loginPath, builder: (context, state) => const LoginScreen()),
+  nativeRoute(
+    path: loginPath,
+    builder: (context, state) => const LoginScreen(),
+  ),
   GoRoute(
     path: signupPath,
     redirect: (context, state) => Uri(
