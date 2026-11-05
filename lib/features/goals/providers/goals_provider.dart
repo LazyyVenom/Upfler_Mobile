@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/goals/data/goals_repository.dart';
@@ -53,6 +55,7 @@ class GoalsController extends Notifier<GoalsState> {
   Future<Goal> create(GoalCreate body) async {
     final token = _token;
     final goal = await _repo.create(body);
+    ref.track(AnalyticsEvents.goalCreated);
     if (!_alive(token)) return goal;
     _mutationSeq++;
     state = state.copyWith(goals: [...state.goals, goal]);

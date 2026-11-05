@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
@@ -10,6 +12,7 @@ import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 import 'package:upfler_mobile/features/habits/models/take_habit_request.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 
+import '../../../support/fake_analytics.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/test_app.dart';
 
@@ -50,11 +53,15 @@ const _logResponse = {
   'rewards': null,
 };
 
-Future<ProviderContainer> _container(FakeResponderAdapter adapter) async {
+Future<ProviderContainer> _container(
+  FakeResponderAdapter adapter, {
+  FakeAnalytics? analytics,
+}) async {
   final overrides = await testOverrides(adapter: adapter);
   return ProviderContainer(
     overrides: [
       ...overrides,
+      if (analytics != null) analyticsProvider.overrideWithValue(analytics),
       currentUsernameProvider.overrideWithValue('anubhav'),
       profileTimeZoneProvider.overrideWithValue('UTC'),
     ],
@@ -242,5 +249,61 @@ void main() {
     await stale;
 
     expect(container.read(myHabitsProvider).value?.map((h) => h.name), ['Tea']);
+  });
+
+  test('logProgress tracks habit_logged after the API succeeds', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'POST') return (200, _logResponse);
+      return (200, [_water]);
+    });
+    final container = await _container(adapter, analytics: analytics);
+    addTearDown(container.dispose);
+    await container.read(myHabitsProvider.future);
+
+    await container
+        .read(myHabitsProvider.notifier)
+        .logProgress(
+          const HabitLogCreate(
+            templateId: 't-water',
+            value: 5,
+            date: '2026-10-14',
+            mode: LogMode.set,
+          ),
+          source: HabitLogSource.ring,
+        );
+
+    expect(analytics.events.single.name, 'habit_logged');
+    expect(analytics.events.single.properties, {
+      'habit_id': 't-water',
+      'source': 'ring',
+    });
+  });
+
+  test('logProgress tracks nothing when the API fails', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'POST') return (500, {'detail': 'boom'});
+      return (200, [_water]);
+    });
+    final container = await _container(adapter, analytics: analytics);
+    addTearDown(container.dispose);
+    await container.read(myHabitsProvider.future);
+
+    await expectLater(
+      container
+          .read(myHabitsProvider.notifier)
+          .logProgress(
+            const HabitLogCreate(
+              templateId: 't-water',
+              value: 5,
+              date: '2026-10-14',
+              mode: LogMode.set,
+            ),
+          ),
+      throwsA(anything),
+    );
+
+    expect(analytics.events, isEmpty);
   });
 }

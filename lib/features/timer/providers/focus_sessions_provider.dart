@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/models/reward_summary.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
@@ -170,6 +172,14 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     _inFlight.add(input.clientSessionId);
     try {
       final res = await _repo.createSession(input);
+      if (input.completed) {
+        ref.track(AnalyticsEvents.focusSessionCompleted, {
+          'mode': input.mode.name,
+          'kind': input.kind.name,
+          'duration_min': (input.durationSeconds / 60).round(),
+          'habit_attached': input.templateId != null,
+        });
+      }
       if (_stale(startEpoch)) {
         return null;
       }

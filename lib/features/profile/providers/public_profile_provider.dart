@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/data/follow_repository.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
@@ -38,6 +40,7 @@ class PublicProfileController extends AsyncNotifier<PublicProfile> {
     try {
       if (follow) {
         await repository.follow(username);
+        ref.track(AnalyticsEvents.userFollowed, {'source': 'profile'});
       } else {
         await repository.unfollow(username);
       }

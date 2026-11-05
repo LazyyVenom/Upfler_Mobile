@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/gamification/providers/reward_announcer.dart';
@@ -28,19 +29,26 @@ Future<void> showHabitLogSheet(
   BuildContext context,
   UserHabit habit, {
   bool quick = false,
+  HabitLogSource source = HabitLogSource.sheet,
 }) {
   return showUiSheet<void>(
     context,
     title: quick ? habit.name : 'Log: ${habit.name}',
-    builder: (_) => HabitLogForm(habit: habit, quick: quick),
+    builder: (_) => HabitLogForm(habit: habit, quick: quick, source: source),
   );
 }
 
 class HabitLogForm extends ConsumerStatefulWidget {
-  const HabitLogForm({super.key, required this.habit, this.quick = false});
+  const HabitLogForm({
+    super.key,
+    required this.habit,
+    this.quick = false,
+    this.source = HabitLogSource.sheet,
+  });
 
   final UserHabit habit;
   final bool quick;
+  final HabitLogSource source;
 
   @override
   ConsumerState<HabitLogForm> createState() => _HabitLogFormState();
@@ -109,6 +117,7 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
           logNote: note.isEmpty ? null : note,
           mode: _isDaily ? LogMode.set : LogMode.increment,
         ),
+        source: widget.source,
       );
       if (!mounted) {
         return;

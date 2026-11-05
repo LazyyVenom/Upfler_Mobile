@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
+import 'package:upfler_mobile/core/analytics/user_id.dart';
 import 'package:upfler_mobile/core/api/api_client_provider.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/config/env.dart';
@@ -83,15 +86,38 @@ class SessionController extends Notifier<SessionState> {
       final me = await ref.read(profileRepositoryProvider).fetchMe();
       if (!ref.mounted) return;
       state = SessionState.signedIn(me);
+      unawaited(_identify(me));
     } on Object catch (error) {
       if (!ref.mounted) return;
       if (isCancelled(error) || statusOf(error) == 401) {
+        if (state.isSignedIn) _resetAnalytics();
         await _clearSession();
         if (!ref.mounted) return;
         state = const SessionState.signedOut();
       } else {
         state = SessionState.signedIn(state.user);
       }
+    }
+  }
+
+  Future<void> _identify(UserMe me) async {
+    try {
+      final userId = userIdFromAccessToken(await _storage.readAccess());
+      if (userId == null || !ref.mounted) return;
+      final username = me.username;
+      ref
+          .read(analyticsProvider)
+          .identify(userId, properties: {'username': ?username});
+    } on Object {
+      return;
+    }
+  }
+
+  void _resetAnalytics() {
+    try {
+      ref.read(analyticsProvider).reset();
+    } on Object {
+      return;
     }
   }
 
@@ -105,6 +131,13 @@ class SessionController extends Notifier<SessionState> {
     await _loadUser();
   }
 
+  Future<void> _logIn(Token token, String method) async {
+    await _signIn(token);
+    if (ref.mounted && state.isSignedIn) {
+      ref.track(AnalyticsEvents.userLoggedIn, {'method': method});
+    }
+  }
+
   Future<void> loginWithGoogle() async {
     final code = await requestGoogleCode(ref.read(authSheetProvider));
     if (code == null) {
@@ -113,7 +146,7 @@ class SessionController extends Notifier<SessionState> {
     final token = await ref
         .read(authRepositoryProvider)
         .exchangeGoogleCode(code);
-    await _signIn(token);
+    await _logIn(token, 'google');
   }
 
   Future<void> applyTokens(Token token) => _signIn(token);
@@ -128,6 +161,7 @@ class SessionController extends Notifier<SessionState> {
 
   Future<void> logout() async {
     ref.read(apiClientProvider).resetAuthState();
+    _resetAnalytics();
     await _clearSession();
     if (!ref.mounted) return;
     state = const SessionState.signedOut();
@@ -137,6 +171,7 @@ class SessionController extends Notifier<SessionState> {
     if (state.status == SessionStatus.signedOut) {
       return;
     }
+    _resetAnalytics();
     unawaited(resetUserScopedState());
     state = const SessionState.signedOut();
   }

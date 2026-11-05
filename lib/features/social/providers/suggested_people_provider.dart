@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/data/follow_repository.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
@@ -48,6 +50,7 @@ class SuggestedPeopleNotifier extends AsyncNotifier<SuggestedPeople> {
         await follows.unfollow(username);
       } else {
         await follows.follow(username);
+        ref.track(AnalyticsEvents.userFollowed, {'source': 'suggested'});
       }
     } catch (_) {
       final latest = state.value;

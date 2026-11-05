@@ -3,6 +3,7 @@ import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
@@ -188,11 +189,13 @@ class FeedPostCard extends ConsumerWidget {
                     weight: UiWeight.semibold,
                     color: ui.textHeading,
                   ),
-                MarkdownBody(
-                  data: post.content,
-                  shrinkWrap: true,
-                  styleSheet: postMarkdownStyle(context),
-                  checkboxBuilder: (value) => postCheckbox(context, value),
+                ReplayMask(
+                  child: MarkdownBody(
+                    data: post.content,
+                    shrinkWrap: true,
+                    styleSheet: postMarkdownStyle(context),
+                    checkboxBuilder: (value) => postCheckbox(context, value),
+                  ),
                 ),
               ],
             ),
