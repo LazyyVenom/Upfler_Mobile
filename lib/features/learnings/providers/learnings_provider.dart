@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/learnings/data/learnings_repository.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
@@ -17,6 +19,7 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
   Future<Learning> add(LearningCreate body) async {
     final username = ref.read(currentUsernameProvider);
     final created = await ref.read(learningsRepositoryProvider).create(body);
+    ref.track(AnalyticsEvents.learningCreated);
     if (!_stillSignedInAs(username)) return created;
     final current = state.value ?? const <Learning>[];
     state = AsyncData([created, ...current]);

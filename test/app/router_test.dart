@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/app/router.dart';
@@ -173,5 +174,29 @@ void main() {
         expect(match.isError, isFalse, reason: path);
       }
     });
+  });
+
+  test('every tab branch gets its own screen observer', () {
+    final created = <NavigatorObserver>[];
+    final shell = tabShellRoute(
+      observer: () {
+        final observer = NavigatorObserver();
+        created.add(observer);
+        return observer;
+      },
+    );
+    final branchObservers = [
+      for (final branch in shell.branches) ...?branch.observers,
+    ];
+    expect(branchObservers, hasLength(shell.branches.length));
+    expect(branchObservers.toSet(), hasLength(shell.branches.length));
+    expect(branchObservers, created);
+  });
+
+  test('branches have no observers without analytics', () {
+    final shell = tabShellRoute(observer: () => null);
+    for (final branch in shell.branches) {
+      expect(branch.observers, isEmpty);
+    }
   });
 }

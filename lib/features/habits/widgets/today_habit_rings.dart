@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/gamification/providers/reward_announcer.dart';
@@ -64,6 +65,7 @@ class _TodayHabitRingsState extends ConsumerState<TodayHabitRings> {
           date: todayKey(ref.read(profileTimeZoneProvider)),
           mode: daily ? LogMode.set : LogMode.increment,
         ),
+        source: HabitLogSource.ring,
       );
       if (mounted) {
         announceRewardsAndSyncXp(

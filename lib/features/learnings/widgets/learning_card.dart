@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -96,11 +97,13 @@ class LearningCard extends ConsumerWidget {
                 left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
               ),
             ),
-            child: UiText(
-              '"${item.takeaway}"',
-              size: UiTextSize.xs,
-              italic: true,
-              color: ui.textSecondary,
+            child: ReplayMask(
+              child: UiText(
+                '"${item.takeaway}"',
+                size: UiTextSize.xs,
+                italic: true,
+                color: ui.textSecondary,
+              ),
             ),
           ),
           const SizedBox(height: UiSpace.s2),

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/models/reward_summary.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
@@ -75,6 +77,9 @@ class TasksController extends Notifier<TasksState> {
   Future<void> create(TaskCreate body) async {
     final token = _token;
     final task = await _repo.create(body);
+    ref.track(AnalyticsEvents.taskCreated, {
+      'has_due_date': body.endTime != null,
+    });
     if (!_alive(token)) return;
     state = state.copyWith(
       tasks: [...state.tasks, task],
@@ -117,6 +122,9 @@ class TasksController extends Notifier<TasksState> {
         taskId,
         TaskUpdate(completed: completed),
       );
+      if (completed) {
+        ref.track(AnalyticsEvents.taskCompleted, {'task_id': taskId});
+      }
       if (!isLatest()) return null;
       state = state.copyWith(
         tasks: [for (final t in state.tasks) t.id == updated.id ? updated : t],

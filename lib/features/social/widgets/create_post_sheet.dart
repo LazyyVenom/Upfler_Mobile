@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/social/models/create_post_request.dart';
@@ -229,12 +230,14 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
                     color: ui.textMuted,
                     italic: true,
                   )
-                : MarkdownBody(
-                    data: value.text,
-                    shrinkWrap: true,
-                    styleSheet: postMarkdownStyle(context),
-                    checkboxBuilder: (checked) =>
-                        postCheckbox(context, checked),
+                : ReplayMask(
+                    child: MarkdownBody(
+                      data: value.text,
+                      shrinkWrap: true,
+                      styleSheet: postMarkdownStyle(context),
+                      checkboxBuilder: (checked) =>
+                          postCheckbox(context, checked),
+                    ),
                   ),
           ),
         );

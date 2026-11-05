@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/data/follow_repository.dart';
@@ -100,6 +102,7 @@ class FollowListController extends AsyncNotifier<FollowListState> {
         await _repository.unfollow(username);
       } else {
         await _repository.follow(username);
+        ref.track(AnalyticsEvents.userFollowed, {'source': 'follow_list'});
       }
     } catch (_) {
       if (_stillSignedInAs(viewer)) {

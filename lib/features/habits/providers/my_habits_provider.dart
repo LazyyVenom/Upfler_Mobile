@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/data/habits_repository.dart';
@@ -44,11 +46,18 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
     }
   }
 
-  Future<HabitLogResponse> logProgress(HabitLogCreate request) async {
+  Future<HabitLogResponse> logProgress(
+    HabitLogCreate request, {
+    HabitLogSource source = HabitLogSource.sheet,
+  }) async {
     final user = ref.read(currentUsernameProvider);
     final response = await ref
         .read(habitLogsRepositoryProvider)
         .create(request);
+    ref.track(AnalyticsEvents.habitLogged, {
+      'habit_id': request.templateId,
+      'source': source.name,
+    });
     if (!ref.isCurrentUser(user)) return response;
     ref.invalidate(habitLogsForDayProvider);
     await refresh();

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/models/publishing_type.dart';
@@ -151,7 +152,8 @@ class HabitItem extends ConsumerWidget {
             percent: percent.toDouble(),
             size: StoryRingSize.md,
             isComplete: isComplete,
-            onTap: () => showHabitLogSheet(context, habit),
+            onTap: () =>
+                showHabitLogSheet(context, habit, source: HabitLogSource.row),
             icon: HabitIcon(
               name: habit.name,
               size: UiIconSize.md,
@@ -225,7 +227,8 @@ class HabitItem extends ConsumerWidget {
             label: 'Log',
             variant: UiButtonVariant.secondary,
             size: UiButtonSize.xs,
-            onPressed: () => showHabitLogSheet(context, habit),
+            onPressed: () =>
+                showHabitLogSheet(context, habit, source: HabitLogSource.row),
           ),
           UiButton(
             iconOnly: true,

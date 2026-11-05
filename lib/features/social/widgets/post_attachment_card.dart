@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/features/social/models/attachment_type.dart';
 import 'package:upfler_mobile/features/social/models/post_attachment.dart';
 import 'package:upfler_mobile/features/social/models/post_snapshot.dart';
@@ -169,12 +170,14 @@ class _LearningCard extends StatelessWidget {
                 left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
               ),
             ),
-            child: UiText(
-              '"${snapshot?.takeaway ?? ''}"',
-              size: UiTextSize.xs,
-              leading: UiLeading.normal,
-              italic: true,
-              color: ui.textSecondary,
+            child: ReplayMask(
+              child: UiText(
+                '"${snapshot?.takeaway ?? ''}"',
+                size: UiTextSize.xs,
+                leading: UiLeading.normal,
+                italic: true,
+                color: ui.textSecondary,
+              ),
             ),
           ),
         ],

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/app/not_found_screen.dart';
 import 'package:upfler_mobile/app/splash_screen.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/dev/ui_kit_screen.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
@@ -129,88 +130,99 @@ List<RouteBase> _detailRoutes() => [
   habitDetailRoute(),
 ];
 
-StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
-    StatefulShellRoute.indexedStack(
-      builder:
-          builder ??
-          (context, state, navigationShell) => TabShellHost(
-            location: state.uri,
-            navigationShell: navigationShell,
-          ),
-      branches: [
-        StatefulShellBranch(
+typedef ObserverFactory = NavigatorObserver? Function();
+
+List<NavigatorObserver> _observersFrom(ObserverFactory? factory) => [
+  ?factory?.call(),
+];
+
+StatefulShellRoute tabShellRoute({
+  StatefulShellRouteBuilder? builder,
+  ObserverFactory? observer,
+}) => StatefulShellRoute.indexedStack(
+  builder:
+      builder ??
+      (context, state, navigationShell) =>
+          TabShellHost(location: state.uri, navigationShell: navigationShell),
+  branches: [
+    StatefulShellBranch(
+      observers: _observersFrom(observer),
+      routes: [
+        nativeRoute(
+          path: feedPath,
+          builder: (context, state) => const FeedScreen(),
           routes: [
-            nativeRoute(
-              path: feedPath,
-              builder: (context, state) => const FeedScreen(),
-              routes: [
-                notificationsRoute(),
-                savedRoute(),
-                feedSearchRoute(),
-                ..._detailRoutes(),
-              ],
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            nativeRoute(
-              path: todayPath,
-              builder: (context, state) => TodayScreen(
-                key: ValueKey(state.uri.toString()),
-                segment: todaySegmentFrom(state.uri.queryParameters['tab']),
-                openCreate: state.uri.queryParameters['create'] == '1',
-              ),
-              routes: [
-                nativeRoute(
-                  path: 'templates',
-                  builder: (context, state) => const HabitTemplatesScreen(),
-                ),
-                nativeRoute(
-                  path: 'jar',
-                  builder: (context, state) => const TaskJarScreen(),
-                ),
-                ..._detailRoutes(),
-              ],
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            nativeRoute(
-              path: focusPath,
-              builder: (context, state) => const TimerScreen(),
-              routes: _detailRoutes(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            nativeRoute(
-              path: youPath,
-              builder: (context, state) => YouProfileScreen(
-                tab: profileTabFrom(state.uri.queryParameters['tab']),
-                openStudio: state.uri.queryParameters['studio'] == '1',
-              ),
-              routes: [settingsRoute(), ..._detailRoutes()],
-            ),
+            notificationsRoute(),
+            savedRoute(),
+            feedSearchRoute(),
+            ..._detailRoutes(),
           ],
         ),
       ],
-    );
+    ),
+    StatefulShellBranch(
+      observers: _observersFrom(observer),
+      routes: [
+        nativeRoute(
+          path: todayPath,
+          builder: (context, state) => TodayScreen(
+            key: ValueKey(state.uri.toString()),
+            segment: todaySegmentFrom(state.uri.queryParameters['tab']),
+            openCreate: state.uri.queryParameters['create'] == '1',
+          ),
+          routes: [
+            nativeRoute(
+              path: 'templates',
+              builder: (context, state) => const HabitTemplatesScreen(),
+            ),
+            nativeRoute(
+              path: 'jar',
+              builder: (context, state) => const TaskJarScreen(),
+            ),
+            ..._detailRoutes(),
+          ],
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      observers: _observersFrom(observer),
+      routes: [
+        nativeRoute(
+          path: focusPath,
+          builder: (context, state) => const TimerScreen(),
+          routes: _detailRoutes(),
+        ),
+      ],
+    ),
+    StatefulShellBranch(
+      observers: _observersFrom(observer),
+      routes: [
+        nativeRoute(
+          path: youPath,
+          builder: (context, state) => YouProfileScreen(
+            tab: profileTabFrom(state.uri.queryParameters['tab']),
+            openStudio: state.uri.queryParameters['studio'] == '1',
+          ),
+          routes: [settingsRoute(), ..._detailRoutes()],
+        ),
+      ],
+    ),
+  ],
+);
 
-List<RouteBase> appRoutes() => [
+List<RouteBase> appRoutes({ObserverFactory? observer}) => [
   nativeRoute(
     path: _splashPath,
     builder: (context, state) => const SplashScreen(),
   ),
   ...authRoutes,
   ...devRoutes(),
-  tabShellRoute(),
+  tabShellRoute(observer: observer),
   ...socialRoutes,
 ];
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final analytics = ref.read(analyticsProvider);
   final refresh = ValueNotifier<int>(0);
   ref.listen(
     sessionProvider.select((s) => s.status),
@@ -222,7 +234,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) =>
         appRedirect(ref.read(sessionProvider).status, state.uri),
     errorBuilder: (context, state) => const NotFoundScreen(),
-    routes: appRoutes(),
+    observers: _observersFrom(analytics.navigatorObserver),
+    routes: appRoutes(observer: analytics.navigatorObserver),
   );
   ref.onDispose(() {
     router.dispose();

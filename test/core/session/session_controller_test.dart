@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/storage/watch_sync_token_storage.dart';
 import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
@@ -9,6 +12,7 @@ import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 
+import '../../support/fake_analytics.dart';
 import '../../support/fake_responder_adapter.dart';
 import '../../support/fake_watch_bridge.dart';
 import '../../support/in_memory_token_storage.dart';
@@ -33,6 +37,7 @@ Future<ProviderContainer> _container(
   TokenStorage storage, [
   WatchBridge? watchBridge,
   AuthSheet? authSheet,
+  Analytics? analytics,
 ]) async {
   final container = ProviderContainer(
     overrides: [
@@ -42,10 +47,17 @@ Future<ProviderContainer> _container(
         watchBridge: watchBridge,
       ),
       if (authSheet != null) authSheetProvider.overrideWithValue(authSheet),
+      if (analytics != null) analyticsProvider.overrideWithValue(analytics),
     ],
   );
   addTearDown(container.dispose);
   return container;
+}
+
+String _jwt(String userId) {
+  String part(Object value) =>
+      base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
+  return '${part({'alg': 'HS256'})}.${part({'id': userId})}.sig';
 }
 
 Future<SessionState> _settled(ProviderContainer container) async {
@@ -242,5 +254,46 @@ void main() {
     final state = await _settled(container);
     expect(state.status, SessionStatus.signedIn);
     expect(state.user?.username, 'demo');
+  });
+
+  test('restore identifies the user by id with the username', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: _jwt('user-uuid'), refresh: 'r'),
+      null,
+      null,
+      analytics,
+    );
+    await _settled(container);
+    await Future<void>.delayed(Duration.zero);
+    expect(analytics.identified.single.userId, 'user-uuid');
+    expect(analytics.identified.single.properties, {'username': 'demo'});
+    expect(analytics.events, isEmpty);
+  });
+
+  test('Google login tracks user_logged_in and logout resets', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/google/mobile/exchange'
+          ? (200, {..._token, 'access_token': _jwt('user-uuid')})
+          : (200, _me),
+    );
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(),
+      null,
+      (url, scheme) async => 'upfler://auth/callback?code=one-time',
+      analytics,
+    );
+    await _settled(container);
+    await container.read(sessionProvider.notifier).loginWithGoogle();
+    await Future<void>.delayed(Duration.zero);
+    expect(analytics.events.single.name, 'user_logged_in');
+    expect(analytics.identified.single.userId, 'user-uuid');
+
+    await container.read(sessionProvider.notifier).logout();
+    expect(analytics.resets, 1);
   });
 }

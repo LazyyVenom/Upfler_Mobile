@@ -12,7 +12,7 @@ GoRoute nativeRoute({
   routes: routes,
   pageBuilder: (context, state) => MaterialPage<void>(
     key: state.pageKey,
-    name: state.name ?? state.path,
+    name: state.name ?? state.fullPath ?? state.path,
     arguments: state.extra,
     restorationId: state.pageKey.value,
     child: builder(context, state),

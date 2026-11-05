@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/bookmarks/data/bookmarks_repository.dart';
@@ -201,6 +203,9 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   Future<void> addPost(CreatePostRequest request) async {
     final username = ref.read(currentUsernameProvider);
     final created = await _social.createPost(request);
+    ref.track(AnalyticsEvents.postCreated, {
+      'has_attachment': request.attachments.isNotEmpty,
+    });
     if (!_stillSignedInAs(username)) return;
     state = state.copyWith(
       posts: [created, ...state.posts],
@@ -218,6 +223,9 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     state = _mapPost(postId, (post) => _applyReaction(post, reaction));
     try {
       final result = await _social.toggleReaction(postId, reaction);
+      if (result.isActive) {
+        ref.track(AnalyticsEvents.reactionAdded, {'type': reaction.name});
+      }
       if (!_stillSignedInAs(username)) return;
       state = _mapPost(
         postId,

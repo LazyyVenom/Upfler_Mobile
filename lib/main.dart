@@ -3,13 +3,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/app/app.dart';
 import 'package:upfler_mobile/app/bootstrap.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_config.dart';
+import 'package:upfler_mobile/core/analytics/posthog_analytics.dart';
+import 'package:upfler_mobile/core/analytics/replay_mask.dart';
+import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   initTimeZones();
-  final prefs = await SharedPreferences.getInstance();
-  runApp(
-    ProviderScope(overrides: appOverrides(prefs), child: const UpflerApp()),
+  final analytics = await setupAnalytics(
+    AnalyticsConfig.fromEnvironment(Env.apiBaseUrl),
   );
+  final prefs = await SharedPreferences.getInstance();
+  final app = ProviderScope(
+    overrides: [
+      ...appOverrides(prefs),
+      analyticsProvider.overrideWithValue(analytics),
+    ],
+    child: const UpflerApp(),
+  );
+  runApp(analytics.enabled ? ReplayRoot(child: app) : app);
 }
