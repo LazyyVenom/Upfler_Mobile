@@ -22,6 +22,7 @@ import 'package:upfler_mobile/features/you/you_routes.dart';
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/shared/layout/app_shell.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
+import 'package:upfler_mobile/shared/layout/native_route.dart';
 
 const _publicOnlyPaths = {'/login', '/signup'};
 const _splashPath = '/splash';
@@ -116,7 +117,10 @@ String? appRedirect(SessionStatus status, Uri uri) =>
 
 List<RouteBase> devRoutes({bool enabled = kDebugMode}) => [
   if (enabled)
-    GoRoute(path: _uiKitPath, builder: (context, state) => const UiKitScreen()),
+    nativeRoute(
+      path: _uiKitPath,
+      builder: (context, state) => const UiKitScreen(),
+    ),
 ];
 
 List<RouteBase> _detailRoutes() => [
@@ -136,7 +140,7 @@ StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(
+            nativeRoute(
               path: feedPath,
               builder: (context, state) => const FeedScreen(),
               routes: [
@@ -150,7 +154,7 @@ StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(
+            nativeRoute(
               path: todayPath,
               builder: (context, state) => TodayScreen(
                 key: ValueKey(state.uri.toString()),
@@ -158,11 +162,11 @@ StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
                 openCreate: state.uri.queryParameters['create'] == '1',
               ),
               routes: [
-                GoRoute(
+                nativeRoute(
                   path: 'templates',
                   builder: (context, state) => const HabitTemplatesScreen(),
                 ),
-                GoRoute(
+                nativeRoute(
                   path: 'jar',
                   builder: (context, state) => const TaskJarScreen(),
                 ),
@@ -173,7 +177,7 @@ StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(
+            nativeRoute(
               path: focusPath,
               builder: (context, state) => const TimerScreen(),
               routes: _detailRoutes(),
@@ -182,7 +186,7 @@ StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(
+            nativeRoute(
               path: youPath,
               builder: (context, state) => YouProfileScreen(
                 tab: profileTabFrom(state.uri.queryParameters['tab']),
@@ -196,7 +200,10 @@ StatefulShellRoute tabShellRoute({StatefulShellRouteBuilder? builder}) =>
     );
 
 List<RouteBase> appRoutes() => [
-  GoRoute(path: _splashPath, builder: (context, state) => const SplashScreen()),
+  nativeRoute(
+    path: _splashPath,
+    builder: (context, state) => const SplashScreen(),
+  ),
   ...authRoutes,
   ...devRoutes(),
   tabShellRoute(),

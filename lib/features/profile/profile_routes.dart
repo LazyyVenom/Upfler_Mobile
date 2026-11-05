@@ -3,8 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/profile/models/follow_list_mode.dart';
 import 'package:upfler_mobile/features/profile/screens/follow_list_screen.dart';
 import 'package:upfler_mobile/features/profile/screens/profile_view.dart';
+import 'package:upfler_mobile/shared/layout/native_route.dart';
 
-GoRoute userProfileRoute() => GoRoute(
+GoRoute userProfileRoute() => nativeRoute(
   path: 'users/:username',
   builder: (context, state) {
     final username = state.pathParameters['username']!;
@@ -12,7 +13,7 @@ GoRoute userProfileRoute() => GoRoute(
   },
   routes: [
     for (final mode in FollowListMode.values)
-      GoRoute(
+      nativeRoute(
         path: mode.name,
         builder: (context, state) => FollowListScreen(
           key: ValueKey('${mode.name}-${state.pathParameters['username']}'),

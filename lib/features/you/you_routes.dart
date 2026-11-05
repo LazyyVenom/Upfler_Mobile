@@ -7,27 +7,28 @@ import 'package:upfler_mobile/features/you/screens/notification_settings_screen.
 import 'package:upfler_mobile/features/you/screens/profile_details_screen.dart';
 import 'package:upfler_mobile/features/you/screens/settings_screen.dart';
 import 'package:upfler_mobile/features/you/screens/timezone_screen.dart';
+import 'package:upfler_mobile/shared/layout/native_route.dart';
 
-GoRoute settingsRoute() => GoRoute(
+GoRoute settingsRoute() => nativeRoute(
   path: 'settings',
   builder: (context, state) => const SettingsScreen(),
   routes: [
     treasuresRoute(),
     petsRoute(),
     savedRoute(),
-    GoRoute(
+    nativeRoute(
       path: 'profile',
       builder: (context, state) => const ProfileDetailsScreen(),
     ),
-    GoRoute(
+    nativeRoute(
       path: 'timezone',
       builder: (context, state) => const TimezoneScreen(),
     ),
-    GoRoute(
+    nativeRoute(
       path: 'appearance',
       builder: (context, state) => const AppearanceScreen(),
     ),
-    GoRoute(
+    nativeRoute(
       path: 'notifications',
       builder: (context, state) => const NotificationSettingsScreen(),
     ),
