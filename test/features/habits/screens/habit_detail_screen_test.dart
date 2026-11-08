@@ -223,6 +223,9 @@ void main() {
       if (path == '/habits/users/bob/$_templateId/stats/processed') {
         return (200, _statsFor(_query(options)));
       }
+      if (path == '/habits/me') {
+        return (200, <Map<String, dynamic>>[]);
+      }
       return (404, {'detail': 'not found: $path'});
     });
     await _pumpDetail(
@@ -235,11 +238,41 @@ void main() {
     expect(find.text('Activity Calendar'), findsOneWidget);
     expect(find.text('Your Current Progress'), findsNothing);
     expect(find.text('Recent Logs'), findsNothing);
+    expect(find.text('Adopt this habit'), findsOneWidget);
     expect(
-      adapter.requests.any((r) => r.path.startsWith('/habits/me')),
+      adapter.requests.any((r) => r.path.startsWith('/habits/me/')),
       isFalse,
     );
     expect(adapter.requests.any((r) => r.path == '/habits/logs'), isFalse);
+  });
+
+  testWidgets('another user habit you already track links to yours', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter((options) {
+      final path = options.path;
+      if (path == '/habits/templates/$_templateId') {
+        return (200, _templateJson);
+      }
+      if (path == '/habits/users/bob/$_templateId/stats/processed') {
+        return (200, _statsFor(_query(options)));
+      }
+      if (path == '/habits/me') {
+        return (200, [_userHabitJson]);
+      }
+      return (404, {'detail': 'not found: $path'});
+    });
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId?user=bob',
+    );
+
+    expect(find.text('You track this habit'), findsOneWidget);
+    expect(find.text('Adopt this habit'), findsNothing);
+    await tester.tap(find.text('Open yours'));
+    await settleWidgets(tester);
+    expect(find.text('Your Current Progress'), findsOneWidget);
   });
 
   testWidgets('switching the period refetches stats for the chosen month', (
@@ -273,7 +306,7 @@ void main() {
     );
   });
 
-  testWidgets('habit that is not adopted shows availability and no stats', (
+  testWidgets('habit that is not adopted offers adopt and no stats', (
     tester,
   ) async {
     final adapter = _ownAdapter(adopted: false);
@@ -283,7 +316,10 @@ void main() {
       location: '/today/habits/$_templateId',
     );
 
-    expect(find.text('Available to adopt'), findsOneWidget);
+    expect(find.text('Adopt this habit'), findsOneWidget);
+    await tester.tap(find.text('Adopt habit'));
+    await settleWidgets(tester);
+    expect(find.text('Add to My Habits'), findsOneWidget);
     expect(find.text('Recent Logs'), findsNothing);
     expect(find.text('Longest Streak'), findsNothing);
     expect(adapter.requests.any((r) => r.path.endsWith('/stats')), isFalse);
