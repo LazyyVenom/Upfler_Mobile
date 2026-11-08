@@ -123,20 +123,40 @@ Future<void> pumpSocialApp(
           ),
           GoRoute(
             path: 'users/:username',
-            builder: (context, state) => Scaffold(
-              body: Text('PROFILE ${state.pathParameters['username']}'),
-            ),
+            builder: (context, state) {
+              final tab = state.uri.queryParameters['tab'];
+              final username = state.pathParameters['username'];
+              return Scaffold(
+                body: Text(
+                  tab == null
+                      ? 'PROFILE $username'
+                      : 'PROFILE $username tab=$tab',
+                ),
+              );
+            },
           ),
           GoRoute(
             path: 'habits/:habit_id',
             builder: (context, state) =>
-                const Scaffold(body: Text('HABIT PAGE')),
+                Scaffold(body: Text('HABIT ${state.uri}')),
+          ),
+          GoRoute(
+            path: 'learnings/:learning_id',
+            builder: (context, state) => Scaffold(
+              body: Text('LEARNING ${state.pathParameters['learning_id']}'),
+            ),
           ),
         ],
       ),
       GoRoute(
         path: '/today',
-        builder: (context, state) => const Scaffold(body: Text('TODAY PAGE')),
+        builder: (context, state) => Scaffold(
+          body: Text(
+            state.uri.queryParameters.isEmpty
+                ? 'TODAY PAGE'
+                : 'TODAY PAGE ${state.uri}',
+          ),
+        ),
       ),
       GoRoute(
         path: '/you',
@@ -166,12 +186,13 @@ Map<String, dynamic> attachmentJson({
   required String type,
   Map<String, dynamic>? snapshot,
   String id = 'att-1',
+  String? learningId,
 }) {
   return {
     'id': id,
     'attachment_type': type,
     'habit_log_id': null,
-    'learning_id': null,
+    'learning_id': learningId,
     'goal_id': null,
     'task_id': null,
     'snapshot_data': snapshot,

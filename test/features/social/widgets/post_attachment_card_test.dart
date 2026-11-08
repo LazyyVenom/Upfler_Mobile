@@ -7,7 +7,11 @@ import 'package:upfler_mobile/features/social/widgets/post_attachment_card.dart'
 import '../../../support/fake_responder_adapter.dart';
 import '../support/social_test_support.dart';
 
-Future<void> _pump(WidgetTester tester, List<PostAttachment> attachments) {
+Future<void> _pump(
+  WidgetTester tester,
+  List<PostAttachment> attachments, {
+  bool isOwnPost = true,
+}) {
   return pumpSocialApp(
     tester,
     adapter: FakeResponderAdapter((_) => (200, null)),
@@ -18,7 +22,11 @@ Future<void> _pump(WidgetTester tester, List<PostAttachment> attachments) {
           body: ListView(
             children: [
               for (final attachment in attachments)
-                PostAttachmentCard(attachment: attachment),
+                PostAttachmentCard(
+                  attachment: attachment,
+                  authorUsername: 'ada',
+                  isOwnPost: isOwnPost,
+                ),
             ],
           ),
         ),
@@ -51,7 +59,25 @@ void main() {
 
     await tester.tap(find.text('Read'));
     await tester.pumpAndSettle();
-    expect(find.text('HABIT PAGE'), findsOneWidget);
+    expect(find.text('HABIT /feed/habits/h1'), findsOneWidget);
+  });
+
+  testWidgets('habit log on someone else\'s post opens their habit', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      PostAttachment.fromJson(
+        attachmentJson(
+          type: 'HABIT_LOG',
+          snapshot: {'habit_id': 'h1', 'habit_name': 'Read'},
+        ),
+      ),
+    ], isOwnPost: false);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    expect(find.text('HABIT /feed/habits/h1?user=ada'), findsOneWidget);
   });
 
   testWidgets('learning shows its title and takeaway', (tester) async {
@@ -59,6 +85,7 @@ void main() {
       PostAttachment.fromJson(
         attachmentJson(
           type: 'LEARNING',
+          learningId: 'l1',
           snapshot: {
             'title': 'Small steps',
             'takeaway': 'Consistency beats intensity.',
@@ -75,7 +102,56 @@ void main() {
 
     await tester.tap(find.text('Small steps'));
     await tester.pumpAndSettle();
-    expect(find.text('LEARNINGS PAGE'), findsOneWidget);
+    expect(find.text('LEARNING l1'), findsOneWidget);
+    GoRouter.of(tester.element(find.text('LEARNING l1'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Small steps'), findsOneWidget);
+  });
+
+  testWidgets('learning without an id opens the author learnings tab', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      PostAttachment.fromJson(
+        attachmentJson(type: 'LEARNING', snapshot: {'title': 'Small steps'}),
+      ),
+    ], isOwnPost: false);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Small steps'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROFILE ada tab=learnings'), findsOneWidget);
+  });
+
+  testWidgets('goal opens the author goals tab and task the author profile', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      PostAttachment.fromJson(attachmentJson(type: 'GOAL', id: 'g')),
+      PostAttachment.fromJson(attachmentJson(type: 'TASK', id: 't')),
+    ], isOwnPost: false);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Goal Milestone'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROFILE ada tab=goals'), findsOneWidget);
+    GoRouter.of(tester.element(find.text('PROFILE ada tab=goals'))).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Completed Task'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROFILE ada'), findsOneWidget);
+  });
+
+  testWidgets('own task opens the tasks segment', (tester) async {
+    await _pump(tester, [
+      PostAttachment.fromJson(attachmentJson(type: 'TASK', id: 't')),
+    ]);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Completed Task'));
+    await tester.pumpAndSettle();
+    expect(find.text('TODAY PAGE /today?tab=tasks'), findsOneWidget);
   });
 
   testWidgets('goal and task fall back to their default labels', (

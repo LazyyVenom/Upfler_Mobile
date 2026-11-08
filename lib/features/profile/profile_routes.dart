@@ -9,7 +9,11 @@ GoRoute userProfileRoute() => nativeRoute(
   path: 'users/:username',
   builder: (context, state) {
     final username = state.pathParameters['username']!;
-    return UserProfileScreen(key: ValueKey(username), username: username);
+    return UserProfileScreen(
+      key: ValueKey(username),
+      username: username,
+      tab: profileTabFrom(state.uri.queryParameters['tab']),
+    );
   },
   routes: [
     for (final mode in FollowListMode.values)

@@ -126,6 +126,16 @@ void main() {
     expect(adapter.requests, isEmpty);
   });
 
+  testWidgets('tapping the handle opens the author profile', (tester) async {
+    final adapter = FakeResponderAdapter((_) => (200, null));
+    await _pumpCard(tester, adapter: adapter, post: _post());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('@ada'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROFILE ada'), findsOneWidget);
+  });
+
   testWidgets('tapping the body opens the post unless it is the detail view', (
     tester,
   ) async {

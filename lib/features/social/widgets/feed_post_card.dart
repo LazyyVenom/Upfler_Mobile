@@ -116,11 +116,14 @@ class FeedPostCard extends ConsumerWidget {
                             spacing: UiSpace.s1_5,
                             children: [
                               Flexible(
-                                child: UiText(
-                                  '@${post.author.username}',
-                                  size: UiTextSize.xs,
-                                  color: ui.textMuted,
-                                  maxLines: 1,
+                                child: GestureDetector(
+                                  onTap: () => context.push(authorPath),
+                                  child: UiText(
+                                    '@${post.author.username}',
+                                    size: UiTextSize.xs,
+                                    color: ui.textMuted,
+                                    maxLines: 1,
+                                  ),
                                 ),
                               ),
                               UiText(
@@ -208,6 +211,8 @@ class FeedPostCard extends ConsumerWidget {
                   PostAttachmentCard(
                     key: ValueKey(attachment.id),
                     attachment: attachment,
+                    authorUsername: post.author.username,
+                    isOwnPost: isAuthor,
                   ),
               ],
             ),
