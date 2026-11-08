@@ -7,7 +7,6 @@ import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
-import 'package:upfler_mobile/features/learnings/data/learnings_repository.dart';
 import 'package:upfler_mobile/features/learnings/models/learning_detail.dart';
 import 'package:upfler_mobile/features/learnings/providers/learning_detail_provider.dart';
 import 'package:upfler_mobile/features/learnings/providers/learnings_provider.dart';
@@ -36,7 +35,6 @@ class LearningDetailScreen extends ConsumerWidget {
     LearningDetail item,
   ) async {
     await showLearningFormSheet(context, editItem: item.toLearning());
-    if (context.mounted) ref.invalidate(learningDetailProvider(learningId));
   }
 
   Future<void> _delete(
@@ -44,6 +42,7 @@ class LearningDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     LearningDetail item,
   ) async {
+    final learnings = ref.read(learningsProvider.notifier);
     final confirmed = await showUiConfirm(
       context,
       title: 'Delete "${item.title}"?',
@@ -52,8 +51,7 @@ class LearningDetailScreen extends ConsumerWidget {
     );
     if (!confirmed || !context.mounted) return;
     try {
-      await ref.read(learningsRepositoryProvider).delete(item.id);
-      ref.invalidate(learningsProvider);
+      await learnings.remove(item.id);
       if (context.mounted) _goBack(context, true);
     } on Object catch (error) {
       if (!context.mounted) return;

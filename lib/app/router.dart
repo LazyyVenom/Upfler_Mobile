@@ -103,6 +103,9 @@ String? sessionRedirect(SessionStatus status, Uri uri) {
         return null;
       }
       final target = path == _splashPath ? from : uri.toString();
+      if (target != null && _isPublicPath(Uri.parse(target).path)) {
+        return target;
+      }
       if (target == null || target == feedPath || target == '/') {
         return '/login';
       }

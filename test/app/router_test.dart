@@ -76,6 +76,8 @@ void main() {
       expect(go(SessionStatus.signedOut, '/login'), isNull);
       expect(go(SessionStatus.signedOut, '/p/123'), isNull);
       expect(go(SessionStatus.signedOut, '/l/123'), isNull);
+      expect(go(SessionStatus.signedOut, '/splash?from=%2Fl%2F123'), '/l/123');
+      expect(go(SessionStatus.signedOut, '/splash?from=%2Fp%2F123'), '/p/123');
       expect(
         go(SessionStatus.signedOut, '/feed/learnings/123'),
         '/login?from=%2Ffeed%2Flearnings%2F123',

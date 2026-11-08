@@ -158,6 +158,36 @@ void main() {
     expect(find.text('Save Learning'), findsOneWidget);
   });
 
+  testWidgets('saving an edit reloads the detail', (tester) async {
+    final adapter = _adapter(
+      (options) => options.method == 'PATCH'
+          ? (
+              200,
+              {
+                ...learningJson(isOwner: true),
+                'user_id': 'u1',
+                'title': 'Smaller steps',
+              },
+            )
+          : (200, learningJson(isOwner: true)),
+    );
+    await _pump(tester, adapter);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Edit learning'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save Learning'));
+    await tester.pumpAndSettle();
+
+    expect(adapter.requests.where((r) => r.method == 'PATCH'), hasLength(1));
+    expect(
+      adapter.requests.where(
+        (r) => r.method == 'GET' && r.path == '/learnings/l1',
+      ),
+      hasLength(2),
+    );
+  });
+
   testWidgets('a missing learning shows the unavailable state', (tester) async {
     await _pump(
       tester,
