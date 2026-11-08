@@ -107,6 +107,11 @@ Map<String, dynamic> followItemJson({
   };
 }
 
+GoRoute _learningStub() => GoRoute(
+  path: 'learnings/:learning_id',
+  builder: (context, state) => Scaffold(body: Text('LEARNING ${state.uri}')),
+);
+
 Future<void> pumpProfileApp(
   WidgetTester tester, {
   required FakeResponderAdapter adapter,
@@ -136,6 +141,7 @@ Future<void> pumpProfileApp(
             builder: (context, state) =>
                 Scaffold(body: Text('HABIT ${state.uri}')),
           ),
+          _learningStub(),
         ],
       ),
       GoRoute(
@@ -144,6 +150,7 @@ Future<void> pumpProfileApp(
             youBuilder?.call(state) ?? const Scaffold(body: Text('YOU PAGE')),
         routes: [
           ...routes,
+          _learningStub(),
           GoRoute(
             path: 'settings',
             builder: (context, state) =>

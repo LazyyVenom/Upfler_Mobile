@@ -213,6 +213,9 @@ class _SavedRow extends StatelessWidget {
       isPost ? 'posts/${item.targetId}' : 'habits/${item.targetId}',
     );
     final author = item.author;
+    final authorPath = author == null
+        ? null
+        : tabPath(context, 'users/${author.username}');
     return Container(
       padding: const EdgeInsets.all(UiSpace.s3),
       decoration: BoxDecoration(
@@ -229,6 +232,7 @@ class _SavedRow extends StatelessWidget {
               name: author.name,
               src: author.avatarUrl,
               size: 28,
+              onTap: () => context.push(authorPath!),
             )
           else
             Container(
@@ -260,11 +264,16 @@ class _SavedRow extends StatelessWidget {
                     maxLines: 1,
                   ),
                 ),
-                UiText(
-                  (isPost ? author?.name : item.categoryName) ?? '',
-                  size: UiTextSize.s11,
-                  color: ui.textMuted,
-                  maxLines: 1,
+                GestureDetector(
+                  onTap: isPost && authorPath != null
+                      ? () => context.push(authorPath)
+                      : null,
+                  child: UiText(
+                    (isPost ? author?.name : item.categoryName) ?? '',
+                    size: UiTextSize.s11,
+                    color: ui.textMuted,
+                    maxLines: 1,
+                  ),
                 ),
               ],
             ),

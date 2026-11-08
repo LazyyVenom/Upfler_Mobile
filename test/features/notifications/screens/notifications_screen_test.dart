@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tab_count.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/notifications/screens/notifications_screen.dart';
 import 'package:upfler_mobile/shared/widgets/ui_switch.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
@@ -303,6 +304,21 @@ void main() {
     await settleWidgets(tester);
 
     expect(server.where('PATCH', '/notifications/a'), hasLength(1));
+    expect(find.text('profile ravi'), findsOneWidget);
+  });
+
+  testWidgets('tapping the actor avatar opens the actor profile', (
+    tester,
+  ) async {
+    final server = _Server(
+      items: [_notif(id: 'a', type: 'REACTION', entityId: 'post-1')],
+      unread: 1,
+    );
+    await _pumpScreen(tester, server);
+
+    await tester.tap(find.byType(UserAvatar));
+    await settleWidgets(tester);
+
     expect(find.text('profile ravi'), findsOneWidget);
   });
 

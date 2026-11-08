@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/social/screens/saved_screen.dart';
 
 import '../../../support/fake_responder_adapter.dart';
@@ -60,6 +61,26 @@ void main() {
       adapter.requests.single.queryParameters.containsKey('type'),
       isFalse,
     );
+  });
+
+  testWidgets('post author avatar and name open the author profile', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter(
+      (_) => (200, pageJson([_postBookmark])),
+    );
+    await _pump(tester, adapter: adapter);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Ada Lovelace'));
+    await tester.pumpAndSettle();
+    expect(find.text('PROFILE ada'), findsOneWidget);
+
+    GoRouter.of(tester.element(find.text('PROFILE ada'))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(UserAvatar));
+    await tester.pumpAndSettle();
+    expect(find.text('PROFILE ada'), findsOneWidget);
   });
 
   testWidgets('the posts tab requests only post bookmarks', (tester) async {

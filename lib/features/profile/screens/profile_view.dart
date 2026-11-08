@@ -71,6 +71,7 @@ class YouProfileScreen extends ConsumerWidget {
       mine: true,
       initialTab: tab,
       openStudio: openStudio,
+      clearQuery: true,
     );
   }
 }
@@ -82,12 +83,14 @@ class ProfileView extends ConsumerStatefulWidget {
     required this.mine,
     this.initialTab,
     this.openStudio = false,
+    this.clearQuery = false,
   });
 
   final String username;
   final bool mine;
   final ProfileTab? initialTab;
   final bool openStudio;
+  final bool clearQuery;
 
   @override
   ConsumerState<ProfileView> createState() => _ProfileViewState();
@@ -127,7 +130,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
   }
 
   void _consumeQuery() {
-    if (!widget.mine) return;
+    if (!widget.mine || !widget.clearQuery) return;
     if (!widget.openStudio && widget.initialTab == null) return;
     final openStudio = widget.openStudio;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -252,9 +255,10 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
 }
 
 class UserProfileScreen extends ConsumerWidget {
-  const UserProfileScreen({super.key, required this.username});
+  const UserProfileScreen({super.key, required this.username, this.tab});
 
   final String username;
+  final ProfileTab? tab;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -263,6 +267,7 @@ class UserProfileScreen extends ConsumerWidget {
       key: ValueKey('user-$username-$mine'),
       username: username,
       mine: mine,
+      initialTab: tab,
     );
   }
 }

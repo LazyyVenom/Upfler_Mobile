@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_response.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_type.dart';
 import 'package:upfler_mobile/features/notifications/utils/notification_text.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/relative_time.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -136,6 +138,8 @@ class _Leading extends StatelessWidget {
             name: actor.name,
             src: actor.avatarUrl,
             size: AvatarSize.sm,
+            onTap: () =>
+                context.push(tabPath(context, 'users/${actor.username}')),
           ),
           Positioned(
             right: -UiSpace.s0_5,

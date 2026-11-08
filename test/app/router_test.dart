@@ -50,6 +50,7 @@ void main() {
         '/you',
         '/you/settings/pets',
         '/p/123',
+        '/l/123',
         '/login',
         '/splash',
         '/dev/ui-kit',
@@ -74,6 +75,13 @@ void main() {
       );
       expect(go(SessionStatus.signedOut, '/login'), isNull);
       expect(go(SessionStatus.signedOut, '/p/123'), isNull);
+      expect(go(SessionStatus.signedOut, '/l/123'), isNull);
+      expect(go(SessionStatus.signedOut, '/splash?from=%2Fl%2F123'), '/l/123');
+      expect(go(SessionStatus.signedOut, '/splash?from=%2Fp%2F123'), '/p/123');
+      expect(
+        go(SessionStatus.signedOut, '/feed/learnings/123'),
+        '/login?from=%2Ffeed%2Flearnings%2F123',
+      );
     });
 
     test('signed in users leave auth pages for the target or feed', () {
@@ -85,6 +93,11 @@ void main() {
 
     test('signed in users open shared posts inside the feed tab', () {
       expect(go(SessionStatus.signedIn, '/p/123'), '/feed/posts/123');
+    });
+
+    test('signed in users open shared learnings inside the feed tab', () {
+      expect(go(SessionStatus.signedIn, '/l/123'), '/feed/learnings/123');
+      expect(go(SessionStatus.signedIn, '/l/123/extra'), isNull);
     });
   });
 
@@ -142,6 +155,11 @@ void main() {
       '/you/users/ada/followers',
       '/you/posts/42',
       '/p/42',
+      '/l/42',
+      '/feed/learnings/42',
+      '/today/learnings/42',
+      '/focus/learnings/42',
+      '/you/learnings/42',
       '/login',
       '/splash',
     ]) {

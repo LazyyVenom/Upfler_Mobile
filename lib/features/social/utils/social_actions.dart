@@ -9,6 +9,9 @@ import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 String postShareUrl(String postId) => '${Env.shareOrigin}/p/$postId';
 
+String learningShareUrl(String learningId) =>
+    '${Env.shareOrigin}/l/$learningId';
+
 void goToLogin(BuildContext context) {
   final from = GoRouterState.of(context).uri.toString();
   context.go(Uri(path: '/login', queryParameters: {'from': from}).toString());
@@ -27,10 +30,16 @@ Future<void> runSocialAction(
   }
 }
 
-Future<void> copyPostLink(BuildContext context, String postId) async {
+Future<void> copyPostLink(BuildContext context, String postId) =>
+    copyShareLink(context, postShareUrl(postId));
+
+Future<void> copyLearningLink(BuildContext context, String learningId) =>
+    copyShareLink(context, learningShareUrl(learningId));
+
+Future<void> copyShareLink(BuildContext context, String url) async {
   final toast = UiToast.of(context);
   try {
-    await Clipboard.setData(ClipboardData(text: postShareUrl(postId)));
+    await Clipboard.setData(ClipboardData(text: url));
     toast.push(
       text: 'Link copied',
       icon: const FaIcon(FontAwesomeIcons.link, size: UiIconSize.sm),

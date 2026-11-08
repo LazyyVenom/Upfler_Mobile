@@ -4,6 +4,7 @@ import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/learnings/data/learnings_repository.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
+import 'package:upfler_mobile/features/learnings/providers/learning_detail_provider.dart';
 
 class LearningsController extends AsyncNotifier<List<Learning>> {
   @override
@@ -33,8 +34,10 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
     final updated = await ref
         .read(learningsRepositoryProvider)
         .update(id, body);
+    if (ref.mounted) ref.invalidate(learningDetailProvider(id));
     if (!_stillSignedInAs(username)) return updated;
-    final current = state.value ?? const <Learning>[];
+    final current = state.value;
+    if (current == null) return updated;
     state = AsyncData([
       for (final item in current)
         if (item.id == id) updated else item,
@@ -44,19 +47,24 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
 
   Future<void> remove(String id) async {
     final username = ref.read(currentUsernameProvider);
-    final current = state.value ?? const <Learning>[];
-    state = AsyncData([
-      for (final item in current)
-        if (item.id != id) item,
-    ]);
+    final current = state.value;
+    if (current != null) {
+      state = AsyncData([
+        for (final item in current)
+          if (item.id != id) item,
+      ]);
+    }
     try {
       await ref.read(learningsRepositoryProvider).delete(id);
     } on Object {
-      if (_stillSignedInAs(username)) {
+      if (current != null && _stillSignedInAs(username)) {
         state = AsyncData(current);
       }
       rethrow;
     }
+    if (!ref.mounted) return;
+    ref.invalidate(learningDetailProvider(id));
+    if (current == null && _stillSignedInAs(username)) ref.invalidateSelf();
   }
 }
 

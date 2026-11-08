@@ -236,6 +236,46 @@ void main() {
     expect(find.text('New learning'), findsOneWidget);
   });
 
+  testWidgets('own learning card opens the learning inside the tab', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    await _pumpOwn(tester, _ownAdapter(), location: '/you?tab=learnings');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hidden insight'));
+    await tester.pumpAndSettle();
+    expect(find.text('LEARNING /you/learnings/l1'), findsOneWidget);
+  });
+
+  testWidgets('other profile opens on the tab from the query', (tester) async {
+    _tallSurface(tester);
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/users/profile/ada') {
+        return (
+          200,
+          publicProfileJson(
+            goals: {
+              'PUBLIC': [
+                {'id': 'g1', 'title': 'Ship the engine'},
+              ],
+            },
+          ),
+        );
+      }
+      return (200, pageJson([], total: 0));
+    });
+    await pumpProfileApp(
+      tester,
+      adapter: adapter,
+      location: '/feed/users/ada?tab=goals',
+      routes: [userProfileRoute()],
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ship the engine'), findsOneWidget);
+  });
+
   testWidgets('own private items show the visibility icon', (tester) async {
     _tallSurface(tester);
     final adapter = _ownAdapter();
@@ -364,6 +404,10 @@ void main() {
     ]) {
       expect(adapter.countFor(path), 0, reason: path);
     }
+
+    await tester.tap(find.text('Punch cards'));
+    await tester.pumpAndSettle();
+    expect(find.text('LEARNING /feed/learnings/l1'), findsOneWidget);
   });
 
   testWidgets('follow sends PUT and flips to following', (tester) async {
