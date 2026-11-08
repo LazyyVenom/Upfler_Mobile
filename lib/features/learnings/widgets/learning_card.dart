@@ -18,12 +18,14 @@ class LearningCard extends ConsumerWidget {
     required this.item,
     this.onEdit,
     this.onDelete,
+    this.onTap,
     this.showVisibility = false,
   });
 
   final Learning item;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final VoidCallback? onTap;
   final bool showVisibility;
 
   @override
@@ -31,7 +33,7 @@ class LearningCard extends ConsumerWidget {
     final ui = context.ui;
     final timeZone = ref.watch(profileTimeZoneProvider);
     final category = item.category;
-    return Container(
+    final card = Container(
       width: double.infinity,
       padding: const EdgeInsets.all(UiSpace.s4),
       decoration: BoxDecoration(
@@ -114,6 +116,12 @@ class LearningCard extends ConsumerWidget {
           ),
         ],
       ),
+    );
+    if (onTap == null) return card;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: card,
     );
   }
 }

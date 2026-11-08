@@ -34,7 +34,8 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
         .read(learningsRepositoryProvider)
         .update(id, body);
     if (!_stillSignedInAs(username)) return updated;
-    final current = state.value ?? const <Learning>[];
+    final current = state.value;
+    if (current == null) return updated;
     state = AsyncData([
       for (final item in current)
         if (item.id == id) updated else item,

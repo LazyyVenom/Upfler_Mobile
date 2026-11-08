@@ -10,6 +10,7 @@ import 'package:upfler_mobile/dev/ui_kit_screen.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
 import 'package:upfler_mobile/features/habits/habits_routes.dart';
+import 'package:upfler_mobile/features/learnings/learnings_routes.dart';
 import 'package:upfler_mobile/features/feed/feed_routes.dart';
 import 'package:upfler_mobile/features/feed/screens/feed_screen.dart';
 import 'package:upfler_mobile/features/notifications/notifications_routes.dart';
@@ -30,7 +31,10 @@ const _publicOnlyPaths = {'/login', '/signup'};
 const _splashPath = '/splash';
 const _uiKitPath = '/dev/ui-kit';
 
-bool _isPublicPath(String path) => path.startsWith('/p/');
+const _publicDetailPaths = {'p': 'posts', 'l': 'learnings'};
+
+bool _isPublicPath(String path) =>
+    _publicDetailPaths.keys.any((prefix) => path.startsWith('/$prefix/'));
 
 String _withQuery(String path, Map<String, String> query) =>
     Uri(path: path, queryParameters: query.isEmpty ? null : query).toString();
@@ -107,8 +111,12 @@ String? sessionRedirect(SessionStatus status, Uri uri) {
       if (_publicOnlyPaths.contains(path) || path == _splashPath) {
         return from ?? feedPath;
       }
-      if (_isPublicPath(path) && uri.pathSegments.length == 2) {
-        return '$feedPath/posts/${uri.pathSegments[1]}';
+      final segments = uri.pathSegments;
+      final detail = segments.length == 2
+          ? _publicDetailPaths[segments.first]
+          : null;
+      if (detail != null) {
+        return '$feedPath/$detail/${segments[1]}';
       }
       return null;
   }
@@ -129,6 +137,7 @@ List<RouteBase> _detailRoutes() => [
   postDetailRoute(),
   userProfileRoute(),
   habitDetailRoute(),
+  learningDetailRoute(),
 ];
 
 typedef ObserverFactory = NavigatorObserver? Function();
@@ -220,6 +229,7 @@ List<RouteBase> appRoutes({ObserverFactory? observer}) => [
   ...devRoutes(),
   tabShellRoute(observer: observer),
   ...socialRoutes,
+  ...learningsRoutes,
 ];
 
 final routerProvider = Provider<GoRouter>((ref) {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
+import 'package:upfler_mobile/features/learnings/models/learning_detail.dart';
 
 class LearningsRepository {
   LearningsRepository(this._dio);
@@ -26,6 +27,13 @@ class LearningsRepository {
       }
     }
     return learnings;
+  }
+
+  Future<LearningDetail> detail(String learningId) async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '${Endpoints.learnings}/$learningId',
+    );
+    return LearningDetail.fromJson(res.data!);
   }
 
   Future<Learning> create(LearningCreate body) async {
