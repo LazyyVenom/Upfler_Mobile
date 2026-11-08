@@ -16,6 +16,7 @@ import 'package:upfler_mobile/features/habits/widgets/habit_detail_header.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_history_log_list.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_progress_card.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_stats_section.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/template_bookmark_button.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
@@ -48,10 +49,10 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     final today = todayKey(timeZone, now: ref.watch(clockProvider)());
     final isOwn = widget.username == null || widget.username == viewer;
     final template = ref.watch(habitTemplateProvider(widget.habitId));
-    final myHabits = isOwn ? ref.watch(myHabitsProvider) : null;
+    final myHabits = ref.watch(myHabitsProvider);
     final period =
         _period ?? AnalyticsPeriod(year: int.parse(today.substring(0, 4)));
-    final ownHabit = _findHabit(myHabits?.value, widget.habitId);
+    final ownHabit = _findHabit(myHabits.value, widget.habitId);
     final templateValue = template.value;
 
     return Scaffold(
@@ -90,9 +91,12 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                         isOwn: isOwn,
                         habits: myHabits,
                         ownHabit: ownHabit,
-                        templateId: widget.habitId,
-                        unitAbbreviation: templateValue.unitAbbreviation,
+                        template: templateValue,
                       ),
+                      if (!isOwn && myHabits.hasValue)
+                        ownHabit == null
+                            ? _AdoptCard(template: templateValue)
+                            : _TrackedCard(templateId: widget.habitId),
                       if (_statsVisible(isOwn, myHabits, ownHabit)) ...[
                         PeriodSelector(
                           period: period,
@@ -122,18 +126,19 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
   List<Widget> _ownSections(
     BuildContext context, {
     required bool isOwn,
-    required AsyncValue<List<UserHabit>>? habits,
+    required AsyncValue<List<UserHabit>> habits,
     required UserHabit? ownHabit,
-    required String templateId,
-    required String? unitAbbreviation,
+    required HabitTemplate template,
   }) {
+    final templateId = template.id;
+    final unitAbbreviation = template.unitAbbreviation;
     final ui = context.ui;
     if (!isOwn) {
       return const [];
     }
-    final habitsValue = habits?.value;
+    final habitsValue = habits.value;
     if (habitsValue == null) {
-      final error = habits?.error;
+      final error = habits.error;
       if (error != null) {
         return [
           UiEmptyState(
@@ -146,12 +151,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
       return const [UiSkeleton(height: 120)];
     }
     if (ownHabit == null) {
-      return const [
-        UiEmptyState(
-          message: 'Available to adopt',
-          variant: UiEmptyStateVariant.compact,
-        ),
-      ];
+      return [_AdoptCard(template: template)];
     }
     return [
       HabitProgressCard(habit: ownHabit),
@@ -189,13 +189,13 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
 
   bool _statsVisible(
     bool isOwn,
-    AsyncValue<List<UserHabit>>? habits,
+    AsyncValue<List<UserHabit>> habits,
     UserHabit? ownHabit,
   ) {
     if (!isOwn) {
       return true;
     }
-    return habits != null && habits.hasValue && ownHabit != null;
+    return habits.hasValue && ownHabit != null;
   }
 
   Widget _templateFallback(
@@ -298,6 +298,92 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           ?trailing,
+        ],
+      ),
+    );
+  }
+}
+
+class _AdoptCard extends StatelessWidget {
+  const _AdoptCard({required this.template});
+
+  final HabitTemplate template;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    return UiCard(
+      size: UiCardSize.md,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: UiSpace.s3,
+        children: [
+          Row(
+            spacing: UiSpace.s2,
+            children: [
+              FaIcon(
+                FontAwesomeIcons.plus,
+                size: UiIconSize.md,
+                color: ui.accent,
+              ),
+              UiText(
+                'Adopt this habit',
+                size: UiTextSize.base,
+                weight: UiWeight.bold,
+                color: ui.text,
+              ),
+            ],
+          ),
+          UiText(
+            'Set your own target and start tracking it every day.',
+            size: UiTextSize.sm,
+            color: ui.textMuted,
+          ),
+          UiButton(
+            label: 'Adopt habit',
+            leftIcon: const FaIcon(FontAwesomeIcons.plus),
+            fullWidth: true,
+            onPressed: () => showHabitTakeSheet(context, template),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrackedCard extends StatelessWidget {
+  const _TrackedCard({required this.templateId});
+
+  final String templateId;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    return UiCard(
+      size: UiCardSize.md,
+      child: Row(
+        spacing: UiSpace.s3,
+        children: [
+          FaIcon(
+            FontAwesomeIcons.circleCheck,
+            size: UiIconSize.md,
+            color: ui.success,
+          ),
+          Expanded(
+            child: UiText(
+              'You track this habit',
+              size: UiTextSize.sm,
+              weight: UiWeight.medium,
+              color: ui.text,
+            ),
+          ),
+          UiButton(
+            label: 'Open yours',
+            variant: UiButtonVariant.outline,
+            size: UiButtonSize.sm,
+            onPressed: () =>
+                context.push(tabPath(context, 'habits/$templateId')),
+          ),
         ],
       ),
     );
