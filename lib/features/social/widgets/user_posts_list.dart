@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
+import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -54,6 +57,7 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
     final List<FeedPost> visible = matches ? state.userPosts : const [];
     final loading = matches && state.userPostsLoading;
     final error = matches ? state.userPostsError : null;
+    final mine = ref.watch(currentUsernameProvider) == widget.username;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -64,9 +68,15 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
         if (loading && visible.isEmpty)
           const UiSkeletonPost()
         else if (!loading && error == null && visible.isEmpty)
-          const UiEmptyState(
-            message: 'No posts yet.',
-            variant: UiEmptyStateVariant.compact,
+          UiEmptyState(
+            message: mine ? 'Share your first win' : 'No posts yet',
+            description: mine
+                ? 'Post a habit streak, a lesson or a small win.'
+                : 'Posts they share will show up here.',
+            icon: FontAwesomeIcons.camera,
+            actionLabel: mine ? 'New post' : null,
+            actionIcon: FontAwesomeIcons.plus,
+            onAction: mine ? () => showCreatePostSheet(context) : null,
           ),
         if (error != null)
           Column(

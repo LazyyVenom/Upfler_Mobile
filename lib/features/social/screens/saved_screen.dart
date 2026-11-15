@@ -165,8 +165,13 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     }
     if (_items.isEmpty) {
       return UiEmptyState(
-        message: _error ?? 'No saved items',
-        icon: FontAwesomeIcons.bookmark,
+        message: _error ?? 'Nothing saved yet',
+        description: _error == null
+            ? 'Tap the bookmark on a post or template to keep it here.'
+            : null,
+        icon: _error == null
+            ? FontAwesomeIcons.bookmark
+            : FontAwesomeIcons.triangleExclamation,
         actionLabel: _error != null ? 'Retry' : null,
         onAction: _error != null ? () => _load(_tab, 0) : null,
       );

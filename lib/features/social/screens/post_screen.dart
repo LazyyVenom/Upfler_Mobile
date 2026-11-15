@@ -159,6 +159,8 @@ class _UnavailablePost extends StatelessWidget {
   Widget build(BuildContext context) {
     return UiEmptyState(
       message: 'This post is not available',
+      description: 'It may have been deleted or made private.',
+      icon: FontAwesomeIcons.eyeSlash,
       actionLabel: isSignedIn ? 'Go home' : 'Go to UpFler',
       onAction: onAction,
     );

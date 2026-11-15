@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/notifications/screens/notifications_screen.dart';
+import 'package:upfler_mobile/features/you/screens/notification_settings_screen.dart';
 import 'package:upfler_mobile/shared/widgets/ui_switch.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
@@ -116,6 +117,10 @@ Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
         builder: (context, state) => const NotificationsScreen(),
       ),
       GoRoute(
+        path: '/feed/notifications/settings',
+        builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
         path: '/feed/users/:username',
         builder: (context, state) =>
             Scaffold(body: Text('profile ${state.pathParameters['username']}')),
@@ -140,7 +145,7 @@ Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
 }
 
 void main() {
-  testWidgets('renders notifications, unread badge and preferences', (
+  testWidgets('renders notifications without inline preferences', (
     tester,
   ) async {
     final server = _Server(
@@ -162,8 +167,7 @@ void main() {
     expect(find.text('Notifications'), findsOneWidget);
     expect(find.text('Ravi K followed you'), findsOneWidget);
     expect(find.text('Asha reacted to your post'), findsOneWidget);
-    expect(find.text('Notification Preferences'), findsOneWidget);
-    expect(find.text('Social alerts'), findsOneWidget);
+    expect(find.text('Notification Preferences'), findsNothing);
     expect(server.where('GET', '/notifications').single.queryParameters, {
       'page': 1,
       'size': 20,
@@ -189,7 +193,7 @@ void main() {
 
     await _pumpScreen(tester, server);
 
-    expect(find.text('No notifications'), findsOneWidget);
+    expect(find.text('No notifications yet'), findsOneWidget);
     expect(find.text('Mark all read'), findsNothing);
   });
 
@@ -277,7 +281,7 @@ void main() {
     await settleWidgets(tester);
 
     expect(server.where('DELETE', '/notifications/a'), hasLength(1));
-    expect(find.text('No notifications'), findsOneWidget);
+    expect(find.text('No notifications yet'), findsOneWidget);
   });
 
   testWidgets('failed delete restores the row and shows a toast', (
@@ -322,13 +326,14 @@ void main() {
     expect(find.text('profile ravi'), findsOneWidget);
   });
 
-  testWidgets('toggling social alerts sends the new preference', (
-    tester,
-  ) async {
+  testWidgets('settings gear opens notification settings', (tester) async {
     final server = _Server(items: []);
     await _pumpScreen(tester, server);
 
+    await tester.tap(find.bySemanticsLabel('Notification settings'));
     await settleWidgets(tester);
+
+    expect(find.text('Social alerts'), findsOneWidget);
     await tester.tap(find.byType(UiSwitch));
     await settleWidgets(tester);
 

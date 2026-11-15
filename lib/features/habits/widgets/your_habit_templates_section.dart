@@ -49,7 +49,8 @@ class YourHabitTemplatesSection extends ConsumerWidget {
         else if (items.isEmpty)
           const UiEmptyState(
             icon: FontAwesomeIcons.leaf,
-            message: 'No custom templates created yet.',
+            message: 'No custom templates yet',
+            description: 'Create a template to reuse your own routine.',
           )
         else
           Column(

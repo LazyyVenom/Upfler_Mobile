@@ -107,6 +107,7 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
           SliverToBoxAdapter(
             child: UiEmptyState(
               message: state.error!,
+              icon: FontAwesomeIcons.triangleExclamation,
               actionLabel: 'Retry',
               onAction: () => notifier.fetchFeed(),
             ),
@@ -139,18 +140,18 @@ class _EmptyFeed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final title = switch (filter) {
-      FeedFilter.myLogs => "You haven't posted any updates yet",
+      FeedFilter.myLogs => 'Share your first win',
       FeedFilter.interests => 'No posts in your interests yet',
-      _ => 'No feed activity here yet',
+      _ => 'Your feed is quiet',
     };
     final subtitle = filter == FeedFilter.myLogs
-        ? 'Share your first habit achievement, key learning, or daily progress update!'
-        : 'Be the first to share an achievement or follow creators to populate your feed.';
+        ? 'Post a habit streak, a lesson or a small win.'
+        : 'Follow people or share an update to get things going.';
     return UiEmptyState(
       message: title,
-      detail: subtitle,
+      description: subtitle,
       icon: FontAwesomeIcons.compass,
-      actionLabel: 'Share First Update',
+      actionLabel: 'New post',
       actionIcon: FontAwesomeIcons.plus,
       onAction: () => showCreatePostSheet(context),
       variant: UiEmptyStateVariant.hero,

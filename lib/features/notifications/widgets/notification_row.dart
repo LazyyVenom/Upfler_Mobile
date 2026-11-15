@@ -11,7 +11,7 @@ import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/relative_time.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class NotificationRow extends ConsumerWidget {
@@ -35,71 +35,82 @@ class NotificationRow extends ConsumerWidget {
     final ui = context.ui;
     final timeZone = ref.watch(profileTimeZoneProvider);
     final textColor = item.read ? ui.textSecondary : ui.text;
-    return UiCard(
-      variant: item.read ? UiCardVariant.completed : UiCardVariant.standard,
-      size: UiCardSize.lg,
+    return UiPressable(
       onTap: onOpen,
-      child: Row(
-        children: [
-          _Leading(item: item),
-          const SizedBox(width: UiSpace.s2_5),
-          Expanded(
-            child: Row(
-              children: [
-                Flexible(
-                  child: UiText(
+      builder: (context, pressed) => Container(
+        color: pressed
+            ? ui.hover
+            : item.read
+            ? null
+            : ui.accent.withValues(alpha: 0.06),
+        padding: const EdgeInsets.fromLTRB(
+          UiSpace.s4,
+          UiSpace.s3,
+          UiSpace.s2,
+          UiSpace.s3,
+        ),
+        child: Row(
+          children: [
+            _Leading(item: item),
+            const SizedBox(width: UiSpace.s3),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: UiSpace.s0_5,
+                children: [
+                  UiText(
                     notificationText(item),
-                    size: UiTextSize.xs,
-                    weight: item.read ? UiWeight.medium : UiWeight.semibold,
+                    size: UiTextSize.sm,
+                    weight: item.read ? UiWeight.normal : UiWeight.semibold,
                     color: textColor,
-                    maxLines: 1,
+                    maxLines: 2,
                   ),
-                ),
-                if (!item.read) ...[
-                  const SizedBox(width: UiSpace.s1_5),
-                  Container(
-                    width: UiSpace.s1_5,
-                    height: UiSpace.s1_5,
-                    decoration: BoxDecoration(
-                      color: ui.accent,
-                      shape: BoxShape.circle,
+                  UiText(
+                    formatRelativeTime(
+                      item.createdAt,
+                      now: now,
+                      timeZone: timeZone,
+                      style: RelativeTimeStyle.notification,
                     ),
+                    size: UiTextSize.xs,
+                    color: ui.textMuted,
                   ),
                 ],
-                const SizedBox(width: UiSpace.s1_5),
-                UiText(
-                  formatRelativeTime(
-                    item.createdAt,
-                    now: now,
-                    timeZone: timeZone,
-                    style: RelativeTimeStyle.notification,
+              ),
+            ),
+            if (!item.read)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: UiSpace.s1_5),
+                child: Container(
+                  width: UiSpace.s2,
+                  height: UiSpace.s2,
+                  decoration: BoxDecoration(
+                    color: ui.accent,
+                    shape: BoxShape.circle,
                   ),
-                  size: UiTextSize.s11,
-                  color: ui.textMuted,
                 ),
-              ],
+              ),
+            UiIconButton(
+              icon: FaIcon(
+                item.read
+                    ? FontAwesomeIcons.envelope
+                    : FontAwesomeIcons.envelopeOpen,
+                size: UiIconSize.sm,
+              ),
+              semanticLabel: item.read ? 'Mark as unread' : 'Mark as read',
+              variant: UiButtonVariant.ghost,
+              size: UiButtonSize.sm,
+              onPressed: onToggleRead,
             ),
-          ),
-          UiIconButton(
-            icon: FaIcon(
-              item.read
-                  ? FontAwesomeIcons.envelope
-                  : FontAwesomeIcons.envelopeOpen,
-              size: UiIconSize.xs,
+            UiIconButton(
+              icon: const FaIcon(FontAwesomeIcons.trash, size: UiIconSize.sm),
+              semanticLabel: 'Delete notification',
+              variant: UiButtonVariant.ghost,
+              size: UiButtonSize.sm,
+              onPressed: onDelete,
             ),
-            semanticLabel: item.read ? 'Mark as unread' : 'Mark as read',
-            variant: UiButtonVariant.ghost,
-            size: UiButtonSize.xs,
-            onPressed: onToggleRead,
-          ),
-          UiIconButton(
-            icon: const FaIcon(FontAwesomeIcons.trash, size: UiIconSize.xs),
-            semanticLabel: 'Delete notification',
-            variant: UiButtonVariant.ghost,
-            size: UiButtonSize.xs,
-            onPressed: onDelete,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -117,19 +128,18 @@ class _Leading extends StatelessWidget {
     final actor = item.actor;
     if (actor == null) {
       return Container(
-        width: UiSpace.s8,
-        height: UiSpace.s8,
+        width: AvatarSize.md,
+        height: AvatarSize.md,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: ui.surfaceOverlay,
-          borderRadius: UiRadius.brLg,
-          border: Border.all(color: ui.border),
+          color: ui.accent.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
         ),
-        child: FaIcon(typeIcon, size: UiIconSize.xs, color: ui.textMuted),
+        child: FaIcon(typeIcon, size: UiIconSize.md, color: ui.accent),
       );
     }
     return SizedBox.square(
-      dimension: UiSpace.s8,
+      dimension: AvatarSize.md,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -137,7 +147,7 @@ class _Leading extends StatelessWidget {
             username: actor.username,
             name: actor.name,
             src: actor.avatarUrl,
-            size: AvatarSize.sm,
+            size: AvatarSize.md,
             onTap: () =>
                 context.push(tabPath(context, 'users/${actor.username}')),
           ),
@@ -145,8 +155,8 @@ class _Leading extends StatelessWidget {
             right: -UiSpace.s0_5,
             bottom: -UiSpace.s0_5,
             child: Container(
-              width: UiSpace.s3_5,
-              height: UiSpace.s3_5,
+              width: UiSpace.s4,
+              height: UiSpace.s4,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: ui.surface,

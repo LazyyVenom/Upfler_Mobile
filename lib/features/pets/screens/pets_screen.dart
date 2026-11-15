@@ -181,10 +181,15 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
             const UiSkeletonBlock(rows: 2, rowHeight: 140)
           else if (primary == null)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: UiSpace.s12),
+              padding: const EdgeInsets.symmetric(vertical: UiSpace.s6),
               child: UiEmptyState(
                 message: state.error ?? 'No companions yet',
-                variant: UiEmptyStateVariant.compact,
+                description: state.error == null
+                    ? 'Your companion will appear here once it hatches.'
+                    : null,
+                icon: state.error == null
+                    ? FontAwesomeIcons.paw
+                    : FontAwesomeIcons.triangleExclamation,
                 actionLabel: 'Retry',
                 onAction: _load,
               ),

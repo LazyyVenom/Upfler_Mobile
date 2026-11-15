@@ -10,14 +10,16 @@ import 'package:upfler_mobile/features/notifications/providers/notifications_pro
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/features/notifications/utils/notification_text.dart';
 import 'package:upfler_mobile/features/notifications/widgets/notification_row.dart';
-import 'package:upfler_mobile/features/you/widgets/notification_preferences_section.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
+import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
+import 'package:upfler_mobile/shared/widgets/ui_icon_action.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
-import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
+import 'package:upfler_mobile/shared/widgets/ui_underline_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
@@ -102,20 +104,23 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         title: 'Notifications',
         actions: [
           if (unread > 0)
-            Padding(
-              padding: const EdgeInsets.only(right: UiSpace.s3),
-              child: UiButton(
-                label: 'Mark all read',
-                size: UiButtonSize.xs,
-                variant: UiButtonVariant.outline,
-                leftIcon: FaIcon(
-                  FontAwesomeIcons.checkDouble,
-                  size: UiIconSize.xs,
-                  color: ui.accent,
-                ),
-                onPressed: controller.markAllRead,
+            UiButton(
+              label: 'Mark all read',
+              size: UiButtonSize.xs,
+              variant: UiButtonVariant.ghost,
+              leftIcon: FaIcon(
+                FontAwesomeIcons.checkDouble,
+                size: UiIconSize.xs,
+                color: ui.accent,
               ),
+              onPressed: controller.markAllRead,
             ),
+          UiIconAction(
+            icon: FontAwesomeIcons.gear,
+            semanticLabel: 'Notification settings',
+            onTap: () =>
+                context.push(tabPath(context, 'notifications/settings')),
+          ),
         ],
       ),
       onRefresh: controller.reload,
@@ -126,75 +131,77 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               UiSpace.s4,
-              UiSpace.s2,
+              UiSpace.s1,
               UiSpace.s4,
               0,
             ),
-            sliver: SliverList.list(
-              children: [
-                UiTabs(
-                  variant: UiTabsVariant.underline,
-                  compact: true,
-                  tabs: [
-                    for (final filter in filters)
-                      UiTab(
-                        label: _filterLabel(filter),
-                        count: filter == NotificationFilter.unread && unread > 0
-                            ? unread
-                            : null,
-                      ),
-                  ],
-                  selectedIndex: filters.indexOf(state.filter),
-                  onChanged: (index) => controller.setFilter(filters[index]),
-                ),
-                const SizedBox(height: UiSpace.s3),
-              ],
+            sliver: SliverToBoxAdapter(
+              child: UiUnderlineTabs<NotificationFilter>(
+                fill: true,
+                activeValue: state.filter,
+                onChanged: controller.setFilter,
+                tabs: [
+                  for (final filter in filters)
+                    UiUnderlineTab(
+                      value: filter,
+                      label: _filterLabel(filter),
+                      count: filter == NotificationFilter.unread && unread > 0
+                          ? unread
+                          : null,
+                    ),
+                ],
+              ),
             ),
           ),
           if (state.error != null && state.items.isEmpty)
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-              sliver: SliverToBoxAdapter(
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
                 child: UiEmptyState(
-                  message: state.error!,
+                  message: 'Could not load notifications',
+                  description: state.error,
+                  icon: FontAwesomeIcons.triangleExclamation,
+                  iconColor: ui.danger,
                   actionLabel: 'Retry',
                   onAction: controller.reload,
                 ),
               ),
             )
           else if (state.items.isNotEmpty)
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-              sliver: SliverList.separated(
-                itemCount: state.items.length,
-                separatorBuilder: (context, index) =>
-                    const SizedBox(height: UiSpace.s1_5),
-                itemBuilder: (context, index) {
-                  final item = state.items[index];
-                  return NotificationRow(
-                    key: ValueKey(item.id),
-                    item: item,
-                    now: now,
-                    onOpen: () => unawaited(_open(item)),
-                    onToggleRead: () =>
-                        unawaited(_markRead(item.id, read: !item.read)),
-                    onDelete: () => unawaited(_delete(item.id)),
-                  );
-                },
+            SliverList.separated(
+              itemCount: state.items.length,
+              separatorBuilder: (context, index) => const Padding(
+                padding: EdgeInsets.only(left: UiSpace.s16),
+                child: UiDivider(),
               ),
+              itemBuilder: (context, index) {
+                final item = state.items[index];
+                return NotificationRow(
+                  key: ValueKey(item.id),
+                  item: item,
+                  now: now,
+                  onOpen: () => unawaited(_open(item)),
+                  onToggleRead: () =>
+                      unawaited(_markRead(item.id, read: !item.read)),
+                  onDelete: () => unawaited(_delete(item.id)),
+                );
+              },
             )
           else if (state.loading)
-            const SliverToBoxAdapter(
-              child: UiSkeletonList(rows: 6, rowHeight: 72),
+            const SliverPadding(
+              padding: EdgeInsets.only(top: UiSpace.s3),
+              sliver: SliverToBoxAdapter(
+                child: UiSkeletonList(rows: 6, rowHeight: 64),
+              ),
             )
           else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-              sliver: SliverToBoxAdapter(
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
                 child: UiEmptyState(
-                  message: 'No notifications',
-                  icon: FontAwesomeIcons.bell,
-                  messageColor: ui.textHeading,
+                  message: _emptyTitle(state.filter),
+                  description: _emptyDescription(state.filter),
+                  icon: _emptyIcon(state.filter),
                 ),
               ),
             ),
@@ -205,22 +212,44 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   horizontal: UiSpace.s4,
                   vertical: UiSpace.s2,
                 ),
-                child: UiSkeleton(height: 72, radius: UiRadius.lg),
+                child: UiSkeleton(height: 64, radius: UiRadius.lg),
               ),
             ),
-          const SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              UiSpace.s4,
-              UiSpace.s6,
-              UiSpace.s4,
-              UiSpace.s6,
-            ),
-            sliver: SliverToBoxAdapter(child: NotificationPreferencesSection()),
-          ),
+          if (state.items.isNotEmpty)
+            const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s6)),
         ],
       ),
     );
   }
+}
+
+String _emptyTitle(NotificationFilter filter) {
+  return switch (filter) {
+    NotificationFilter.unread => 'You\'re all caught up',
+    _ => 'No notifications yet',
+  };
+}
+
+String _emptyDescription(NotificationFilter filter) {
+  return switch (filter) {
+    NotificationFilter.all =>
+      'Follows, reactions and level-ups will show up here.',
+    NotificationFilter.unread => 'New activity will show up here.',
+    NotificationFilter.social =>
+      'When people follow you or react to your posts, you\'ll see it here.',
+    NotificationFilter.progress =>
+      'Level-ups and milestones will show up here.',
+    NotificationFilter.system => 'Updates from Upfler will show up here.',
+  };
+}
+
+FaIconData _emptyIcon(NotificationFilter filter) {
+  return switch (filter) {
+    NotificationFilter.unread => FontAwesomeIcons.checkDouble,
+    NotificationFilter.social => FontAwesomeIcons.userGroup,
+    NotificationFilter.progress => FontAwesomeIcons.trophy,
+    _ => FontAwesomeIcons.bell,
+  };
 }
 
 String _filterLabel(NotificationFilter filter) {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 
@@ -12,8 +11,8 @@ void main() {
     testWidgets('renders every variant in $brightness', (tester) async {
       await tester.pumpWidget(
         themedWidgetTestHost(
-          Column(
-            mainAxisSize: MainAxisSize.min,
+          ListView(
+            shrinkWrap: true,
             children: [
               for (final variant in UiEmptyStateVariant.values)
                 UiEmptyState(
@@ -90,21 +89,32 @@ void main() {
     expect(text.style!.fontSize, 12);
   });
 
-  testWidgets('box variant uses the xl radius and border', (tester) async {
+  testWidgets('box variant has no border and a circular icon badge', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      themedWidgetTestHost(const UiEmptyState(message: 'Empty')),
+      themedWidgetTestHost(
+        const UiEmptyState(
+          message: 'Empty',
+          description: 'Nothing to see',
+          icon: FontAwesomeIcons.inbox,
+        ),
+      ),
     );
-    final container = tester.widget<Container>(
-      find
-          .descendant(
+    final containers = tester
+        .widgetList<Container>(
+          find.descendant(
             of: find.byType(UiEmptyState),
             matching: find.byType(Container),
-          )
-          .first,
-    );
-    final decoration = container.decoration! as BoxDecoration;
-    expect(decoration.borderRadius, UiRadius.brXl);
-    expect(decoration.border, isNotNull);
+          ),
+        )
+        .toList();
+    expect(containers.first.decoration, isNull);
+    final badge = containers[1].decoration! as BoxDecoration;
+    expect(badge.shape, BoxShape.circle);
+    expect(find.text('Nothing to see'), findsOneWidget);
+    final title = tester.widget<Text>(find.text('Empty'));
+    expect(title.style!.fontWeight, FontWeight.w600);
   });
 
   for (final brightness in Brightness.values) {

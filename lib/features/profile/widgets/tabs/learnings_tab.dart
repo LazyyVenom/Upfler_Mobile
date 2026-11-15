@@ -35,7 +35,8 @@ class LearningsTab extends StatelessWidget {
       children: [
         if (items.isEmpty)
           const ProfileTabEmpty(
-            message: 'No learnings yet.',
+            message: 'No learnings yet',
+            description: 'Lessons they share will show up here.',
             icon: FontAwesomeIcons.lightbulb,
           ),
         for (final item in items)
@@ -81,10 +82,12 @@ class _MyLearnings extends ConsumerWidget {
     }
     final items = learnings.value ?? const <Learning>[];
     return ProfileTabList(
-      action: ProfileTabAction(
-        label: 'New learning',
-        onTap: () => showLearningFormSheet(context),
-      ),
+      action: items.isEmpty
+          ? null
+          : ProfileTabAction(
+              label: 'New learning',
+              onTap: () => showLearningFormSheet(context),
+            ),
       children: [
         if (learnings.hasError && !learnings.hasValue)
           UiEmptyState(
@@ -97,9 +100,12 @@ class _MyLearnings extends ConsumerWidget {
             onAction: () => ref.invalidate(learningsProvider),
           )
         else if (items.isEmpty)
-          const ProfileTabEmpty(
-            message: 'No learnings yet.',
+          ProfileTabEmpty(
+            message: 'No learnings yet',
+            description: 'Capture a lesson worth remembering.',
             icon: FontAwesomeIcons.lightbulb,
+            actionLabel: 'Add learning',
+            onAction: () => showLearningFormSheet(context),
           ),
         for (final item in items)
           LearningCard(

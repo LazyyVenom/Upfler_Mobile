@@ -404,7 +404,7 @@ void main() {
     await _pump(tester, _adapter([]));
 
     expect(find.byType(UiEmptyState), findsOneWidget);
-    expect(find.text('No tasks'), findsOneWidget);
+    expect(find.text('No tasks yet'), findsOneWidget);
     expect(find.text('Upcoming'), findsNothing);
     expect(find.textContaining('this week'), findsNothing);
   });

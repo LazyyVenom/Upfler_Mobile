@@ -31,7 +31,7 @@ void main() {
     expect(adapter.requests.single.queryParameters['filter'], 'all');
   });
 
-  testWidgets('empty my logs filter shows the website empty state', (
+  testWidgets('empty my logs filter shows the share empty state', (
     tester,
   ) async {
     final adapter = FakeResponderAdapter((_) => (200, pageJson(<Object>[])));
@@ -51,8 +51,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(adapter.requests.last.queryParameters['filter'], 'my_logs');
-    expect(find.text("You haven't posted any updates yet"), findsOneWidget);
-    expect(find.text('Share First Update'), findsOneWidget);
+    expect(find.text('Share your first win'), findsOneWidget);
+    expect(find.text('New post'), findsOneWidget);
   });
 
   testWidgets('a failed load shows the error and retries', (tester) async {

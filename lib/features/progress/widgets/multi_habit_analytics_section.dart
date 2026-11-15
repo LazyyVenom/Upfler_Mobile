@@ -28,8 +28,8 @@ class MultiHabitAnalyticsSection extends ConsumerWidget {
         if (data.rows.isEmpty) {
           return const UiEmptyState(
             icon: FontAwesomeIcons.leaf,
-            message: 'No active habits yet.',
-            detail: 'Adopt habits from the tracker tab to view your multi-habit consistency matrix and comparative trends.',
+            message: 'No active habits yet',
+            description: 'Adopt a habit to see trends and consistency here.',
           );
         }
         return Column(
