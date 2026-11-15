@@ -627,10 +627,13 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('profile-share')));
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(copied, 'https://upfler.com/u/demo');
-    expect(find.text('Link copied'), findsOneWidget);
+    expect(find.text('Copied'), findsOneWidget);
+    expect(find.text('Link copied'), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Share profile'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

@@ -12,7 +12,6 @@ import 'package:upfler_mobile/features/profile/models/public_profile.dart';
 import 'package:upfler_mobile/features/profile/providers/profile_post_count_provider.dart';
 import 'package:upfler_mobile/features/profile/providers/public_profile_provider.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_social_links.dart';
-import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
@@ -188,18 +187,23 @@ class ProfileHeader extends ConsumerWidget {
                 ),
                 Expanded(
                   child: _ActionSlot(
-                    child: UiButton(
-                      key: const ValueKey('profile-share'),
-                      label: 'Share profile',
-                      variant: UiButtonVariant.outline,
-                      size: UiButtonSize.md,
-                      leftIcon: FaIcon(
-                        FontAwesomeIcons.link,
-                        size: UiIconSize.compact,
-                        color: ui.textMuted,
+                    child: UiCopyAction(
+                      text: profileShareUrl(username),
+                      errorText: 'Could not copy link',
+                      builder: (context, copied, copy) => UiButton(
+                        key: const ValueKey('profile-share'),
+                        label: copied ? 'Copied' : 'Share profile',
+                        variant: UiButtonVariant.outline,
+                        size: UiButtonSize.md,
+                        leftIcon: FaIcon(
+                          copied
+                              ? FontAwesomeIcons.check
+                              : FontAwesomeIcons.link,
+                          size: UiIconSize.compact,
+                          color: copied ? ui.success : ui.textMuted,
+                        ),
+                        onPressed: copy,
                       ),
-                      onPressed: () =>
-                          copyShareLink(context, profileShareUrl(username)),
                     ),
                   ),
                 ),
