@@ -73,7 +73,7 @@ class _HabitList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ProfileTabList(
-      action: mine
+      action: mine && habits.isNotEmpty
           ? ProfileTabAction(
               label: 'New habit',
               onTap: () => context.push(habitTemplatesPath),
@@ -81,9 +81,14 @@ class _HabitList extends StatelessWidget {
           : null,
       children: [
         if (habits.isEmpty)
-          const ProfileTabEmpty(
-            message: 'No habits yet.',
-            icon: FontAwesomeIcons.leaf,
+          ProfileTabEmpty(
+            message: 'No habits yet',
+            description: mine
+                ? 'Pick a template to start your first routine.'
+                : 'Habits they track will show up here.',
+            icon: FontAwesomeIcons.seedling,
+            actionLabel: mine ? 'Browse templates' : null,
+            onAction: mine ? () => context.push(habitTemplatesPath) : null,
           ),
         for (final habit in habits)
           ProfileHabitRow(

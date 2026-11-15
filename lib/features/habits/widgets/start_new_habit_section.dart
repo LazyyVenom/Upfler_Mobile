@@ -99,7 +99,8 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
         else if ((templates.value ?? const []).isEmpty)
           const UiEmptyState(
             icon: FontAwesomeIcons.compass,
-            message: 'No habit templates found.',
+            message: 'No templates found',
+            description: 'Try another category or create your own.',
           )
         else
           Column(

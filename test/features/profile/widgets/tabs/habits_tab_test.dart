@@ -57,7 +57,7 @@ void main() {
     expect(find.byTooltip('2 Day Streak'), findsNothing);
   });
 
-  testWidgets('New habit pushes the templates page', (tester) async {
+  testWidgets('Browse templates pushes the templates page', (tester) async {
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -95,7 +95,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('New habit'));
+    await tester.tap(find.text('Browse templates'));
     await tester.pumpAndSettle();
 
     expect(find.text('TEMPLATES PAGE'), findsOneWidget);

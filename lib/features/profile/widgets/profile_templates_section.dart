@@ -29,7 +29,7 @@ class ProfileTemplatesSection extends StatelessWidget {
       heading: 'Habit Templates',
       child: templates.isEmpty
           ? const UiEmptyState(
-              message: 'No custom habit templates.',
+              message: 'No custom templates yet',
               variant: UiEmptyStateVariant.compact,
             )
           : Column(

@@ -19,7 +19,12 @@ class GoalsTab extends StatelessWidget {
     final goals = [for (final list in profile.goals.values) ...list];
     return ProfileTabList(
       children: [
-        if (goals.isEmpty) const ProfileTabEmpty(message: 'No goals yet.'),
+        if (goals.isEmpty)
+          const ProfileTabEmpty(
+            message: 'No goals yet',
+            description: 'Goals they set will show up here.',
+            icon: FontAwesomeIcons.bullseye,
+          ),
         for (final goal in goals)
           UiListRow(
             key: ValueKey(goal.id),
@@ -56,10 +61,12 @@ class _MyGoalsState extends ConsumerState<_MyGoals> {
       return const UiSkeletonList(rows: 3);
     }
     return ProfileTabList(
-      action: ProfileTabAction(
-        label: 'New goal',
-        onTap: () => showGoalSheet(context),
-      ),
+      action: goals.isEmpty
+          ? null
+          : ProfileTabAction(
+              label: 'New goal',
+              onTap: () => showGoalSheet(context),
+            ),
       children: [
         if (state.error != null && goals.isEmpty)
           UiEmptyState(
@@ -69,7 +76,13 @@ class _MyGoalsState extends ConsumerState<_MyGoals> {
             onAction: () => ref.read(goalsProvider.notifier).fetch(),
           )
         else if (goals.isEmpty)
-          const ProfileTabEmpty(message: 'No goals yet.'),
+          ProfileTabEmpty(
+            message: 'No goals yet',
+            description: 'Set a goal to give your habits a direction.',
+            icon: FontAwesomeIcons.bullseye,
+            actionLabel: 'Add goal',
+            onAction: () => showGoalSheet(context),
+          ),
         for (final goal in goals)
           UiListRow(
             key: ValueKey(goal.id),

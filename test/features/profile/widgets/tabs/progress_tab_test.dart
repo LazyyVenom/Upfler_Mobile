@@ -42,7 +42,7 @@ void main() {
     await tester.pumpWidget(await scopedApp(adapter: adapter, home: _tab()));
     await tester.pumpAndSettle();
 
-    expect(find.text('No active habits yet.'), findsOneWidget);
+    expect(find.text('No active habits yet'), findsOneWidget);
     expect(find.text('No progress trackers yet'), findsOneWidget);
     expect(find.text('Create tracker'), findsOneWidget);
     expect(find.text('New'), findsNothing);

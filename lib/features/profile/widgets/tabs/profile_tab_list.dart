@@ -53,17 +53,30 @@ class ProfileTabAction extends StatelessWidget {
 }
 
 class ProfileTabEmpty extends StatelessWidget {
-  const ProfileTabEmpty({super.key, required this.message, this.icon});
+  const ProfileTabEmpty({
+    super.key,
+    required this.message,
+    this.icon,
+    this.description,
+    this.actionLabel,
+    this.onAction,
+  });
 
   final String message;
   final FaIconData? icon;
+  final String? description;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     return UiEmptyState(
       message: message,
+      description: description,
       icon: icon,
-      variant: UiEmptyStateVariant.compact,
+      actionLabel: actionLabel,
+      actionIcon: onAction == null ? null : FontAwesomeIcons.plus,
+      onAction: onAction,
     );
   }
 }

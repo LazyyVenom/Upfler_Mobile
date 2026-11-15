@@ -217,8 +217,8 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
           const SizedBox(height: UiSpace.s2),
           if (filtered.isEmpty)
             const UiEmptyState(
-              message:
-                  'No units in this category. Tap "Custom" to add your own.',
+              message: 'No units in this category',
+              description: 'Tap "Custom" to add your own.',
               variant: UiEmptyStateVariant.compact,
             )
           else

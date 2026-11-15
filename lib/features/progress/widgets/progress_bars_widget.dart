@@ -65,7 +65,7 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
         variant: UiEmptyStateVariant.hero,
         icon: FontAwesomeIcons.chartLine,
         message: 'No progress trackers yet',
-        detail: 'Track books, workouts or anything else you want to measure.',
+        description: 'Track books, workouts or anything you want to measure.',
         actionLabel: 'Create tracker',
         actionIcon: FontAwesomeIcons.plus,
         onAction: () => showCustomProgressSheet(context),

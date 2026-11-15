@@ -184,7 +184,7 @@ void main() {
     await _pump(tester, _adapter());
 
     expect(find.text('0'), findsNothing);
-    expect(find.text('No habits found'), findsOneWidget);
+    expect(find.text('No habits yet'), findsOneWidget);
   });
 
   testWidgets('shows the load error with the website fallback copy', (

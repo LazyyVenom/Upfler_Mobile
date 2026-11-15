@@ -101,7 +101,7 @@ void main() {
     await _pump(tester, adapter: adapter);
     await tester.pumpAndSettle();
 
-    expect(find.text('No saved items'), findsOneWidget);
+    expect(find.text('Nothing saved yet'), findsOneWidget);
   });
 
   testWidgets('removing a bookmark deletes it and drops the row', (
@@ -121,6 +121,6 @@ void main() {
     final delete = adapter.requests.firstWhere((r) => r.method == 'DELETE');
     expect(delete.path, '/bookmarks/POST/post-1');
     expect(find.text('Morning win'), findsNothing);
-    expect(find.text('No saved items'), findsOneWidget);
+    expect(find.text('Nothing saved yet'), findsOneWidget);
   });
 }

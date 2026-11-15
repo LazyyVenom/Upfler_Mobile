@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
@@ -107,8 +108,9 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     }
     if (all.isEmpty) {
       return const UiEmptyState(
-        message: 'No habits found',
-        detail: 'Choose a template below to start tracking this routine.',
+        message: 'No habits yet',
+        description: 'Pick a template below to start a routine.',
+        icon: FontAwesomeIcons.seedling,
       );
     }
     return Column(

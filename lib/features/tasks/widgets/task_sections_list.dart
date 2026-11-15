@@ -219,9 +219,9 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
         ),
       if (empty)
         () => UiEmptyState(
-          message: 'No tasks',
+          message: 'No tasks yet',
+          description: 'Add a task to plan your day.',
           icon: FontAwesomeIcons.listCheck,
-          iconColor: ui.textMuted,
           variant: UiEmptyStateVariant.hero,
           actionLabel: 'Add task',
           actionIcon: FontAwesomeIcons.plus,

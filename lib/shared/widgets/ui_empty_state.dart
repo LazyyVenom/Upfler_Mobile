@@ -11,6 +11,7 @@ class UiEmptyState extends StatelessWidget {
     super.key,
     required this.message,
     this.detail,
+    this.description,
     this.icon,
     this.iconColor,
     this.messageColor,
@@ -22,6 +23,7 @@ class UiEmptyState extends StatelessWidget {
 
   final String message;
   final String? detail;
+  final String? description;
   final FaIconData? icon;
   final Color? iconColor;
   final Color? messageColor;
@@ -30,96 +32,116 @@ class UiEmptyState extends StatelessWidget {
   final VoidCallback? onAction;
   final UiEmptyStateVariant variant;
 
+  String? get _secondary => description ?? detail;
+
   @override
   Widget build(BuildContext context) {
+    if (variant == UiEmptyStateVariant.compact) return _compact(context);
     final ui = context.ui;
-    final compact = variant == UiEmptyStateVariant.compact;
     final hero = variant == UiEmptyStateVariant.hero;
-    final action = actionLabel != null && onAction != null
-        ? UiButton(
-            label: actionLabel,
-            variant: hero ? UiButtonVariant.primary : UiButtonVariant.ghost,
-            size: hero ? UiButtonSize.md : UiButtonSize.xs,
-            leftIcon: actionIcon == null
-                ? null
-                : FaIcon(actionIcon, size: UiIconSize.sm),
-            onPressed: onAction,
-          )
-        : null;
-
-    final iconWidget = icon == null
-        ? null
-        : hero
-        ? Container(
-            width: UiSpace.s14,
-            height: UiSpace.s14,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ui.surface,
-              borderRadius: UiRadius.brXl2,
-              border: Border.all(color: ui.border, width: UiBorder.width),
-            ),
-            child: FaIcon(
-              icon,
-              size: UiIconSize.xl2,
-              color: iconColor ?? ui.textMuted,
-            ),
-          )
-        : FaIcon(icon, size: UiIconSize.md, color: iconColor ?? ui.textMuted);
+    final tint = iconColor ?? ui.accent;
+    final badgeSize = hero ? UiSpace.s16 : UiSpace.s14;
+    final secondary = _secondary;
 
     return Container(
       width: double.infinity,
-      padding: switch (variant) {
-        UiEmptyStateVariant.compact => const EdgeInsets.symmetric(
-          vertical: UiSpace.s2,
-        ),
-        UiEmptyStateVariant.box => const EdgeInsets.all(UiSpace.s4),
-        UiEmptyStateVariant.hero => const EdgeInsets.all(UiSpace.s10),
-      },
-      decoration: switch (variant) {
-        UiEmptyStateVariant.compact => null,
-        UiEmptyStateVariant.box => BoxDecoration(
-          borderRadius: UiRadius.brXl,
-          border: Border.all(color: ui.border, width: UiBorder.width),
-        ),
-        UiEmptyStateVariant.hero => BoxDecoration(
-          color: ui.surfaceRaised,
-          borderRadius: UiRadius.brXl2,
-          border: Border.all(color: ui.border, width: UiBorder.width),
-          boxShadow: UiShadow.xs,
-        ),
-      },
+      padding: EdgeInsets.symmetric(
+        horizontal: UiSpace.s6,
+        vertical: hero ? UiSpace.s10 : UiSpace.s8,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        spacing: hero ? UiSpace.s3 : UiSpace.s1_5,
         children: [
-          ?iconWidget,
+          if (icon != null) ...[
+            Container(
+              width: badgeSize,
+              height: badgeSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: tint.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: FaIcon(
+                icon,
+                size: hero ? UiIconSize.xl2 : UiIconSize.xl,
+                color: tint,
+              ),
+            ),
+            const SizedBox(height: UiSpace.s4),
+          ],
           Text(
             message,
             textAlign: TextAlign.center,
-            style: hero
-                ? context.text(
-                    UiTextSize.base,
-                    weight: UiWeight.semibold,
-                    color: messageColor ?? ui.textHeading,
-                  )
-                : context.text(
-                    UiTextSize.xs,
-                    weight: compact ? UiWeight.normal : UiWeight.semibold,
-                    color: messageColor ?? ui.textMuted,
-                  ),
+            style: context.text(
+              hero ? UiTextSize.base : UiTextSize.sm,
+              weight: UiWeight.semibold,
+              color: messageColor ?? ui.textHeading,
+            ),
           ),
-          if (detail != null)
-            Text(
-              detail!,
-              textAlign: TextAlign.center,
-              style: context.text(
-                hero ? UiTextSize.sm : UiTextSize.s11,
-                weight: UiWeight.medium,
-                color: ui.textMuted,
+          if (secondary != null) ...[
+            const SizedBox(height: UiSpace.s1),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
+              child: Text(
+                secondary,
+                textAlign: TextAlign.center,
+                style: context.text(UiTextSize.sm, color: ui.textMuted),
               ),
             ),
-          ?action,
+          ],
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(height: UiSpace.s5),
+            UiButton(
+              label: actionLabel,
+              variant: UiButtonVariant.primary,
+              size: hero ? UiButtonSize.md : UiButtonSize.sm,
+              leftIcon: actionIcon == null
+                  ? null
+                  : FaIcon(actionIcon, size: UiIconSize.sm),
+              onPressed: onAction,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _compact(BuildContext context) {
+    final ui = context.ui;
+    final secondary = _secondary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: UiSpace.s2),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: UiSpace.s1_5,
+        children: [
+          if (icon != null)
+            FaIcon(icon, size: UiIconSize.md, color: iconColor ?? ui.textMuted),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: context.text(
+              UiTextSize.xs,
+              color: messageColor ?? ui.textMuted,
+            ),
+          ),
+          if (secondary != null)
+            Text(
+              secondary,
+              textAlign: TextAlign.center,
+              style: context.text(UiTextSize.s11, color: ui.textFaded),
+            ),
+          if (actionLabel != null && onAction != null)
+            UiButton(
+              label: actionLabel,
+              variant: UiButtonVariant.ghost,
+              size: UiButtonSize.xs,
+              leftIcon: actionIcon == null
+                  ? null
+                  : FaIcon(actionIcon, size: UiIconSize.sm),
+              onPressed: onAction,
+            ),
         ],
       ),
     );

@@ -129,7 +129,7 @@ void main() {
 
     expect(find.byType(TaskSectionsList), findsOneWidget);
     expect(find.byType(HabitsScreen), findsNothing);
-    expect(find.text('No tasks'), findsOneWidget);
+    expect(find.text('No tasks yet'), findsOneWidget);
     expect(find.byKey(const Key('today-jar')), findsOneWidget);
   });
 

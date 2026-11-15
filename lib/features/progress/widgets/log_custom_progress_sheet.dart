@@ -369,7 +369,8 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
         else if (history.isEmpty)
           const UiEmptyState(
             message: 'No progress logs yet',
-            variant: UiEmptyStateVariant.box,
+            description: 'Your updates will show up here.',
+            icon: FontAwesomeIcons.clockRotateLeft,
           )
         else
           Column(

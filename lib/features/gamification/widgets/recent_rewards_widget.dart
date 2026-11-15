@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
@@ -63,6 +64,8 @@ class RecentRewardsWidget extends ConsumerWidget {
           if (events.isEmpty) {
             return const UiEmptyState(
               message: 'No rewards yet',
+              description: 'Complete habits and tasks to earn XP.',
+              icon: FontAwesomeIcons.gift,
               variant: UiEmptyStateVariant.compact,
             );
           }
