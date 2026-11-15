@@ -14,7 +14,6 @@ import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_follow_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
 import 'package:upfler_mobile/shared/widgets/ui_search_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _searchDebounce = Duration(milliseconds: 350);
@@ -66,24 +65,22 @@ class _FeedSearchScreenState extends ConsumerState<FeedSearchScreen> {
       appBar: const UiAppBar(title: 'Search'),
       body: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(
-          UiSpace.s4,
-          UiSpace.s2,
-          UiSpace.s4,
-          UiSpace.s6,
-        ),
+        padding: const EdgeInsets.only(top: UiSpace.s2, bottom: UiSpace.s6),
         children: [
-          UiSearchInput(
-            controller: _controller,
-            placeholder: 'Search people',
-            autofocus: true,
-            onChanged: _onChanged,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+            child: UiSearchInput(
+              controller: _controller,
+              placeholder: 'Search people',
+              autofocus: true,
+              onChanged: _onChanged,
+            ),
           ),
-          const SizedBox(height: UiSpace.s4),
+          const SizedBox(height: UiSpace.s2),
           if (current.isEmpty)
             const _Suggested()
           else if (current != _term)
-            const UiSkeletonBlock(rows: 4, rowHeight: 56)
+            const PersonListSkeleton(rows: 4)
           else
             _Results(term: _term),
         ],
@@ -107,7 +104,7 @@ class _Results extends ConsumerWidget {
     return ref
         .watch(userSearchProvider(term))
         .when(
-          loading: () => const UiSkeletonBlock(rows: 4, rowHeight: 56),
+          loading: () => const PersonListSkeleton(rows: 4),
           error: (_, _) => const UiEmptyState(
             message: 'Could not search',
             variant: UiEmptyStateVariant.compact,
@@ -119,9 +116,7 @@ class _Results extends ConsumerWidget {
                 icon: FontAwesomeIcons.userGroup,
               );
             }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: UiSpace.s2,
+            return PersonList(
               children: [
                 for (final user in users)
                   PersonRow(
@@ -146,7 +141,7 @@ class _Suggested extends ConsumerWidget {
     return ref
         .watch(suggestedPeopleProvider)
         .when(
-          loading: () => const UiSkeletonBlock(rows: 4, rowHeight: 56),
+          loading: () => const PersonListSkeleton(rows: 4),
           error: (_, _) => const UiEmptyState(
             message: 'Could not load members',
             variant: UiEmptyStateVariant.compact,
@@ -162,32 +157,43 @@ class _Suggested extends ConsumerWidget {
             }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: UiSpace.s2,
               children: [
-                UiText(
-                  'Suggested people',
-                  size: UiTextSize.sm,
-                  weight: UiWeight.semibold,
-                  color: ui.textHeading,
-                ),
-                for (final user in people.users)
-                  PersonRow(
-                    key: ValueKey(user.username),
-                    username: user.username,
-                    name: user.name,
-                    avatarUrl: user.avatarUrl,
-                    trailing: UiFollowButton(
-                      isFollowing: people.isFollowing(user.username),
-                      size: UiFollowButtonSize.xs,
-                      onToggle: () => runSocialAction(
-                        context,
-                        () => ref
-                            .read(suggestedPeopleProvider.notifier)
-                            .toggleFollow(user.username),
-                        failure: 'Could not update follow',
-                      ),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    UiSpace.s4,
+                    UiSpace.s2,
+                    UiSpace.s4,
+                    UiSpace.s1,
                   ),
+                  child: UiText(
+                    'Suggested people',
+                    size: UiTextSize.sm,
+                    weight: UiWeight.semibold,
+                    color: ui.textHeading,
+                  ),
+                ),
+                PersonList(
+                  children: [
+                    for (final user in people.users)
+                      PersonRow(
+                        key: ValueKey(user.username),
+                        username: user.username,
+                        name: user.name,
+                        avatarUrl: user.avatarUrl,
+                        trailing: UiFollowButton(
+                          isFollowing: people.isFollowing(user.username),
+                          size: UiFollowButtonSize.xs,
+                          onToggle: () => runSocialAction(
+                            context,
+                            () => ref
+                                .read(suggestedPeopleProvider.notifier)
+                                .toggleFollow(user.username),
+                            failure: 'Could not update follow',
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             );
           },
