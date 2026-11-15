@@ -48,7 +48,10 @@ class HabitItem extends ConsumerWidget {
             text: '${Env.shareOrigin}/h/${habit.templateId}',
             errorText: 'Could not copy link',
             onCopied: () => Future<void>.delayed(uiCopiedDuration, () {
-              if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+              if (sheetContext.mounted &&
+                  ModalRoute.of(sheetContext)?.isCurrent == true) {
+                Navigator.of(sheetContext).pop();
+              }
             }),
             builder: (context, copied, copy) => UiMenuRow(
               icon: FaIcon(
