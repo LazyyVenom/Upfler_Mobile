@@ -60,6 +60,59 @@ void main() {
     timer.pause();
   });
 
+  test('end saves the elapsed time as a session', () async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    clock.now = t0 + 10 * _minute;
+    timer.end();
+    await settleAsync();
+
+    final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+    expect(posts, hasLength(1));
+    final body = posts.single.data as Map;
+    expect(body['duration_seconds'], 600);
+    expect(body['planned_seconds'], 1500);
+    expect(c.read(focusTimerProvider).isRunning, isFalse);
+    expect(c.read(focusTimerProvider).sessionStartedAt, isNull);
+    expect(c.read(focusTimerProvider).timeLeftSeconds, 1500);
+  });
+
+  test('end after a pause saves the elapsed time', () async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    clock.now = t0 + 5 * _minute;
+    timer.pause();
+    timer.end();
+    await settleAsync();
+
+    final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+    expect((posts.single.data as Map)['duration_seconds'], 300);
+  });
+
+  test('end under a minute discards without a session', () async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    clock.now = t0 + 30 * 1000;
+    timer.end();
+    await settleAsync();
+
+    expect(requestsTo(adapter, 'POST', '/focus/sessions'), isEmpty);
+    expect(c.read(focusTimerProvider).sessionStartedAt, isNull);
+    expect(c.read(focusTimerProvider).timeLeftSeconds, 1500);
+  });
+
   test('pause keeps the remaining time and resume continues from it', () async {
     final clock = FakeClock(t0);
     final c = await focusContainer(adapter: focusAdapter(), clock: clock);
