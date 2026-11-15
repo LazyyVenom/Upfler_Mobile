@@ -11,12 +11,14 @@ class UiIconAction extends StatelessWidget {
     required this.onTap,
     this.badgeCount,
     this.semanticLabel = '',
+    this.color,
   });
 
   final FaIconData icon;
   final VoidCallback onTap;
   final int? badgeCount;
   final String semanticLabel;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,11 @@ class UiIconAction extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              FaIcon(icon, size: 18, color: pressed ? ui.textMuted : ui.text),
+              FaIcon(
+                icon,
+                size: 18,
+                color: pressed ? ui.textMuted : (color ?? ui.text),
+              ),
               if (showDot)
                 Positioned(
                   top: UiSpace.s3,

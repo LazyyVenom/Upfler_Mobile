@@ -19,6 +19,7 @@ import 'package:upfler_mobile/shared/utils/relative_time.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
+import 'package:upfler_mobile/shared/widgets/ui_copy_action.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
@@ -244,16 +245,23 @@ class FeedPostCard extends ConsumerWidget {
                 children: [
                   Tooltip(
                     message: 'Copy link',
-                    child: UiButton(
-                      iconOnly: true,
-                      variant: UiButtonVariant.ghost,
-                      size: UiButtonSize.xs,
-                      semanticLabel: 'Copy link',
-                      leftIcon: const FaIcon(
-                        FontAwesomeIcons.link,
-                        size: UiIconSize.sm,
+                    child: UiCopyAction(
+                      text: postShareUrl(post.id),
+                      errorText: 'Could not copy link',
+                      builder: (context, copied, copy) => UiButton(
+                        iconOnly: true,
+                        variant: UiButtonVariant.ghost,
+                        size: UiButtonSize.xs,
+                        semanticLabel: copied ? 'Link copied' : 'Copy link',
+                        foregroundColor: copied ? ui.success : null,
+                        leftIcon: FaIcon(
+                          copied
+                              ? FontAwesomeIcons.check
+                              : FontAwesomeIcons.link,
+                          size: UiIconSize.sm,
+                        ),
+                        onPressed: copy,
                       ),
-                      onPressed: () => copyPostLink(context, post.id),
                     ),
                   ),
                   if (isSignedIn)
