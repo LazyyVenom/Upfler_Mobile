@@ -72,10 +72,15 @@ class LearningDetailScreen extends ConsumerWidget {
         title: 'Learning',
         actions: [
           if (item != null)
-            UiIconAction(
-              icon: FontAwesomeIcons.link,
-              semanticLabel: 'Copy link',
-              onTap: () => copyLearningLink(context, item.id),
+            UiCopyAction(
+              text: learningShareUrl(item.id),
+              errorText: 'Could not copy link',
+              builder: (context, copied, copy) => UiIconAction(
+                icon: copied ? FontAwesomeIcons.check : FontAwesomeIcons.link,
+                color: copied ? ui.success : null,
+                semanticLabel: copied ? 'Link copied' : 'Copy link',
+                onTap: copy,
+              ),
             ),
           if (item != null && item.isOwner) ...[
             UiIconAction(
