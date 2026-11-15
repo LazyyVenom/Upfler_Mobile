@@ -232,15 +232,18 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
       physics: const AlwaysScrollableScrollPhysics(),
       children: [
         ProfileHeader(profile: data, mine: mine),
-        UiUnderlineTabs<ProfileTab>(
-          key: const ValueKey('profile-tabs'),
-          tabs: [
-            for (final tab in ProfileTab.values)
-              UiUnderlineTab(value: tab, label: tab.label),
-          ],
-          activeValue: _tab,
-          fill: true,
-          onChanged: (tab) => setState(() => _tab = tab),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+          child: UiUnderlineTabs<ProfileTab>(
+            key: const ValueKey('profile-tabs'),
+            tabs: [
+              for (final tab in ProfileTab.values)
+                UiUnderlineTab(value: tab, label: tab.label),
+            ],
+            activeValue: _tab,
+            fill: true,
+            onChanged: (tab) => setState(() => _tab = tab),
+          ),
         ),
         switch (_tab) {
           ProfileTab.posts => PostsTab(username: widget.username),

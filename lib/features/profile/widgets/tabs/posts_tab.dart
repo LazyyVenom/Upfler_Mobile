@@ -12,7 +12,7 @@ class PostsTab extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         UiSpace.s4,
-        UiSpace.s3,
+        UiSpace.s4,
         UiSpace.s4,
         UiSpace.s6,
       ),

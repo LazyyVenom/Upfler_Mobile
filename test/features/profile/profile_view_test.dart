@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/profile/profile_routes.dart';
 import 'package:upfler_mobile/features/profile/screens/profile_view.dart';
-import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
+import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
 
 import '../../support/fake_responder_adapter.dart';
 import 'support/profile_test_support.dart';
@@ -64,12 +65,14 @@ Future<void> _pumpOther(
   WidgetTester tester,
   FakeResponderAdapter adapter, {
   String username = 'ada',
+  Brightness brightness = Brightness.light,
 }) {
   return pumpProfileApp(
     tester,
     adapter: adapter,
     location: '/feed/users/$username',
     routes: [userProfileRoute()],
+    brightness: brightness,
   );
 }
 
@@ -157,6 +160,9 @@ void main() {
     expect(find.byKey(const ValueKey('profile-interests')), findsOneWidget);
     expect(find.text('Fitness'), findsOneWidget);
     expect(find.text('Reading'), findsOneWidget);
+    final header = tester.getRect(find.byKey(const ValueKey('profile-header')));
+    final chip = tester.getTopLeft(find.byType(UiChip).first);
+    expect(chip.dx - header.left, UiSpace.s4);
   });
 
   testWidgets('header has no interests row when there are none', (
@@ -551,4 +557,142 @@ void main() {
 
     expect(find.text('HABIT /feed/habits/tpl-1?user=ada'), findsOneWidget);
   });
+
+  testWidgets('header follows the margin rhythm with equal action buttons', (
+    tester,
+  ) async {
+    _tallSurface(tester);
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/users/profile/ada') {
+        return (
+          200,
+          publicProfileJson(
+            socialProfiles: [
+              {'id': 's1', 'platform': 'github', 'url': 'https://g.com/a'},
+            ],
+          ),
+        );
+      }
+      if (options.path == _postsPath) return (200, pageJson([], total: 0));
+      return (404, {'detail': 'not found'});
+    });
+    await _pumpOther(tester, adapter);
+    await tester.pumpAndSettle();
+
+    final header = tester.getRect(find.byKey(const ValueKey('profile-header')));
+    final follow = tester.getRect(find.byKey(const ValueKey('profile-follow')));
+    final share = tester.getRect(find.byKey(const ValueKey('profile-share')));
+    expect(follow.height, share.height);
+    expect(follow.top, share.top);
+    expect(follow.width, share.width);
+    expect(follow.left - header.left, UiSpace.s4);
+    expect(header.right - share.right, UiSpace.s4);
+
+    final tabs = tester.getRect(find.byKey(const ValueKey('profile-tabs')));
+    expect(tabs.left - header.left, UiSpace.s4);
+    expect(header.right - tabs.right, UiSpace.s4);
+    expect(tabs.top - follow.bottom, greaterThanOrEqualTo(UiSpace.s4));
+
+    final bio = tester.getRect(find.byKey(const ValueKey('profile-bio')));
+    final github = tester.getRect(find.byTooltip('GitHub'));
+    expect(github.top, greaterThan(bio.bottom));
+    expect(github.left - header.left, UiSpace.s4);
+    expect(github.bottom, lessThan(follow.top));
+
+    final name = tester.getRect(find.byKey(const ValueKey('profile-name')));
+    final bar = tester.getRect(find.byKey(const ValueKey('profile-level-bar')));
+    expect(bar.top, greaterThan(name.bottom));
+    expect(bar.bottom, lessThan(bio.top));
+  });
+
+  testWidgets('share profile copies the profile link', (tester) async {
+    _tallSurface(tester);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await _pumpOwn(tester, _ownAdapter());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('profile-share')));
+    await tester.pump();
+
+    expect(copied, 'https://upfler.com/u/demo');
+    expect(find.text('Copied'), findsOneWidget);
+    expect(find.text('Link copied'), findsNothing);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Share profile'), findsOneWidget);
+  });
+
+  for (final brightness in Brightness.values) {
+    testWidgets('long name and bio fit 320pt in ${brightness.name} mode', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      final adapter = FakeResponderAdapter((options) {
+        if (options.path == '/users/profile/ada') {
+          return (
+            200,
+            publicProfileJson(
+              name: 'Augusta Ada King Countess of Lovelace Byron the Analyst',
+              bio: 'Mathematician and writer. ' * 8,
+              followers: 1234567,
+              interests: [
+                for (var i = 0; i < 6; i++)
+                  {'id': 'c$i', 'name': 'Interest number $i', 'icon_url': 'x'},
+              ],
+              socialProfiles: [
+                {'id': 's1', 'platform': 'github', 'url': 'https://g.com/a'},
+                {'id': 's2', 'platform': 'twitter', 'url': 'https://x.com/a'},
+                {'id': 's3', 'platform': 'linkedin', 'url': 'https://l.com/a'},
+                {'id': 's4', 'platform': 'website', 'url': 'https://a.dev'},
+              ],
+              xpStatus: {
+                'xp': 9000,
+                'level': 19,
+                'required_xp': 10000,
+                'level_name': 'Legendary Grandmaster of Habits',
+                'tier': 'Diamond',
+                'current_level_xp': 8000,
+                'next_level_xp': 10000,
+                'xp_into_level': 1000,
+                'xp_for_next_level': 2000,
+                'is_max_level': false,
+              },
+            ),
+          );
+        }
+        if (options.path == _postsPath) return (200, pageJson([], total: 0));
+        return (404, {'detail': 'not found'});
+      });
+      await _pumpOther(tester, adapter, brightness: brightness);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      final follow = tester.getRect(
+        find.byKey(const ValueKey('profile-follow')),
+      );
+      final share = tester.getRect(find.byKey(const ValueKey('profile-share')));
+      expect(follow.center.dy, closeTo(share.center.dy, 0.5));
+      expect(share.right, lessThanOrEqualTo(320 - UiSpace.s4));
+      expect(
+        tester.getRect(find.byKey(const ValueKey('profile-level-bar'))).width,
+        greaterThan(UiSpace.s16),
+      );
+    });
+  }
 }
