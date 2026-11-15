@@ -119,6 +119,7 @@ Future<void> pumpProfileApp(
   required List<RouteBase> routes,
   String username = demoUsername,
   Widget Function(GoRouterState state)? youBuilder,
+  Brightness brightness = Brightness.light,
 }) async {
   final overrides = [
     ...await testOverrides(adapter: adapter),
@@ -174,7 +175,7 @@ Future<void> pumpProfileApp(
     ProviderScope(
       overrides: overrides,
       child: MaterialApp.router(
-        theme: themeFor(Brightness.light, AccentId.indigo),
+        theme: themeFor(brightness, AccentId.indigo),
         routerConfig: router,
         builder: (context, child) => UiToastHost(child: child!),
       ),

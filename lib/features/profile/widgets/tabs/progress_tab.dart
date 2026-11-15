@@ -28,7 +28,7 @@ class ProgressTab extends StatelessWidget {
       return const Padding(
         padding: EdgeInsets.fromLTRB(
           UiSpace.s4,
-          UiSpace.s3,
+          UiSpace.s4,
           UiSpace.s4,
           UiSpace.s6,
         ),
