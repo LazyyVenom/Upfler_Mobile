@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +19,7 @@ import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
+import 'package:upfler_mobile/shared/widgets/ui_copy_action.dart';
 import 'package:upfler_mobile/shared/widgets/ui_menu.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
@@ -44,10 +44,20 @@ class HabitItem extends ConsumerWidget {
       builder: (sheetContext) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          UiMenuRow(
-            icon: const FaIcon(FontAwesomeIcons.shareNodes),
-            label: 'Share Habit',
-            onTap: () => Navigator.of(sheetContext).pop(_HabitAction.share),
+          UiCopyAction(
+            text: '${Env.shareOrigin}/h/${habit.templateId}',
+            errorText: 'Could not copy link',
+            onCopied: () => Future<void>.delayed(uiCopiedDuration, () {
+              if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+            }),
+            builder: (context, copied, copy) => UiMenuRow(
+              icon: FaIcon(
+                copied ? FontAwesomeIcons.check : FontAwesomeIcons.shareNodes,
+                color: copied ? context.ui.success : null,
+              ),
+              label: 'Share Habit',
+              onTap: copied ? null : copy,
+            ),
           ),
           UiMenuRow(
             icon: const FaIcon(FontAwesomeIcons.penToSquare),
@@ -68,12 +78,7 @@ class HabitItem extends ConsumerWidget {
     }
     switch (action) {
       case _HabitAction.share:
-        await Clipboard.setData(
-          ClipboardData(text: '${Env.shareOrigin}/h/${habit.templateId}'),
-        );
-        if (context.mounted) {
-          UiToast.of(context).push(text: 'Link copied');
-        }
+        return;
       case _HabitAction.edit:
         await _openEdit(context, ref);
       case _HabitAction.delete:
