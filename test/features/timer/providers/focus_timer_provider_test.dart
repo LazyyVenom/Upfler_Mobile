@@ -113,6 +113,23 @@ void main() {
     expect(c.read(focusTimerProvider).timeLeftSeconds, 1500);
   });
 
+  test('end after the target time completes the full session', () async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    clock.now = t0 + 26 * _minute;
+    timer.end();
+    await settleAsync();
+
+    final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+    expect(posts, hasLength(1));
+    expect((posts.single.data as Map)['duration_seconds'], 1500);
+    expect(c.read(focusTimerProvider).sessionsCompleted, 1);
+  });
+
   test('pause keeps the remaining time and resume continues from it', () async {
     final clock = FakeClock(t0);
     final c = await focusContainer(adapter: focusAdapter(), clock: clock);

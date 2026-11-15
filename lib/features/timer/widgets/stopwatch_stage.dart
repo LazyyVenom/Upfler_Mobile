@@ -96,7 +96,7 @@ class StopwatchStage extends ConsumerWidget {
                           ? notifier.logAndReset
                           : notifier.reset,
                     ),
-                  if (canReset && attached != null)
+                  if (canReset && !(canFinish && attached == null))
                     UiButton(
                       label: 'Reset',
                       variant: UiButtonVariant.outline,

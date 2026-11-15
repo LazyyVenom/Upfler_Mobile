@@ -103,6 +103,10 @@ class FocusTimerController extends Notifier<FocusTimerState> {
     final left = state.isRunning && targetEnd != null
         ? remainingSeconds(targetEndMs: targetEnd, nowMs: now)
         : state.timeLeftSeconds;
+    if (state.isRunning && targetEnd != null && left <= 0) {
+      _complete(targetEnd);
+      return;
+    }
     final wasFocus = state.mode == FocusMode.focus;
     final plannedSeconds = state.durationMinutes * 60;
     final elapsed = (plannedSeconds - left).clamp(0, plannedSeconds);

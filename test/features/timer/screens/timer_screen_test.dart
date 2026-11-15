@@ -176,6 +176,22 @@ void main() {
     );
   });
 
+  testWidgets('a short paused stopwatch can still be reset', (tester) async {
+    final clock = FakeClock(t0);
+    await _pumpScreen(tester, focusAdapter(), clock: clock);
+
+    await tester.tap(find.text('Stopwatch'));
+    await settleWidgets(tester);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    clock.now = t0 + 5 * 1000;
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+
+    expect(find.text('Finish'), findsNothing);
+    expect(find.text('Reset'), findsOneWidget);
+  });
+
   testWidgets('pausing within the first second shows Resume', (tester) async {
     final clock = FakeClock(t0);
     await _pumpScreen(tester, focusAdapter(), clock: clock);
