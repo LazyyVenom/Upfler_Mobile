@@ -16,6 +16,7 @@ import 'package:upfler_mobile/features/habits/widgets/habit_log_list.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_date_picker.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
@@ -79,11 +80,11 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
   }
 
   Future<void> _pickDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.parse(_date),
-      firstDate: DateTime.parse(_earliest),
-      lastDate: DateTime.parse(_today),
+    final picked = await showUiDatePicker(
+      context,
+      initial: DateTime.parse(_date),
+      first: DateTime.parse(_earliest),
+      last: DateTime.parse(_today),
     );
     if (picked == null || !mounted) {
       return;

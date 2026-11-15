@@ -14,8 +14,8 @@ class ProfileSocialLinks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: UiSpace.s2_5,
-      runSpacing: UiSpace.s2_5,
+      spacing: UiSpace.s2,
+      runSpacing: UiSpace.s2,
       children: [
         for (final profile in profiles) _SocialLinkButton(profile: profile),
       ],
@@ -40,8 +40,8 @@ class _SocialLinkButton extends StatelessWidget {
         child: UiPressable(
           onTap: () => _open(context, profile.url),
           builder: (context, pressed) => Container(
-            width: 36,
-            height: 36,
+            width: UiSpace.s8,
+            height: UiSpace.s8,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
@@ -50,7 +50,7 @@ class _SocialLinkButton extends StatelessWidget {
             ),
             child: FaIcon(
               icon,
-              size: UiIconSize.lg,
+              size: UiIconSize.md,
               color: pressed ? ui.text : ui.textSecondary,
             ),
           ),

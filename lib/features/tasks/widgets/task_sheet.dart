@@ -10,6 +10,7 @@ import 'package:upfler_mobile/features/tasks/utils/task_dates.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_date_picker.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
@@ -67,11 +68,13 @@ class _TaskFormState extends ConsumerState<TaskForm> {
             now: ref.read(clockProvider)(),
           ),
         );
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+    final picked = await showUiDatePicker(
+      context,
+      initial: initial,
+      first: DateTime(2000),
+      last: DateTime(2100),
+      allowClear: _dueKey != null,
+      onClear: () => setState(() => _dueKey = null),
     );
     if (picked == null || !mounted) {
       return;

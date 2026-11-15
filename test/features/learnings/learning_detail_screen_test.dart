@@ -115,7 +115,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(copied, 'https://upfler.com/l/l1');
-    expect(find.text('Link copied'), findsOneWidget);
+    expect(find.text('Link copied'), findsNothing);
+    expect(find.bySemanticsLabel('Link copied'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.bySemanticsLabel('Copy link'), findsOneWidget);
   });
 
   testWidgets('owner sees visibility and can delete the learning', (
