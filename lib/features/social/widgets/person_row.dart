@@ -35,7 +35,7 @@ class PersonRow extends StatelessWidget {
       builder: (context, pressed) => Container(
         constraints: const BoxConstraints(minHeight: personRowHeight),
         padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-        color: pressed ? ui.surfaceOverlay : Colors.transparent,
+        color: pressed ? ui.surfaceOverlay : null,
         child: Row(
           spacing: _gap,
           children: [
