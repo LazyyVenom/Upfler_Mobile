@@ -149,12 +149,24 @@ class FocusStage extends ConsumerWidget {
                     label: primaryLabel,
                     variant: primaryVariant,
                     shape: UiButtonShape.pill,
-                    minWidth: 170,
+                    minWidth: durationLocked && !isBreak ? 140 : 170,
                     leftIcon: FaIcon(primaryIcon, size: UiIconSize.md),
                     onPressed: timer.isRunning
                         ? notifier.pause
                         : notifier.start,
                   ),
+                  if (timer.sessionStartedAt != null && !isBreak)
+                    UiButton(
+                      label: 'End',
+                      variant: UiButtonVariant.outline,
+                      shape: UiButtonShape.pill,
+                      minWidth: 110,
+                      leftIcon: const FaIcon(
+                        FontAwesomeIcons.stop,
+                        size: UiIconSize.md,
+                      ),
+                      onPressed: notifier.end,
+                    ),
                   if (isBreak && !timer.isRunning)
                     UiButton(
                       label: 'Skip Break',

@@ -28,6 +28,11 @@ class StopwatchStage extends ConsumerWidget {
         .firstOrNull;
     final elapsed = watch.elapsedSeconds;
     final canReset = !watch.isRunning && elapsed > 0;
+    final canFinish =
+        !watch.isRunning &&
+        (attached != null
+            ? elapsed >= _minLogSeconds
+            : elapsed >= _minSaveSeconds);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +72,7 @@ class StopwatchStage extends ConsumerWidget {
                         ? UiButtonVariant.outline
                         : UiButtonVariant.accent,
                     shape: UiButtonShape.pill,
-                    minWidth: 170,
+                    minWidth: 140,
                     leftIcon: FaIcon(
                       watch.isRunning
                           ? FontAwesomeIcons.pause
@@ -78,15 +83,27 @@ class StopwatchStage extends ConsumerWidget {
                         ? notifier.pause
                         : notifier.start,
                   ),
-                  if (canReset)
+                  if (canFinish)
+                    UiButton(
+                      label: attached != null ? 'Finish & Log' : 'Finish',
+                      variant: UiButtonVariant.outline,
+                      shape: UiButtonShape.pill,
+                      leftIcon: const FaIcon(
+                        FontAwesomeIcons.check,
+                        size: UiIconSize.md,
+                      ),
+                      onPressed: attached != null
+                          ? notifier.logAndReset
+                          : notifier.reset,
+                    ),
+                  if (canReset && !(canFinish && attached == null))
                     UiButton(
                       label: 'Reset',
                       variant: UiButtonVariant.outline,
                       shape: UiButtonShape.pill,
-                      size: UiButtonSize.sm,
                       leftIcon: const FaIcon(
                         FontAwesomeIcons.rotateLeft,
-                        size: UiIconSize.sm,
+                        size: UiIconSize.md,
                       ),
                       onPressed: notifier.reset,
                     ),
@@ -99,44 +116,6 @@ class StopwatchStage extends ConsumerWidget {
           habits: habits,
           selectedHabitId: selectedId,
           onSelect: notifier.selectHabit,
-        ),
-        Wrap(
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: UiSpace.s2_5,
-          runSpacing: UiSpace.s2_5,
-          children: [
-            if (!watch.isRunning &&
-                elapsed >= _minLogSeconds &&
-                attached != null)
-              UiButton(
-                label: 'Finish & Log ${elapsed ~/ 60}m',
-                variant: UiButtonVariant.success,
-                size: UiButtonSize.sm,
-                weight: UiWeight.bold,
-                radius: UiRadius.xl2,
-                leftIcon: const FaIcon(
-                  FontAwesomeIcons.check,
-                  size: UiIconSize.sm,
-                ),
-                onPressed: notifier.logAndReset,
-              ),
-            if (!watch.isRunning &&
-                elapsed >= _minSaveSeconds &&
-                selectedId == null)
-              UiButton(
-                label: 'Save Session',
-                variant: UiButtonVariant.accent,
-                size: UiButtonSize.sm,
-                weight: UiWeight.bold,
-                radius: UiRadius.xl2,
-                leftIcon: const FaIcon(
-                  FontAwesomeIcons.check,
-                  size: UiIconSize.sm,
-                ),
-                onPressed: notifier.reset,
-              ),
-          ],
         ),
         if (watch.lastCelebration != null)
           FocusCelebrationCard(
