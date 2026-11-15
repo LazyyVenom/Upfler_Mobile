@@ -127,6 +127,71 @@ void main() {
     expect(find.text('Pause'), findsNothing);
   });
 
+  testWidgets('End appears while running and saves the session', (
+    tester,
+  ) async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    await _pumpScreen(tester, adapter, clock: clock);
+
+    expect(find.text('End'), findsNothing);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.text('End'), findsOneWidget);
+
+    clock.now = t0 + 5 * 60 * 1000;
+    await tester.tap(find.text('End'));
+    await settleWidgets(tester);
+
+    expect(requestsTo(adapter, 'POST', '/focus/sessions'), hasLength(1));
+    expect(find.text('End'), findsNothing);
+    expect(find.text('Start'), findsOneWidget);
+  });
+
+  testWidgets('stopwatch Finish lives in the card next to the controls', (
+    tester,
+  ) async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    await _pumpScreen(tester, adapter, clock: clock);
+
+    await tester.tap(find.text('Stopwatch'));
+    await settleWidgets(tester);
+    expect(find.text('Finish'), findsNothing);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    clock.now = t0 + 90 * 1000;
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+
+    expect(find.text('Finish'), findsOneWidget);
+    expect(find.text('Resume'), findsOneWidget);
+    final card = find.ancestor(
+      of: find.text('Finish'),
+      matching: find.byType(Container),
+    );
+    expect(
+      find.descendant(of: card.last, matching: find.text('Resume')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a short paused stopwatch can still be reset', (tester) async {
+    final clock = FakeClock(t0);
+    await _pumpScreen(tester, focusAdapter(), clock: clock);
+
+    await tester.tap(find.text('Stopwatch'));
+    await settleWidgets(tester);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    clock.now = t0 + 5 * 1000;
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+
+    expect(find.text('Finish'), findsNothing);
+    expect(find.text('Reset'), findsOneWidget);
+  });
+
   testWidgets('pausing within the first second shows Resume', (tester) async {
     final clock = FakeClock(t0);
     await _pumpScreen(tester, focusAdapter(), clock: clock);

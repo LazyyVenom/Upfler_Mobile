@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -53,6 +55,7 @@ Future<DateTime?> _showWheel(
   return showModalBottomSheet<DateTime>(
     context: context,
     useRootNavigator: true,
+    isScrollControlled: true,
     backgroundColor: ui.surface,
     barrierColor: ui.scrim,
     shape: const RoundedRectangleBorder(
@@ -133,7 +136,10 @@ class _WheelSheetState extends State<_WheelSheet> {
           ),
           Divider(height: 1, color: ui.border),
           SizedBox(
-            height: _wheelHeight,
+            height: math.min(
+              _wheelHeight,
+              MediaQuery.sizeOf(context).height * 0.4,
+            ),
             child: CupertinoTheme(
               data: CupertinoThemeData(
                 brightness: Theme.of(context).brightness,

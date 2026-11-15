@@ -18,6 +18,7 @@ import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 const _tickInterval = Duration(milliseconds: 500);
 const _minCustomMinutes = 1;
 const _maxCustomMinutes = 180;
+const _minEndSeconds = 60;
 
 class FocusTimerController extends Notifier<FocusTimerState> {
   Timer? _ticker;
@@ -91,6 +92,48 @@ class FocusTimerController extends Notifier<FocusTimerState> {
     );
     _stopTicker();
     _persist();
+  }
+
+  void end() {
+    if (state.sessionStartedAt == null) {
+      return;
+    }
+    final now = _now;
+    final targetEnd = state.targetEndTime;
+    final left = state.isRunning && targetEnd != null
+        ? remainingSeconds(targetEndMs: targetEnd, nowMs: now)
+        : state.timeLeftSeconds;
+    if (state.isRunning && targetEnd != null && left <= 0) {
+      _complete(targetEnd);
+      return;
+    }
+    final wasFocus = state.mode == FocusMode.focus;
+    final plannedSeconds = state.durationMinutes * 60;
+    final elapsed = (plannedSeconds - left).clamp(0, plannedSeconds);
+    final clientSessionId = state.clientSessionId;
+    final habitId = state.selectedHabitId;
+    final logToHabit = state.autoLogOnComplete && habitId != null;
+    state = _resetTo(FocusMode.focus);
+    _persist();
+    if (!wasFocus || elapsed < _minEndSeconds || clientSessionId == null) {
+      return;
+    }
+    unawaited(
+      _record(
+        FocusSessionCreate(
+          kind: FocusKind.timer,
+          mode: FocusMode.focus,
+          templateId: habitId,
+          plannedSeconds: plannedSeconds,
+          durationSeconds: elapsed,
+          startedAt: utcFromMs(now - elapsed * 1000),
+          endedAt: utcFromMs(now),
+          completed: true,
+          logToHabit: logToHabit,
+          clientSessionId: clientSessionId,
+        ),
+      ),
+    );
   }
 
   void skipBreak() {
