@@ -30,10 +30,12 @@ Map<String, dynamic> petsMeJson({
   List<Map<String, dynamic>>? pets,
   int treats = 5,
   bool visitedToday = true,
+  Map<String, dynamic>? quote,
 }) => {
   'pets': pets ?? [petJson()],
   'treats': treats,
   'visited_today': visitedToday,
+  'quote': quote,
 };
 
 Map<String, dynamic> petSpeciesJson({
@@ -63,4 +65,27 @@ Map<String, dynamic> petActionJson({
   'treats': treats,
   'rewarded': rewarded,
   'leveled_up': leveledUp,
+};
+
+Map<String, dynamic> quoteJson({
+  String id = 'quote-1',
+  String text = 'Well begun is half done.',
+  String? author = 'Aristotle',
+  String category = 'WISDOM',
+}) => {'id': id, 'text': text, 'author': author, 'category': category};
+
+Map<String, dynamic> petQuoteJson({
+  Map<String, dynamic>? quote,
+  bool withQuote = true,
+  bool withPet = true,
+}) => {
+  'quote': withQuote ? (quote ?? quoteJson()) : null,
+  'pet': withPet
+      ? {
+          'id': 'pet-ember',
+          'nickname': 'Ember',
+          'species_id': 'fox',
+          'level': 3,
+        }
+      : null,
 };

@@ -204,6 +204,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
               onBond: () => _bond(primary),
               onFeed: () => _feed(primary),
               onRename: (nickname) => _rename(primary, nickname),
+              quote: state.quote,
             ),
             const SizedBox(height: UiSpace.s6),
             _RosterSection(

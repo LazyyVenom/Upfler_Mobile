@@ -5,14 +5,17 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/screens/habit_templates_screen.dart';
 import 'package:upfler_mobile/features/habits/screens/habits_screen.dart';
+import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/features/tasks/screens/task_jar_screen.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_jar.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sections_list.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/features/today/screens/today_screen.dart';
-import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
+import 'package:upfler_mobile/shared/widgets/ui_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_segmented_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../support/fake_responder_adapter.dart';
@@ -41,9 +44,10 @@ final _templates = [
   for (var i = 1; i <= 8; i++) _template('t$i', 'Template $i'),
 ];
 
-FakeResponderAdapter _adapter() {
+FakeResponderAdapter _adapter({Map<String, Object?>? petQuote}) {
   return FakeResponderAdapter((options) {
     final path = options.path;
+    if (path == '/pets/quote' && petQuote != null) return (200, petQuote);
     if (path == '/habits/me') return (200, <Object?>[]);
     if (path == '/habits/logs') return (200, <Object?>[]);
     if (path == '/habits/templates') return (200, _page(_templates));
@@ -57,7 +61,11 @@ FakeResponderAdapter _adapter() {
   });
 }
 
-Future<GoRouter> _pump(WidgetTester tester, String location) async {
+Future<GoRouter> _pump(
+  WidgetTester tester,
+  String location, {
+  Map<String, Object?>? petQuote,
+}) async {
   tester.view.physicalSize = const Size(402, 874);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -84,7 +92,7 @@ Future<GoRouter> _pump(WidgetTester tester, String location) async {
     ],
   );
   addTearDown(router.dispose);
-  final overrides = await testOverrides(adapter: _adapter());
+  final overrides = await testOverrides(adapter: _adapter(petQuote: petQuote));
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -122,6 +130,40 @@ void main() {
     expect(find.text('Template 6'), findsOneWidget);
     expect(find.text('Template 7'), findsNothing);
     expect(find.byKey(const Key('today-jar')), findsNothing);
+  });
+
+  testWidgets('shows the pet quote card above the segments', (tester) async {
+    await _pump(
+      tester,
+      '/today',
+      petQuote: {
+        'quote': {
+          'id': 'q1',
+          'text': 'Well begun is half done.',
+          'author': 'Aristotle',
+          'category': 'WISDOM',
+        },
+        'pet': {
+          'id': 'p1',
+          'nickname': 'Ember',
+          'species_id': 'fox',
+          'level': 3,
+        },
+      },
+    );
+
+    final card = find.descendant(
+      of: find.byType(PetQuoteCard),
+      matching: find.byType(UiCard),
+    );
+    final toggle = find.byWidgetPredicate((w) => w is UiSegmentedToggle);
+    expect(find.text('Well begun is half done.'), findsOneWidget);
+    expect(
+      tester.getBottomLeft(card).dy,
+      lessThan(tester.getTopLeft(toggle).dy),
+    );
+    expect(tester.getTopLeft(card).dx, UiSpace.s4);
+    expect(tester.getTopRight(card).dx, 402 - UiSpace.s4);
   });
 
   testWidgets('?tab=tasks opens Tasks with the jar action', (tester) async {
