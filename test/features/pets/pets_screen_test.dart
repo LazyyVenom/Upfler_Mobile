@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/screens/pets_screen.dart';
+import 'package:upfler_mobile/features/pets/widgets/pet_primary_card.dart';
+import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
@@ -21,6 +24,7 @@ FakeResponderAdapter _adapter({
   int treats = 5,
   bool feedFails = false,
   bool visitedToday = true,
+  bool interactRewarded = true,
   Map<String, dynamic>? quote,
 }) {
   return FakeResponderAdapter((options) {
@@ -61,6 +65,8 @@ FakeResponderAdapter _adapter({
           200,
           petActionJson(pet: petJson(vitality: 90), treats: treats - 1),
         );
+      case 'POST /pets/pet-ember/interact':
+        return (200, petActionJson(rewarded: interactRewarded));
       case 'POST /pets/daily-visit':
         return (200, petActionJson(rewarded: true));
     }
@@ -101,6 +107,14 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   });
   await tester.pump();
 }
+
+Finder _primaryPet() => find.descendant(
+  of: find.byType(PetPrimaryCard),
+  matching: find.byType(PixelPet),
+);
+
+PetAnim _primaryAnim(WidgetTester tester) =>
+    tester.widget<PixelPet>(_primaryPet()).anim;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -168,6 +182,56 @@ void main() {
     final post = adapter.requests.where((r) => r.method == 'POST');
     expect(post.map((r) => r.path), contains('/pets/pet-ember/feed'));
     expect(find.text('+50 Pet XP'), findsOneWidget);
+    expect(_primaryAnim(tester), PetAnim.eating);
+  });
+
+  testWidgets('patting the primary pet plays the happy animation', (
+    tester,
+  ) async {
+    await _mount(tester, _adapter());
+    expect(_primaryAnim(tester), isNot(PetAnim.happy));
+
+    await _tap(tester, _primaryPet());
+
+    expect(_primaryAnim(tester), PetAnim.happy);
+  });
+
+  testWidgets('a pat during the bond cooldown plays no animation', (
+    tester,
+  ) async {
+    await _mount(tester, _adapter(interactRewarded: false));
+    final resting = _primaryAnim(tester);
+
+    await _tap(tester, _primaryPet());
+
+    expect(find.text('Resting, try again later'), findsOneWidget);
+    expect(_primaryAnim(tester), resting);
+    expect(resting, isNot(PetAnim.happy));
+  });
+
+  testWidgets('the daily visit reward plays the happy animation', (
+    tester,
+  ) async {
+    await _mount(tester, _adapter(visitedToday: false));
+
+    expect(_primaryAnim(tester), PetAnim.happy);
+  });
+
+  testWidgets('a one-shot animation returns to idle after it finishes', (
+    tester,
+  ) async {
+    await _mount(tester, _adapter());
+    final resting = _primaryAnim(tester);
+    await _tap(tester, _primaryPet());
+    expect(_primaryAnim(tester), PetAnim.happy);
+
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 2100)),
+    );
+    await tester.pump();
+
+    expect(resting, PetAnim.sleeping);
+    expect(_primaryAnim(tester), PetAnim.sleeping);
   });
 
   testWidgets('a failed feed shows the API error as a toast', (tester) async {

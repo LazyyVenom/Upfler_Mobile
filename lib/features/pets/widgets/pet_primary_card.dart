@@ -28,6 +28,7 @@ class PetPrimaryCard extends StatelessWidget {
     required this.onBond,
     required this.onFeed,
     required this.onRename,
+    this.anim,
     this.quote,
     super.key,
   });
@@ -39,6 +40,7 @@ class PetPrimaryCard extends StatelessWidget {
   final VoidCallback onBond;
   final VoidCallback onFeed;
   final ValueChanged<String> onRename;
+  final PetAnim? anim;
   final Quote? quote;
 
   @override
@@ -106,6 +108,11 @@ class PetPrimaryCard extends StatelessWidget {
                     speciesId: pet.speciesId,
                     stage: stage,
                     mood: mood,
+                    anim:
+                        anim ??
+                        (mood == PetMood.sleepy
+                            ? PetAnim.sleeping
+                            : PetAnim.idle),
                     size: 140,
                   ),
                 ),

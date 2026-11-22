@@ -324,6 +324,7 @@ class _CardAlbumViewState extends ConsumerState<CardAlbumView> {
                           isInteractive: true,
                           onTap: () => _inspect(card, treasure),
                           size: CollectibleCardSize.sm,
+                          animatePet: false,
                         ),
                       ),
                     ),

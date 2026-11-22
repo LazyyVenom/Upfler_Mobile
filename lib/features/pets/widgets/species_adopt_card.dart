@@ -110,6 +110,7 @@ class SpeciesAdoptCard extends StatelessWidget {
                   speciesId: species.id,
                   stage: PetStage.baby,
                   size: 60,
+                  animate: false,
                 ),
               ),
             ),

@@ -10,6 +10,8 @@ enum PetStage { baby, companion, awakened }
 
 enum PetMood { sleepy, hungry, content, ecstatic }
 
+enum PetAnim { idle, happy, eating, sleeping }
+
 extension PetStageLabel on PetStage {
   String get label => switch (this) {
     PetStage.baby => 'Baby',
