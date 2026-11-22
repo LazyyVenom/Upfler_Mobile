@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
+import 'package:upfler_mobile/features/pets/providers/pet_quote_provider.dart';
 import 'package:upfler_mobile/features/pets/providers/pet_reaction_provider.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
@@ -17,10 +19,22 @@ import '../../support/settle.dart';
 import '../auth/auth_fonts.dart';
 import 'pets_fixtures.dart';
 
-FakeResponderAdapter _adapter({int status = 200, Object? body}) {
+FakeResponderAdapter _adapter({
+  int status = 200,
+  Object? body,
+  Object? Function(int call)? bodyFor,
+  Map<String, dynamic>? petsMe,
+}) {
+  var calls = 0;
   return FakeResponderAdapter((options) {
     if (options.method == 'GET' && options.path == '/pets/quote') {
-      return (status, body ?? petQuoteJson());
+      calls++;
+      return (status, bodyFor?.call(calls) ?? body ?? petQuoteJson());
+    }
+    if (options.method == 'GET' &&
+        options.path == '/pets/me' &&
+        petsMe != null) {
+      return (200, petsMe);
     }
     return (404, {'detail': 'missing ${options.path}'});
   });
@@ -34,8 +48,9 @@ Future<SharedPreferences> _prefs([Map<String, Object> values = const {}]) {
 Future<ProviderContainer> _mount(
   WidgetTester tester,
   FakeResponderAdapter adapter,
-  SharedPreferences prefs,
-) async {
+  SharedPreferences prefs, {
+  DateTime Function()? clock,
+}) async {
   tester.view.physicalSize = const Size(402, 874);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -59,7 +74,9 @@ Future<ProviderContainer> _mount(
       dioProvider.overrideWithValue(buildFakeDio(adapter)),
       currentUsernameProvider.overrideWithValue('anubhav'),
       profileTimeZoneProvider.overrideWithValue('UTC'),
-      clockProvider.overrideWithValue(() => DateTime.utc(2026, 11, 22, 12)),
+      clockProvider.overrideWithValue(
+        clock ?? () => DateTime.utc(2026, 11, 22, 12),
+      ),
     ],
   );
   addTearDown(container.dispose);
@@ -184,5 +201,66 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pets page'), findsOneWidget);
+  });
+
+  int quoteRequests(FakeResponderAdapter adapter) =>
+      adapter.requests.where((r) => r.path == '/pets/quote').length;
+
+  testWidgets('resuming on a new day fetches a fresh quote', (tester) async {
+    final prefs = await tester.runAsync(_prefs);
+    var now = DateTime.utc(2026, 11, 22, 12);
+    final adapter = _adapter(
+      bodyFor: (call) => call == 1
+          ? petQuoteJson()
+          : petQuoteJson(
+              quote: quoteJson(id: 'q2', text: 'Fresh day.'),
+            ),
+    );
+    await _mount(tester, adapter, prefs!, clock: () => now);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settleWidgets(tester);
+    expect(quoteRequests(adapter), 1);
+    expect(find.text('Well begun is half done.'), findsOneWidget);
+
+    now = DateTime.utc(2026, 11, 23, 9);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settleWidgets(tester);
+
+    expect(quoteRequests(adapter), 2);
+    expect(find.text('Fresh day.'), findsOneWidget);
+  });
+
+  testWidgets('a failed fetch recovers when the quote is refreshed', (
+    tester,
+  ) async {
+    final prefs = await tester.runAsync(_prefs);
+    var fail = true;
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/pets/quote') {
+        return fail ? (500, <String, Object?>{}) : (200, petQuoteJson());
+      }
+      return (404, <String, Object?>{});
+    });
+    final container = await _mount(tester, adapter, prefs!);
+    expect(find.byType(PixelPet), findsNothing);
+
+    fail = false;
+    container.invalidate(petQuoteProvider);
+    await settleWidgets(tester);
+
+    expect(find.text('Well begun is half done.'), findsOneWidget);
+  });
+
+  testWidgets('loads pets so the pet shows its real mood', (tester) async {
+    final prefs = await tester.runAsync(_prefs);
+    final adapter = _adapter(petsMe: petsMeJson());
+    await _mount(tester, adapter, prefs!);
+
+    expect(adapter.requests.where((r) => r.path == '/pets/me'), hasLength(1));
+    final pet = tester.widget<PixelPet>(find.byType(PixelPet));
+    expect(pet.mood, PetMood.sleepy);
   });
 }

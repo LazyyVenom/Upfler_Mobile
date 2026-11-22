@@ -28,7 +28,7 @@ class FocusStage extends ConsumerWidget {
     final timer = ref.watch(focusTimerProvider);
     final notifier = ref.read(focusTimerProvider.notifier);
     final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
-    final hasPet = ref.watch(petsProvider.select((s) => s.primary != null));
+    final pet = ref.watch(petsProvider.select((s) => s.primary));
     final isBreak = timer.mode != FocusMode.focus;
     final totalSeconds = timer.durationMinutes * 60;
     final durationLocked = timer.isRunning || timer.sessionStartedAt != null;
@@ -189,7 +189,8 @@ class FocusStage extends ConsumerWidget {
             ],
           ),
         ),
-        if (hasPet) FocusCompanion(running: timer.isRunning),
+        if (pet != null)
+          FocusCompanion(pet: pet, running: timer.isRunning && !isBreak),
         HabitAttachControl(
           habits: habits,
           selectedHabitId: timer.selectedHabitId,

@@ -1,22 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
-import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
+import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
-class FocusCompanion extends ConsumerWidget {
-  const FocusCompanion({required this.running, super.key});
+class FocusCompanion extends StatelessWidget {
+  const FocusCompanion({required this.pet, required this.running, super.key});
 
+  final Pet pet;
   final bool running;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final pet = ref.watch(petsProvider.select((s) => s.primary));
-    if (pet == null) {
-      return const SizedBox.shrink();
-    }
+  Widget build(BuildContext context) {
     final ui = context.ui;
     return Column(
       key: const Key('focus-companion'),

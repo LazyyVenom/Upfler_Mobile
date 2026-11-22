@@ -24,7 +24,7 @@ class StopwatchStage extends ConsumerWidget {
     final watch = ref.watch(focusStopwatchProvider);
     final notifier = ref.read(focusStopwatchProvider.notifier);
     final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
-    final hasPet = ref.watch(petsProvider.select((s) => s.primary != null));
+    final pet = ref.watch(petsProvider.select((s) => s.primary));
     final selectedId = watch.selectedHabitId;
     final attached = habits
         .where((habit) => habit.templateId == selectedId)
@@ -115,7 +115,7 @@ class StopwatchStage extends ConsumerWidget {
             ],
           ),
         ),
-        if (hasPet) FocusCompanion(running: watch.isRunning),
+        if (pet != null) FocusCompanion(pet: pet, running: watch.isRunning),
         HabitAttachControl(
           habits: habits,
           selectedHabitId: selectedId,

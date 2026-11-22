@@ -10,6 +10,7 @@ import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/features/timer/models/session_celebration.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
+import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
 import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
@@ -82,6 +83,32 @@ void main() {
     await tester.tap(find.text('Pause'));
     await tester.pump();
     expect(_pet(PetMood.content), findsOneWidget);
+  });
+
+  testWidgets('the pet stays content while a break runs', (tester) async {
+    final clock = FakeClock(t0);
+    final container = await _pump(
+      tester,
+      focusAdapter(petsMe: petsMeJson()),
+      child: const TimerScreen(),
+      clock: clock,
+    );
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    clock.now = t0 + 26 * 60 * 1000;
+    container.read(focusTimerProvider.notifier).tick();
+    await settleWidgets(tester);
+
+    await tester.tap(find.text('Start Break'));
+    await tester.pump();
+    expect(container.read(focusTimerProvider).isRunning, isTrue);
+    expect(_pet(PetMood.content), findsOneWidget);
+    expect(_pet(PetMood.sleepy), findsNothing);
+
+    clock.now = t0 + 27 * 60 * 1000;
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
   });
 
   testWidgets('the pet sits under the stopwatch too', (tester) async {

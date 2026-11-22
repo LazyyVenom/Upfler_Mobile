@@ -65,6 +65,7 @@ Future<GoRouter> _pump(
   WidgetTester tester,
   String location, {
   Map<String, Object?>? petQuote,
+  void Function(FakeResponderAdapter adapter)? onAdapter,
 }) async {
   tester.view.physicalSize = const Size(402, 874);
   tester.view.devicePixelRatio = 1;
@@ -92,7 +93,9 @@ Future<GoRouter> _pump(
     ],
   );
   addTearDown(router.dispose);
-  final overrides = await testOverrides(adapter: _adapter(petQuote: petQuote));
+  final adapter = _adapter(petQuote: petQuote);
+  onAdapter?.call(adapter);
+  final overrides = await testOverrides(adapter: adapter);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
@@ -164,6 +167,19 @@ void main() {
     );
     expect(tester.getTopLeft(card).dx, UiSpace.s4);
     expect(tester.getTopRight(card).dx, 402 - UiSpace.s4);
+  });
+
+  testWidgets('pull to refresh fetches the pet quote again', (tester) async {
+    late FakeResponderAdapter adapter;
+    await _pump(tester, '/today', onAdapter: (a) => adapter = a);
+    int quotes() =>
+        adapter.requests.where((r) => r.path == '/pets/quote').length;
+    final before = quotes();
+
+    await tester.fling(find.text('Template 1'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(quotes(), before + 1);
   });
 
   testWidgets('?tab=tasks opens Tasks with the jar action', (tester) async {

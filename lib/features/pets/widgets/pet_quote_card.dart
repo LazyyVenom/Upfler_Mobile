@@ -32,7 +32,9 @@ class PetQuoteCard extends ConsumerStatefulWidget {
 }
 
 class _PetQuoteCardState extends ConsumerState<PetQuoteCard>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  bool _petsRequested = false;
+
   late final AnimationController _hop = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 350),
@@ -45,9 +47,39 @@ class _PetQuoteCardState extends ConsumerState<PetQuoteCard>
   ).animate(CurvedAnimation(parent: _hop, curve: Curves.easeOut));
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _hop.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      ref.read(petQuoteProvider.notifier).refreshIfStale();
+    }
+  }
+
+  void _loadPetsOnce() {
+    if (_petsRequested) {
+      return;
+    }
+    final pets = ref.read(petsProvider);
+    if (pets.pets.isNotEmpty || pets.loading) {
+      return;
+    }
+    _petsRequested = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(petsProvider.notifier).fetchPets();
+      }
+    });
   }
 
   String _collapsedKey() {
@@ -96,6 +128,7 @@ class _PetQuoteCardState extends ConsumerState<PetQuoteCard>
     if (quote == null || pet == null) {
       return const SizedBox.shrink();
     }
+    _loadPetsOnce();
     final key = _collapsedKey();
     final collapsed =
         ref.watch(sharedPreferencesProvider).getBool(key) ?? false;
