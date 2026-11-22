@@ -8,6 +8,7 @@ import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart'
 import 'package:upfler_mobile/features/habits/widgets/habit_item.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_create_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
+import 'package:upfler_mobile/features/pets/providers/pet_quote_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -52,7 +53,10 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
 
     return RefreshIndicator(
       color: ui.accent,
-      onRefresh: () => ref.read(myHabitsProvider.notifier).refresh(),
+      onRefresh: () {
+        ref.invalidate(petQuoteProvider);
+        return ref.read(myHabitsProvider.notifier).refresh();
+      },
       child: ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         physics: const AlwaysScrollableScrollPhysics(),

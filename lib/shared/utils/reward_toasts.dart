@@ -17,6 +17,11 @@ List<UiRewardBurstItem> rewardBurstItems(RewardSummary rewards) {
         icon: FontAwesomeIcons.coins,
         label: '${rewards.treats > 0 ? '+' : ''}${rewards.treats}',
       ),
+    if (rewards.petXp > 0)
+      UiRewardBurstItem(
+        icon: FontAwesomeIcons.paw,
+        label: '+${rewards.petXp} pet XP',
+      ),
     if (rewards.hasChest && chestTier != null)
       UiRewardBurstItem(
         icon: FontAwesomeIcons.boxOpen,

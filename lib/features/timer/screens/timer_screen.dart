@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
@@ -36,10 +37,13 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
 
   Future<void> _loadAll() {
     final sessions = ref.read(focusSessionsProvider.notifier);
+    final pets = ref.read(petsProvider);
     return Future.wait<void>([
       sessions.fetchSettings(),
       sessions.fetchSessions(),
       sessions.fetchStats(),
+      if (pets.pets.isEmpty && !pets.loading)
+        ref.read(petsProvider.notifier).fetchPets(),
     ]);
   }
 

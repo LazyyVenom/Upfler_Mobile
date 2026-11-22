@@ -5,6 +5,7 @@ import 'package:upfler_mobile/core/api/endpoints.dart';
 import 'package:upfler_mobile/features/pets/models/adopt_pet_request.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_action.dart';
+import 'package:upfler_mobile/features/pets/models/pet_quote.dart';
 import 'package:upfler_mobile/features/pets/models/pet_species.dart';
 import 'package:upfler_mobile/features/pets/models/pets_me.dart';
 import 'package:upfler_mobile/features/pets/models/rename_pet_request.dart';
@@ -16,6 +17,11 @@ class PetsRepository {
   Future<PetsMe> fetchMe() async {
     final res = await _dio.get<Map<String, dynamic>>(Endpoints.petsMe);
     return PetsMe.fromJson(res.data!);
+  }
+
+  Future<PetQuote> fetchQuote() async {
+    final res = await _dio.get<Map<String, dynamic>>(Endpoints.petsQuote);
+    return PetQuote.fromJson(res.data!);
   }
 
   Future<List<PetSpecies>> fetchSpecies() async {

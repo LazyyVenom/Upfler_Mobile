@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/screens/pets_screen.dart';
+import 'package:upfler_mobile/features/pets/widgets/pet_primary_card.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
+import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -23,13 +25,19 @@ FakeResponderAdapter _adapter({
   bool feedFails = false,
   bool visitedToday = true,
   bool interactRewarded = true,
+  Map<String, dynamic>? quote,
 }) {
   return FakeResponderAdapter((options) {
     switch ('${options.method} ${options.path}') {
       case 'GET /pets/me':
         return (
           200,
-          petsMeJson(pets: pets, treats: treats, visitedToday: visitedToday),
+          petsMeJson(
+            pets: pets,
+            treats: treats,
+            visitedToday: visitedToday,
+            quote: quote,
+          ),
         );
       case 'GET /pets/species':
         return (
@@ -100,8 +108,13 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.pump();
 }
 
+Finder _primaryPet() => find.descendant(
+  of: find.byType(PetPrimaryCard),
+  matching: find.byType(PixelPet),
+);
+
 PetAnim _primaryAnim(WidgetTester tester) =>
-    tester.widgetList<PixelPet>(find.byType(PixelPet)).first.anim;
+    tester.widget<PixelPet>(_primaryPet()).anim;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -133,12 +146,21 @@ void main() {
     expect(find.byType(UiSkeletonBlock), findsNothing);
   });
 
+  testWidgets('the primary card shows the pet quote when present', (
+    tester,
+  ) async {
+    await _mount(tester, _adapter(quote: quoteJson()));
+    expect(find.text('Well begun is half done.'), findsOneWidget);
+    expect(find.text('— Aristotle'), findsOneWidget);
+  });
+
   testWidgets('renders the primary companion, roster and treats', (
     tester,
   ) async {
     await _mount(tester, _adapter());
 
     expect(find.text('Companions'), findsOneWidget);
+    expect(find.byType(PetQuoteBubble), findsNothing);
     expect(find.text('5 Treats Available'), findsOneWidget);
     expect(find.text('Ember'), findsNWidgets(2));
     expect(find.text('Level 3'), findsNWidgets(2));
@@ -169,7 +191,7 @@ void main() {
     await _mount(tester, _adapter());
     expect(_primaryAnim(tester), isNot(PetAnim.happy));
 
-    await _tap(tester, find.byType(PixelPet).first);
+    await _tap(tester, _primaryPet());
 
     expect(_primaryAnim(tester), PetAnim.happy);
   });
@@ -180,7 +202,7 @@ void main() {
     await _mount(tester, _adapter(interactRewarded: false));
     final resting = _primaryAnim(tester);
 
-    await _tap(tester, find.byType(PixelPet).first);
+    await _tap(tester, _primaryPet());
 
     expect(find.text('Resting, try again later'), findsOneWidget);
     expect(_primaryAnim(tester), resting);
@@ -200,7 +222,7 @@ void main() {
   ) async {
     await _mount(tester, _adapter());
     final resting = _primaryAnim(tester);
-    await _tap(tester, find.byType(PixelPet).first);
+    await _tap(tester, _primaryPet());
     expect(_primaryAnim(tester), PetAnim.happy);
 
     await tester.runAsync(

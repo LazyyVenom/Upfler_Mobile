@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/screens/habits_screen.dart';
 import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
+import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sections_list.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
@@ -57,6 +58,14 @@ class TodayScreen extends StatelessWidget {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const PetQuoteCard(
+            padding: EdgeInsets.fromLTRB(
+              UiSpace.s4,
+              UiSpace.s1,
+              UiSpace.s4,
+              UiSpace.s2,
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(
               UiSpace.s4,

@@ -88,6 +88,7 @@ FakeResponderAdapter focusAdapter({
   (int, Object?) Function(RequestOptions options)? getSessions,
   List<Map<String, dynamic>> habits = const [],
   List<Map<String, dynamic>> sessions = const [],
+  Map<String, dynamic>? petsMe,
 }) {
   return FakeResponderAdapter((options) {
     final method = options.method;
@@ -125,6 +126,9 @@ FakeResponderAdapter focusAdapter({
     }
     if (method == 'GET' && path == '/habits/me') {
       return (200, habits);
+    }
+    if (method == 'GET' && path == '/pets/me' && petsMe != null) {
+      return (200, petsMe);
     }
     if (method == 'DELETE' && path.startsWith('/focus/sessions/')) {
       return (204, null);

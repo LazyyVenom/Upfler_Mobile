@@ -1,10 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/models/reward_summary.dart';
 import 'package:upfler_mobile/features/gamification/providers/reward_refresh.dart';
 import 'package:upfler_mobile/features/gamification/providers/xp_providers.dart';
+import 'package:upfler_mobile/features/pets/providers/pet_quote_provider.dart';
+import 'package:upfler_mobile/features/pets/providers/pet_reaction_provider.dart';
 import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
+import 'package:upfler_mobile/shared/utils/reward_toasts.dart';
 
 import '../../../support/settle.dart';
 import '../../../support/fake_responder_adapter.dart';
@@ -37,6 +41,7 @@ const _levelUpReward = RewardSummary(
   newLevel: 4,
 );
 const _treatsReward = RewardSummary(xp: 0, treats: 5, petXp: 0);
+const _petXpReward = RewardSummary(xp: 10, treats: 0, petXp: 8);
 
 final _probe = Provider<void Function(RewardSummary?)>(
   (ref) =>
@@ -109,6 +114,49 @@ void main() {
       },
     );
   }
+
+  test('refreshAfterRewards makes the pet react only to pet XP', () async {
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/users/me') return (200, _me);
+      return (200, <String, Object?>{});
+    });
+    final container = await _signedInContainer(adapter);
+
+    container.read(_probe)(_treatsReward);
+    container.read(_probe)(null);
+    expect(container.read(petReactionProvider), 0);
+
+    container.read(_probe)(_petXpReward);
+    expect(container.read(petReactionProvider), 1);
+    await settleAsync();
+  });
+
+  test('refreshAfterRewards refetches the pet quote', () async {
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/users/me') return (200, _me);
+      return (200, <String, Object?>{});
+    });
+    final container = await _signedInContainer(adapter);
+    container.listen(petQuoteProvider, (_, _) {});
+    await settleAsync();
+    final before = _count(adapter, '/pets/quote');
+
+    container.read(_probe)(_noReward);
+    await settleAsync();
+
+    expect(_count(adapter, '/pets/quote'), before + 1);
+  });
+
+  test('reward burst lists pet XP with a paw', () {
+    final items = rewardBurstItems(_petXpReward);
+    final pet = items.where((i) => i.label == '+8 pet XP');
+    expect(pet, hasLength(1));
+    expect(pet.single.icon, FontAwesomeIcons.paw);
+    expect(
+      rewardBurstItems(_treatsReward).where((i) => i.label.contains('pet')),
+      isEmpty,
+    );
+  });
 
   test('refreshAfterRewards skips treasure when it was never loaded', () async {
     final adapter = FakeResponderAdapter((options) {

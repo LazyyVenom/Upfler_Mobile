@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
+import 'package:upfler_mobile/features/pets/models/pet_quote.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/models/pet_species.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_nickname_field.dart';
+import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet_sprites.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -27,6 +29,7 @@ class PetPrimaryCard extends StatelessWidget {
     required this.onFeed,
     required this.onRename,
     this.anim,
+    this.quote,
     super.key,
   });
 
@@ -38,6 +41,7 @@ class PetPrimaryCard extends StatelessWidget {
   final VoidCallback onFeed;
   final ValueChanged<String> onRename;
   final PetAnim? anim;
+  final Quote? quote;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +135,11 @@ class PetPrimaryCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (quote != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: UiSpace.s2),
+                    child: PetQuoteBubble(quote: quote!),
+                  ),
               ],
             ),
           ),

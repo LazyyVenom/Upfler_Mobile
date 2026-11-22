@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/pets/providers/pet_quote_provider.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_actions.dart';
@@ -242,7 +243,10 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
 
     return RefreshIndicator(
       color: ui.accent,
-      onRefresh: _refresh,
+      onRefresh: () {
+        ref.invalidate(petQuoteProvider);
+        return _refresh();
+      },
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

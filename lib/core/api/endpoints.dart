@@ -51,6 +51,7 @@ abstract final class Endpoints {
   static const petsMe = '/pets/me';
   static const petsSpecies = '/pets/species';
   static const petsDailyVisit = '/pets/daily-visit';
+  static const petsQuote = '/pets/quote';
   static const googleStart = '/auth/google';
   static const googleMobileExchange = '/auth/google/mobile/exchange';
 }
