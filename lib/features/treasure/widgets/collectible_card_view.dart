@@ -204,13 +204,6 @@ class _CardFront extends StatelessWidget {
             align: TextAlign.center,
             maxLines: 1,
           ),
-          UiText(
-            card.perkSummary ?? card.description,
-            size: UiTextSize.s10,
-            color: ui.textMuted,
-            align: TextAlign.center,
-            maxLines: 2,
-          ),
           const SizedBox(height: UiSpace.s1_5),
           const UiDivider(),
           const SizedBox(height: UiSpace.s1_5),
