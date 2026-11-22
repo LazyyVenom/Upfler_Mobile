@@ -11,6 +11,7 @@ final class PixelPet extends StatefulWidget {
     this.mood = PetMood.content,
     this.anim = PetAnim.idle,
     this.size = 96,
+    this.animate = true,
     super.key,
   });
 
@@ -19,6 +20,7 @@ final class PixelPet extends StatefulWidget {
   final PetMood mood;
   final PetAnim anim;
   final double size;
+  final bool animate;
 
   @override
   State<PixelPet> createState() => _PixelPetState();
@@ -32,13 +34,7 @@ final class _PixelPetState extends State<PixelPet> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final animating =
-        TickerMode.valuesOf(context).enabled &&
-        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    if (animating != _animating) {
-      _animating = animating;
-      _restart();
-    }
+    _syncAnimating();
   }
 
   @override
@@ -46,6 +42,19 @@ final class _PixelPetState extends State<PixelPet> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.anim != widget.anim) {
       _frame = 0;
+      _restart();
+    } else if (oldWidget.animate != widget.animate) {
+      _syncAnimating();
+    }
+  }
+
+  void _syncAnimating() {
+    final animating =
+        widget.animate &&
+        TickerMode.valuesOf(context).enabled &&
+        !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (animating != _animating) {
+      _animating = animating;
       _restart();
     }
   }

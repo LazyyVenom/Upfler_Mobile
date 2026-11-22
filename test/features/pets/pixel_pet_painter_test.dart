@@ -55,14 +55,27 @@ void main() {
     }
   });
 
-  test('stages are distinct drawings for every species', () {
+  test('stages are distinct drawings for every species', () async {
     for (final species in _species) {
-      final sprites = petSprites[species]!;
-      expect(
-        {for (final stage in PetStage.values) sprites[stage]},
-        hasLength(PetStage.values.length),
-        reason: species,
-      );
+      final drawings = <Uint8List>[
+        for (final stage in PetStage.values)
+          await _render(
+            PixelPetPainter(
+              speciesId: species,
+              stage: stage,
+              mood: PetMood.content,
+            ),
+          ),
+      ];
+      for (var i = 0; i < drawings.length; i++) {
+        for (var j = i + 1; j < drawings.length; j++) {
+          expect(
+            drawings[i],
+            isNot(equals(drawings[j])),
+            reason: '$species ${PetStage.values[i]} ${PetStage.values[j]}',
+          );
+        }
+      }
     }
   });
 
@@ -96,6 +109,11 @@ void main() {
                 reason: '$reason frame $i',
               );
             }
+            expect(
+              frames.last,
+              isNot(equals(frames.first)),
+              reason: '$reason loop seam',
+            );
           }
         }
       }

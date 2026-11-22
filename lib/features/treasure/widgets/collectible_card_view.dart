@@ -23,6 +23,7 @@ class CollectibleCardView extends StatelessWidget {
     this.onFlip,
     this.onTap,
     this.size = CollectibleCardSize.md,
+    this.animatePet = true,
     super.key,
   });
 
@@ -34,6 +35,7 @@ class CollectibleCardView extends StatelessWidget {
   final VoidCallback? onFlip;
   final VoidCallback? onTap;
   final CollectibleCardSize size;
+  final bool animatePet;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,7 @@ class CollectibleCardView extends StatelessWidget {
                     count: currentCount,
                     unlocked: unlocked,
                     size: size,
+                    animatePet: animatePet,
                   );
             return Transform(
               alignment: Alignment.center,
@@ -98,12 +101,14 @@ class _CardFront extends StatelessWidget {
     required this.count,
     required this.unlocked,
     required this.size,
+    required this.animatePet,
   });
 
   final CollectibleCard card;
   final int count;
   final bool unlocked;
   final CollectibleCardSize size;
+  final bool animatePet;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +190,7 @@ class _CardFront extends StatelessWidget {
                       speciesId: card.petSpecies ?? card.targetValue ?? 'fox',
                       stage: PetStage.baby,
                       size: petSize,
+                      animate: animatePet,
                     )
                   : PixelAvatar(config: _avatarConfig(card), size: artSize),
             ),

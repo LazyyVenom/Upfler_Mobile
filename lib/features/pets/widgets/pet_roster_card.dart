@@ -58,7 +58,12 @@ class PetRosterCard extends StatelessWidget {
               borderRadius: UiRadius.brXl,
               border: Border.all(color: ui.border),
             ),
-            child: PixelPet(speciesId: pet.speciesId, stage: stage, size: 72),
+            child: PixelPet(
+              speciesId: pet.speciesId,
+              stage: stage,
+              size: 72,
+              animate: false,
+            ),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
