@@ -8,7 +8,7 @@ import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet_painter.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet_sprites.dart';
 
-const _species = ['fox', 'kitty', 'shiba', 'owl', 'dragon'];
+const _species = ['fox', 'kitty', 'shiba', 'owl', 'dragon', 'tabby'];
 
 Future<Uint8List> _render(PixelPetPainter painter) async {
   final recorder = ui.PictureRecorder();
