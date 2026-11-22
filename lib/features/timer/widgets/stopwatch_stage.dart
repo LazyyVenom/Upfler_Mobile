@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_stopwatch_provider.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_companion.dart';
 import 'package:upfler_mobile/features/timer/widgets/habit_attach_control.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_clock.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -22,6 +24,7 @@ class StopwatchStage extends ConsumerWidget {
     final watch = ref.watch(focusStopwatchProvider);
     final notifier = ref.read(focusStopwatchProvider.notifier);
     final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
+    final hasPet = ref.watch(petsProvider.select((s) => s.primary != null));
     final selectedId = watch.selectedHabitId;
     final attached = habits
         .where((habit) => habit.templateId == selectedId)
@@ -112,6 +115,7 @@ class StopwatchStage extends ConsumerWidget {
             ],
           ),
         ),
+        if (hasPet) FocusCompanion(running: watch.isRunning),
         HabitAttachControl(
           habits: habits,
           selectedHabitId: selectedId,

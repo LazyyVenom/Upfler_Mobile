@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
+import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/features/timer/widgets/custom_duration_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_companion.dart';
 import 'package:upfler_mobile/features/timer/widgets/habit_attach_control.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_clock.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -26,6 +28,7 @@ class FocusStage extends ConsumerWidget {
     final timer = ref.watch(focusTimerProvider);
     final notifier = ref.read(focusTimerProvider.notifier);
     final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
+    final hasPet = ref.watch(petsProvider.select((s) => s.primary != null));
     final isBreak = timer.mode != FocusMode.focus;
     final totalSeconds = timer.durationMinutes * 60;
     final durationLocked = timer.isRunning || timer.sessionStartedAt != null;
@@ -186,6 +189,7 @@ class FocusStage extends ConsumerWidget {
             ],
           ),
         ),
+        if (hasPet) FocusCompanion(running: timer.isRunning),
         HabitAttachControl(
           habits: habits,
           selectedHabitId: timer.selectedHabitId,
