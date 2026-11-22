@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/pets/models/adopt_method.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_action.dart';
+import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/models/pet_species.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_primary_card.dart';
@@ -32,6 +35,8 @@ class PetsScreen extends ConsumerStatefulWidget {
 
 class _PetsScreenState extends ConsumerState<PetsScreen> {
   final _primaryKey = GlobalKey();
+  PetAnim? _anim;
+  Timer? _animTimer;
 
   @override
   void initState() {
@@ -39,6 +44,22 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _load();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _animTimer?.cancel();
+    super.dispose();
+  }
+
+  void _play(PetAnim anim, Duration duration) {
+    _animTimer?.cancel();
+    setState(() => _anim = anim);
+    _animTimer = Timer(duration, () {
+      if (mounted) {
+        setState(() => _anim = null);
       }
     });
   }
@@ -57,6 +78,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     }
     final visit = await pets.recordDailyVisit();
     if (mounted && visit != null && visit.rewarded) {
+      _play(PetAnim.happy, _happyDuration);
       _burst([_bondItem], visit);
     }
   }
@@ -71,6 +93,9 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
       _toast(message);
     }
   }
+
+  static const _happyDuration = Duration(milliseconds: 1920);
+  static const _eatingDuration = Duration(milliseconds: 2640);
 
   static const _bondItem = UiRewardBurstItem(
     icon: FontAwesomeIcons.heart,
@@ -106,6 +131,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
       _toast('Resting, try again later');
       return;
     }
+    _play(PetAnim.happy, _happyDuration);
     _burst([
       _bondItem,
       if (action.treats > before)
@@ -126,6 +152,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
       _toastError();
       return;
     }
+    _play(PetAnim.eating, _eatingDuration);
     _burst([
       const UiRewardBurstItem(icon: FontAwesomeIcons.bolt, label: '+50 Pet XP'),
     ], action);
@@ -201,6 +228,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
               species: _speciesFor(state.species, primary.speciesId),
               treats: state.treats,
               now: ref.watch(clockProvider)(),
+              anim: _anim,
               onBond: () => _bond(primary),
               onFeed: () => _feed(primary),
               onRename: (nickname) => _rename(primary, nickname),

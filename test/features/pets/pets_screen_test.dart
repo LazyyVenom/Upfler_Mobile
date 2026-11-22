@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/screens/pets_screen.dart';
+import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -152,6 +154,10 @@ void main() {
     final post = adapter.requests.where((r) => r.method == 'POST');
     expect(post.map((r) => r.path), contains('/pets/pet-ember/feed'));
     expect(find.text('+50 Pet XP'), findsOneWidget);
+    final anims = tester
+        .widgetList<PixelPet>(find.byType(PixelPet))
+        .map((pet) => pet.anim);
+    expect(anims, contains(PetAnim.eating));
   });
 
   testWidgets('a failed feed shows the API error as a toast', (tester) async {
