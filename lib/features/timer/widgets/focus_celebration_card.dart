@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
+import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
+import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/features/timer/models/session_celebration.dart';
 import 'package:upfler_mobile/features/timer/widgets/celebration_rewards.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
-class FocusCelebrationCard extends StatelessWidget {
+class FocusCelebrationCard extends ConsumerWidget {
   const FocusCelebrationCard({
     super.key,
     required this.celebration,
@@ -17,8 +21,9 @@ class FocusCelebrationCard extends StatelessWidget {
   final VoidCallback onDismiss;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ui = context.ui;
+    final pet = ref.watch(petsProvider.select((s) => s.primary));
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(UiSpace.s4),
@@ -31,20 +36,28 @@ class FocusCelebrationCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: UiSpace.s3,
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ui.success.withValues(alpha: 0.12),
-              borderRadius: UiRadius.brXl,
+          if (pet != null)
+            PixelPet(
+              speciesId: pet.speciesId,
+              stage: petStageForLevel(pet.level),
+              mood: PetMood.ecstatic,
+              size: 48,
+            )
+          else
+            Container(
+              width: 32,
+              height: 32,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: ui.success.withValues(alpha: 0.12),
+                borderRadius: UiRadius.brXl,
+              ),
+              child: FaIcon(
+                FontAwesomeIcons.circleCheck,
+                size: UiIconSize.lg,
+                color: ui.success,
+              ),
             ),
-            child: FaIcon(
-              FontAwesomeIcons.circleCheck,
-              size: UiIconSize.lg,
-              color: ui.success,
-            ),
-          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

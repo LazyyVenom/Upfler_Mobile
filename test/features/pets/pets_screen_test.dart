@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/pets/screens/pets_screen.dart';
+import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -20,13 +21,19 @@ FakeResponderAdapter _adapter({
   int treats = 5,
   bool feedFails = false,
   bool visitedToday = true,
+  Map<String, dynamic>? quote,
 }) {
   return FakeResponderAdapter((options) {
     switch ('${options.method} ${options.path}') {
       case 'GET /pets/me':
         return (
           200,
-          petsMeJson(pets: pets, treats: treats, visitedToday: visitedToday),
+          petsMeJson(
+            pets: pets,
+            treats: treats,
+            visitedToday: visitedToday,
+            quote: quote,
+          ),
         );
       case 'GET /pets/species':
         return (
@@ -125,12 +132,21 @@ void main() {
     expect(find.byType(UiSkeletonBlock), findsNothing);
   });
 
+  testWidgets('the primary card shows the pet quote when present', (
+    tester,
+  ) async {
+    await _mount(tester, _adapter(quote: quoteJson()));
+    expect(find.text('Well begun is half done.'), findsOneWidget);
+    expect(find.text('— Aristotle'), findsOneWidget);
+  });
+
   testWidgets('renders the primary companion, roster and treats', (
     tester,
   ) async {
     await _mount(tester, _adapter());
 
     expect(find.text('Companions'), findsOneWidget);
+    expect(find.byType(PetQuoteBubble), findsNothing);
     expect(find.text('5 Treats Available'), findsOneWidget);
     expect(find.text('Ember'), findsNWidgets(2));
     expect(find.text('Level 3'), findsNWidgets(2));
