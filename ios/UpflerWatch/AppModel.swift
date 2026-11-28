@@ -12,7 +12,7 @@ final class AppModel: ObservableObject {
     private let runtime = FocusRuntime()
 
     init() {
-        let defaults = UserDefaults(suiteName: "group.com.upfler.app.watch") ?? .standard
+        let defaults = UserDefaults(suiteName: "group.com.upfler.app.companion") ?? .standard
         let store = SessionStore(defaults: defaults)
         let api = APIClient(session: store)
         let dir = Self.containerURL()

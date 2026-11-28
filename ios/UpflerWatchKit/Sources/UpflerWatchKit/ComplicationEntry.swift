@@ -30,7 +30,7 @@ public struct ComplicationEntry: Equatable, Sendable {
 }
 
 public enum SharedContainer {
-    public static let appGroup = "group.com.upfler.app.watch"
+    public static let appGroup = "group.com.upfler.app.companion"
 
     public static func directory() -> URL {
         let fm = FileManager.default
