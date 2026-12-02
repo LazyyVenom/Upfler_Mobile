@@ -9,10 +9,9 @@ import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _maxCell = 28.0;
-const _minCell = 20.0;
 const _gap = 3.0;
 const _nameGap = UiSpace.s2;
-const _minName = 72.0;
+const _minName = 64.0;
 
 class _Metrics {
   const _Metrics({required this.name, required this.cell});
@@ -20,19 +19,19 @@ class _Metrics {
   factory _Metrics.fit(double available, int columns) {
     final gaps = (columns - 1) * _gap;
     final cell = ((available - _minName - _nameGap - gaps) / columns).clamp(
-      _minCell,
+      0.0,
       _maxCell,
     );
-    final name = available - _nameGap - gaps - columns * cell;
-    return _Metrics(name: name < _minName ? _minName : name, cell: cell);
+    return _Metrics(
+      name: available - _nameGap - gaps - columns * cell,
+      cell: cell,
+    );
   }
 
   final double name;
   final double cell;
 
   double get nameColumn => name + _nameGap;
-  double width(int columns) =>
-      nameColumn + columns * cell + (columns - 1) * _gap;
 }
 
 class MultiHabitConsistencyMatrix extends StatefulWidget {
@@ -63,36 +62,27 @@ class _MultiHabitConsistencyMatrixState
             builder: (context, constraints) {
               final columns = data.dailySynergy.length;
               final m = _Metrics.fit(constraints.maxWidth, columns);
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SizedBox(
-                  width: m.width(columns) > constraints.maxWidth
-                      ? m.width(columns)
-                      : constraints.maxWidth,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _HeaderRow(data: data, m: m),
-                      for (final row in data.rows)
-                        _HabitRow(
-                          m: m,
-                          row: row,
-                          selectedDate:
-                              selected?.row.templateId == row.templateId
-                              ? selected?.day.date
-                              : null,
-                          onSelect: (day) => setState(() {
-                            _selected = (row: row, day: day);
-                          }),
-                        ),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: UiSpace.s2),
-                        child: UiDivider(),
-                      ),
-                      _SynergyRow(data: data, m: m),
-                    ],
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _HeaderRow(data: data, m: m),
+                  for (final row in data.rows)
+                    _HabitRow(
+                      m: m,
+                      row: row,
+                      selectedDate: selected?.row.templateId == row.templateId
+                          ? selected?.day.date
+                          : null,
+                      onSelect: (day) => setState(() {
+                        _selected = (row: row, day: day);
+                      }),
+                    ),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: UiSpace.s2),
+                    child: UiDivider(),
                   ),
-                ),
+                  _SynergyRow(data: data, m: m),
+                ],
               );
             },
           ),
@@ -177,8 +167,7 @@ class _DayHeader extends StatelessWidget {
     final ui = context.ui;
     return Container(
       width: m.cell,
-      height: m.cell,
-      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(vertical: UiSpace.s1),
       decoration: BoxDecoration(
         color: isToday ? ui.accentMuted : null,
         borderRadius: UiRadius.brMd,
@@ -186,23 +175,38 @@ class _DayHeader extends StatelessWidget {
             ? Border.all(color: ui.accent.withValues(alpha: 0.3))
             : null,
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          UiText(
-            dayOfWeek,
-            size: UiTextSize.s8,
-            color: isToday ? ui.accent : ui.textMuted,
-          ),
-          UiText(
-            dayNumber,
-            size: UiTextSize.s9,
-            weight: UiWeight.bold,
-            color: isToday ? ui.accent : ui.textMuted,
-          ),
-        ],
+      child: _FitText(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            UiText(
+              dayOfWeek,
+              size: UiTextSize.s8,
+              color: isToday ? ui.accent : ui.textMuted,
+            ),
+            UiText(
+              dayNumber,
+              size: UiTextSize.s9,
+              weight: UiWeight.bold,
+              color: isToday ? ui.accent : ui.textMuted,
+            ),
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _FitText extends StatelessWidget {
+  const _FitText({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: UiSpace.s0_5),
+      child: FittedBox(fit: BoxFit.scaleDown, child: child),
     );
   }
 }
@@ -303,11 +307,13 @@ class _DayCell extends StatelessWidget {
                 color: foreground,
               )
             : isPartial
-            ? UiText(
-                '${day.percentage}%',
-                size: UiTextSize.s8,
-                weight: UiWeight.bold,
-                color: foreground,
+            ? _FitText(
+                child: UiText(
+                  '${day.percentage}%',
+                  size: UiTextSize.s8,
+                  weight: UiWeight.bold,
+                  color: foreground,
+                ),
               )
             : null,
       ),
@@ -401,11 +407,13 @@ class _SynergyCell extends StatelessWidget {
               size: UiIconSize.xs,
               color: foreground,
             )
-          : UiText(
-              '${summary.completedCount}/${summary.totalHabits}',
-              size: UiTextSize.s8,
-              weight: UiWeight.bold,
-              color: foreground,
+          : _FitText(
+              child: UiText(
+                '${summary.completedCount}/${summary.totalHabits}',
+                size: UiTextSize.s8,
+                weight: UiWeight.bold,
+                color: foreground,
+              ),
             ),
     );
   }

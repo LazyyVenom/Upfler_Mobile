@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
@@ -10,9 +9,9 @@ import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/models/reaction_helpers.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
-import 'package:upfler_mobile/features/social/utils/post_markdown_style.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/features/social/widgets/post_attachment_card.dart';
+import 'package:upfler_mobile/features/social/widgets/post_markdown_body.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/relative_time.dart';
@@ -194,12 +193,7 @@ class FeedPostCard extends ConsumerWidget {
                       weight: UiWeight.semibold,
                       color: ui.textHeading,
                     ),
-                  MarkdownBody(
-                    data: post.content,
-                    shrinkWrap: true,
-                    styleSheet: postMarkdownStyle(context),
-                    checkboxBuilder: (value) => postCheckbox(context, value),
-                  ),
+                  PostMarkdownBody(data: post.content),
                 ],
               ),
             ),
