@@ -19,9 +19,9 @@ import 'package:upfler_mobile/features/avatar/widgets/pixel_avatar.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
-import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
+import 'package:upfler_mobile/shared/widgets/ui_underline_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
@@ -52,7 +52,14 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
   PixelAvatarConfig? _initial;
   PixelAvatarConfig? _config;
   AvatarStudioTab _tab = AvatarStudioTab.face;
+  final PageController _pages = PageController();
   bool _saving = false;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
 
   void _choose(PixelAvatarConfig Function(PixelAvatarConfig config) apply) {
     setState(() => _config = apply(_config!));
@@ -122,29 +129,22 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            UiSpace.s5,
-            UiSpace.s1,
-            UiSpace.s3,
+            UiSpace.s4,
+            0,
+            UiSpace.s2,
             UiSpace.s2,
           ),
           child: Row(
+            spacing: UiSpace.s2,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UiText(
-                      'Custom Pixel Avatar',
-                      size: UiTextSize.sm,
-                      weight: UiWeight.bold,
-                      color: ui.textHeading,
-                    ),
-                    UiText(
-                      'Customize your personal profile avatar',
-                      size: UiTextSize.s11,
-                      color: ui.textMuted,
-                    ),
-                  ],
+                child: UiText(
+                  'Custom Pixel Avatar',
+                  size: UiTextSize.base,
+                  weight: UiWeight.semibold,
+                  color: ui.textHeading,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               UiButton(
@@ -154,7 +154,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                 semanticLabel: 'Close',
                 leftIcon: FaIcon(
                   FontAwesomeIcons.xmark,
-                  size: UiIconSize.lg,
+                  size: UiIconSize.xl,
                   color: ui.textMuted,
                 ),
                 onPressed: () => Navigator.of(context).pop(),
@@ -162,85 +162,43 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             ],
           ),
         ),
+        _previewBand(view),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-          child: Wrap(
-            spacing: UiSpace.s2,
-            runSpacing: UiSpace.s2,
-            children: [
-              UiButton(
-                label: 'Randomize',
-                variant: UiButtonVariant.outline,
-                size: UiButtonSize.xs,
-                leftIcon: FaIcon(
-                  FontAwesomeIcons.dice,
-                  size: UiIconSize.sm,
-                  color: ui.accent,
-                ),
-                onPressed: _randomize,
-              ),
-              UiButton(
-                label: 'Reset',
-                variant: UiButtonVariant.ghost,
-                size: UiButtonSize.xs,
-                leftIcon: const FaIcon(
-                  FontAwesomeIcons.arrowRotateLeft,
-                  size: UiIconSize.xs,
-                ),
-                onPressed: _reset,
-              ),
-            ],
+          padding: const EdgeInsets.fromLTRB(
+            UiSpace.s4,
+            UiSpace.s2,
+            UiSpace.s4,
+            0,
           ),
-        ),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(vertical: UiSpace.s4),
-          decoration: BoxDecoration(
-            color: ui.surfaceRaised,
-            border: Border(bottom: BorderSide(color: ui.border)),
-          ),
-          child: Center(
-            child: Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: ui.borderBold.withValues(alpha: 0.5),
-                  width: UiBorder.thick,
-                ),
-              ),
-              child: ClipOval(
-                child: ColoredBox(
-                  color: ui.surfaceInset,
-                  child: PixelAvatar(config: view.config, size: 148),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-          child: UiTabs(
-            variant: UiTabsVariant.underline,
-            compact: true,
+          child: UiUnderlineTabs<AvatarStudioTab>(
+            fill: true,
             tabs: [
               for (final tab in AvatarStudioTab.values)
-                UiTab(label: avatarStudioTabLabels[tab]!),
+                UiUnderlineTab(value: tab, label: avatarStudioTabLabels[tab]!),
             ],
-            selectedIndex: _tab.index,
-            onChanged: (index) =>
-                setState(() => _tab = AvatarStudioTab.values[index]),
+            activeValue: _tab,
+            onChanged: _selectTab,
           ),
         ),
         Expanded(
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(
-              UiSpace.s4,
-              UiSpace.s3_5,
-              UiSpace.s4,
-              UiSpace.s4,
-            ),
-            children: _separated(_panel(view)),
+          child: PageView(
+            controller: _pages,
+            onPageChanged: (index) =>
+                setState(() => _tab = AvatarStudioTab.values[index]),
+            children: [
+              for (final tab in AvatarStudioTab.values)
+                ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(
+                    UiSpace.s4,
+                    UiSpace.s4,
+                    UiSpace.s4,
+                    UiSpace.s4,
+                  ),
+                  children: _separated(_panel(view, tab)),
+                ),
+            ],
           ),
         ),
         _footer(view),
@@ -248,42 +206,118 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
     );
   }
 
-  Widget _footer(_StudioView view) {
+  void _selectTab(AvatarStudioTab tab) {
+    setState(() => _tab = tab);
+    _pages.animateToPage(
+      tab.index,
+      duration: UiMotion.normal,
+      curve: UiMotion.curve,
+    );
+  }
+
+  Widget _previewBand(_StudioView view) {
     final ui = context.ui;
+    final edited = view.config != _initial;
     return Container(
-      padding: const EdgeInsets.fromLTRB(
-        UiSpace.s4,
-        UiSpace.s2_5,
-        UiSpace.s4,
-        UiSpace.s3,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: UiSpace.s4,
+        vertical: UiSpace.s3,
       ),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: ui.border)),
+        color: ui.surfaceRaised,
+        border: Border.symmetric(horizontal: BorderSide(color: ui.border)),
       ),
       child: Row(
+        spacing: UiSpace.s4,
         children: [
-          const Spacer(),
-          UiButton(
-            label: 'Cancel',
-            variant: UiButtonVariant.outline,
-            size: UiButtonSize.sm,
-            onPressed: () => Navigator.of(context).pop(),
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: ui.borderBold.withValues(alpha: 0.5),
+                width: UiBorder.thick,
+              ),
+            ),
+            child: ClipOval(
+              child: ColoredBox(
+                color: ui.surfaceInset,
+                child: PixelAvatar(config: view.config, size: UiSpace.s24),
+              ),
+            ),
           ),
-          const SizedBox(width: UiSpace.s2),
-          UiButton(
-            label: 'Save Avatar',
-            size: UiButtonSize.sm,
-            loading: _saving,
-            onPressed: _saving ? null : () => _save(view),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: UiSpace.s2,
+              children: [
+                UiButton(
+                  label: 'Randomize',
+                  variant: UiButtonVariant.outline,
+                  size: UiButtonSize.sm,
+                  fullWidth: true,
+                  leftIcon: const FaIcon(
+                    FontAwesomeIcons.dice,
+                    size: UiIconSize.md,
+                  ),
+                  onPressed: _randomize,
+                ),
+                UiButton(
+                  label: 'Reset',
+                  variant: UiButtonVariant.outline,
+                  size: UiButtonSize.sm,
+                  fullWidth: true,
+                  leftIcon: const FaIcon(
+                    FontAwesomeIcons.arrowRotateLeft,
+                    size: UiIconSize.md,
+                  ),
+                  onPressed: edited ? _reset : null,
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  List<Widget> _panel(_StudioView view) {
+  Widget _footer(_StudioView view) {
+    final ui = context.ui;
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        UiSpace.s4,
+        UiSpace.s3,
+        UiSpace.s4,
+        UiSpace.s3 + MediaQuery.paddingOf(context).bottom,
+      ),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: ui.border)),
+      ),
+      child: Row(
+        spacing: UiSpace.s3,
+        children: [
+          Expanded(
+            child: UiButton(
+              label: 'Cancel',
+              variant: UiButtonVariant.outline,
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+          ),
+          Expanded(
+            child: UiButton(
+              label: 'Save',
+              loading: _saving,
+              onPressed: _saving ? null : () => _save(view),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _panel(_StudioView view, AvatarStudioTab tab) {
     final config = view.config;
-    switch (_tab) {
+    switch (tab) {
       case AvatarStudioTab.face:
         return [
           _section(
@@ -355,35 +389,31 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
         return [
           _section(
             'Expression',
-            child: Wrap(
-              spacing: UiSpace.s2,
-              runSpacing: UiSpace.s2,
-              children: [
-                for (final option in avatarExpressionOptions)
-                  AvatarOptionTile(
-                    label: option.label,
-                    selected: option.id == currentId,
-                    onTap: () => _choose(
-                      (c) => c.copyWith(
-                        eyes: option.eyes,
-                        eyebrows: option.eyebrows,
-                        mouth: option.mouth,
-                      ),
-                    ),
-                    child: _preview(
-                      config.copyWith(
-                        eyes: option.eyes,
-                        eyebrows: option.eyebrows,
-                        mouth: option.mouth,
-                        facialHair: FacialHair.none,
-                        glasses: Glasses.none,
-                        headwear: Headwear.none,
-                        aura: AuraEffect.none,
-                      ),
+            child: _grid([
+              for (final option in avatarExpressionOptions)
+                AvatarOptionTile(
+                  label: option.label,
+                  selected: option.id == currentId,
+                  onTap: () => _choose(
+                    (c) => c.copyWith(
+                      eyes: option.eyes,
+                      eyebrows: option.eyebrows,
+                      mouth: option.mouth,
                     ),
                   ),
-              ],
-            ),
+                  child: _preview(
+                    config.copyWith(
+                      eyes: option.eyes,
+                      eyebrows: option.eyebrows,
+                      mouth: option.mouth,
+                      facialHair: FacialHair.none,
+                      glasses: Glasses.none,
+                      headwear: Headwear.none,
+                      aura: AuraEffect.none,
+                    ),
+                  ),
+                ),
+            ]),
           ),
           _section(
             'Eye Color',
@@ -507,30 +537,24 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
         return [
           _section(
             'T-Shirt Color',
-            value: _labelFor(shirtOptions, config.shirtColor),
-            child: Wrap(
-              spacing: UiSpace.s2,
-              runSpacing: UiSpace.s2,
-              children: [
-                for (final option in shirtOptions)
-                  AvatarOptionTile(
-                    label: option.label,
-                    selected: option.value == config.shirtColor,
-                    onTap: () =>
-                        _choose((c) => c.copyWith(shirtColor: option.value)),
-                    child: _ShirtSwatchPreview(
-                      palette: shirtPalettes[option.value.name]!,
-                    ),
+            child: _grid([
+              for (final option in shirtOptions)
+                AvatarOptionTile(
+                  label: option.label,
+                  selected: option.value == config.shirtColor,
+                  onTap: () =>
+                      _choose((c) => c.copyWith(shirtColor: option.value)),
+                  child: _ShirtSwatchPreview(
+                    palette: shirtPalettes[option.value.name]!,
                   ),
-              ],
-            ),
+                ),
+            ]),
           ),
         ];
       case AvatarStudioTab.backdrop:
         return [
           _section(
             'Background Theme',
-            value: _labelFor(backgroundOptions, config.background),
             child: _tileGrid<BackgroundPattern>(
               view: view,
               slot: 'background',
@@ -544,7 +568,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                   ? Center(
                       child: FaIcon(
                         FontAwesomeIcons.xmark,
-                        size: UiIconSize.xs,
+                        size: UiIconSize.md,
                         color: context.ui.textMuted,
                       ),
                     )
@@ -570,14 +594,14 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
     final ui = context.ui;
     return [
       for (var i = 0; i < sections.length; i++) ...[
-        if (i > 0) const SizedBox(height: UiSpace.s3_5),
+        if (i > 0) const SizedBox(height: UiSpace.s4),
         if (i > 0)
           DecoratedBox(
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: ui.border)),
             ),
             child: Padding(
-              padding: const EdgeInsets.only(top: UiSpace.s3),
+              padding: const EdgeInsets.only(top: UiSpace.s4),
               child: sections[i],
             ),
           )
@@ -593,20 +617,28 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          spacing: UiSpace.s2,
           children: [
-            UiText(
-              label,
-              size: UiTextSize.xs,
-              weight: UiWeight.semibold,
-              color: ui.textHeading,
+            Expanded(
+              child: UiText(
+                label,
+                size: UiTextSize.sm,
+                weight: UiWeight.semibold,
+                color: ui.textHeading,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            if (value != null) ...[
-              const SizedBox(width: UiSpace.s2),
-              UiText(value, size: UiTextSize.s11, color: ui.textMuted),
-            ],
+            if (value != null)
+              UiText(
+                value,
+                size: UiTextSize.xs,
+                color: ui.textMuted,
+                maxLines: 1,
+              ),
           ],
         ),
-        const SizedBox(height: UiSpace.s1_5),
+        const SizedBox(height: UiSpace.s2_5),
         child,
       ],
     );
@@ -627,18 +659,33 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       all: options,
       current: current,
     );
-    return Wrap(
-      spacing: UiSpace.s2,
-      runSpacing: UiSpace.s2,
-      children: [
-        for (final option in visible)
-          AvatarOptionTile(
-            label: option.label,
-            selected: option.value == current,
-            onTap: () => _choose((c) => apply(c, option.value)),
-            child: childOf(option.value),
-          ),
-      ],
+    return _grid([
+      for (final option in visible)
+        AvatarOptionTile(
+          label: option.label,
+          selected: option.value == current,
+          onTap: () => _choose((c) => apply(c, option.value)),
+          child: childOf(option.value),
+        ),
+    ]);
+  }
+
+  Widget _grid(List<Widget> tiles) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = UiSpace.s2;
+        final columns = ((constraints.maxWidth + gap) / (UiSpace.s20 + gap))
+            .floor()
+            .clamp(3, 8);
+        final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final tile in tiles) SizedBox(width: width, child: tile),
+          ],
+        );
+      },
     );
   }
 
@@ -657,8 +704,8 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       current: current,
     );
     return Wrap(
-      spacing: UiSpace.s1_5,
-      runSpacing: UiSpace.s1_5,
+      spacing: UiSpace.s2,
+      runSpacing: UiSpace.s2,
       children: [
         for (final option in visible)
           AvatarSwatch(
@@ -672,7 +719,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
   }
 
   Widget _preview(PixelAvatarConfig config) =>
-      PixelAvatar(config: config, size: 32);
+      PixelAvatar(config: config, size: UiSpace.s10);
 }
 
 final class _ShirtSwatchPreview extends StatelessWidget {
