@@ -4,8 +4,6 @@ import 'package:upfler_mobile/features/avatar/data/avatar_presets.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_svg.dart';
 
-typedef AvatarUnlockCheck = bool Function(String slot, String slug);
-
 const _curatedExpressions =
     <({EyeExpression eyes, EyebrowStyle eyebrows, MouthExpression mouth})>[
       (
@@ -35,57 +33,40 @@ const _curatedExpressions =
       ),
     ];
 
-PixelAvatarConfig randomPixelAvatar({
-  required AvatarUnlockCheck isUnlocked,
-  Random? random,
-}) {
+PixelAvatarConfig randomPixelAvatar({Random? random}) {
   final rng = random ?? Random();
 
-  T pick<T extends Enum>(String slot, List<T> options) {
-    final allowed = [
-      for (final value in options)
-        if (isUnlocked(slot, value.name)) value,
-    ];
-    return allowed.isEmpty
-        ? options.first
-        : allowed[rng.nextInt(allowed.length)];
-  }
+  T pick<T>(List<T> options) => options[rng.nextInt(options.length)];
 
-  final background = pick('background', const [
+  final background = pick(const [
     BackgroundPattern.emerald,
     BackgroundPattern.ocean,
     BackgroundPattern.sunset,
     BackgroundPattern.dark,
   ]);
-  final allowedExpressions = [
-    for (final expression in _curatedExpressions)
-      if (isUnlocked('eyes', expression.eyes.name)) expression,
-  ];
-  final expression = allowedExpressions.isEmpty
-      ? _curatedExpressions.first
-      : allowedExpressions[rng.nextInt(allowedExpressions.length)];
+  final expression = pick(_curatedExpressions);
   final backgroundPalette =
       backgroundPalettes[background.name] ?? backgroundPalettes['emerald']!;
 
   return PixelAvatarConfig(
-    skinTone: pick('skinTone', const [
+    skinTone: pick(const [
       SkinTone.peach,
       SkinTone.tan,
       SkinTone.warmBrown,
       SkinTone.deepBronze,
     ]),
-    headShape: pick('headShape', const [
+    headShape: pick(const [
       HeadShape.classic,
       HeadShape.classic,
       HeadShape.round,
     ]),
-    hairStyle: pick('hairStyle', const [
+    hairStyle: pick(const [
       HairStyle.trainer,
       HairStyle.spiky,
       HairStyle.curly,
       HairStyle.sidePart,
     ]),
-    hairColor: pick('hairColor', const [
+    hairColor: pick(const [
       HairColor.black,
       HairColor.brown,
       HairColor.golden,
@@ -93,7 +74,7 @@ PixelAvatarConfig randomPixelAvatar({
       HairColor.silver,
     ]),
     eyes: expression.eyes,
-    eyeColor: pick('eyeColor', const [
+    eyeColor: pick(const [
       EyeColor.dark,
       EyeColor.oceanBlue,
       EyeColor.emerald,
@@ -101,7 +82,7 @@ PixelAvatarConfig randomPixelAvatar({
     ]),
     eyebrows: expression.eyebrows,
     mouth: expression.mouth,
-    facialHair: pick('facialHair', const [
+    facialHair: pick(const [
       FacialHair.none,
       FacialHair.none,
       FacialHair.shaved,
@@ -109,38 +90,38 @@ PixelAvatarConfig randomPixelAvatar({
       FacialHair.lightBeard,
       FacialHair.beard,
     ]),
-    headwear: pick('headwear', const [
+    headwear: pick(const [
       Headwear.none,
       Headwear.none,
       Headwear.trainerCap,
       Headwear.headphones,
       Headwear.beanie,
     ]),
-    headwearColor: pick('headwearColor', const [
+    headwearColor: pick(const [
       HeadwearColor.red,
       HeadwearColor.blue,
       HeadwearColor.black,
       HeadwearColor.white,
       HeadwearColor.gold,
     ]),
-    glasses: pick('glasses', const [
+    glasses: pick(const [
       Glasses.none,
       Glasses.none,
       Glasses.pixelShades,
       Glasses.vrVisor,
     ]),
-    glassesColor: pick('glassesColor', const [
+    glassesColor: pick(const [
       GlassesColor.black,
       GlassesColor.neon,
       GlassesColor.gold,
     ]),
-    accessory: pick('accessory', const [
+    accessory: pick(const [
       FaceAccessory.none,
       FaceAccessory.none,
       FaceAccessory.blush,
       FaceAccessory.earring,
     ]),
-    shirtColor: pick('shirtColor', const [
+    shirtColor: pick(const [
       ShirtColor.navy,
       ShirtColor.crimson,
       ShirtColor.charcoal,
@@ -150,7 +131,7 @@ PixelAvatarConfig randomPixelAvatar({
     ]),
     background: background,
     bgColor: avatarHex(backgroundPalette.base),
-    aura: pick('aura', const [
+    aura: pick(const [
       AuraEffect.none,
       AuraEffect.none,
       AuraEffect.none,

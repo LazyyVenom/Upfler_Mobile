@@ -36,29 +36,14 @@ const _savedLoadout = {
 final _manifestBody = {
   'items_by_slot': {
     'hairStyle': [
-      _item('trainer', 'hairStyle', 'Classic', 'FREE', 0, true),
-      _item('spiky', 'hairStyle', 'Spiky', 'LEVEL', 5, false),
+      _item('trainer', 'hairStyle', 'Classic'),
+      _item('spiky', 'hairStyle', 'Spiky'),
     ],
   },
 };
 
-Map<String, dynamic> _item(
-  String slug,
-  String slot,
-  String name,
-  String tier,
-  int required,
-  bool unlocked,
-) {
-  return {
-    'slug': slug,
-    'slot': slot,
-    'name': name,
-    'tier': tier,
-    'required_value': required,
-    'color_channel': null,
-    'is_unlocked': unlocked,
-  };
+Map<String, dynamic> _item(String slug, String slot, String name) {
+  return {'slug': slug, 'slot': slot, 'name': name, 'color_channel': null};
 }
 
 FakeResponderAdapter _adapter({(int, Object?) Function(String method)? onPut}) {
@@ -119,9 +104,7 @@ Map<String, dynamic> _putBody(FakeResponderAdapter adapter) {
 
 void main() {
   group('AvatarStudioSheet', () {
-    testWidgets('renders manifest items with their locked state', (
-      tester,
-    ) async {
+    testWidgets('renders manifest items', (tester) async {
       final adapter = _adapter();
       await _pumpStudio(tester, adapter);
 
@@ -133,28 +116,22 @@ void main() {
 
       expect(find.text('Classic'), findsOneWidget);
       expect(find.text('Spiky'), findsOneWidget);
-      expect(find.text('LVL 5'), findsOneWidget);
     });
 
-    testWidgets('a locked item cannot be selected and shows its lock reason', (
-      tester,
-    ) async {
+    testWidgets('any manifest item can be selected and saved', (tester) async {
       final adapter = _adapter();
       await _pumpStudio(tester, adapter);
       await tester.tap(find.text('Hair'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Spiky'), warnIfMissed: false);
+      await tester.tap(find.text('Spiky'));
       await tester.pump();
-
-      expect(find.text('Unlocks when you reach Level 5.'), findsOneWidget);
 
       await tester.tap(find.text('Save Avatar'));
       await tester.pumpAndSettle();
 
       final loadout = _putBody(adapter)['loadout'] as Map<String, dynamic>;
-      expect(loadout['hairStyle'], 'trainer');
-      await tester.pump(const Duration(seconds: 4));
+      expect(loadout['hairStyle'], 'spiky');
     });
 
     testWidgets('save puts the loadout and its svg data to /avatars/me', (

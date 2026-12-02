@@ -74,9 +74,7 @@ void main() {
           'title': 'Swift Companion',
           'description': 'Quick and curious.',
           'perk': '+10% XP',
-          'starter_available': true,
-          'unlock_level': null,
-          'is_unlocked': true,
+          'adopt_cost': 3,
         },
         {
           'id': 'owl',
@@ -84,9 +82,7 @@ void main() {
           'title': null,
           'description': null,
           'perk': null,
-          'starter_available': false,
-          'unlock_level': 5,
-          'is_unlocked': false,
+          'adopt_cost': 5,
         },
       ]);
       final repo = PetsRepository(buildFakeDio(adapter));
@@ -98,12 +94,9 @@ void main() {
       expect(species.length, 2);
       expect(species.first.id, 'fox');
       expect(species.first.title, 'Swift Companion');
-      expect(species.first.starterAvailable, isTrue);
-      expect(species.first.unlockLevel, isNull);
-      expect(species.first.isUnlocked, isTrue);
+      expect(species.first.adoptCost, 3);
       expect(species.last.title, isNull);
-      expect(species.last.unlockLevel, 5);
-      expect(species.last.isUnlocked, isFalse);
+      expect(species.last.adoptCost, 5);
     });
 
     test('adopt posts species and nickname to /pets', () async {

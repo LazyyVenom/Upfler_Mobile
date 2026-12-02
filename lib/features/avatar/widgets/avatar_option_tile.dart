@@ -8,19 +8,15 @@ final class AvatarOptionTile extends StatelessWidget {
   const AvatarOptionTile({
     required this.label,
     required this.selected,
-    required this.locked,
     required this.onTap,
     required this.child,
-    this.badge,
     super.key,
   });
 
   final String label;
   final bool selected;
-  final bool locked;
   final VoidCallback onTap;
   final Widget child;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +68,7 @@ final class AvatarOptionTile extends StatelessWidget {
                   ),
                 ],
               ),
-              if (selected && !locked)
+              if (selected)
                 Positioned(
                   top: 0,
                   right: 0,
@@ -88,36 +84,6 @@ final class AvatarOptionTile extends StatelessWidget {
                       FontAwesomeIcons.check,
                       size: UiIconSize.xs,
                       color: ui.textInverse,
-                    ),
-                  ),
-                ),
-              if (locked)
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: ui.surfaceOverlay.withValues(alpha: 0.9),
-                      borderRadius: UiRadius.brLg,
-                    ),
-                    padding: const EdgeInsets.all(UiSpace.s0_5),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        FaIcon(
-                          FontAwesomeIcons.lock,
-                          size: UiIconSize.xs,
-                          color: ui.accent,
-                        ),
-                        const SizedBox(height: UiSpace.s0_5),
-                        UiText(
-                          (badge ?? 'Locked').toUpperCase(),
-                          size: UiTextSize.s8,
-                          weight: UiWeight.bold,
-                          leading: UiLeading.none,
-                          tracking: UiTracking.wider,
-                          color: ui.accent,
-                          align: TextAlign.center,
-                        ),
-                      ],
                     ),
                   ),
                 ),

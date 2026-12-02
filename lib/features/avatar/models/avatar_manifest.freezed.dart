@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AvatarAsset {
 
- String get slug; String get slot; String get name; String get tier;@JsonKey(name: 'required_value') int get requiredValue;@JsonKey(name: 'color_channel') String? get colorChannel;@JsonKey(name: 'is_unlocked') bool get isUnlocked;
+ String get slug; String get slot; String get name;@JsonKey(name: 'color_channel') String? get colorChannel;
 /// Create a copy of AvatarAsset
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AvatarAssetCopyWith<AvatarAsset> get copyWith => _$AvatarAssetCopyWithImpl<Avat
 @override
 bool operator ==(Object other) {
   final _this = this as AvatarAsset;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvatarAsset&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.slot, _this.slot) || other.slot == _this.slot)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.tier, _this.tier) || other.tier == _this.tier)&&(identical(other.requiredValue, _this.requiredValue) || other.requiredValue == _this.requiredValue)&&(identical(other.colorChannel, _this.colorChannel) || other.colorChannel == _this.colorChannel)&&(identical(other.isUnlocked, _this.isUnlocked) || other.isUnlocked == _this.isUnlocked));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AvatarAsset&&(identical(other.slug, _this.slug) || other.slug == _this.slug)&&(identical(other.slot, _this.slot) || other.slot == _this.slot)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.colorChannel, _this.colorChannel) || other.colorChannel == _this.colorChannel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AvatarAsset;
-  return Object.hash(runtimeType,_this.slug,_this.slot,_this.name,_this.tier,_this.requiredValue,_this.colorChannel,_this.isUnlocked);
+  return Object.hash(runtimeType,_this.slug,_this.slot,_this.name,_this.colorChannel);
 }
 
 @override
 String toString() {
   final _this = this as AvatarAsset;
-  return 'AvatarAsset(slug: ${_this.slug}, slot: ${_this.slot}, name: ${_this.name}, tier: ${_this.tier}, requiredValue: ${_this.requiredValue}, colorChannel: ${_this.colorChannel}, isUnlocked: ${_this.isUnlocked})';
+  return 'AvatarAsset(slug: ${_this.slug}, slot: ${_this.slot}, name: ${_this.name}, colorChannel: ${_this.colorChannel})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AvatarAssetCopyWith<$Res>  {
   factory $AvatarAssetCopyWith(AvatarAsset value, $Res Function(AvatarAsset) _then) = _$AvatarAssetCopyWithImpl;
 @useResult
 $Res call({
- String slug, String slot, String name, String tier,@JsonKey(name: 'required_value') int requiredValue,@JsonKey(name: 'color_channel') String? colorChannel,@JsonKey(name: 'is_unlocked') bool isUnlocked
+ String slug, String slot, String name,@JsonKey(name: 'color_channel') String? colorChannel
 });
 
 
@@ -71,16 +71,13 @@ class _$AvatarAssetCopyWithImpl<$Res>
 
 /// Create a copy of AvatarAsset
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? slug = null,Object? slot = null,Object? name = null,Object? tier = null,Object? requiredValue = null,Object? colorChannel = freezed,Object? isUnlocked = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? slug = null,Object? slot = null,Object? name = null,Object? colorChannel = freezed,}) {
   return _then(AvatarAsset(
 slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
-as String,requiredValue: null == requiredValue ? _self.requiredValue : requiredValue // ignore: cast_nullable_to_non_nullable
-as int,colorChannel: freezed == colorChannel ? _self.colorChannel : colorChannel // ignore: cast_nullable_to_non_nullable
-as String?,isUnlocked: null == isUnlocked ? _self.isUnlocked : isUnlocked // ignore: cast_nullable_to_non_nullable
-as bool,
+as String,colorChannel: freezed == colorChannel ? _self.colorChannel : colorChannel // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -165,10 +162,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String slot,  String name,  String tier, @JsonKey(name: 'required_value')  int requiredValue, @JsonKey(name: 'color_channel')  String? colorChannel, @JsonKey(name: 'is_unlocked')  bool isUnlocked)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String slot,  String name, @JsonKey(name: 'color_channel')  String? colorChannel)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AvatarAsset() when $default != null:
-return $default(_that.slug,_that.slot,_that.name,_that.tier,_that.requiredValue,_that.colorChannel,_that.isUnlocked);case _:
+return $default(_that.slug,_that.slot,_that.name,_that.colorChannel);case _:
   return orElse();
 
 }
@@ -186,10 +183,10 @@ return $default(_that.slug,_that.slot,_that.name,_that.tier,_that.requiredValue,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String slot,  String name,  String tier, @JsonKey(name: 'required_value')  int requiredValue, @JsonKey(name: 'color_channel')  String? colorChannel, @JsonKey(name: 'is_unlocked')  bool isUnlocked)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String slot,  String name, @JsonKey(name: 'color_channel')  String? colorChannel)  $default,) {final _that = this;
 switch (_that) {
 case _AvatarAsset():
-return $default(_that.slug,_that.slot,_that.name,_that.tier,_that.requiredValue,_that.colorChannel,_that.isUnlocked);case _:
+return $default(_that.slug,_that.slot,_that.name,_that.colorChannel);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +203,10 @@ return $default(_that.slug,_that.slot,_that.name,_that.tier,_that.requiredValue,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String slot,  String name,  String tier, @JsonKey(name: 'required_value')  int requiredValue, @JsonKey(name: 'color_channel')  String? colorChannel, @JsonKey(name: 'is_unlocked')  bool isUnlocked)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String slot,  String name, @JsonKey(name: 'color_channel')  String? colorChannel)?  $default,) {final _that = this;
 switch (_that) {
 case _AvatarAsset() when $default != null:
-return $default(_that.slug,_that.slot,_that.name,_that.tier,_that.requiredValue,_that.colorChannel,_that.isUnlocked);case _:
+return $default(_that.slug,_that.slot,_that.name,_that.colorChannel);case _:
   return null;
 
 }
@@ -221,16 +218,13 @@ return $default(_that.slug,_that.slot,_that.name,_that.tier,_that.requiredValue,
 @JsonSerializable()
 
 class _AvatarAsset implements AvatarAsset {
-  const _AvatarAsset({required this.slug, required this.slot, required this.name, required this.tier, @JsonKey(name: 'required_value') this.requiredValue = 0, @JsonKey(name: 'color_channel') this.colorChannel, @JsonKey(name: 'is_unlocked') this.isUnlocked = true});
+  const _AvatarAsset({required this.slug, required this.slot, required this.name, @JsonKey(name: 'color_channel') this.colorChannel});
   factory _AvatarAsset.fromJson(Map<String, dynamic> json) => _$AvatarAssetFromJson(json);
 
 @override final  String slug;
 @override final  String slot;
 @override final  String name;
-@override final  String tier;
-@override@JsonKey(name: 'required_value') final  int requiredValue;
 @override@JsonKey(name: 'color_channel') final  String? colorChannel;
-@override@JsonKey(name: 'is_unlocked') final  bool isUnlocked;
 
 /// Create a copy of AvatarAsset
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvatarAsset&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.name, name) || other.name == name)&&(identical(other.tier, tier) || other.tier == tier)&&(identical(other.requiredValue, requiredValue) || other.requiredValue == requiredValue)&&(identical(other.colorChannel, colorChannel) || other.colorChannel == colorChannel)&&(identical(other.isUnlocked, isUnlocked) || other.isUnlocked == isUnlocked));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AvatarAsset&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.slot, slot) || other.slot == slot)&&(identical(other.name, name) || other.name == name)&&(identical(other.colorChannel, colorChannel) || other.colorChannel == colorChannel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,slug,slot,name,tier,requiredValue,colorChannel,isUnlocked);
+    return Object.hash(runtimeType,slug,slot,name,colorChannel);
 }
 
 @override
 String toString() {
-    return 'AvatarAsset(slug: $slug, slot: $slot, name: $name, tier: $tier, requiredValue: $requiredValue, colorChannel: $colorChannel, isUnlocked: $isUnlocked)';
+    return 'AvatarAsset(slug: $slug, slot: $slot, name: $name, colorChannel: $colorChannel)';
 }
 
 
@@ -267,7 +261,7 @@ abstract mixin class _$AvatarAssetCopyWith<$Res> implements $AvatarAssetCopyWith
   factory _$AvatarAssetCopyWith(_AvatarAsset value, $Res Function(_AvatarAsset) _then) = __$AvatarAssetCopyWithImpl;
 @override @useResult
 $Res call({
- String slug, String slot, String name, String tier,@JsonKey(name: 'required_value') int requiredValue,@JsonKey(name: 'color_channel') String? colorChannel,@JsonKey(name: 'is_unlocked') bool isUnlocked
+ String slug, String slot, String name,@JsonKey(name: 'color_channel') String? colorChannel
 });
 
 
@@ -284,16 +278,13 @@ class __$AvatarAssetCopyWithImpl<$Res>
 
 /// Create a copy of AvatarAsset
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? slug = null,Object? slot = null,Object? name = null,Object? tier = null,Object? requiredValue = null,Object? colorChannel = freezed,Object? isUnlocked = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? slug = null,Object? slot = null,Object? name = null,Object? colorChannel = freezed,}) {
   return _then(_AvatarAsset(
 slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,slot: null == slot ? _self.slot : slot // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,tier: null == tier ? _self.tier : tier // ignore: cast_nullable_to_non_nullable
-as String,requiredValue: null == requiredValue ? _self.requiredValue : requiredValue // ignore: cast_nullable_to_non_nullable
-as int,colorChannel: freezed == colorChannel ? _self.colorChannel : colorChannel // ignore: cast_nullable_to_non_nullable
-as String?,isUnlocked: null == isUnlocked ? _self.isUnlocked : isUnlocked // ignore: cast_nullable_to_non_nullable
-as bool,
+as String,colorChannel: freezed == colorChannel ? _self.colorChannel : colorChannel // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

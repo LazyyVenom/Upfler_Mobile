@@ -25,7 +25,6 @@ FakeResponderAdapter _adapter({
   bool visitedToday = true,
   bool interactRewarded = true,
   Map<String, dynamic>? quote,
-  bool owlUnlocked = false,
 }) {
   return FakeResponderAdapter((options) {
     switch ('${options.method} ${options.path}') {
@@ -44,13 +43,8 @@ FakeResponderAdapter _adapter({
           200,
           [
             petSpeciesJson(),
-            petSpeciesJson(
-              id: 'owl',
-              name: 'Owl',
-              starterAvailable: false,
-              isUnlocked: owlUnlocked,
-              unlockLevel: 5,
-            ),
+            petSpeciesJson(id: 'owl', name: 'Owl', adoptCost: 5),
+            petSpeciesJson(id: 'dragon', name: 'Dragon', adoptCost: 10),
           ],
         );
       case 'POST /pets':
@@ -164,28 +158,19 @@ void main() {
     expect(find.text('Level 3'), findsNWidgets(2));
     expect(find.text('Make Primary'), findsNothing);
     expect(find.text('Owl'), findsOneWidget);
-    expect(find.text('Adopt (3 Treats)'), findsOneWidget);
-    expect(find.text('Reach level 5'), findsOneWidget);
+    expect(find.text('Dragon'), findsOneWidget);
+    expect(find.text('Adopt (5 Treats)'), findsOneWidget);
+    expect(find.text('Adopt (10 Treats)'), findsOneWidget);
     expect(find.text('TREATS & FOOD STASH'), findsOneWidget);
   });
 
-  testWidgets('a locked species cannot be adopted', (tester) async {
+  testWidgets('a species is adopted when treats cover its cost', (
+    tester,
+  ) async {
     final adapter = _adapter();
     await _mount(tester, adapter);
 
-    await _tap(tester, find.text('Adopt (3 Treats)'));
-
-    expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
-  });
-
-  testWidgets('a level-unlocked species is adopted with treats', (
-    tester,
-  ) async {
-    final adapter = _adapter(owlUnlocked: true);
-    await _mount(tester, adapter);
-
-    expect(find.text('Reach level 5'), findsNothing);
-    await _tap(tester, find.text('Adopt (3 Treats)'));
+    await _tap(tester, find.text('Adopt (5 Treats)'));
 
     final adopt = adapter.requests.where(
       (r) => r.method == 'POST' && r.path == '/pets',
@@ -194,13 +179,26 @@ void main() {
     expect(adopt.single.data, {'species_id': 'owl'});
   });
 
-  testWidgets('an unlocked species needs enough treats to adopt', (
+  testWidgets('a species cannot be adopted with fewer treats than its cost', (
     tester,
   ) async {
-    final adapter = _adapter(owlUnlocked: true, treats: 2);
+    final adapter = _adapter(treats: 4);
     await _mount(tester, adapter);
 
-    await _tap(tester, find.text('Adopt (3 Treats)'));
+    await _tap(tester, find.text('Adopt (5 Treats)'));
+    await _tap(tester, find.text('Adopt (10 Treats)'));
+
+    expect(
+      adapter.requests.where((r) => r.method == 'POST' && r.path == '/pets'),
+      isEmpty,
+    );
+  });
+
+  testWidgets('the dragon stays out of reach at 5 treats', (tester) async {
+    final adapter = _adapter();
+    await _mount(tester, adapter);
+
+    await _tap(tester, find.text('Adopt (10 Treats)'));
 
     expect(
       adapter.requests.where((r) => r.method == 'POST' && r.path == '/pets'),
