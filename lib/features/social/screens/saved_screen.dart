@@ -13,6 +13,7 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
+import 'package:upfler_mobile/shared/widgets/ui_swipe_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
@@ -36,6 +37,7 @@ class SavedScreen extends ConsumerStatefulWidget {
 }
 
 class _SavedScreenState extends ConsumerState<SavedScreen> {
+  final _drag = ValueNotifier<double>(0);
   _SavedTab _tab = _SavedTab.all;
   List<BookmarkItem> _items = const [];
   bool _hasMore = false;
@@ -50,6 +52,12 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _load(_tab, 0);
     });
+  }
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    super.dispose();
   }
 
   Future<void> _load(_SavedTab tab, int offset) async {
@@ -132,28 +140,35 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     return UiPage(
       appBar: const UiAppBar(title: 'Saved'),
       onRefresh: () => _load(_tab, 0),
-      body: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          UiSpace.s4,
-          UiSpace.s2,
-          UiSpace.s4,
-          UiSpace.s6,
-        ),
-        children: [
-          UiTabs(
-            tabs: const [
-              UiTab(label: 'All'),
-              UiTab(label: 'Posts'),
-              UiTab(label: 'Templates'),
-            ],
-            selectedIndex: _tab.index,
-            onChanged: (index) => _selectTab(_SavedTab.values[index]),
-            variant: UiTabsVariant.segmented,
+      body: UiSwipeTabs(
+        index: _tab.index,
+        count: _SavedTab.values.length,
+        drag: _drag,
+        onChanged: (index) => _selectTab(_SavedTab.values[index]),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(
+            UiSpace.s4,
+            UiSpace.s2,
+            UiSpace.s4,
+            UiSpace.s6,
           ),
-          const SizedBox(height: UiSpace.s4),
-          _buildBody(context),
-        ],
+          children: [
+            UiTabs(
+              tabs: const [
+                UiTab(label: 'All'),
+                UiTab(label: 'Posts'),
+                UiTab(label: 'Templates'),
+              ],
+              selectedIndex: _tab.index,
+              drag: _drag,
+              onChanged: (index) => _selectTab(_SavedTab.values[index]),
+              variant: UiTabsVariant.segmented,
+            ),
+            const SizedBox(height: UiSpace.s4),
+            UiSwipeSlide(child: _buildBody(context)),
+          ],
+        ),
       ),
     );
   }

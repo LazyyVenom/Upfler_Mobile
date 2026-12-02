@@ -12,6 +12,7 @@ import 'package:upfler_mobile/features/social/widgets/person_row.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
+import 'package:upfler_mobile/shared/widgets/ui_swipe_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
@@ -33,8 +34,10 @@ class FollowListScreen extends ConsumerStatefulWidget {
 
 class _FollowListScreenState extends ConsumerState<FollowListScreen> {
   final _scroll = ScrollController();
+  final _drag = ValueNotifier<double>(0);
+  late FollowListMode _mode = widget.mode;
 
-  FollowListKey get _key => (username: widget.username, mode: widget.mode);
+  FollowListKey get _key => (username: widget.username, mode: _mode);
 
   @override
   void initState() {
@@ -47,6 +50,7 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
     _scroll
       ..removeListener(_onScroll)
       ..dispose();
+    _drag.dispose();
     super.dispose();
   }
 
@@ -75,81 +79,90 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
     final ui = context.ui;
     final self = ref.watch(currentUsernameProvider);
     final list = ref.watch(followListProvider(_key));
-    final mode = widget.mode;
 
     return UiPage(
       appBar: UiAppBar(title: '@${widget.username}'),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-            child: UiTabs(
-              tabs: const [
-                UiTab(label: 'Followers'),
-                UiTab(label: 'Following'),
-              ],
-              selectedIndex: mode.index,
-              variant: UiTabsVariant.underline,
-              onChanged: (index) => context.pushReplacement(
-                tabPath(
-                  context,
-                  'users/${widget.username}/${FollowListMode.values[index].name}',
+      body: UiSwipeTabs(
+        index: _mode.index,
+        count: FollowListMode.values.length,
+        drag: _drag,
+        onChanged: (index) => _select(FollowListMode.values[index]),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+              child: UiTabs(
+                tabs: const [
+                  UiTab(label: 'Followers'),
+                  UiTab(label: 'Following'),
+                ],
+                selectedIndex: _mode.index,
+                variant: UiTabsVariant.underline,
+                drag: _drag,
+                onChanged: (index) => _select(FollowListMode.values[index]),
+              ),
+            ),
+            const SizedBox(height: UiSpace.s3),
+            Expanded(
+              child: UiSwipeSlide(
+                child: list.when(
+                  loading: () => const PersonListSkeleton(),
+                  error: (error, _) => UiEmptyState(
+                    message: apiErrorMessage(error, 'Failed to load users'),
+                    variant: UiEmptyStateVariant.compact,
+                    actionLabel: 'Retry',
+                    onAction: () => ref.invalidate(followListProvider(_key)),
+                  ),
+                  data: (state) {
+                    if (state.items.isEmpty) {
+                      return const UiEmptyState(
+                        message: 'No users',
+                        variant: UiEmptyStateVariant.compact,
+                      );
+                    }
+                    return RefreshIndicator(
+                      color: ui.accent,
+                      onRefresh: _refresh,
+                      child: ListView.separated(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        controller: _scroll,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.only(bottom: UiSpace.s6),
+                        itemCount:
+                            state.items.length + (state.loadingMore ? 1 : 0),
+                        separatorBuilder: (context, index) =>
+                            const PersonRowDivider(),
+                        itemBuilder: (context, index) {
+                          if (index >= state.items.length) {
+                            return const PersonRowSkeleton();
+                          }
+                          final item = state.items[index];
+                          return FollowListRow(
+                            item: item,
+                            isSelf: item.username == self,
+                            onOpen: () => context.push(
+                              tabPath(context, 'users/${item.username}'),
+                            ),
+                            onToggleFollow: () => ref
+                                .read(followListProvider(_key).notifier)
+                                .toggleFollow(item.username),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: UiSpace.s3),
-          Expanded(
-            child: list.when(
-              loading: () => const PersonListSkeleton(),
-              error: (error, _) => UiEmptyState(
-                message: apiErrorMessage(error, 'Failed to load users'),
-                variant: UiEmptyStateVariant.compact,
-                actionLabel: 'Retry',
-                onAction: () => ref.invalidate(followListProvider(_key)),
-              ),
-              data: (state) {
-                if (state.items.isEmpty) {
-                  return const UiEmptyState(
-                    message: 'No users',
-                    variant: UiEmptyStateVariant.compact,
-                  );
-                }
-                return RefreshIndicator(
-                  color: ui.accent,
-                  onRefresh: _refresh,
-                  child: ListView.separated(
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    controller: _scroll,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: UiSpace.s6),
-                    itemCount: state.items.length + (state.loadingMore ? 1 : 0),
-                    separatorBuilder: (context, index) =>
-                        const PersonRowDivider(),
-                    itemBuilder: (context, index) {
-                      if (index >= state.items.length) {
-                        return const PersonRowSkeleton();
-                      }
-                      final item = state.items[index];
-                      return FollowListRow(
-                        item: item,
-                        isSelf: item.username == self,
-                        onOpen: () => context.push(
-                          tabPath(context, 'users/${item.username}'),
-                        ),
-                        onToggleFollow: () => ref
-                            .read(followListProvider(_key).notifier)
-                            .toggleFollow(item.username),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
+  }
+
+  void _select(FollowListMode mode) {
+    if (mode == _mode) return;
+    setState(() => _mode = mode);
   }
 }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/pets/models/pet_quote.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/providers/pet_quote_provider.dart';
@@ -10,16 +9,12 @@ import 'package:upfler_mobile/features/pets/providers/pet_reaction_provider.dart
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
-import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
-import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
-const petQuoteCollapsedKeyPrefix = 'pet_quote_collapsed_';
 const petsPagePath = '$youPath/settings/pets';
 
 class PetQuoteCard extends ConsumerStatefulWidget {
@@ -82,26 +77,6 @@ class _PetQuoteCardState extends ConsumerState<PetQuoteCard>
     });
   }
 
-  String _collapsedKey() {
-    final now = ref.read(clockProvider)();
-    final timeZone = ref.read(profileTimeZoneProvider);
-    return '$petQuoteCollapsedKeyPrefix${todayKey(timeZone, now: now)}';
-  }
-
-  Future<void> _collapse(String key) async {
-    final prefs = ref.read(sharedPreferencesProvider);
-    final stale = prefs
-        .getKeys()
-        .where((k) => k.startsWith(petQuoteCollapsedKeyPrefix) && k != key)
-        .toList();
-    final write = prefs.setBool(key, true);
-    setState(() {});
-    await write;
-    for (final k in stale) {
-      await prefs.remove(k);
-    }
-  }
-
   void _openPets() => context.push(petsPagePath);
 
   @override
@@ -118,7 +93,7 @@ class _PetQuoteCardState extends ConsumerState<PetQuoteCard>
     }
     return Padding(
       padding: widget.padding,
-      child: const UiSkeleton(height: 72, radius: UiRadius.xl),
+      child: const UiSkeleton(height: 44, radius: UiRadius.xl),
     );
   }
 
@@ -129,52 +104,16 @@ class _PetQuoteCardState extends ConsumerState<PetQuoteCard>
       return const SizedBox.shrink();
     }
     _loadPetsOnce();
-    final key = _collapsedKey();
-    final collapsed =
-        ref.watch(sharedPreferencesProvider).getBool(key) ?? false;
     final stage = petStageForLevel(pet.level);
     final mood = _moodFor(pet);
     return Padding(
       padding: widget.padding,
-      child: collapsed
-          ? _CollapsedRow(
-              key: const Key('pet-quote-collapsed'),
-              quote: quote,
-              pet: _hopping(pet.speciesId, stage, mood, 28),
-              onTap: _openPets,
-            )
-          : UiCard(
-              onTap: _openPets,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: UiSpace.s3,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: UiSpace.s2),
-                    child: _hopping(pet.speciesId, stage, mood, 52),
-                  ),
-                  Expanded(child: PetQuoteBubble(quote: quote)),
-                  Semantics(
-                    button: true,
-                    label: 'Hide quote for today',
-                    child: UiPressable(
-                      key: const Key('pet-quote-dismiss'),
-                      onTap: () => _collapse(key),
-                      builder: (context, pressed) => Padding(
-                        padding: const EdgeInsets.all(UiSpace.s1),
-                        child: FaIcon(
-                          FontAwesomeIcons.xmark,
-                          size: UiIconSize.sm,
-                          color: pressed
-                              ? context.ui.textFaded
-                              : context.ui.textMuted,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+      child: _QuoteRow(
+        key: const Key('pet-quote-row'),
+        quote: quote,
+        pet: _hopping(pet.speciesId, stage, mood, 28),
+        onTap: _openPets,
+      ),
     );
   }
 
@@ -249,8 +188,8 @@ class PetQuoteBubble extends StatelessWidget {
   }
 }
 
-class _CollapsedRow extends StatelessWidget {
-  const _CollapsedRow({
+class _QuoteRow extends StatelessWidget {
+  const _QuoteRow({
     required this.quote,
     required this.pet,
     required this.onTap,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -9,6 +10,7 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
+import 'package:upfler_mobile/shared/widgets/ui_swipe_tabs.dart';
 
 class UserFeed extends ConsumerStatefulWidget {
   const UserFeed({super.key});
@@ -59,7 +61,9 @@ class _UserFeedState extends ConsumerState<UserFeed> {
 }
 
 class UserFeedSlivers extends ConsumerStatefulWidget {
-  const UserFeedSlivers({super.key});
+  const UserFeedSlivers({super.key, this.drag});
+
+  final ValueListenable<double>? drag;
 
   @override
   ConsumerState<UserFeedSlivers> createState() => _UserFeedSliversState();
@@ -93,23 +97,32 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
               UiTab(label: 'My Logs'),
             ],
             selectedIndex: FeedFilter.values.indexOf(state.filter),
+            drag: widget.drag,
             onChanged: (index) => notifier.setFilter(FeedFilter.values[index]),
           ),
         ),
         const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s4)),
         if (state.loading && posts.isEmpty)
           const SliverToBoxAdapter(
-            child: Column(
-              children: [UiSkeletonPost(), UiSkeletonPost(), UiSkeletonPost()],
+            child: UiSwipeSlide(
+              child: Column(
+                children: [
+                  UiSkeletonPost(),
+                  UiSkeletonPost(),
+                  UiSkeletonPost(),
+                ],
+              ),
             ),
           )
         else if (state.error != null && posts.isEmpty)
           SliverToBoxAdapter(
-            child: UiEmptyState(
-              message: state.error!,
-              icon: FontAwesomeIcons.triangleExclamation,
-              actionLabel: 'Retry',
-              onAction: () => notifier.fetchFeed(),
+            child: UiSwipeSlide(
+              child: UiEmptyState(
+                message: state.error!,
+                icon: FontAwesomeIcons.triangleExclamation,
+                actionLabel: 'Retry',
+                onAction: () => notifier.fetchFeed(),
+              ),
             ),
           )
         else if (posts.isNotEmpty)
@@ -121,11 +134,16 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
                 return const UiSkeletonPost();
               }
               final post = posts[index];
-              return FeedPostCard(key: ValueKey(post.id), post: post);
+              return UiSwipeSlide(
+                key: ValueKey(post.id),
+                child: FeedPostCard(post: post),
+              );
             },
           )
         else
-          SliverToBoxAdapter(child: _EmptyFeed(filter: state.filter)),
+          SliverToBoxAdapter(
+            child: UiSwipeSlide(child: _EmptyFeed(filter: state.filter)),
+          ),
         const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s6)),
       ],
     );

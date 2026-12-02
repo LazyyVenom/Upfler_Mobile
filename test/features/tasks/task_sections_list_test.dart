@@ -9,7 +9,6 @@ import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
-import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 import '../../support/fake_responder_adapter.dart';
@@ -91,7 +90,11 @@ Future<void> _pump(WidgetTester tester, FakeResponderAdapter adapter) async {
       ],
       child: MaterialApp(
         theme: themeFor(Brightness.light, AccentId.indigo),
-        home: const UiToastHost(child: Scaffold(body: TaskSectionsList())),
+        home: const UiToastHost(
+          child: Scaffold(
+            body: SingleChildScrollView(child: TaskSectionsList()),
+          ),
+        ),
       ),
     ),
   );
@@ -402,8 +405,9 @@ void main() {
   ) async {
     await _pump(tester, _adapter([]));
 
-    expect(find.byType(UiEmptyState), findsOneWidget);
+    expect(find.byKey(const Key('tasks-empty')), findsOneWidget);
     expect(find.text('No tasks yet'), findsOneWidget);
+    expect(find.text('Add task'), findsOneWidget);
     expect(find.text('Upcoming'), findsNothing);
     expect(find.textContaining('this week'), findsNothing);
   });

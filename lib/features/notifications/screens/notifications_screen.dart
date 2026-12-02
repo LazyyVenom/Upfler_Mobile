@@ -19,6 +19,7 @@ import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
 import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
 import 'package:upfler_mobile/shared/widgets/ui_icon_action.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
+import 'package:upfler_mobile/shared/widgets/ui_swipe_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_underline_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
@@ -34,6 +35,7 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   final ScrollController _scroll = ScrollController();
+  final _drag = ValueNotifier<double>(0);
 
   @override
   void initState() {
@@ -51,6 +53,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
     _scroll
       ..removeListener(_onScroll)
       ..dispose();
+    _drag.dispose();
     super.dispose();
   }
 
@@ -124,100 +127,115 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         ],
       ),
       onRefresh: controller.reload,
-      body: CustomScrollView(
-        controller: _scroll,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              UiSpace.s4,
-              UiSpace.s1,
-              UiSpace.s4,
-              0,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: UiUnderlineTabs<NotificationFilter>(
-                fill: true,
-                activeValue: state.filter,
-                onChanged: controller.setFilter,
-                tabs: [
-                  for (final filter in filters)
-                    UiUnderlineTab(
-                      value: filter,
-                      label: _filterLabel(filter),
-                      count: filter == NotificationFilter.unread && unread > 0
-                          ? unread
-                          : null,
-                    ),
-                ],
+      body: UiSwipeTabs(
+        index: filters.indexOf(state.filter),
+        count: filters.length,
+        drag: _drag,
+        onChanged: (index) => controller.setFilter(filters[index]),
+        child: CustomScrollView(
+          controller: _scroll,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                UiSpace.s4,
+                UiSpace.s1,
+                UiSpace.s4,
+                0,
               ),
-            ),
-          ),
-          if (state.error != null && state.items.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: UiEmptyState(
-                  message: 'Could not load notifications',
-                  description: state.error,
-                  icon: FontAwesomeIcons.triangleExclamation,
-                  iconColor: ui.danger,
-                  actionLabel: 'Retry',
-                  onAction: controller.reload,
-                ),
-              ),
-            )
-          else if (state.items.isNotEmpty)
-            SliverList.separated(
-              itemCount: state.items.length,
-              separatorBuilder: (context, index) => const Padding(
-                padding: EdgeInsets.only(left: UiSpace.s16),
-                child: UiDivider(),
-              ),
-              itemBuilder: (context, index) {
-                final item = state.items[index];
-                return NotificationRow(
-                  key: ValueKey(item.id),
-                  item: item,
-                  now: now,
-                  onOpen: () => unawaited(_open(item)),
-                  onToggleRead: () =>
-                      unawaited(_markRead(item.id, read: !item.read)),
-                  onDelete: () => unawaited(_delete(item.id)),
-                );
-              },
-            )
-          else if (state.loading)
-            const SliverPadding(
-              padding: EdgeInsets.only(top: UiSpace.s3),
               sliver: SliverToBoxAdapter(
-                child: UiSkeletonList(rows: 6, rowHeight: 64),
-              ),
-            )
-          else
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: UiEmptyState(
-                  message: _emptyTitle(state.filter),
-                  description: _emptyDescription(state.filter),
-                  icon: _emptyIcon(state.filter),
+                child: UiUnderlineTabs<NotificationFilter>(
+                  fill: true,
+                  drag: _drag,
+                  activeValue: state.filter,
+                  onChanged: controller.setFilter,
+                  tabs: [
+                    for (final filter in filters)
+                      UiUnderlineTab(
+                        value: filter,
+                        label: _filterLabel(filter),
+                        count: filter == NotificationFilter.unread && unread > 0
+                            ? unread
+                            : null,
+                      ),
+                  ],
                 ),
               ),
             ),
-          if (state.loading && state.items.isNotEmpty)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: UiSpace.s4,
-                  vertical: UiSpace.s2,
+            if (state.error != null && state.items.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: UiSwipeSlide(
+                  child: Center(
+                    child: UiEmptyState(
+                      message: 'Could not load notifications',
+                      description: state.error,
+                      icon: FontAwesomeIcons.triangleExclamation,
+                      iconColor: ui.danger,
+                      actionLabel: 'Retry',
+                      onAction: controller.reload,
+                    ),
+                  ),
                 ),
-                child: UiSkeleton(height: 64, radius: UiRadius.lg),
+              )
+            else if (state.items.isNotEmpty)
+              SliverList.separated(
+                itemCount: state.items.length,
+                separatorBuilder: (context, index) => const Padding(
+                  padding: EdgeInsets.only(left: UiSpace.s16),
+                  child: UiDivider(),
+                ),
+                itemBuilder: (context, index) {
+                  final item = state.items[index];
+                  return UiSwipeSlide(
+                    key: ValueKey(item.id),
+                    child: NotificationRow(
+                      item: item,
+                      now: now,
+                      onOpen: () => unawaited(_open(item)),
+                      onToggleRead: () =>
+                          unawaited(_markRead(item.id, read: !item.read)),
+                      onDelete: () => unawaited(_delete(item.id)),
+                    ),
+                  );
+                },
+              )
+            else if (state.loading)
+              const SliverPadding(
+                padding: EdgeInsets.only(top: UiSpace.s3),
+                sliver: SliverToBoxAdapter(
+                  child: UiSwipeSlide(
+                    child: UiSkeletonList(rows: 6, rowHeight: 64),
+                  ),
+                ),
+              )
+            else
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: UiSwipeSlide(
+                  child: Center(
+                    child: UiEmptyState(
+                      message: _emptyTitle(state.filter),
+                      description: _emptyDescription(state.filter),
+                      icon: _emptyIcon(state.filter),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          if (state.items.isNotEmpty)
-            const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s6)),
-        ],
+            if (state.loading && state.items.isNotEmpty)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: UiSpace.s4,
+                    vertical: UiSpace.s2,
+                  ),
+                  child: UiSkeleton(height: 64, radius: UiRadius.lg),
+                ),
+              ),
+            if (state.items.isNotEmpty)
+              const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s6)),
+          ],
+        ),
       ),
     );
   }

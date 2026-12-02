@@ -103,60 +103,26 @@ double _hopOffset(WidgetTester tester) {
 void main() {
   useAuthFonts();
 
-  testWidgets('renders the quote with its author next to the pet', (
+  testWidgets('renders a one-line quote row next to a small pet', (
     tester,
   ) async {
     final prefs = await tester.runAsync(_prefs);
     await _mount(tester, _adapter(), prefs!);
 
+    expect(find.byKey(const Key('pet-quote-row')), findsOneWidget);
     expect(find.text('Well begun is half done.'), findsOneWidget);
-    expect(find.text('— Aristotle'), findsOneWidget);
-    expect(find.byType(PixelPet), findsOneWidget);
-    expect(find.byKey(const Key('pet-quote-collapsed')), findsNothing);
+    expect(find.textContaining('Aristotle'), findsNothing);
+    expect(tester.widget<PixelPet>(find.byType(PixelPet)).size, 28);
+    final text = tester.widget<Text>(find.text('Well begun is half done.'));
+    expect(text.maxLines, 1);
   });
 
-  testWidgets('omits the author line when the quote has none', (tester) async {
-    final prefs = await tester.runAsync(_prefs);
-    await _mount(
-      tester,
-      _adapter(body: petQuoteJson(quote: quoteJson(author: null))),
-      prefs!,
-    );
-
-    expect(find.text('Well begun is half done.'), findsOneWidget);
-    expect(find.textContaining('—'), findsNothing);
-  });
-
-  testWidgets('dismiss collapses the card and it stays collapsed today', (
-    tester,
-  ) async {
+  testWidgets('has no dismiss control', (tester) async {
     final prefs = await tester.runAsync(_prefs);
     await _mount(tester, _adapter(), prefs!);
 
-    await tester.tap(find.byKey(const Key('pet-quote-dismiss')));
-    await tester.pump();
-
-    expect(find.byKey(const Key('pet-quote-collapsed')), findsOneWidget);
-    expect(find.text('— Aristotle'), findsNothing);
-    expect(prefs.getBool('pet_quote_collapsed_2026-11-22'), isTrue);
-
-    await tester.pumpWidget(const SizedBox());
-    await _mount(tester, _adapter(), prefs);
-
-    expect(find.byKey(const Key('pet-quote-collapsed')), findsOneWidget);
     expect(find.byKey(const Key('pet-quote-dismiss')), findsNothing);
-  });
-
-  testWidgets('a collapse from another day does not apply today', (
-    tester,
-  ) async {
-    final prefs = await tester.runAsync(
-      () => _prefs({'pet_quote_collapsed_2026-11-21': true}),
-    );
-    await _mount(tester, _adapter(), prefs!);
-
-    expect(find.byKey(const Key('pet-quote-collapsed')), findsNothing);
-    expect(find.text('— Aristotle'), findsOneWidget);
+    expect(find.bySemanticsLabel('Hide quote for today'), findsNothing);
   });
 
   testWidgets('hides entirely when the quote request fails', (tester) async {

@@ -4,14 +4,9 @@ import '../theme/ui.dart';
 import 'ui_app_bar.dart';
 
 class UiPage extends StatelessWidget {
-  const UiPage({
-    super.key,
-    required this.appBar,
-    required this.body,
-    this.onRefresh,
-  });
+  const UiPage({super.key, this.appBar, required this.body, this.onRefresh});
 
-  final UiAppBar appBar;
+  final UiAppBar? appBar;
   final Widget body;
   final Future<void> Function()? onRefresh;
 
@@ -30,13 +25,19 @@ class UiPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: ui.base,
       appBar: appBar,
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: ScrollConfiguration(
-            behavior: const _DragDismissBehavior(),
-            child: content,
+      body: SafeArea(
+        top: appBar == null,
+        bottom: false,
+        left: false,
+        right: false,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: ScrollConfiguration(
+              behavior: const _DragDismissBehavior(),
+              child: content,
+            ),
           ),
         ),
       ),
