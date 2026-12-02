@@ -176,7 +176,7 @@ StatefulShellRoute tabShellRoute({
         nativeRoute(
           path: todayPath,
           builder: (context, state) => TodayScreen(
-            key: ValueKey(state.uri.toString()),
+            key: ValueKey(state.uri.queryParameters['create']),
             segment: todaySegmentFrom(state.uri.queryParameters['tab']),
             openCreate: state.uri.queryParameters['create'] == '1',
           ),

@@ -58,10 +58,13 @@ class YouProfileScreen extends ConsumerWidget {
     final username = ref.watch(currentUsernameProvider);
     if (username == null) {
       return UiPage(
-        appBar: const UiAppBar(),
         body: ListView(
           physics: const NeverScrollableScrollPhysics(),
-          children: const [UiSkeletonProfileHeader(), UiSkeletonList(rows: 3)],
+          children: const [
+            UiAppBar(large: true),
+            UiSkeletonProfileHeader(),
+            UiSkeletonList(rows: 3),
+          ],
         ),
       );
     }
@@ -71,7 +74,7 @@ class YouProfileScreen extends ConsumerWidget {
       mine: true,
       initialTab: tab,
       openStudio: openStudio,
-      clearQuery: true,
+      tabRoot: true,
     );
   }
 }
@@ -83,14 +86,14 @@ class ProfileView extends ConsumerStatefulWidget {
     required this.mine,
     this.initialTab,
     this.openStudio = false,
-    this.clearQuery = false,
+    this.tabRoot = false,
   });
 
   final String username;
   final bool mine;
   final ProfileTab? initialTab;
   final bool openStudio;
-  final bool clearQuery;
+  final bool tabRoot;
 
   @override
   ConsumerState<ProfileView> createState() => _ProfileViewState();
@@ -98,6 +101,7 @@ class ProfileView extends ConsumerStatefulWidget {
 
 class _ProfileViewState extends ConsumerState<ProfileView> {
   final _scroll = ScrollController();
+  final _drag = ValueNotifier<double>(0);
   late ProfileTab _tab;
 
   @override
@@ -126,11 +130,12 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
     _scroll
       ..removeListener(_onScroll)
       ..dispose();
+    _drag.dispose();
     super.dispose();
   }
 
   void _consumeQuery() {
-    if (!widget.mine || !widget.clearQuery) return;
+    if (!widget.mine || !widget.tabRoot) return;
     if (!widget.openStudio && widget.initialTab == null) return;
     final openStudio = widget.openStudio;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -186,73 +191,99 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
   Widget build(BuildContext context) {
     final username = widget.username;
     final profile = ref.watch(publicProfileProvider(username));
+    final appBar = UiAppBar(
+      title: username,
+      large: widget.tabRoot,
+      actions: [
+        if (widget.mine)
+          UiIconAction(
+            key: const ValueKey('profile-settings'),
+            icon: FontAwesomeIcons.gear,
+            semanticLabel: 'Settings',
+            onTap: () => context.push('$youPath/settings'),
+          ),
+      ],
+    );
+    final header = widget.tabRoot ? appBar : null;
     return UiPage(
-      appBar: UiAppBar(
-        title: username,
-        actions: [
-          if (widget.mine)
-            UiIconAction(
-              key: const ValueKey('profile-settings'),
-              icon: FontAwesomeIcons.gear,
-              semanticLabel: 'Settings',
-              onTap: () => context.push('$youPath/settings'),
-            ),
-        ],
-      ),
+      appBar: widget.tabRoot ? null : appBar,
       onRefresh: profile.hasValue ? _refresh : null,
       body: profile.when(
         skipLoadingOnRefresh: true,
         skipLoadingOnReload: true,
         loading: () => ListView(
           physics: const NeverScrollableScrollPhysics(),
-          children: const [UiSkeletonProfileHeader(), UiSkeletonList(rows: 3)],
+          children: [
+            ?header,
+            const UiSkeletonProfileHeader(),
+            const UiSkeletonList(rows: 3),
+          ],
         ),
-        error: (error, _) => UiEmptyState(
-          message: statusOf(error) == 404
-              ? 'User not found.'
-              : 'Could not load profile.',
-          variant: UiEmptyStateVariant.compact,
-          actionLabel: statusOf(error) == 404 ? null : 'Retry',
-          onAction: statusOf(error) == 404
-              ? null
-              : () => ref.invalidate(publicProfileProvider(username)),
+        error: (error, _) => Column(
+          children: [
+            ?header,
+            Expanded(
+              child: UiEmptyState(
+                message: statusOf(error) == 404
+                    ? 'User not found.'
+                    : 'Could not load profile.',
+                variant: UiEmptyStateVariant.compact,
+                actionLabel: statusOf(error) == 404 ? null : 'Retry',
+                onAction: statusOf(error) == 404
+                    ? null
+                    : () => ref.invalidate(publicProfileProvider(username)),
+              ),
+            ),
+          ],
         ),
-        data: _content,
+        data: (data) => _content(data, header),
       ),
     );
   }
 
-  Widget _content(PublicProfile data) {
+  void _select(ProfileTab tab) => setState(() => _tab = tab);
+
+  Widget _content(PublicProfile data, Widget? header) {
     final mine = widget.mine;
     final bottomInset =
         uiTabBarHeight + MediaQuery.viewPaddingOf(context).bottom;
-    return ListView(
-      controller: _scroll,
-      padding: EdgeInsets.only(bottom: bottomInset),
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        ProfileHeader(profile: data, mine: mine),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-          child: UiUnderlineTabs<ProfileTab>(
-            key: const ValueKey('profile-tabs'),
-            tabs: [
-              for (final tab in ProfileTab.values)
-                UiUnderlineTab(value: tab, label: tab.label),
-            ],
-            activeValue: _tab,
-            fill: true,
-            onChanged: (tab) => setState(() => _tab = tab),
+    return UiSwipeTabs(
+      index: _tab.index,
+      count: ProfileTab.values.length,
+      drag: _drag,
+      onChanged: (index) => _select(ProfileTab.values[index]),
+      child: ListView(
+        controller: _scroll,
+        padding: EdgeInsets.only(bottom: bottomInset),
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [
+          ?header,
+          ProfileHeader(profile: data, mine: mine),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+            child: UiUnderlineTabs<ProfileTab>(
+              key: const ValueKey('profile-tabs'),
+              tabs: [
+                for (final tab in ProfileTab.values)
+                  UiUnderlineTab(value: tab, label: tab.label),
+              ],
+              activeValue: _tab,
+              fill: true,
+              drag: _drag,
+              onChanged: _select,
+            ),
           ),
-        ),
-        switch (_tab) {
-          ProfileTab.posts => PostsTab(username: widget.username),
-          ProfileTab.habits => HabitsTab(profile: data, mine: mine),
-          ProfileTab.goals => GoalsTab(profile: data, mine: mine),
-          ProfileTab.progress => ProgressTab(profile: data, mine: mine),
-          ProfileTab.learnings => LearningsTab(profile: data, mine: mine),
-        },
-      ],
+          UiSwipeSlide(
+            child: switch (_tab) {
+              ProfileTab.posts => PostsTab(username: widget.username),
+              ProfileTab.habits => HabitsTab(profile: data, mine: mine),
+              ProfileTab.goals => GoalsTab(profile: data, mine: mine),
+              ProfileTab.progress => ProgressTab(profile: data, mine: mine),
+              ProfileTab.learnings => LearningsTab(profile: data, mine: mine),
+            },
+          ),
+        ],
+      ),
     );
   }
 }

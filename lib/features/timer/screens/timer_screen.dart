@@ -23,6 +23,7 @@ class TimerScreen extends ConsumerStatefulWidget {
 
 class _TimerScreenState extends ConsumerState<TimerScreen> {
   final _stageKey = GlobalKey();
+  final _drag = ValueNotifier<double>(0);
   int _tab = 0;
 
   @override
@@ -33,6 +34,12 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
         _loadAll();
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _drag.dispose();
+    super.dispose();
   }
 
   Future<void> _loadAll() {
@@ -79,52 +86,72 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
     });
 
     return UiPage(
-      appBar: UiAppBar(
-        title: 'Focus',
-        large: true,
-        actions: [
-          if (_tab == 0)
-            UiIconAction(
-              icon: FontAwesomeIcons.gear,
-              semanticLabel: 'Timer settings',
-              onTap: () => showFocusSettingsSheet(context),
-            ),
-        ],
-      ),
       onRefresh: _refresh,
-      body: ListView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(
-          UiSpace.s4,
-          UiSpace.s2,
-          UiSpace.s4,
-          UiSpace.s10,
+      body: UiSwipeTabs(
+        index: _tab,
+        count: 2,
+        drag: _drag,
+        onChanged: (index) => setState(() => _tab = index),
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.only(bottom: UiSpace.s10),
+          children: [
+            UiAppBar(
+              title: 'Focus',
+              large: true,
+              actions: [
+                if (_tab == 0)
+                  UiIconAction(
+                    icon: FontAwesomeIcons.gear,
+                    semanticLabel: 'Timer settings',
+                    onTap: () => showFocusSettingsSheet(context),
+                  ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  UiTabs(
+                    tabs: const [
+                      UiTab(
+                        label: 'Timer',
+                        icon: FaIcon(
+                          FontAwesomeIcons.clock,
+                          size: UiIconSize.sm,
+                        ),
+                      ),
+                      UiTab(
+                        label: 'Stopwatch',
+                        icon: FaIcon(
+                          FontAwesomeIcons.stopwatch,
+                          size: UiIconSize.sm,
+                        ),
+                      ),
+                    ],
+                    selectedIndex: _tab,
+                    drag: _drag,
+                    onChanged: (index) => setState(() => _tab = index),
+                  ),
+                  const SizedBox(height: UiSpace.s4),
+                  UiSwipeSlide(
+                    child: KeyedSubtree(
+                      key: _stageKey,
+                      child: _tab == 0
+                          ? const FocusStage()
+                          : const StopwatchStage(),
+                    ),
+                  ),
+                  const SizedBox(height: UiSpace.s4),
+                  const FocusStatsWidget(),
+                  const SizedBox(height: UiSpace.s4),
+                  const FocusHistoryWidget(),
+                ],
+              ),
+            ),
+          ],
         ),
-        children: [
-          UiTabs(
-            tabs: const [
-              UiTab(
-                label: 'Timer',
-                icon: FaIcon(FontAwesomeIcons.clock, size: UiIconSize.sm),
-              ),
-              UiTab(
-                label: 'Stopwatch',
-                icon: FaIcon(FontAwesomeIcons.stopwatch, size: UiIconSize.sm),
-              ),
-            ],
-            selectedIndex: _tab,
-            onChanged: (index) => setState(() => _tab = index),
-          ),
-          const SizedBox(height: UiSpace.s4),
-          KeyedSubtree(
-            key: _stageKey,
-            child: _tab == 0 ? const FocusStage() : const StopwatchStage(),
-          ),
-          const SizedBox(height: UiSpace.s4),
-          const FocusStatsWidget(),
-          const SizedBox(height: UiSpace.s4),
-          const FocusHistoryWidget(),
-        ],
       ),
     );
   }

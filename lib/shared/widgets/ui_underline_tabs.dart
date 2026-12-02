@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/ui.dart';
+import 'ui_segmented_toggle.dart';
 import 'ui_tab_count.dart';
 
 enum UiUnderlineTabsSize { sm, md }
@@ -21,6 +23,7 @@ class UiUnderlineTabs<T> extends StatelessWidget {
     this.onChanged,
     this.size = UiUnderlineTabsSize.md,
     this.fill = false,
+    this.drag,
   });
 
   final List<UiUnderlineTab<T>> tabs;
@@ -28,6 +31,7 @@ class UiUnderlineTabs<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
   final UiUnderlineTabsSize size;
   final bool fill;
+  final ValueListenable<double>? drag;
 
   @override
   Widget build(BuildContext context) {
@@ -40,24 +44,7 @@ class UiUnderlineTabs<T> extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          if (fill) {
-            return Row(
-              children: [
-                for (final tab in tabs)
-                  Expanded(
-                    child: _UiUnderlineTab(
-                      tab: tab,
-                      active: tab.value == activeValue,
-                      small: true,
-                      fill: true,
-                      onTap: onChanged == null
-                          ? null
-                          : () => onChanged!(tab.value),
-                    ),
-                  ),
-              ],
-            );
-          }
+          if (fill) return _slidingRow();
           final compact = isSmall || constraints.maxWidth < UiBreakpoint.sm;
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -87,6 +74,87 @@ class UiUnderlineTabs<T> extends StatelessWidget {
       ),
     );
   }
+
+  Widget _slidingRow() {
+    final activeIndex = tabs
+        .indexWhere((tab) => tab.value == activeValue)
+        .clamp(0, tabs.length - 1);
+    Widget build(double target) => UiSlidingIndicator(
+      target: target,
+      builder: (context, position) => _UiUnderlineTrack(
+        tabs: tabs,
+        position: position,
+        onChanged: onChanged,
+      ),
+    );
+    final drag = this.drag;
+    if (drag == null) return build(activeIndex.toDouble());
+    return ValueListenableBuilder<double>(
+      valueListenable: drag,
+      builder: (context, value, _) =>
+          build((activeIndex + value).clamp(0, tabs.length - 1).toDouble()),
+    );
+  }
+}
+
+class _UiUnderlineTrack<T> extends StatelessWidget {
+  const _UiUnderlineTrack({
+    required this.tabs,
+    required this.position,
+    required this.onChanged,
+  });
+
+  final List<UiUnderlineTab<T>> tabs;
+  final double position;
+  final ValueChanged<T>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    final count = tabs.length;
+    final selected = position.round();
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth / count;
+        return Stack(
+          children: [
+            Row(
+              children: [
+                for (var i = 0; i < count; i++)
+                  Expanded(
+                    child: _UiUnderlineTab(
+                      tab: tabs[i],
+                      active: i == selected,
+                      small: true,
+                      fill: true,
+                      paintIndicator: false,
+                      foreground: Color.lerp(
+                        ui.text,
+                        ui.textMuted,
+                        (position - i).abs().clamp(0.0, 1.0),
+                      ),
+                      onTap: onChanged == null
+                          ? null
+                          : () => onChanged!(tabs[i].value),
+                    ),
+                  ),
+              ],
+            ),
+            Positioned(
+              bottom: 0,
+              left: position * width,
+              width: width,
+              height: UiBorder.thick,
+              child: ColoredBox(
+                key: const ValueKey('ui-underline-indicator'),
+                color: ui.bold,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 }
 
 class _UiUnderlineTab<T> extends StatelessWidget {
@@ -96,18 +164,22 @@ class _UiUnderlineTab<T> extends StatelessWidget {
     required this.small,
     required this.onTap,
     this.fill = false,
+    this.paintIndicator = true,
+    this.foreground,
   });
 
   final UiUnderlineTab<T> tab;
   final bool active;
   final bool small;
   final bool fill;
+  final bool paintIndicator;
+  final Color? foreground;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final foreground = active ? ui.text : ui.textMuted;
+    final foreground = this.foreground ?? (active ? ui.text : ui.textMuted);
     final count = tab.count;
     final textSize = small ? UiTextSize.xs : UiTextSize.sm;
     final weight = active
@@ -138,7 +210,9 @@ class _UiUnderlineTab<T> extends StatelessWidget {
             border: Border(
               bottom: BorderSide(
                 width: UiBorder.thick,
-                color: active ? ui.bold : ui.surface.withValues(alpha: 0),
+                color: active && paintIndicator
+                    ? ui.bold
+                    : ui.surface.withValues(alpha: 0),
               ),
             ),
           ),

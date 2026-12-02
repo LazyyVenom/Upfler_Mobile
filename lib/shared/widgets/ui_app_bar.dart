@@ -20,11 +20,9 @@ class UiAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool large;
 
   static const double _barHeight = 52;
-  static const double _largeTitleHeight = 48;
 
   @override
-  Size get preferredSize =>
-      Size.fromHeight(large ? _barHeight + _largeTitleHeight : _barHeight);
+  Size get preferredSize => const Size.fromHeight(_barHeight);
 
   @override
   Widget build(BuildContext context) {
@@ -45,59 +43,40 @@ class UiAppBar extends StatelessWidget implements PreferredSizeWidget {
       color: ui.base,
       child: SafeArea(
         bottom: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: _barHeight,
-              child: Row(
-                children: [
-                  if (canPop)
-                    UiPressable(
-                      onTap: () => Navigator.maybePop(context),
-                      builder: (context, pressed) => Semantics(
-                        button: true,
-                        label: 'Back',
-                        child: SizedBox(
-                          width: UiSpace.s12,
-                          height: UiSpace.s12,
-                          child: Center(
-                            child: FaIcon(
-                              FontAwesomeIcons.chevronLeft,
-                              size: 18,
-                              color: pressed ? ui.textMuted : ui.text,
-                            ),
-                          ),
+        child: SizedBox(
+          height: _barHeight,
+          child: Row(
+            children: [
+              if (canPop)
+                UiPressable(
+                  onTap: () => Navigator.maybePop(context),
+                  builder: (context, pressed) => Semantics(
+                    button: true,
+                    label: 'Back',
+                    child: SizedBox(
+                      width: UiSpace.s12,
+                      height: UiSpace.s12,
+                      child: Center(
+                        child: FaIcon(
+                          FontAwesomeIcons.chevronLeft,
+                          size: 18,
+                          color: pressed ? ui.textMuted : ui.text,
                         ),
                       ),
-                    )
-                  else
-                    const SizedBox(width: UiSpace.s4),
-                  Expanded(
-                    child: large || heading == null
-                        ? const SizedBox.shrink()
-                        : Align(
-                            alignment: Alignment.centerLeft,
-                            child: heading,
-                          ),
+                    ),
                   ),
-                  ...actions,
-                  const SizedBox(width: UiSpace.s1),
-                ],
+                )
+              else
+                const SizedBox(width: UiSpace.s4),
+              Expanded(
+                child: heading == null
+                    ? const SizedBox.shrink()
+                    : Align(alignment: Alignment.centerLeft, child: heading),
               ),
-            ),
-            if (large)
-              SizedBox(
-                height: _largeTitleHeight,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
-                    child: heading,
-                  ),
-                ),
-              ),
-          ],
+              ...actions,
+              const SizedBox(width: UiSpace.s1),
+            ],
+          ),
         ),
       ),
     );

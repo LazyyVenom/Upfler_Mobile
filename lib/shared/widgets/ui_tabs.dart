@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/ui.dart';
@@ -24,6 +25,7 @@ class UiTabs extends StatelessWidget {
     this.variant = UiTabsVariant.segmented,
     this.compact = false,
     this.expand = true,
+    this.drag,
   });
 
   final List<UiTab> tabs;
@@ -32,6 +34,7 @@ class UiTabs extends StatelessWidget {
   final UiTabsVariant variant;
   final bool compact;
   final bool expand;
+  final ValueListenable<double>? drag;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +42,7 @@ class UiTabs extends StatelessWidget {
       UiTabsVariant.segmented => UiSegmentedToggle<int>(
         size: compact ? UiSegmentedSize.sm : UiSegmentedSize.md,
         expand: expand,
+        drag: drag,
         activeValue: selectedIndex,
         onChanged: onChanged,
         options: [
@@ -52,6 +56,8 @@ class UiTabs extends StatelessWidget {
       ),
       UiTabsVariant.underline => UiUnderlineTabs<int>(
         size: compact ? UiUnderlineTabsSize.sm : UiUnderlineTabsSize.md,
+        fill: expand,
+        drag: drag,
         activeValue: selectedIndex,
         onChanged: onChanged,
         tabs: [

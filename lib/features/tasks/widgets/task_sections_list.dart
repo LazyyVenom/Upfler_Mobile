@@ -3,7 +3,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
-import 'package:upfler_mobile/features/pets/providers/pet_quote_provider.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_actions.dart';
@@ -13,6 +12,8 @@ import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
@@ -86,6 +87,11 @@ String taskStatsLine(
   return '$todayPart · $doneThisWeek this week';
 }
 
+Future<void> refreshTasks(WidgetRef ref) async {
+  final controller = ref.read(tasksProvider.notifier);
+  await Future.wait([controller.fetch(), controller.fetchStats()]);
+}
+
 class TaskSectionsList extends ConsumerStatefulWidget {
   const TaskSectionsList({super.key});
 
@@ -103,14 +109,9 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        _refresh();
+        refreshTasks(ref);
       }
     });
-  }
-
-  Future<void> _refresh() async {
-    final controller = ref.read(tasksProvider.notifier);
-    await Future.wait([controller.fetch(), controller.fetchStats()]);
   }
 
   Widget _row(Task task) {
@@ -142,7 +143,7 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
     );
   }
 
-  List<Widget Function()> _section(
+  List<Widget> _section(
     String title,
     List<Task> tasks, {
     bool collapsible = false,
@@ -152,7 +153,7 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
     final limited = collapsible && !_showAllDone && tasks.length > _doneLimit;
     final visible = limited ? tasks.take(_doneLimit).toList() : tasks;
     return [
-      () => _SectionHeader(
+      _SectionHeader(
         title: title,
         count: tasks.length,
         expanded: collapsible ? _doneExpanded : null,
@@ -162,12 +163,12 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
       ),
       if (expanded) ...[
         for (final task in visible)
-          () => Padding(
+          Padding(
             padding: const EdgeInsets.only(bottom: UiSpace.s2),
             child: _row(task),
           ),
         if (limited)
-          () => Padding(
+          Padding(
             padding: const EdgeInsets.only(bottom: UiSpace.s2),
             child: UiPressable(
               onTap: () => setState(() => _showAllDone = true),
@@ -186,7 +187,7 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
             ),
           ),
       ],
-      () => const SizedBox(height: UiSpace.s4),
+      const SizedBox(height: UiSpace.s4),
     ];
   }
 
@@ -207,10 +208,10 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
     final loading = state.loading && tasks.isEmpty;
     final empty = tasks.isEmpty && !loading && state.error == null;
 
-    final items = <Widget Function()>[
-      if (loading) () => const UiSkeletonList(rows: 4, rowHeight: 48),
+    final items = <Widget>[
+      if (loading) const UiSkeletonList(rows: 4, rowHeight: 48),
       if (state.error != null)
-        () => Padding(
+        Padding(
           padding: const EdgeInsets.only(bottom: UiSpace.s3),
           child: UiEmptyState(
             message: state.error!,
@@ -218,46 +219,81 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
             variant: UiEmptyStateVariant.compact,
           ),
         ),
-      if (empty)
-        () => UiEmptyState(
-          message: 'No tasks yet',
-          description: 'Add a task to plan your day.',
-          icon: FontAwesomeIcons.listCheck,
-          variant: UiEmptyStateVariant.hero,
-          actionLabel: 'Add task',
-          actionIcon: FontAwesomeIcons.plus,
-          onAction: () => showTaskSheet(context),
-        ),
+      if (empty) _EmptyTasks(onAdd: () => showTaskSheet(context)),
       if (tasks.isNotEmpty) ...[
-        () => UiText(
+        UiText(
           taskStatsLine(tasks, sections, timeZone, now),
           size: UiTextSize.xs,
           color: ui.textMuted,
         ),
-        () => const SizedBox(height: UiSpace.s4),
+        const SizedBox(height: UiSpace.s4),
         ..._section('Today', sections.today),
         ..._section('Upcoming', sections.upcoming),
         ..._section('Done', sections.done, collapsible: true),
       ],
     ];
 
-    return RefreshIndicator(
-      color: ui.accent,
-      onRefresh: () {
-        ref.invalidate(petQuoteProvider);
-        return _refresh();
-      },
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(
-          UiSpace.s4,
-          UiSpace.s3,
-          UiSpace.s4,
-          UiSpace.s8,
-        ),
-        itemCount: items.length,
-        itemBuilder: (context, index) => items[index](),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: items,
+    );
+  }
+}
+
+class _EmptyTasks extends StatelessWidget {
+  const _EmptyTasks({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    return UiCard(
+      key: const Key('tasks-empty'),
+      size: UiCardSize.sm,
+      child: Row(
+        spacing: UiSpace.s3,
+        children: [
+          Container(
+            width: UiSpace.s10,
+            height: UiSpace.s10,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: ui.accent.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: FaIcon(
+              FontAwesomeIcons.listCheck,
+              size: UiIconSize.sm,
+              color: ui.accent,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: UiSpace.s0_5,
+              children: [
+                UiText(
+                  'No tasks yet',
+                  size: UiTextSize.sm,
+                  weight: UiWeight.semibold,
+                  color: ui.textHeading,
+                ),
+                UiText(
+                  'Add a task to plan your day.',
+                  size: UiTextSize.xs,
+                  color: ui.textMuted,
+                ),
+              ],
+            ),
+          ),
+          UiButton(
+            label: 'Add task',
+            size: UiButtonSize.xs,
+            leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
+            onPressed: onAdd,
+          ),
+        ],
       ),
     );
   }

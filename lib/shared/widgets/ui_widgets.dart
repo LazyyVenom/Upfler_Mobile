@@ -39,6 +39,7 @@ export 'ui_spinner.dart';
 export 'ui_stat_tile.dart';
 export 'ui_streak_badge.dart';
 export 'ui_swipe_row.dart';
+export 'ui_swipe_tabs.dart';
 export 'ui_switch.dart';
 export 'ui_tab_count.dart';
 export 'ui_tabs.dart';

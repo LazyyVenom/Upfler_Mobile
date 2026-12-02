@@ -76,7 +76,7 @@ Future<GoRouter> _pump(
       GoRoute(
         path: '/today',
         builder: (context, state) => TodayScreen(
-          key: ValueKey(state.uri.toString()),
+          key: ValueKey(state.uri.queryParameters['create']),
           segment: todaySegmentFrom(state.uri.queryParameters['tab']),
         ),
         routes: [
@@ -200,6 +200,77 @@ void main() {
     expect(_location(router), '/today?tab=tasks');
     expect(find.byType(TaskSectionsList), findsOneWidget);
   });
+
+  testWidgets('swiping the content switches segments and updates ?tab', (
+    tester,
+  ) async {
+    final router = await _pump(tester, '/today');
+
+    await tester.fling(find.text('Habits').last, const Offset(-300, 0), 1200);
+    await tester.pumpAndSettle();
+
+    expect(_location(router), '/today?tab=tasks');
+    expect(find.byType(TaskSectionsList), findsOneWidget);
+    expect(find.byKey(const Key('today-jar')), findsOneWidget);
+
+    await tester.fling(find.text('No tasks yet'), const Offset(300, 0), 1200);
+    await tester.pumpAndSettle();
+
+    expect(_location(router), '/today?tab=habits');
+    expect(find.byType(HabitsScreen), findsOneWidget);
+  });
+
+  testWidgets('title and actions share one compact row', (tester) async {
+    await _pump(tester, '/today?tab=tasks');
+
+    final title = tester.getCenter(find.text('Today'));
+    final add = tester.getCenter(find.byKey(const Key('today-add')));
+    final jar = tester.getCenter(find.byKey(const Key('today-jar')));
+    expect((title.dy - add.dy).abs(), lessThan(2));
+    expect((title.dy - jar.dy).abs(), lessThan(2));
+    expect(tester.getTopLeft(find.text('Today')).dy, lessThan(52));
+  });
+
+  testWidgets('header, segments and content scroll together', (tester) async {
+    await _pump(tester, '/today');
+    tester.view.physicalSize = const Size(402, 420);
+    await tester.pumpAndSettle();
+    final toggle = find.byWidgetPredicate((w) => w is UiSegmentedToggle);
+    final titleBefore = tester.getTopLeft(find.text('Today')).dy;
+    final toggleBefore = tester.getTopLeft(toggle).dy;
+
+    await tester.drag(find.text('Start a new habit'), const Offset(0, -40));
+    await tester.pump();
+
+    final titleShift = titleBefore - tester.getTopLeft(find.text('Today')).dy;
+    final toggleShift = toggleBefore - tester.getTopLeft(toggle).dy;
+    expect(titleShift, greaterThan(0));
+    expect(toggleShift, titleShift);
+  });
+
+  testWidgets('the empty Tasks state is a compact row', (tester) async {
+    await _pump(tester, '/today?tab=tasks');
+
+    final empty = find.byKey(const Key('tasks-empty'));
+    expect(empty, findsOneWidget);
+    expect(tester.getSize(empty).height, lessThan(90));
+    expect(find.text('Add task'), findsOneWidget);
+  });
+
+  for (final width in [320.0, 375.0]) {
+    testWidgets('lays out without overflow at ${width.toInt()}pt', (
+      tester,
+    ) async {
+      await _pump(tester, '/today?tab=tasks');
+      tester.view.physicalSize = Size(width, 640);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.text('Habits'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('See all pushes the templates page', (tester) async {
     final router = await _pump(tester, '/today');

@@ -56,7 +56,7 @@ void main() {
     expect(reported, ['month']);
   });
 
-  testWidgets('active segment fills with the bold token and is selected', (
+  testWidgets('the thumb sits under the active segment with the bold token', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -69,24 +69,20 @@ void main() {
       ),
     );
     final ui = UiColors.light();
-    final active = tester.widget<AnimatedContainer>(
-      find
-          .ancestor(
-            of: find.text('Day'),
-            matching: find.byType(AnimatedContainer),
-          )
-          .first,
+    final thumb = find.byKey(const ValueKey('ui-segmented-thumb'));
+    final decoration =
+        tester.widget<DecoratedBox>(thumb).decoration as BoxDecoration;
+    expect(decoration.color, ui.bold);
+    final dayCell = find.ancestor(
+      of: find.text('Day'),
+      matching: find.byType(AnimatedContainer),
     );
-    expect((active.decoration as BoxDecoration).color, ui.bold);
-    final inactive = tester.widget<AnimatedContainer>(
-      find
-          .ancestor(
-            of: find.text('Week'),
-            matching: find.byType(AnimatedContainer),
-          )
-          .first,
-    );
-    expect((inactive.decoration as BoxDecoration).color, isNull);
+    expect(tester.getRect(thumb).left, tester.getRect(dayCell).left);
+    expect(tester.getRect(thumb).width, tester.getRect(dayCell).width);
+    final day = tester.widget<Text>(find.text('Day'));
+    final week = tester.widget<Text>(find.text('Week'));
+    expect(day.style?.color, ui.textInverse);
+    expect(week.style?.color, ui.textMuted);
   });
 
   testWidgets('null onChanged blocks taps', (tester) async {
