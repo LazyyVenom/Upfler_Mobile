@@ -91,36 +91,41 @@ class UiSectionCard extends StatelessWidget {
           ),
           const SizedBox(width: UiSpace.s2),
         ],
-        Flexible(child: Text(heading, style: headingStyle)),
-        if (count != null) ...[
-          const SizedBox(width: UiSpace.s2),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: ui.surfaceOverlay.withValues(alpha: 0.7),
-              border: Border.all(
-                color: ui.border.withValues(alpha: 0.8),
-                width: UiBorder.width,
-              ),
-              borderRadius: UiRadius.brFull,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: UiSpace.s1_5,
-                vertical: UiSpace.s0_5,
-              ),
-              child: Text(
-                count!,
-                style: context.text(
-                  UiTextSize.s11,
-                  weight: UiWeight.semibold,
-                  color: ui.textMuted,
-                  tabular: true,
+        Expanded(
+          child: Row(
+            children: [
+              Flexible(child: Text(heading, style: headingStyle)),
+              if (count != null) ...[
+                const SizedBox(width: UiSpace.s2),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: ui.surfaceOverlay.withValues(alpha: 0.7),
+                    border: Border.all(
+                      color: ui.border.withValues(alpha: 0.8),
+                      width: UiBorder.width,
+                    ),
+                    borderRadius: UiRadius.brFull,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: UiSpace.s1_5,
+                      vertical: UiSpace.s0_5,
+                    ),
+                    child: Text(
+                      count!,
+                      style: context.text(
+                        UiTextSize.s11,
+                        weight: UiWeight.semibold,
+                        color: ui.textMuted,
+                        tabular: true,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
+              ],
+            ],
           ),
-        ],
-        const Spacer(),
+        ),
         ...actions,
       ],
     );

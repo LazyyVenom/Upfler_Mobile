@@ -60,18 +60,6 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
     final state = ref.watch(customProgressProvider);
     final items = state.items;
 
-    if (items.isEmpty && !state.loading && state.error == null) {
-      return UiEmptyState(
-        variant: UiEmptyStateVariant.hero,
-        icon: FontAwesomeIcons.chartLine,
-        message: 'No progress trackers yet',
-        description: 'Track books, workouts or anything you want to measure.',
-        actionLabel: 'Create tracker',
-        actionIcon: FontAwesomeIcons.plus,
-        onAction: () => showCustomProgressSheet(context),
-      );
-    }
-
     return UiSectionCard(
       heading: 'Progress',
       actions: [
@@ -109,6 +97,15 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
                       ref.read(customProgressProvider.notifier).fetchItems(),
                 ),
               ],
+            );
+          }
+          if (items.isEmpty) {
+            return const UiEmptyState(
+              variant: UiEmptyStateVariant.compact,
+              icon: FontAwesomeIcons.chartLine,
+              message: 'No progress trackers yet',
+              description:
+                  'Track books, workouts or anything you want to measure.',
             );
           }
           return Column(
