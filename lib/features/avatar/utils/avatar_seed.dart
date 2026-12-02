@@ -1,4 +1,6 @@
+import 'package:upfler_mobile/features/avatar/data/avatar_presets.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
+import 'package:upfler_mobile/features/avatar/utils/avatar_svg.dart';
 
 typedef _CuratedExpression = ({
   EyeExpression eyes,
@@ -41,6 +43,15 @@ PixelAvatarConfig deterministicAvatarConfig(String seed) {
   T pick<T>(List<T> options, int shift) =>
       options[(hash >> shift) % options.length];
 
+  final background = pick([
+    BackgroundPattern.emerald,
+    BackgroundPattern.ocean,
+    BackgroundPattern.sunset,
+    BackgroundPattern.dark,
+    BackgroundPattern.slate,
+  ], 24);
+  final backgroundPalette =
+      backgroundPalettes[background.name] ?? backgroundPalettes['emerald']!;
   final expression = pick(_curatedExpressions, 7);
 
   return PixelAvatarConfig(
@@ -124,13 +135,8 @@ PixelAvatarConfig deterministicAvatarConfig(String seed) {
       ShirtColor.amber,
       ShirtColor.white,
     ], 26),
-    background: pick([
-      BackgroundPattern.emerald,
-      BackgroundPattern.ocean,
-      BackgroundPattern.sunset,
-      BackgroundPattern.dark,
-      BackgroundPattern.slate,
-    ], 24),
+    background: background,
+    bgColor: avatarHex(backgroundPalette.base),
     aura: pick([
       AuraEffect.none,
       AuraEffect.none,

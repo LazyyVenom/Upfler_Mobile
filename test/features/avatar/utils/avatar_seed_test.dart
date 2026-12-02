@@ -171,7 +171,7 @@ void main() {
     test('seed "${entry.seed}" matches the website config', () {
       final expected = PixelAvatarConfig.fromJson(
         Map<String, dynamic>.from(entry.config),
-      ).copyWith(bgColor: null);
+      );
       expect(deterministicAvatarConfig(entry.seed), expected);
     });
   }
