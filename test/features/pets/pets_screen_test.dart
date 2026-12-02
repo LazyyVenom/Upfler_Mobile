@@ -194,6 +194,20 @@ void main() {
     expect(adopt.single.data, {'species_id': 'owl'});
   });
 
+  testWidgets('an unlocked species needs enough treats to adopt', (
+    tester,
+  ) async {
+    final adapter = _adapter(owlUnlocked: true, treats: 2);
+    await _mount(tester, adapter);
+
+    await _tap(tester, find.text('Adopt (3 Treats)'));
+
+    expect(
+      adapter.requests.where((r) => r.method == 'POST' && r.path == '/pets'),
+      isEmpty,
+    );
+  });
+
   testWidgets('feed calls the feed endpoint and shows the pet XP toast', (
     tester,
   ) async {

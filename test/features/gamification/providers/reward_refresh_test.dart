@@ -77,6 +77,27 @@ void main() {
     }
   });
 
+  for (final entry in {
+    'a level up': (_levelUpReward, 1),
+    'no reward': (_noReward, 0),
+    'null rewards': (null, 0),
+  }.entries) {
+    test('refreshAfterRewards refetches species for ${entry.key}', () async {
+      final adapter = FakeResponderAdapter((options) {
+        if (options.path == '/users/me') return (200, _me);
+        if (options.path == '/pets/species') return (200, <Object?>[]);
+        return (200, <String, Object?>{});
+      });
+      final container = await _signedInContainer(adapter);
+      final before = _count(adapter, '/pets/species');
+
+      container.read(_probe)(entry.value.$1);
+      await settleAsync();
+
+      expect(_count(adapter, '/pets/species') - before, entry.value.$2);
+    });
+  }
+
   test('refreshAfterRewards makes the pet react only to pet XP', () async {
     final adapter = FakeResponderAdapter((options) {
       if (options.path == '/users/me') return (200, _me);
@@ -109,6 +130,7 @@ void main() {
   ) async {
     final adapter = FakeResponderAdapter((options) {
       if (options.path == '/users/me') return (200, _me);
+      if (options.path == '/pets/species') return (200, <Object?>[]);
       return (200, <String, Object?>{});
     });
     final overrides = await testOverrides(
@@ -140,14 +162,15 @@ void main() {
       );
       await settleAsync();
     });
-    final before = {for (final p in _refreshedPaths) p: _count(adapter, p)};
+    final paths = [..._refreshedPaths, '/pets/species'];
+    final before = {for (final p in paths) p: _count(adapter, p)};
 
     await tester.runAsync(() async {
       await tester.tap(find.text('reward'));
       await settleAsync();
     });
 
-    for (final path in _refreshedPaths) {
+    for (final path in paths) {
       expect(_count(adapter, path), before[path]! + 1, reason: path);
     }
   });
