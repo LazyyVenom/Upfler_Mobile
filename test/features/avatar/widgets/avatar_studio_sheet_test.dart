@@ -63,9 +63,10 @@ FakeResponderAdapter _adapter({(int, Object?) Function(String method)? onPut}) {
 
 Future<void> _pumpStudio(
   WidgetTester tester,
-  FakeResponderAdapter adapter,
-) async {
-  tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+  FakeResponderAdapter adapter, {
+  Size size = const Size(390, 844),
+}) async {
+  tester.view.physicalSize = size * 3;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -110,7 +111,7 @@ void main() {
 
       expect(find.text('Custom Pixel Avatar'), findsOneWidget);
       expect(find.textContaining('Saved avatar applies'), findsNothing);
-      expect(find.text('Save Avatar'), findsOneWidget);
+      expect(find.text('Save'), findsOneWidget);
       await tester.tap(find.text('Hair'));
       await tester.pumpAndSettle();
 
@@ -127,11 +128,65 @@ void main() {
       await tester.tap(find.text('Spiky'));
       await tester.pump();
 
-      await tester.tap(find.text('Save Avatar'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       final loadout = _putBody(adapter)['loadout'] as Map<String, dynamic>;
       expect(loadout['hairStyle'], 'spiky');
+    });
+
+    testWidgets('every category lays out without overflow on a small phone', (
+      tester,
+    ) async {
+      final adapter = _adapter();
+      await _pumpStudio(tester, adapter, size: const Size(320, 568));
+
+      for (final label in [
+        'Expression',
+        'Hair',
+        'Hats',
+        'Outfit',
+        'Backdrop',
+        'Face',
+      ]) {
+        await tester.tap(find.text(label).first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: label);
+      }
+    });
+
+    testWidgets('swiping the panel moves between categories', (tester) async {
+      final adapter = _adapter();
+      await _pumpStudio(tester, adapter);
+      expect(find.text('Skin Tone'), findsOneWidget);
+
+      await tester.fling(find.text('Head Shape'), const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Skin Tone'), findsNothing);
+      expect(find.text('Eye Color'), findsOneWidget);
+
+      await tester.fling(find.text('Eye Color'), const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Skin Tone'), findsOneWidget);
+    });
+
+    testWidgets('reset restores the saved avatar', (tester) async {
+      final adapter = _adapter();
+      await _pumpStudio(tester, adapter);
+      await tester.tap(find.text('Hair'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spiky'));
+      await tester.pump();
+
+      await tester.tap(find.text('Reset'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final loadout = _putBody(adapter)['loadout'] as Map<String, dynamic>;
+      expect(loadout['hairStyle'], 'trainer');
     });
 
     testWidgets('save puts the loadout and its svg data to /avatars/me', (
@@ -140,7 +195,7 @@ void main() {
       final adapter = _adapter();
       await _pumpStudio(tester, adapter);
 
-      await tester.tap(find.text('Save Avatar'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       final put = adapter.requests.lastWhere((r) => r.method == 'PUT');
@@ -149,7 +204,7 @@ void main() {
       final expected = PixelAvatarConfig.fromJson(_savedLoadout);
       expect(body['loadout'], expected.toJson());
       expect(body['svg_data'], avatarDataUri(expected));
-      expect(find.text('Save Avatar'), findsNothing);
+      expect(find.text('Save'), findsNothing);
     });
 
     testWidgets('cancel dismisses the sheet without saving', (tester) async {
@@ -172,11 +227,11 @@ void main() {
       );
       await _pumpStudio(tester, adapter);
 
-      await tester.tap(find.text('Save Avatar'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
       expect(find.text('Unknown item: hairStyle/spiky'), findsOneWidget);
-      expect(find.text('Save Avatar'), findsOneWidget);
+      expect(find.text('Save'), findsOneWidget);
     });
   });
 }

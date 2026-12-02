@@ -28,14 +28,21 @@ final class AvatarSwatch extends StatelessWidget {
         child: UiPressable(
           onTap: onTap,
           builder: (context, pressed) => Container(
-            width: 20,
-            height: 20,
+            width: UiSpace.s8,
+            height: UiSpace.s8,
+            padding: const EdgeInsets.all(UiSpace.s0_5),
             decoration: BoxDecoration(
-              color: color,
               shape: BoxShape.circle,
               border: Border.all(
-                color: selected ? ui.bold : ui.border,
-                width: selected ? 2 : 1,
+                color: selected ? ui.bold : ui.surface.withValues(alpha: 0),
+                width: UiBorder.thick,
+              ),
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+                border: Border.all(color: ui.border),
               ),
             ),
           ),
