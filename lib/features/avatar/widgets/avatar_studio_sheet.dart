@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -11,7 +9,7 @@ import 'package:upfler_mobile/features/avatar/models/avatar_manifest.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
 import 'package:upfler_mobile/features/avatar/providers/avatar_providers.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_loadout.dart';
-import 'package:upfler_mobile/features/avatar/utils/avatar_lock.dart';
+import 'package:upfler_mobile/features/avatar/utils/avatar_options.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_random.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_seed.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_svg.dart';
@@ -48,61 +46,20 @@ final class _StudioView {
 
   final PixelAvatarConfig config;
   final AvatarManifest? manifest;
-
-  AvatarLock lock(String slot, String slug) =>
-      avatarLockFor(manifest: manifest, slot: slot, slug: slug);
 }
 
 class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
   PixelAvatarConfig? _initial;
   PixelAvatarConfig? _config;
   AvatarStudioTab _tab = AvatarStudioTab.face;
-  String? _notice;
-  Timer? _noticeTimer;
   bool _saving = false;
 
-  @override
-  void dispose() {
-    _noticeTimer?.cancel();
-    super.dispose();
-  }
-
-  void _flashNotice(String text) {
-    _noticeTimer?.cancel();
-    setState(() => _notice = text);
-    _noticeTimer = Timer(const Duration(seconds: 3), () {
-      if (mounted) setState(() => _notice = null);
-    });
-  }
-
-  void _choose(
-    AvatarLock lock,
-    PixelAvatarConfig Function(PixelAvatarConfig config) apply,
-  ) {
-    if (!lock.isUnlocked) {
-      _flashNotice(
-        lock.description ?? 'Item locked: ${lock.badge ?? 'Locked'}',
-      );
-      return;
-    }
+  void _choose(PixelAvatarConfig Function(PixelAvatarConfig config) apply) {
     setState(() => _config = apply(_config!));
   }
 
-  void _randomize(_StudioView view) {
-    final manifest = view.manifest;
-    if (manifest == null) {
-      _flashNotice('Could not load avatar items');
-      return;
-    }
-    setState(() {
-      _config = randomPixelAvatar(
-        isUnlocked: (slot, slug) => avatarLockFor(
-          manifest: manifest,
-          slot: slot,
-          slug: slug,
-        ).isUnlocked,
-      );
-    });
+  void _randomize() {
+    setState(() => _config = randomPixelAvatar());
   }
 
   void _reset() {
@@ -111,21 +68,6 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
 
   Future<void> _save(_StudioView view) async {
     final config = view.config;
-    final locked = <String>[
-      for (final entry in _slotValues(config).entries)
-        if (!avatarLockFor(
-          manifest: view.manifest,
-          slot: entry.key,
-          slug: entry.value,
-        ).isUnlocked)
-          entry.key,
-    ];
-    if (locked.isNotEmpty) {
-      setState(() => _config = _resetSlots(config, locked));
-      UiToast.of(context)
-          .push(text: 'Locked items reset: ${locked.join(', ')}');
-      return;
-    }
     setState(() => _saving = true);
     try {
       await ref
@@ -235,7 +177,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                   size: UiIconSize.sm,
                   color: ui.accent,
                 ),
-                onPressed: () => _randomize(view),
+                onPressed: _randomize,
               ),
               UiButton(
                 label: 'Reset',
@@ -250,7 +192,6 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             ],
           ),
         ),
-        if (_notice != null) _noticeBar(ui),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: UiSpace.s4),
@@ -304,41 +245,6 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
         ),
         _footer(view),
       ],
-    );
-  }
-
-  Widget _noticeBar(UiColors ui) {
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: UiSpace.s4,
-        vertical: UiSpace.s2,
-      ),
-      decoration: BoxDecoration(
-        color: ui.warning.withValues(alpha: 0.1),
-        border: Border(
-          bottom: BorderSide(color: ui.warning.withValues(alpha: 0.2)),
-        ),
-      ),
-      child: Row(
-        children: [
-          FaIcon(
-            FontAwesomeIcons.circleExclamation,
-            size: UiIconSize.sm,
-            color: ui.warning,
-          ),
-          const SizedBox(width: UiSpace.s2),
-          Expanded(
-            child: UiText(
-              _notice!,
-              size: UiTextSize.xs,
-              weight: UiWeight.medium,
-              color: ui.warning,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-      ),
     );
   }
 
@@ -457,10 +363,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                   AvatarOptionTile(
                     label: option.label,
                     selected: option.id == currentId,
-                    locked: !view.lock('eyes', option.eyes.name).isUnlocked,
-                    badge: view.lock('eyes', option.eyes.name).badge,
                     onTap: () => _choose(
-                      view.lock('eyes', option.eyes.name),
                       (c) => c.copyWith(
                         eyes: option.eyes,
                         eyebrows: option.eyebrows,
@@ -613,14 +516,8 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
                   AvatarOptionTile(
                     label: option.label,
                     selected: option.value == config.shirtColor,
-                    locked: !view
-                        .lock('shirtColor', option.value.name)
-                        .isUnlocked,
-                    badge: view.lock('shirtColor', option.value.name).badge,
-                    onTap: () => _choose(
-                      view.lock('shirtColor', option.value.name),
-                      (c) => c.copyWith(shirtColor: option.value),
-                    ),
+                    onTap: () =>
+                        _choose((c) => c.copyWith(shirtColor: option.value)),
                     child: _ShirtSwatchPreview(
                       palette: shirtPalettes[option.value.name]!,
                     ),
@@ -738,12 +635,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
           AvatarOptionTile(
             label: option.label,
             selected: option.value == current,
-            locked: !view.lock(slot, option.value.name).isUnlocked,
-            badge: view.lock(slot, option.value.name).badge,
-            onTap: () => _choose(
-              view.lock(slot, option.value.name),
-              (c) => apply(c, option.value),
-            ),
+            onTap: () => _choose((c) => apply(c, option.value)),
             child: childOf(option.value),
           ),
       ],
@@ -773,12 +665,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             color: colorOf(option.value),
             label: option.label,
             selected: option.value == current,
-            locked: !view.lock(slot, option.value.name).isUnlocked,
-            badge: view.lock(slot, option.value.name).badge,
-            onTap: () => _choose(
-              view.lock(slot, option.value.name),
-              (c) => apply(c, option.value),
-            ),
+            onTap: () => _choose((c) => apply(c, option.value)),
           ),
       ],
     );
@@ -828,52 +715,4 @@ String _expressionId(PixelAvatarConfig config) {
     if (option.eyes == config.eyes) return option.id;
   }
   return 'confident';
-}
-
-Map<String, String> _slotValues(PixelAvatarConfig c) => {
-  'skinTone': c.skinTone.name,
-  'headShape': c.headShape.name,
-  'hairStyle': c.hairStyle.name,
-  'hairColor': c.hairColor.name,
-  'eyes': c.eyes.name,
-  'eyeColor': c.eyeColor.name,
-  'eyebrows': c.eyebrows.name,
-  'mouth': c.mouth.name,
-  'facialHair': c.facialHair.name,
-  'headwear': c.headwear.name,
-  'headwearColor': c.headwearColor.name,
-  'glasses': c.glasses.name,
-  'glassesColor': c.glassesColor.name,
-  'accessory': c.accessory.name,
-  'shirtColor': c.shirtColor.name,
-  'background': c.background.name,
-  'aura': c.aura.name,
-};
-
-PixelAvatarConfig _resetSlots(PixelAvatarConfig config, List<String> slots) {
-  const defaults = PixelAvatarConfig();
-  var next = config;
-  for (final slot in slots) {
-    next = switch (slot) {
-      'skinTone' => next.copyWith(skinTone: defaults.skinTone),
-      'headShape' => next.copyWith(headShape: defaults.headShape),
-      'hairStyle' => next.copyWith(hairStyle: defaults.hairStyle),
-      'hairColor' => next.copyWith(hairColor: defaults.hairColor),
-      'eyes' => next.copyWith(eyes: defaults.eyes),
-      'eyeColor' => next.copyWith(eyeColor: defaults.eyeColor),
-      'eyebrows' => next.copyWith(eyebrows: defaults.eyebrows),
-      'mouth' => next.copyWith(mouth: defaults.mouth),
-      'facialHair' => next.copyWith(facialHair: defaults.facialHair),
-      'headwear' => next.copyWith(headwear: defaults.headwear),
-      'headwearColor' => next.copyWith(headwearColor: defaults.headwearColor),
-      'glasses' => next.copyWith(glasses: defaults.glasses),
-      'glassesColor' => next.copyWith(glassesColor: defaults.glassesColor),
-      'accessory' => next.copyWith(accessory: defaults.accessory),
-      'shirtColor' => next.copyWith(shirtColor: defaults.shirtColor),
-      'background' => next.copyWith(background: defaults.background),
-      'aura' => next.copyWith(aura: defaults.aura),
-      _ => next,
-    };
-  }
-  return next;
 }

@@ -12,9 +12,7 @@ _PetSpecies _$PetSpeciesFromJson(Map<String, dynamic> json) => _PetSpecies(
   title: json['title'] as String?,
   description: json['description'] as String?,
   perk: json['perk'] as String?,
-  starterAvailable: json['starter_available'] as bool,
-  unlockLevel: (json['unlock_level'] as num?)?.toInt(),
-  isUnlocked: json['is_unlocked'] as bool,
+  adoptCost: (json['adopt_cost'] as num).toInt(),
 );
 
 Map<String, dynamic> _$PetSpeciesToJson(_PetSpecies instance) =>
@@ -24,7 +22,5 @@ Map<String, dynamic> _$PetSpeciesToJson(_PetSpecies instance) =>
       'title': instance.title,
       'description': instance.description,
       'perk': instance.perk,
-      'starter_available': instance.starterAvailable,
-      'unlock_level': instance.unlockLevel,
-      'is_unlocked': instance.isUnlocked,
+      'adopt_cost': instance.adoptCost,
     };

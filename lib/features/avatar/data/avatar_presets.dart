@@ -278,22 +278,3 @@ const shirtPalettes = <String, AvatarShirtPalette>{
     collar: Color(0xFF14b8a6),
   ),
 };
-
-const avatarFreeItems = <String, List<String>>{
-  'headShape': ['classic', 'round', 'square'],
-  'skinTone': ['peach', 'light', 'tan', 'warmBrown'],
-  'hairStyle': ['trainer'],
-  'hairColor': ['brown'],
-  'eyes': ['trainer', 'happy'],
-  'eyeColor': ['dark', 'darkBrown', 'oceanBlue'],
-  'eyebrows': ['neutral', 'intense', 'raised', 'soft'],
-  'mouth': ['smile', 'smirk', 'grin', 'neutral'],
-  'facialHair': ['none', 'shaved', 'stubble'],
-  'headwear': ['none'],
-  'headwearColor': ['red', 'blue', 'black', 'white'],
-  'glasses': ['none'],
-  'glassesColor': ['black', 'gold', 'silver'],
-  'accessory': ['none'],
-  'background': ['none', 'emerald', 'ocean', 'dark', 'slate'],
-  'aura': ['none'],
-};

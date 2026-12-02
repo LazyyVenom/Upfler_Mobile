@@ -7,8 +7,6 @@ import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
-const petAdoptTreatCost = 3;
-
 class SpeciesAdoptCard extends StatelessWidget {
   const SpeciesAdoptCard({
     required this.species,
@@ -24,9 +22,7 @@ class SpeciesAdoptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final locked = !species.starterAvailable && !species.isUnlocked;
-    final canAdopt = !locked && treats >= petAdoptTreatCost;
-    final unlockLevel = species.unlockLevel;
+    final canAdopt = treats >= species.adoptCost;
 
     return Container(
       padding: const EdgeInsets.all(UiSpace.s4),
@@ -41,14 +37,6 @@ class SpeciesAdoptCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (locked) ...[
-                FaIcon(
-                  FontAwesomeIcons.lock,
-                  size: UiIconSize.sm,
-                  color: ui.textMuted,
-                ),
-                const SizedBox(width: UiSpace.s2),
-              ],
               Expanded(
                 child: UiText(
                   species.name,
@@ -74,38 +62,11 @@ class SpeciesAdoptCard extends StatelessWidget {
               borderRadius: UiRadius.brXl,
               border: Border.all(color: ui.border),
             ),
-            child: Opacity(
-              opacity: 0.4,
-              child: ColorFiltered(
-                colorFilter: const ColorFilter.matrix(<double>[
-                  0.2126,
-                  0.7152,
-                  0.0722,
-                  0,
-                  0,
-                  0.2126,
-                  0.7152,
-                  0.0722,
-                  0,
-                  0,
-                  0.2126,
-                  0.7152,
-                  0.0722,
-                  0,
-                  0,
-                  0,
-                  0,
-                  0,
-                  1,
-                  0,
-                ]),
-                child: PixelPet(
-                  speciesId: species.id,
-                  stage: PetStage.baby,
-                  size: 60,
-                  animate: false,
-                ),
-              ),
+            child: PixelPet(
+              speciesId: species.id,
+              stage: PetStage.baby,
+              size: 60,
+              animate: false,
             ),
           ),
           if (species.description != null)
@@ -115,28 +76,13 @@ class SpeciesAdoptCard extends StatelessWidget {
               maxLines: 2,
               color: ui.textMuted,
             ),
-          Column(
-            spacing: UiSpace.s1_5,
-            children: [
-              if (locked && unlockLevel != null)
-                UiText(
-                  'Reach level $unlockLevel',
-                  align: TextAlign.center,
-                  size: UiTextSize.s10,
-                  color: ui.textMuted,
-                ),
-              UiButton(
-                label: 'Adopt ($petAdoptTreatCost Treats)',
-                variant: UiButtonVariant.dark,
-                size: UiButtonSize.sm,
-                fullWidth: true,
-                leftIcon: const FaIcon(
-                  FontAwesomeIcons.egg,
-                  size: UiIconSize.sm,
-                ),
-                onPressed: canAdopt ? onAdopt : null,
-              ),
-            ],
+          UiButton(
+            label: 'Adopt (${species.adoptCost} Treats)',
+            variant: UiButtonVariant.dark,
+            size: UiButtonSize.sm,
+            fullWidth: true,
+            leftIcon: const FaIcon(FontAwesomeIcons.egg, size: UiIconSize.sm),
+            onPressed: canAdopt ? onAdopt : null,
           ),
         ],
       ),

@@ -11,9 +11,7 @@ abstract class PetSpecies with _$PetSpecies {
     String? title,
     String? description,
     String? perk,
-    @JsonKey(name: 'starter_available') required bool starterAvailable,
-    @JsonKey(name: 'unlock_level') int? unlockLevel,
-    @JsonKey(name: 'is_unlocked') required bool isUnlocked,
+    @JsonKey(name: 'adopt_cost') required int adoptCost,
   }) = _PetSpecies;
 
   factory PetSpecies.fromJson(Map<String, dynamic> json) =>

@@ -11,19 +11,13 @@ const _manifestBody = {
         'slug': 'trainer',
         'slot': 'hairStyle',
         'name': 'Classic',
-        'tier': 'FREE',
-        'required_value': 0,
         'color_channel': null,
-        'is_unlocked': true,
       },
       {
         'slug': 'spiky',
         'slot': 'hairStyle',
         'name': 'Spiky',
-        'tier': 'LEVEL',
-        'required_value': 5,
         'color_channel': null,
-        'is_unlocked': false,
       },
     ],
   },
@@ -41,9 +35,7 @@ void main() {
       expect(adapter.requests.single.path, '/avatars/manifest');
       final hair = manifest.itemsBySlot['hairStyle']!;
       expect(hair.map((i) => i.slug), ['trainer', 'spiky']);
-      expect(hair[0].isUnlocked, isTrue);
-      expect(hair[1].isUnlocked, isFalse);
-      expect(hair[1].requiredValue, 5);
+      expect(hair.map((i) => i.name), ['Classic', 'Spiky']);
     });
 
     test('fetchMe parses loadout, svg data and version', () async {

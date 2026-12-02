@@ -8,11 +8,7 @@ import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 
 void refreshAfterRewards(Ref ref, RewardSummary? rewards) {
   ref.invalidate(petQuoteProvider);
-  final pets = ref.read(petsProvider.notifier);
-  unawaited(pets.fetchPets());
-  if (rewards?.leveledUp ?? false) {
-    unawaited(pets.fetchSpecies());
-  }
+  unawaited(ref.read(petsProvider.notifier).fetchPets());
   if ((rewards?.petXp ?? 0) > 0) {
     ref.read(petReactionProvider.notifier).react();
   }
@@ -20,11 +16,7 @@ void refreshAfterRewards(Ref ref, RewardSummary? rewards) {
 
 void refreshAfterRewardsFromWidget(WidgetRef ref, RewardSummary? rewards) {
   ref.invalidate(petQuoteProvider);
-  final pets = ref.read(petsProvider.notifier);
-  unawaited(pets.fetchPets());
-  if (rewards?.leveledUp ?? false) {
-    unawaited(pets.fetchSpecies());
-  }
+  unawaited(ref.read(petsProvider.notifier).fetchPets());
   if ((rewards?.petXp ?? 0) > 0) {
     ref.read(petReactionProvider.notifier).react();
   }

@@ -41,18 +41,14 @@ Map<String, dynamic> petsMeJson({
 Map<String, dynamic> petSpeciesJson({
   String id = 'fox',
   String name = 'Fox',
-  bool starterAvailable = true,
-  bool isUnlocked = true,
-  int? unlockLevel,
+  int adoptCost = 3,
 }) => {
   'id': id,
   'name': name,
   'title': 'Swift Ember',
   'description': 'A quick companion.',
   'perk': null,
-  'starter_available': starterAvailable,
-  'unlock_level': unlockLevel,
-  'is_unlocked': isUnlocked,
+  'adopt_cost': adoptCost,
 };
 
 Map<String, dynamic> petActionJson({
