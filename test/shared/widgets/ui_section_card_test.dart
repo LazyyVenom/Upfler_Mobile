@@ -33,6 +33,28 @@ void main() {
     });
   }
 
+  testWidgets(
+    'actions sit at the right edge with the count beside the heading',
+    (tester) async {
+      await tester.pumpWidget(
+        themedWidgetTestHost(
+          const UiSectionCard(
+            heading: 'Progress',
+            count: '3',
+            actions: [SizedBox(key: Key('action'), width: 40, height: 20)],
+            child: Text('Body'),
+          ),
+        ),
+      );
+      final card = tester.getRect(find.byType(UiSectionCard));
+      final action = tester.getRect(find.byKey(const Key('action')));
+      final heading = tester.getRect(find.text('Progress'));
+      final count = tester.getRect(find.text('3'));
+      expect(card.right - action.right, lessThan(20));
+      expect(count.left - heading.right, lessThan(20));
+    },
+  );
+
   testWidgets('heading uses the website section title size and radius', (
     tester,
   ) async {
