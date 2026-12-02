@@ -7,8 +7,6 @@ const _roots = ['lib/features', 'lib/app', 'lib/shared/layout'];
 const _exempt = {
   'lib/features/pets/widgets/pixel_pet_painter.dart',
   'lib/features/pets/widgets/pixel_pet_sprites.dart',
-  'lib/features/treasure/widgets/chest_painter.dart',
-  'lib/features/treasure/widgets/chest_sprites.dart',
   'lib/features/avatar/data/avatar_presets.dart',
   'lib/features/avatar/widgets/pixel_avatar_painter.dart',
   'lib/features/avatar/widgets/markup_avatar_painter.dart',

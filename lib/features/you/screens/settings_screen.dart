@@ -4,7 +4,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
-import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 import 'package:upfler_mobile/features/you/providers/you_actions_provider.dart';
 import 'package:upfler_mobile/features/you/utils/timezone_options.dart';
 import 'package:upfler_mobile/features/you/widgets/delete_account_flow.dart';
@@ -29,9 +28,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!mounted) {
         return;
       }
-      if (!ref.read(treasureProvider).loaded) {
-        ref.read(treasureProvider.notifier).fetchTreasure();
-      }
       if (ref.read(petsProvider).pets.isEmpty) {
         ref.read(petsProvider.notifier).fetchPets();
       }
@@ -53,10 +49,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final chests = ref
-        .watch(treasureProvider.select((state) => state.chestCounts))
-        .values
-        .fold<int>(0, (sum, count) => sum + count);
     final petName = ref.watch(
       petsProvider.select((state) => state.primary?.nickname),
     );
@@ -71,12 +63,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           UiSettingsGroup(
             label: 'Your stuff',
             items: [
-              UiSettingsItem(
-                icon: FontAwesomeIcons.gem,
-                title: 'Treasures',
-                trailing: chests > 0 ? '$chests' : null,
-                onTap: () => context.push('/you/settings/treasures'),
-              ),
               UiSettingsItem(
                 icon: FontAwesomeIcons.paw,
                 title: 'Pets',

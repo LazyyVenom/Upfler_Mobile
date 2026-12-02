@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/pets/data/pets_repository.dart';
-import 'package:upfler_mobile/features/pets/models/adopt_method.dart';
 import 'package:upfler_mobile/features/pets/models/adopt_pet_request.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 
@@ -76,7 +75,7 @@ void main() {
           'description': 'Quick and curious.',
           'perk': '+10% XP',
           'starter_available': true,
-          'unlock_card_id': null,
+          'unlock_level': null,
           'is_unlocked': true,
         },
         {
@@ -86,7 +85,7 @@ void main() {
           'description': null,
           'perk': null,
           'starter_available': false,
-          'unlock_card_id': 'pet-owl',
+          'unlock_level': 5,
           'is_unlocked': false,
         },
       ]);
@@ -100,48 +99,35 @@ void main() {
       expect(species.first.id, 'fox');
       expect(species.first.title, 'Swift Companion');
       expect(species.first.starterAvailable, isTrue);
-      expect(species.first.unlockCardId, isNull);
+      expect(species.first.unlockLevel, isNull);
       expect(species.first.isUnlocked, isTrue);
       expect(species.last.title, isNull);
-      expect(species.last.unlockCardId, 'pet-owl');
+      expect(species.last.unlockLevel, 5);
       expect(species.last.isUnlocked, isFalse);
     });
 
-    test('adopt posts species, nickname and method to /pets', () async {
+    test('adopt posts species and nickname to /pets', () async {
       final adapter = FakeResponderAdapter.json(_petJson);
       final repo = PetsRepository(buildFakeDio(adapter));
 
       final pet = await repo.adopt(
-        const AdoptPetRequest(
-          speciesId: 'fox',
-          nickname: 'Rusty',
-          method: AdoptMethod.treats,
-        ),
+        const AdoptPetRequest(speciesId: 'fox', nickname: 'Rusty'),
       );
 
       expect(adapter.last.method, 'POST');
       expect(adapter.last.path, '/pets');
-      expect(adapter.last.data, {
-        'species_id': 'fox',
-        'nickname': 'Rusty',
-        'method': 'TREATS',
-      });
+      expect(adapter.last.data, {'species_id': 'fox', 'nickname': 'Rusty'});
       expect(pet, _expectedPet);
     });
 
-    test(
-      'adopt omits nickname when not provided and sends CARDS method',
-      () async {
-        final adapter = FakeResponderAdapter.json(_petJson);
-        final repo = PetsRepository(buildFakeDio(adapter));
+    test('adopt omits nickname when not provided', () async {
+      final adapter = FakeResponderAdapter.json(_petJson);
+      final repo = PetsRepository(buildFakeDio(adapter));
 
-        await repo.adopt(
-          const AdoptPetRequest(speciesId: 'fox', method: AdoptMethod.cards),
-        );
+      await repo.adopt(const AdoptPetRequest(speciesId: 'fox'));
 
-        expect(adapter.last.data, {'species_id': 'fox', 'method': 'CARDS'});
-      },
-    );
+      expect(adapter.last.data, {'species_id': 'fox'});
+    });
 
     test('rename patches /pets/{id} with the nickname body', () async {
       final adapter = FakeResponderAdapter.json(_petJson);

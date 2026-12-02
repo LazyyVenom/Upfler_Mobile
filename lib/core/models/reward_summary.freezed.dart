@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$RewardSummary {
 
- int get xp; int get treats;@JsonKey(name: 'pet_xp') int get petXp;@JsonKey(name: 'chest_tier') String? get chestTier;@JsonKey(name: 'leveled_up') bool get leveledUp;@JsonKey(name: 'new_level') int? get newLevel;
+ int get xp; int get treats;@JsonKey(name: 'pet_xp') int get petXp;@JsonKey(name: 'leveled_up') bool get leveledUp;@JsonKey(name: 'new_level') int? get newLevel;
 /// Create a copy of RewardSummary
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $RewardSummaryCopyWith<RewardSummary> get copyWith => _$RewardSummaryCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as RewardSummary;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RewardSummary&&(identical(other.xp, _this.xp) || other.xp == _this.xp)&&(identical(other.treats, _this.treats) || other.treats == _this.treats)&&(identical(other.petXp, _this.petXp) || other.petXp == _this.petXp)&&(identical(other.chestTier, _this.chestTier) || other.chestTier == _this.chestTier)&&(identical(other.leveledUp, _this.leveledUp) || other.leveledUp == _this.leveledUp)&&(identical(other.newLevel, _this.newLevel) || other.newLevel == _this.newLevel));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RewardSummary&&(identical(other.xp, _this.xp) || other.xp == _this.xp)&&(identical(other.treats, _this.treats) || other.treats == _this.treats)&&(identical(other.petXp, _this.petXp) || other.petXp == _this.petXp)&&(identical(other.leveledUp, _this.leveledUp) || other.leveledUp == _this.leveledUp)&&(identical(other.newLevel, _this.newLevel) || other.newLevel == _this.newLevel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RewardSummary;
-  return Object.hash(runtimeType,_this.xp,_this.treats,_this.petXp,_this.chestTier,_this.leveledUp,_this.newLevel);
+  return Object.hash(runtimeType,_this.xp,_this.treats,_this.petXp,_this.leveledUp,_this.newLevel);
 }
 
 @override
 String toString() {
   final _this = this as RewardSummary;
-  return 'RewardSummary(xp: ${_this.xp}, treats: ${_this.treats}, petXp: ${_this.petXp}, chestTier: ${_this.chestTier}, leveledUp: ${_this.leveledUp}, newLevel: ${_this.newLevel})';
+  return 'RewardSummary(xp: ${_this.xp}, treats: ${_this.treats}, petXp: ${_this.petXp}, leveledUp: ${_this.leveledUp}, newLevel: ${_this.newLevel})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $RewardSummaryCopyWith<$Res>  {
   factory $RewardSummaryCopyWith(RewardSummary value, $Res Function(RewardSummary) _then) = _$RewardSummaryCopyWithImpl;
 @useResult
 $Res call({
- int xp, int treats,@JsonKey(name: 'pet_xp') int petXp,@JsonKey(name: 'chest_tier') String? chestTier,@JsonKey(name: 'leveled_up') bool leveledUp,@JsonKey(name: 'new_level') int? newLevel
+ int xp, int treats,@JsonKey(name: 'pet_xp') int petXp,@JsonKey(name: 'leveled_up') bool leveledUp,@JsonKey(name: 'new_level') int? newLevel
 });
 
 
@@ -71,13 +71,12 @@ class _$RewardSummaryCopyWithImpl<$Res>
 
 /// Create a copy of RewardSummary
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? xp = null,Object? treats = null,Object? petXp = null,Object? chestTier = freezed,Object? leveledUp = null,Object? newLevel = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? xp = null,Object? treats = null,Object? petXp = null,Object? leveledUp = null,Object? newLevel = freezed,}) {
   return _then(RewardSummary(
 xp: null == xp ? _self.xp : xp // ignore: cast_nullable_to_non_nullable
 as int,treats: null == treats ? _self.treats : treats // ignore: cast_nullable_to_non_nullable
 as int,petXp: null == petXp ? _self.petXp : petXp // ignore: cast_nullable_to_non_nullable
-as int,chestTier: freezed == chestTier ? _self.chestTier : chestTier // ignore: cast_nullable_to_non_nullable
-as String?,leveledUp: null == leveledUp ? _self.leveledUp : leveledUp // ignore: cast_nullable_to_non_nullable
+as int,leveledUp: null == leveledUp ? _self.leveledUp : leveledUp // ignore: cast_nullable_to_non_nullable
 as bool,newLevel: freezed == newLevel ? _self.newLevel : newLevel // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
@@ -164,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int xp,  int treats, @JsonKey(name: 'pet_xp')  int petXp, @JsonKey(name: 'chest_tier')  String? chestTier, @JsonKey(name: 'leveled_up')  bool leveledUp, @JsonKey(name: 'new_level')  int? newLevel)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int xp,  int treats, @JsonKey(name: 'pet_xp')  int petXp, @JsonKey(name: 'leveled_up')  bool leveledUp, @JsonKey(name: 'new_level')  int? newLevel)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RewardSummary() when $default != null:
-return $default(_that.xp,_that.treats,_that.petXp,_that.chestTier,_that.leveledUp,_that.newLevel);case _:
+return $default(_that.xp,_that.treats,_that.petXp,_that.leveledUp,_that.newLevel);case _:
   return orElse();
 
 }
@@ -185,10 +184,10 @@ return $default(_that.xp,_that.treats,_that.petXp,_that.chestTier,_that.leveledU
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int xp,  int treats, @JsonKey(name: 'pet_xp')  int petXp, @JsonKey(name: 'chest_tier')  String? chestTier, @JsonKey(name: 'leveled_up')  bool leveledUp, @JsonKey(name: 'new_level')  int? newLevel)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int xp,  int treats, @JsonKey(name: 'pet_xp')  int petXp, @JsonKey(name: 'leveled_up')  bool leveledUp, @JsonKey(name: 'new_level')  int? newLevel)  $default,) {final _that = this;
 switch (_that) {
 case _RewardSummary():
-return $default(_that.xp,_that.treats,_that.petXp,_that.chestTier,_that.leveledUp,_that.newLevel);case _:
+return $default(_that.xp,_that.treats,_that.petXp,_that.leveledUp,_that.newLevel);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +204,10 @@ return $default(_that.xp,_that.treats,_that.petXp,_that.chestTier,_that.leveledU
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int xp,  int treats, @JsonKey(name: 'pet_xp')  int petXp, @JsonKey(name: 'chest_tier')  String? chestTier, @JsonKey(name: 'leveled_up')  bool leveledUp, @JsonKey(name: 'new_level')  int? newLevel)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int xp,  int treats, @JsonKey(name: 'pet_xp')  int petXp, @JsonKey(name: 'leveled_up')  bool leveledUp, @JsonKey(name: 'new_level')  int? newLevel)?  $default,) {final _that = this;
 switch (_that) {
 case _RewardSummary() when $default != null:
-return $default(_that.xp,_that.treats,_that.petXp,_that.chestTier,_that.leveledUp,_that.newLevel);case _:
+return $default(_that.xp,_that.treats,_that.petXp,_that.leveledUp,_that.newLevel);case _:
   return null;
 
 }
@@ -220,13 +219,12 @@ return $default(_that.xp,_that.treats,_that.petXp,_that.chestTier,_that.leveledU
 @JsonSerializable()
 
 class _RewardSummary implements RewardSummary {
-  const _RewardSummary({required this.xp, required this.treats, @JsonKey(name: 'pet_xp') required this.petXp, @JsonKey(name: 'chest_tier') this.chestTier, @JsonKey(name: 'leveled_up') this.leveledUp = false, @JsonKey(name: 'new_level') this.newLevel});
+  const _RewardSummary({required this.xp, required this.treats, @JsonKey(name: 'pet_xp') required this.petXp, @JsonKey(name: 'leveled_up') this.leveledUp = false, @JsonKey(name: 'new_level') this.newLevel});
   factory _RewardSummary.fromJson(Map<String, dynamic> json) => _$RewardSummaryFromJson(json);
 
 @override final  int xp;
 @override final  int treats;
 @override@JsonKey(name: 'pet_xp') final  int petXp;
-@override@JsonKey(name: 'chest_tier') final  String? chestTier;
 @override@JsonKey(name: 'leveled_up') final  bool leveledUp;
 @override@JsonKey(name: 'new_level') final  int? newLevel;
 
@@ -243,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RewardSummary&&(identical(other.xp, xp) || other.xp == xp)&&(identical(other.treats, treats) || other.treats == treats)&&(identical(other.petXp, petXp) || other.petXp == petXp)&&(identical(other.chestTier, chestTier) || other.chestTier == chestTier)&&(identical(other.leveledUp, leveledUp) || other.leveledUp == leveledUp)&&(identical(other.newLevel, newLevel) || other.newLevel == newLevel));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RewardSummary&&(identical(other.xp, xp) || other.xp == xp)&&(identical(other.treats, treats) || other.treats == treats)&&(identical(other.petXp, petXp) || other.petXp == petXp)&&(identical(other.leveledUp, leveledUp) || other.leveledUp == leveledUp)&&(identical(other.newLevel, newLevel) || other.newLevel == newLevel));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,xp,treats,petXp,chestTier,leveledUp,newLevel);
+    return Object.hash(runtimeType,xp,treats,petXp,leveledUp,newLevel);
 }
 
 @override
 String toString() {
-    return 'RewardSummary(xp: $xp, treats: $treats, petXp: $petXp, chestTier: $chestTier, leveledUp: $leveledUp, newLevel: $newLevel)';
+    return 'RewardSummary(xp: $xp, treats: $treats, petXp: $petXp, leveledUp: $leveledUp, newLevel: $newLevel)';
 }
 
 
@@ -265,7 +263,7 @@ abstract mixin class _$RewardSummaryCopyWith<$Res> implements $RewardSummaryCopy
   factory _$RewardSummaryCopyWith(_RewardSummary value, $Res Function(_RewardSummary) _then) = __$RewardSummaryCopyWithImpl;
 @override @useResult
 $Res call({
- int xp, int treats,@JsonKey(name: 'pet_xp') int petXp,@JsonKey(name: 'chest_tier') String? chestTier,@JsonKey(name: 'leveled_up') bool leveledUp,@JsonKey(name: 'new_level') int? newLevel
+ int xp, int treats,@JsonKey(name: 'pet_xp') int petXp,@JsonKey(name: 'leveled_up') bool leveledUp,@JsonKey(name: 'new_level') int? newLevel
 });
 
 
@@ -282,13 +280,12 @@ class __$RewardSummaryCopyWithImpl<$Res>
 
 /// Create a copy of RewardSummary
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? xp = null,Object? treats = null,Object? petXp = null,Object? chestTier = freezed,Object? leveledUp = null,Object? newLevel = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? xp = null,Object? treats = null,Object? petXp = null,Object? leveledUp = null,Object? newLevel = freezed,}) {
   return _then(_RewardSummary(
 xp: null == xp ? _self.xp : xp // ignore: cast_nullable_to_non_nullable
 as int,treats: null == treats ? _self.treats : treats // ignore: cast_nullable_to_non_nullable
 as int,petXp: null == petXp ? _self.petXp : petXp // ignore: cast_nullable_to_non_nullable
-as int,chestTier: freezed == chestTier ? _self.chestTier : chestTier // ignore: cast_nullable_to_non_nullable
-as String?,leveledUp: null == leveledUp ? _self.leveledUp : leveledUp // ignore: cast_nullable_to_non_nullable
+as int,leveledUp: null == leveledUp ? _self.leveledUp : leveledUp // ignore: cast_nullable_to_non_nullable
 as bool,newLevel: freezed == newLevel ? _self.newLevel : newLevel // ignore: cast_nullable_to_non_nullable
 as int?,
   ));

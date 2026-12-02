@@ -188,8 +188,8 @@ void main() {
           body: UiSettingsGroup(
             items: [
               UiSettingsItem(
-                icon: FontAwesomeIcons.gem,
-                title: 'Treasures',
+                icon: FontAwesomeIcons.paw,
+                title: 'Pets',
                 trailing: '5',
                 onTap: () {},
               ),

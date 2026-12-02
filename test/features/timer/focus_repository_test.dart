@@ -38,9 +38,7 @@ final _settingsJson = {
 void main() {
   test('createSession posts the session with client_session_id', () async {
     final adapter = FakeResponderAdapter.json(
-      _sessionJson(
-        rewards: {'xp': 25, 'treats': 1, 'pet_xp': 3, 'chest_tier': null},
-      ),
+      _sessionJson(rewards: {'xp': 25, 'treats': 1, 'pet_xp': 3}),
     );
     final repo = FocusRepository(buildFakeDio(adapter));
 

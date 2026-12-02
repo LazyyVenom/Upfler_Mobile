@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AdoptPetRequest {
 
-@JsonKey(name: 'species_id') String get speciesId;@JsonKey(includeIfNull: false) String? get nickname; AdoptMethod get method;
+@JsonKey(name: 'species_id') String get speciesId;@JsonKey(includeIfNull: false) String? get nickname;
 /// Create a copy of AdoptPetRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AdoptPetRequestCopyWith<AdoptPetRequest> get copyWith => _$AdoptPetRequestCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as AdoptPetRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdoptPetRequest&&(identical(other.speciesId, _this.speciesId) || other.speciesId == _this.speciesId)&&(identical(other.nickname, _this.nickname) || other.nickname == _this.nickname)&&(identical(other.method, _this.method) || other.method == _this.method));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdoptPetRequest&&(identical(other.speciesId, _this.speciesId) || other.speciesId == _this.speciesId)&&(identical(other.nickname, _this.nickname) || other.nickname == _this.nickname));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AdoptPetRequest;
-  return Object.hash(runtimeType,_this.speciesId,_this.nickname,_this.method);
+  return Object.hash(runtimeType,_this.speciesId,_this.nickname);
 }
 
 @override
 String toString() {
   final _this = this as AdoptPetRequest;
-  return 'AdoptPetRequest(speciesId: ${_this.speciesId}, nickname: ${_this.nickname}, method: ${_this.method})';
+  return 'AdoptPetRequest(speciesId: ${_this.speciesId}, nickname: ${_this.nickname})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AdoptPetRequestCopyWith<$Res>  {
   factory $AdoptPetRequestCopyWith(AdoptPetRequest value, $Res Function(AdoptPetRequest) _then) = _$AdoptPetRequestCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'species_id') String speciesId,@JsonKey(includeIfNull: false) String? nickname, AdoptMethod method
+@JsonKey(name: 'species_id') String speciesId,@JsonKey(includeIfNull: false) String? nickname
 });
 
 
@@ -71,12 +71,11 @@ class _$AdoptPetRequestCopyWithImpl<$Res>
 
 /// Create a copy of AdoptPetRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? speciesId = null,Object? nickname = freezed,Object? method = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? speciesId = null,Object? nickname = freezed,}) {
   return _then(AdoptPetRequest(
 speciesId: null == speciesId ? _self.speciesId : speciesId // ignore: cast_nullable_to_non_nullable
 as String,nickname: freezed == nickname ? _self.nickname : nickname // ignore: cast_nullable_to_non_nullable
-as String?,method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
-as AdoptMethod,
+as String?,
   ));
 }
 
@@ -161,10 +160,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'species_id')  String speciesId, @JsonKey(includeIfNull: false)  String? nickname,  AdoptMethod method)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'species_id')  String speciesId, @JsonKey(includeIfNull: false)  String? nickname)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AdoptPetRequest() when $default != null:
-return $default(_that.speciesId,_that.nickname,_that.method);case _:
+return $default(_that.speciesId,_that.nickname);case _:
   return orElse();
 
 }
@@ -182,10 +181,10 @@ return $default(_that.speciesId,_that.nickname,_that.method);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'species_id')  String speciesId, @JsonKey(includeIfNull: false)  String? nickname,  AdoptMethod method)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'species_id')  String speciesId, @JsonKey(includeIfNull: false)  String? nickname)  $default,) {final _that = this;
 switch (_that) {
 case _AdoptPetRequest():
-return $default(_that.speciesId,_that.nickname,_that.method);case _:
+return $default(_that.speciesId,_that.nickname);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +201,10 @@ return $default(_that.speciesId,_that.nickname,_that.method);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'species_id')  String speciesId, @JsonKey(includeIfNull: false)  String? nickname,  AdoptMethod method)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'species_id')  String speciesId, @JsonKey(includeIfNull: false)  String? nickname)?  $default,) {final _that = this;
 switch (_that) {
 case _AdoptPetRequest() when $default != null:
-return $default(_that.speciesId,_that.nickname,_that.method);case _:
+return $default(_that.speciesId,_that.nickname);case _:
   return null;
 
 }
@@ -217,12 +216,11 @@ return $default(_that.speciesId,_that.nickname,_that.method);case _:
 @JsonSerializable()
 
 class _AdoptPetRequest implements AdoptPetRequest {
-  const _AdoptPetRequest({@JsonKey(name: 'species_id') required this.speciesId, @JsonKey(includeIfNull: false) this.nickname, required this.method});
+  const _AdoptPetRequest({@JsonKey(name: 'species_id') required this.speciesId, @JsonKey(includeIfNull: false) this.nickname});
   factory _AdoptPetRequest.fromJson(Map<String, dynamic> json) => _$AdoptPetRequestFromJson(json);
 
 @override@JsonKey(name: 'species_id') final  String speciesId;
 @override@JsonKey(includeIfNull: false) final  String? nickname;
-@override final  AdoptMethod method;
 
 /// Create a copy of AdoptPetRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +235,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdoptPetRequest&&(identical(other.speciesId, speciesId) || other.speciesId == speciesId)&&(identical(other.nickname, nickname) || other.nickname == nickname)&&(identical(other.method, method) || other.method == method));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdoptPetRequest&&(identical(other.speciesId, speciesId) || other.speciesId == speciesId)&&(identical(other.nickname, nickname) || other.nickname == nickname));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,speciesId,nickname,method);
+    return Object.hash(runtimeType,speciesId,nickname);
 }
 
 @override
 String toString() {
-    return 'AdoptPetRequest(speciesId: $speciesId, nickname: $nickname, method: $method)';
+    return 'AdoptPetRequest(speciesId: $speciesId, nickname: $nickname)';
 }
 
 
@@ -259,7 +257,7 @@ abstract mixin class _$AdoptPetRequestCopyWith<$Res> implements $AdoptPetRequest
   factory _$AdoptPetRequestCopyWith(_AdoptPetRequest value, $Res Function(_AdoptPetRequest) _then) = __$AdoptPetRequestCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'species_id') String speciesId,@JsonKey(includeIfNull: false) String? nickname, AdoptMethod method
+@JsonKey(name: 'species_id') String speciesId,@JsonKey(includeIfNull: false) String? nickname
 });
 
 
@@ -276,12 +274,11 @@ class __$AdoptPetRequestCopyWithImpl<$Res>
 
 /// Create a copy of AdoptPetRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? speciesId = null,Object? nickname = freezed,Object? method = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? speciesId = null,Object? nickname = freezed,}) {
   return _then(_AdoptPetRequest(
 speciesId: null == speciesId ? _self.speciesId : speciesId // ignore: cast_nullable_to_non_nullable
 as String,nickname: freezed == nickname ? _self.nickname : nickname // ignore: cast_nullable_to_non_nullable
-as String?,method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
-as AdoptMethod,
+as String?,
   ));
 }
 

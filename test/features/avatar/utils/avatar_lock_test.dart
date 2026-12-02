@@ -31,7 +31,7 @@ final _manifest = AvatarManifest(
       _asset('spiky', tier: 'LEVEL', requiredValue: 5, unlocked: false),
       _asset('curly', tier: 'STREAK', requiredValue: 7, unlocked: false),
       _asset('messy', tier: 'PREMIUM', unlocked: false),
-      _asset('buzz', tier: 'CARD', unlocked: false),
+      _asset('buzz', tier: 'FREE'),
     ],
   },
 );
@@ -83,37 +83,6 @@ void main() {
       expect(premium.badge, 'Staff');
       expect(premium.description, 'Reserved for staff accounts.');
     });
-
-    test('card locks show collected progress against the card requirement', () {
-      final lock = avatarLockFor(
-        manifest: _manifest,
-        slot: 'hairStyle',
-        slug: 'buzz',
-        cards: (
-          collected: {'hairStyle:buzz': 2},
-          required: {'hairStyle:buzz': 4},
-        ),
-      );
-
-      expect(lock.badge, '2/4');
-      expect(
-        lock.description,
-        'Collect 4 cards from Treasure Chests to unlock (2/4 collected).',
-      );
-    });
-
-    test(
-      'card locks fall back to the default requirement without progress',
-      () {
-        final lock = avatarLockFor(
-          manifest: _manifest,
-          slot: 'hairStyle',
-          slug: 'buzz',
-        );
-
-        expect(lock.badge, '0/$avatarCardsPerUnlock');
-      },
-    );
   });
 
   group('avatarOptionsFor', () {

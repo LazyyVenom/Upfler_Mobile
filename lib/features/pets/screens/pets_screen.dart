@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/features/pets/models/adopt_method.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_action.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
@@ -14,8 +13,6 @@ import 'package:upfler_mobile/features/pets/widgets/pet_roster_card.dart';
 import 'package:upfler_mobile/features/pets/widgets/pets_header_actions.dart';
 import 'package:upfler_mobile/features/pets/widgets/pets_info_panels.dart';
 import 'package:upfler_mobile/features/pets/widgets/species_adopt_card.dart';
-import 'package:upfler_mobile/features/treasure/models/collectible_card.dart';
-import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
@@ -74,13 +71,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
 
   Future<void> _load() async {
     final pets = ref.read(petsProvider.notifier);
-    final treasure = ref.read(treasureProvider.notifier);
-    await Future.wait([
-      pets.fetchSpecies(),
-      treasure.fetchTreasure(),
-      treasure.fetchCatalog(),
-      pets.fetchPets(),
-    ]);
+    await Future.wait([pets.fetchSpecies(), pets.fetchPets()]);
     if (!mounted) {
       return;
     }
@@ -172,10 +163,10 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     }
   }
 
-  Future<void> _adopt(PetSpecies species, AdoptMethod method) async {
+  Future<void> _adopt(PetSpecies species) async {
     final pet = await ref
         .read(petsProvider.notifier)
-        .adopt(speciesId: species.id, method: method);
+        .adopt(speciesId: species.id);
     if (!mounted) {
       return;
     }
@@ -187,7 +178,6 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(petsProvider);
-    final treasure = ref.watch(treasureProvider);
     final primary = state.primary;
 
     return UiPage(
@@ -239,12 +229,8 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
               pets: state.pets,
               species: state.species,
               treats: state.treats,
-              cards: treasure.cards,
-              cardCounts: treasure.cardCounts,
               onMakePrimary: _makePrimary,
-              onSummon: (species) => _adopt(species, AdoptMethod.cards),
-              onAdoptWithTreats: (species) =>
-                  _adopt(species, AdoptMethod.treats),
+              onAdopt: _adopt,
             ),
             const SizedBox(height: UiSpace.s6),
           ],
@@ -269,21 +255,15 @@ class _RosterSection extends StatelessWidget {
     required this.pets,
     required this.species,
     required this.treats,
-    required this.cards,
-    required this.cardCounts,
     required this.onMakePrimary,
-    required this.onSummon,
-    required this.onAdoptWithTreats,
+    required this.onAdopt,
   });
 
   final List<Pet> pets;
   final List<PetSpecies> species;
   final int treats;
-  final List<CollectibleCard> cards;
-  final Map<String, int> cardCounts;
   final ValueChanged<Pet> onMakePrimary;
-  final ValueChanged<PetSpecies> onSummon;
-  final ValueChanged<PetSpecies> onAdoptWithTreats;
+  final ValueChanged<PetSpecies> onAdopt;
 
   @override
   Widget build(BuildContext context) {
@@ -299,12 +279,7 @@ class _RosterSection extends StatelessWidget {
         SpeciesAdoptCard(
           species: meta,
           treats: treats,
-          cardsOwned: meta.unlockCardId == null
-              ? 0
-              : (cardCounts[meta.unlockCardId] ?? 0),
-          cardsRequired: _requiredFor(meta.unlockCardId),
-          onSummon: () => onSummon(meta),
-          onAdoptWithTreats: () => onAdoptWithTreats(meta),
+          onAdopt: () => onAdopt(meta),
         ),
     ];
     final heading = species.isEmpty ? pets.length : species.length;
@@ -328,17 +303,5 @@ class _RosterSection extends StatelessWidget {
         ...tiles,
       ],
     );
-  }
-
-  int? _requiredFor(String? cardId) {
-    if (cardId == null) {
-      return null;
-    }
-    for (final card in cards) {
-      if (card.id == cardId) {
-        return card.requiredCount;
-      }
-    }
-    return null;
   }
 }

@@ -49,7 +49,6 @@ const _pages = [
   '/you?tab=learnings',
   '/you/settings',
   '/you/settings/pets',
-  '/you/settings/treasures',
   '/feed/users/$_username',
   '/feed/users/$_username/followers',
   '/feed/users/$_username/following',

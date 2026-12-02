@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:upfler_mobile/features/pets/models/adopt_method.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 
@@ -227,14 +226,11 @@ void main() {
       final container = await _container(adapter);
       final notifier = container.read(petsProvider.notifier);
 
-      final pet = await notifier.adopt(
-        speciesId: 'owl',
-        method: AdoptMethod.treats,
-      );
+      final pet = await notifier.adopt(speciesId: 'owl');
 
       expect(pet?.id, 'new');
       final post = adapter.requests.firstWhere((r) => r.method == 'POST');
-      expect(post.data, {'species_id': 'owl', 'method': 'TREATS'});
+      expect(post.data, {'species_id': 'owl'});
       expect(container.read(petsProvider).species.single.id, 'owl');
     },
   );

@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:upfler_mobile/features/gamification/models/reward_event.dart';
-import 'package:upfler_mobile/features/gamification/widgets/recent_rewards_widget.dart';
 import 'package:upfler_mobile/features/habits/models/habit_overview.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/progress/models/multi_habit_analytics.dart';
@@ -98,24 +96,6 @@ void main() {
     expect(colorThemeKeyOf('rose'), ColorThemeKey.rose);
     expect(colorThemeKeyOf('unknown'), ColorThemeKey.indigo);
     expect(colorThemeKeyOf(null), ColorThemeKey.indigo);
-  });
-
-  test('rewardSummary describes xp, treats and caps', () {
-    RewardEvent event({
-      int xp = 0,
-      int treats = 0,
-      String source = 'HABIT_COMPLETE',
-    }) => RewardEvent(
-      sourceType: source,
-      sourceId: 's',
-      xp: xp,
-      treats: treats,
-      petXp: 0,
-      createdAt: DateTime.utc(2026, 10, 1),
-    );
-    expect(rewardSummary(event(xp: 10, treats: -2)), '+10 XP · -2 treats');
-    expect(rewardSummary(event()), 'Daily cap reached');
-    expect(rewardSummary(event(source: 'STARTER_PACK')), 'Starter chests');
   });
 
   group('customProgressProvider', () {

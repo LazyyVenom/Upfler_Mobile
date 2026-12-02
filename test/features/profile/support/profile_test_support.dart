@@ -158,11 +158,6 @@ Future<void> pumpProfileApp(
                 const Scaffold(body: Text('SETTINGS PAGE')),
           ),
           GoRoute(
-            path: 'settings/treasures',
-            builder: (context, state) =>
-                const Scaffold(body: Text('TREASURES PAGE')),
-          ),
-          GoRoute(
             path: 'settings/profile',
             builder: (context, state) =>
                 const Scaffold(body: Text('PROFILE DETAILS PAGE')),

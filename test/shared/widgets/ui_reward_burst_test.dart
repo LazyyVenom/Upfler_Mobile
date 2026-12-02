@@ -154,7 +154,6 @@ void main() {
                 xp: 20,
                 treats: 2,
                 petXp: 0,
-                chestTier: 'GOLD',
                 leveledUp: true,
                 newLevel: 4,
               ),
@@ -171,7 +170,6 @@ void main() {
     expect(find.byType(UiRewardBurst), findsOneWidget);
     expect(find.text('+20 XP'), findsOneWidget);
     expect(find.text('+2'), findsOneWidget);
-    expect(find.text('Gold chest'), findsOneWidget);
     expect(find.text('Level 4'), findsOneWidget);
 
     await tester.pump(UiRewardBurst.duration);

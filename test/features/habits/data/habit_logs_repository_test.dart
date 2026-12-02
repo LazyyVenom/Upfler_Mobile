@@ -20,7 +20,6 @@ const _logResponseJson = {
     'xp': 10,
     'treats': 2,
     'pet_xp': 5,
-    'chest_tier': 'SILVER',
     'leveled_up': true,
     'new_level': 4,
   },
@@ -55,7 +54,6 @@ void main() {
       expect(log.status, HabitLogStatus.incomplete);
       expect(log.loggedAt, DateTime.utc(2026, 10, 14, 8, 30));
       expect(log.rewards!.xp, 10);
-      expect(log.rewards!.chestTier, 'SILVER');
       expect(log.rewards!.leveledUp, isTrue);
       expect(log.rewards!.newLevel, 4);
     });

@@ -316,7 +316,6 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
         rewards.xp == 0 &&
         rewards.treats == 0 &&
         rewards.petXp == 0 &&
-        !rewards.hasChest &&
         !rewards.leveledUp;
     if (empty) {
       return;
