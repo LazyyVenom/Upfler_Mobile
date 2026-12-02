@@ -56,7 +56,6 @@ void main() {
     expect(find.text('YOUR STUFF'), findsOneWidget);
     expect(find.text('ACCOUNT'), findsOneWidget);
     for (final title in [
-      'Treasures',
       'Pets',
       'Saved',
       'Profile details',

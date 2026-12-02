@@ -13,27 +13,20 @@ class SpeciesAdoptCard extends StatelessWidget {
   const SpeciesAdoptCard({
     required this.species,
     required this.treats,
-    required this.cardsOwned,
-    required this.cardsRequired,
-    required this.onSummon,
-    required this.onAdoptWithTreats,
+    required this.onAdopt,
     super.key,
   });
 
   final PetSpecies species;
   final int treats;
-  final int cardsOwned;
-  final int? cardsRequired;
-  final VoidCallback onSummon;
-  final VoidCallback onAdoptWithTreats;
+  final VoidCallback onAdopt;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final isStarter = species.starterAvailable;
-    final unlocked = !isStarter && species.isUnlocked;
-    final canAdoptWithTreats = treats >= petAdoptTreatCost && isStarter;
-    final showCardProgress = !isStarter && species.unlockCardId != null;
+    final locked = !species.starterAvailable && !species.isUnlocked;
+    final canAdopt = !locked && treats >= petAdoptTreatCost;
+    final unlockLevel = species.unlockLevel;
 
     return Container(
       padding: const EdgeInsets.all(UiSpace.s4),
@@ -48,7 +41,7 @@ class SpeciesAdoptCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (!isStarter && !unlocked) ...[
+              if (locked) ...[
                 FaIcon(
                   FontAwesomeIcons.lock,
                   size: UiIconSize.sm,
@@ -125,23 +118,9 @@ class SpeciesAdoptCard extends StatelessWidget {
           Column(
             spacing: UiSpace.s1_5,
             children: [
-              if (unlocked)
-                UiButton(
-                  label: 'Summon',
-                  variant: UiButtonVariant.accent,
-                  size: UiButtonSize.sm,
-                  fullWidth: true,
-                  leftIcon: const FaIcon(
-                    FontAwesomeIcons.wandSparkles,
-                    size: UiIconSize.sm,
-                  ),
-                  onPressed: onSummon,
-                )
-              else if (showCardProgress)
+              if (locked && unlockLevel != null)
                 UiText(
-                  cardsRequired != null
-                      ? '$cardsOwned/$cardsRequired Cards'
-                      : '$cardsOwned Cards',
+                  'Reach level $unlockLevel',
                   align: TextAlign.center,
                   size: UiTextSize.s10,
                   color: ui.textMuted,
@@ -155,7 +134,7 @@ class SpeciesAdoptCard extends StatelessWidget {
                   FontAwesomeIcons.egg,
                   size: UiIconSize.sm,
                 ),
-                onPressed: canAdoptWithTreats ? onAdoptWithTreats : null,
+                onPressed: canAdopt ? onAdopt : null,
               ),
             ],
           ),

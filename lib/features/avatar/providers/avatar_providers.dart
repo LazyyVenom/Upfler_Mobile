@@ -4,8 +4,6 @@ import 'package:upfler_mobile/features/avatar/data/avatar_repository.dart';
 import 'package:upfler_mobile/features/avatar/models/avatar_manifest.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
 import 'package:upfler_mobile/features/avatar/models/user_avatar.dart';
-import 'package:upfler_mobile/features/avatar/utils/avatar_lock.dart';
-import 'package:upfler_mobile/features/treasure/data/treasure_repository.dart';
 
 class AvatarManifestController extends AsyncNotifier<AvatarManifest> {
   @override
@@ -47,23 +45,3 @@ class AvatarMeController extends AsyncNotifier<UserAvatar> {
 final avatarMeProvider = AsyncNotifierProvider<AvatarMeController, UserAvatar>(
   AvatarMeController.new,
 );
-
-class AvatarCardProgressController extends AsyncNotifier<AvatarCardProgress> {
-  @override
-  Future<AvatarCardProgress> build() async {
-    ref.watch(currentUsernameProvider);
-    final repo = ref.read(treasureRepositoryProvider);
-    final me = await repo.fetchMe();
-    final catalog = await repo.fetchCatalog();
-    return (
-      collected: me.cardCounts,
-      required: {for (final card in catalog.cards) card.id: card.requiredCount},
-    );
-  }
-}
-
-final avatarCardProgressProvider =
-    AsyncNotifierProvider.autoDispose<
-      AvatarCardProgressController,
-      AvatarCardProgress
-    >(AvatarCardProgressController.new);

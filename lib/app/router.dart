@@ -62,9 +62,6 @@ String? legacyRedirect(Uri uri) {
       return _withQuery(youPath, {'tab': 'learnings'});
     case '/pets':
       return '$youPath/settings/pets';
-    case '/treasure':
-    case '/treasures':
-      return '$youPath/settings/treasures';
     case '/notifications':
       return '$feedPath/notifications';
     case '/saved':

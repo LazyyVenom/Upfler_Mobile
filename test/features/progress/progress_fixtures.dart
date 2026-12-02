@@ -69,19 +69,6 @@ final trackerJson = {
   'created_at': '2026-10-01T00:00:00Z',
 };
 
-final xpJson = {
-  'xp': 340,
-  'level': 3,
-  'required_xp': 200,
-  'level_name': 'Sprout',
-  'tier': 'Bronze',
-  'current_level_xp': 200,
-  'next_level_xp': 500,
-  'xp_into_level': 140,
-  'xp_for_next_level': 300,
-  'is_max_level': false,
-};
-
 FakeResponderAdapter progressAdapter({
   Object? overview,
   Object? trackers,
@@ -104,9 +91,6 @@ FakeResponderAdapter progressAdapter({
       return (200, null);
     }
     if (path == '/tracker-units') return (200, <Object?>[]);
-    if (path == '/xp/me') return (200, xpJson);
-    if (path == '/xp/me/history') return (200, <Object?>[]);
-    if (path == '/rewards/me') return (200, <Object?>[]);
     return (404, {'detail': 'not found'});
   });
 }

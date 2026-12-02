@@ -5,7 +5,6 @@ import 'package:upfler_mobile/shared/widgets/ui_reward_burst.dart';
 
 List<UiRewardBurstItem> rewardBurstItems(RewardSummary rewards) {
   final newLevel = rewards.newLevel;
-  final chestTier = rewards.chestTier;
   return [
     if (rewards.xp != 0)
       UiRewardBurstItem(
@@ -22,22 +21,12 @@ List<UiRewardBurstItem> rewardBurstItems(RewardSummary rewards) {
         icon: FontAwesomeIcons.paw,
         label: '+${rewards.petXp} pet XP',
       ),
-    if (rewards.hasChest && chestTier != null)
-      UiRewardBurstItem(
-        icon: FontAwesomeIcons.boxOpen,
-        label: '${_titleCase(chestTier)} chest',
-      ),
     if (rewards.leveledUp && newLevel != null)
       UiRewardBurstItem(
         icon: FontAwesomeIcons.trophy,
         label: 'Level $newLevel',
       ),
   ];
-}
-
-String _titleCase(String value) {
-  if (value.isEmpty) return value;
-  return value[0].toUpperCase() + value.substring(1).toLowerCase();
 }
 
 void announceRewards(
@@ -55,7 +44,7 @@ void announceRewards(
   UiRewardBurst.show(
     context,
     items: items,
-    emphasized: rewards.leveledUp || rewards.hasChest,
+    emphasized: rewards.leveledUp,
     anchored: anchored,
   );
 }

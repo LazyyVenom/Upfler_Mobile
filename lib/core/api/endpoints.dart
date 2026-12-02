@@ -9,9 +9,6 @@ abstract final class Endpoints {
   static const habitsUnits = '/habits/units';
   static const habitsTemplates = '/habits/templates';
   static const habitsTemplatesMe = '/habits/templates/me';
-  static const mineXp = '/xp/me';
-  static const xpHistory = '/xp/me/history';
-  static const rewardsMe = '/rewards/me';
   static const tasks = '/tasks';
   static const tasksMe = '/tasks/me';
   static const tasksMeStats = '/tasks/me/stats';
@@ -38,11 +35,6 @@ abstract final class Endpoints {
   static const focusSessions = '/focus/sessions';
   static const focusSettings = '/focus/settings';
   static const focusStats = '/focus/stats';
-  static const treasureMe = '/treasure/me';
-  static const treasureChests = '/treasure/chests';
-  static const treasureDailyClaim = '/treasure/daily-claim';
-  static const treasureCatalog = '/treasure/catalog';
-  static const treasureHistory = '/treasure/history';
   static const notifications = '/notifications';
   static const notificationsUnreadCount = '/notifications/unread-count';
   static const notificationsReadAll = '/notifications/read-all';

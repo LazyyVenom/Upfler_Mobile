@@ -92,7 +92,6 @@ const _logWithRewards = {
     'xp': 10,
     'treats': 0,
     'pet_xp': 0,
-    'chest_tier': null,
     'leveled_up': false,
     'new_level': null,
   },

@@ -49,7 +49,6 @@ FakeResponderAdapter _adapter({(int, Object?)? listResponse}) {
     if (options.path == '/learnings/l1' && options.method == 'DELETE') {
       return (200, null);
     }
-    if (options.path == '/xp/me') return (200, xpJson);
     return (404, {'detail': 'not found'});
   });
 }

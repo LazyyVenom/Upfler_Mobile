@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/pets/data/pets_repository.dart';
-import 'package:upfler_mobile/features/pets/models/adopt_method.dart';
 import 'package:upfler_mobile/features/pets/models/adopt_pet_request.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_action.dart';
@@ -163,19 +162,11 @@ final class PetsController extends Notifier<PetsState> {
     }
   }
 
-  Future<Pet?> adopt({
-    required String speciesId,
-    required AdoptMethod method,
-    String? nickname,
-  }) async {
+  Future<Pet?> adopt({required String speciesId, String? nickname}) async {
     final username = ref.read(currentUsernameProvider);
     try {
       final pet = await _repo.adopt(
-        AdoptPetRequest(
-          speciesId: speciesId,
-          nickname: nickname,
-          method: method,
-        ),
+        AdoptPetRequest(speciesId: speciesId, nickname: nickname),
       );
       if (!_stillSignedInAs(username)) {
         return null;

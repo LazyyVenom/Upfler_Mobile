@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/data/avatar_presets.dart';
@@ -21,7 +20,6 @@ import 'package:upfler_mobile/features/avatar/widgets/avatar_swatch.dart';
 import 'package:upfler_mobile/features/avatar/widgets/pixel_avatar.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
-import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -46,18 +44,13 @@ final class AvatarStudioSheet extends ConsumerStatefulWidget {
 }
 
 final class _StudioView {
-  const _StudioView({
-    required this.config,
-    required this.manifest,
-    required this.cards,
-  });
+  const _StudioView({required this.config, required this.manifest});
 
   final PixelAvatarConfig config;
   final AvatarManifest? manifest;
-  final AvatarCardProgress? cards;
 
   AvatarLock lock(String slot, String slug) =>
-      avatarLockFor(manifest: manifest, slot: slot, slug: slug, cards: cards);
+      avatarLockFor(manifest: manifest, slot: slot, slug: slug);
 }
 
 class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
@@ -114,12 +107,6 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
 
   void _reset() {
     setState(() => _config = _initial);
-  }
-
-  void _openTreasures() {
-    final router = GoRouter.of(context);
-    Navigator.of(context).pop();
-    router.push('/you/settings/treasures');
   }
 
   Future<void> _save(_StudioView view) async {
@@ -187,15 +174,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       _config = initial;
     }
     final manifest = ref.watch(avatarManifestProvider).value;
-    final needsCards = manifest != null && hasLockedCardItems(manifest);
-    final cards = needsCards
-        ? ref.watch(avatarCardProgressProvider).value
-        : null;
-    final view = _StudioView(
-      config: _config!,
-      manifest: manifest,
-      cards: cards,
-    );
+    final view = _StudioView(config: _config!, manifest: manifest);
 
     return Column(
       children: [
@@ -247,17 +226,6 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             spacing: UiSpace.s2,
             runSpacing: UiSpace.s2,
             children: [
-              UiButton(
-                label: 'Treasures',
-                variant: UiButtonVariant.outline,
-                tint: ui.accent,
-                size: UiButtonSize.xs,
-                leftIcon: const FaIcon(
-                  FontAwesomeIcons.gem,
-                  size: UiIconSize.sm,
-                ),
-                onPressed: _openTreasures,
-              ),
               UiButton(
                 label: 'Randomize',
                 variant: UiButtonVariant.outline,
@@ -367,16 +335,6 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
               color: ui.warning,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          UiPressable(
-            onTap: _openTreasures,
-            builder: (context, pressed) => UiText(
-              'Open Treasures →',
-              size: UiTextSize.s11,
-              weight: UiWeight.bold,
-              decoration: TextDecoration.underline,
-              color: ui.warning,
             ),
           ),
         ],

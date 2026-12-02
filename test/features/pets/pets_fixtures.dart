@@ -43,7 +43,7 @@ Map<String, dynamic> petSpeciesJson({
   String name = 'Fox',
   bool starterAvailable = true,
   bool isUnlocked = true,
-  String? unlockCardId,
+  int? unlockLevel,
 }) => {
   'id': id,
   'name': name,
@@ -51,7 +51,7 @@ Map<String, dynamic> petSpeciesJson({
   'description': 'A quick companion.',
   'perk': null,
   'starter_available': starterAvailable,
-  'unlock_card_id': unlockCardId,
+  'unlock_level': unlockLevel,
   'is_unlocked': isUnlocked,
 };
 

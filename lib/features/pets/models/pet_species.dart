@@ -12,7 +12,7 @@ abstract class PetSpecies with _$PetSpecies {
     String? description,
     String? perk,
     @JsonKey(name: 'starter_available') required bool starterAvailable,
-    @JsonKey(name: 'unlock_card_id') String? unlockCardId,
+    @JsonKey(name: 'unlock_level') int? unlockLevel,
     @JsonKey(name: 'is_unlocked') required bool isUnlocked,
   }) = _PetSpecies;
 

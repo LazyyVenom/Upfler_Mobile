@@ -14,7 +14,6 @@ import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import '../auth/auth_fonts.dart';
 import '../../support/fake_responder_adapter.dart';
 import '../../support/test_app.dart';
-import '../treasure/treasure_fixtures.dart';
 import 'pets_fixtures.dart';
 
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
@@ -26,6 +25,7 @@ FakeResponderAdapter _adapter({
   bool visitedToday = true,
   bool interactRewarded = true,
   Map<String, dynamic>? quote,
+  bool owlUnlocked = false,
 }) {
   return FakeResponderAdapter((options) {
     switch ('${options.method} ${options.path}') {
@@ -48,15 +48,13 @@ FakeResponderAdapter _adapter({
               id: 'owl',
               name: 'Owl',
               starterAvailable: false,
-              isUnlocked: false,
-              unlockCardId: 'pet_owl',
+              isUnlocked: owlUnlocked,
+              unlockLevel: 5,
             ),
           ],
         );
-      case 'GET /treasure/me':
-        return (200, treasureMeJson());
-      case 'GET /treasure/catalog':
-        return (200, treasureCatalogJson());
+      case 'POST /pets':
+        return (201, petJson(id: 'pet-owl', speciesId: 'owl'));
       case 'POST /pets/pet-ember/feed':
         if (feedFails) {
           return (409, {'detail': 'No treats left'});
@@ -167,8 +165,33 @@ void main() {
     expect(find.text('Make Primary'), findsNothing);
     expect(find.text('Owl'), findsOneWidget);
     expect(find.text('Adopt (3 Treats)'), findsOneWidget);
-    expect(find.text('1/4 Cards'), findsOneWidget);
+    expect(find.text('Reach level 5'), findsOneWidget);
     expect(find.text('TREATS & FOOD STASH'), findsOneWidget);
+  });
+
+  testWidgets('a locked species cannot be adopted', (tester) async {
+    final adapter = _adapter();
+    await _mount(tester, adapter);
+
+    await _tap(tester, find.text('Adopt (3 Treats)'));
+
+    expect(adapter.requests.where((r) => r.method == 'POST'), isEmpty);
+  });
+
+  testWidgets('a level-unlocked species is adopted with treats', (
+    tester,
+  ) async {
+    final adapter = _adapter(owlUnlocked: true);
+    await _mount(tester, adapter);
+
+    expect(find.text('Reach level 5'), findsNothing);
+    await _tap(tester, find.text('Adopt (3 Treats)'));
+
+    final adopt = adapter.requests.where(
+      (r) => r.method == 'POST' && r.path == '/pets',
+    );
+    expect(adopt, hasLength(1));
+    expect(adopt.single.data, {'species_id': 'owl'});
   });
 
   testWidgets('feed calls the feed endpoint and shows the pet XP toast', (
@@ -271,11 +294,11 @@ void main() {
     await _mount(tester, _adapter(), width: 390);
 
     final title = find.text('Companions');
-    final vault = find.text('Treasure Vault');
+    final treats = find.text('5 Treats Available');
     expect(title, findsOneWidget);
-    expect(vault, findsOneWidget);
+    expect(treats, findsOneWidget);
     expect(
-      tester.getTopLeft(vault).dy,
+      tester.getTopLeft(treats).dy,
       greaterThanOrEqualTo(tester.getBottomLeft(title).dy),
     );
     expect(

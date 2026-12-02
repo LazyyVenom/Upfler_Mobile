@@ -3,7 +3,6 @@ import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
-import 'package:upfler_mobile/features/treasure/providers/treasure_provider.dart';
 
 import '../../../support/settle.dart';
 import '../focus_test_support.dart';
@@ -132,42 +131,36 @@ void main() {
     expect(c.read(focusSessionsProvider).pending, isEmpty);
   });
 
-  test(
-    'a chest reward announces the chest and refetches the treasure',
-    () async {
-      final adapter = focusAdapter(
-        postSession: (options) {
-          final body = Map<String, dynamic>.from(options.data as Map);
-          return (
-            201,
-            {
-              ...sessionFromRequest(body),
-              'rewards': {
-                'xp': 0,
-                'treats': 0,
-                'pet_xp': 0,
-                'chest_tier': 'GOLD',
-                'leveled_up': false,
-                'new_level': null,
-              },
+  test('a level-up reward without XP or treats is still announced', () async {
+    final adapter = focusAdapter(
+      postSession: (options) {
+        final body = Map<String, dynamic>.from(options.data as Map);
+        return (
+          201,
+          {
+            ...sessionFromRequest(body),
+            'rewards': {
+              'xp': 0,
+              'treats': 0,
+              'pet_xp': 0,
+              'leveled_up': true,
+              'new_level': 5,
             },
-          );
-        },
-      );
-      final c = await focusContainer(adapter: adapter, clock: FakeClock(t0));
-      await c.read(treasureProvider.notifier).fetchTreasure();
-      await c
-          .read(focusSessionsProvider.notifier)
-          .recordSession(_body('chest-1'));
-      await settleAsync();
+          },
+        );
+      },
+    );
+    final c = await focusContainer(adapter: adapter, clock: FakeClock(t0));
+    await c
+        .read(focusSessionsProvider.notifier)
+        .recordSession(_body('level-1'));
+    await settleAsync();
 
-      expect(
-        c.read(focusNoticesProvider).map((n) => n.rewards?.chestTier),
-        contains('GOLD'),
-      );
-      expect(requestsTo(adapter, 'GET', '/treasure/me'), hasLength(2));
-    },
-  );
+    expect(
+      c.read(focusNoticesProvider).map((n) => n.rewards?.newLevel),
+      contains(5),
+    );
+  });
 
   test('deleting a session removes it from history', () async {
     final clock = FakeClock(t0);
