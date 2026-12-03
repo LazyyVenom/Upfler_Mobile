@@ -322,4 +322,26 @@ void main() {
       expect(analytics.events.last.properties, {'source': 'post'});
     },
   );
+
+  test('a failed addPost tracks nothing', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter(
+      (options) => (500, {'detail': 'boom'}),
+    );
+    final container = _container(adapter, analytics: analytics);
+
+    await expectLater(
+      container
+          .read(socialFeedProvider.notifier)
+          .addPost(
+            const CreatePostRequest(
+              content: 'Fresh',
+              publishingType: PublishingType.public,
+            ),
+          ),
+      throwsA(anything),
+    );
+
+    expect(analytics.events, isEmpty);
+  });
 }

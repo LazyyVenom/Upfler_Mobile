@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/pets/data/pets_repository.dart';
@@ -168,6 +170,9 @@ final class PetsController extends Notifier<PetsState> {
       final pet = await _repo.adopt(
         AdoptPetRequest(speciesId: speciesId, nickname: nickname),
       );
+      ref.track(AnalyticsEvents.petAdopted, {
+        AnalyticsProps.speciesId: speciesId,
+      });
       if (!_stillSignedInAs(username)) {
         return null;
       }

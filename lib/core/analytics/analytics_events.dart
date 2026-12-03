@@ -9,6 +9,8 @@ abstract final class AnalyticsEvents {
   static const userFollowed = 'user_followed';
   static const reactionAdded = 'reaction_added';
   static const userLoggedIn = 'user_logged_in';
+  static const petAdopted = 'pet_adopted';
+  static const avatarSaved = 'avatar_saved';
 }
 
 abstract final class AnalyticsProps {
@@ -27,6 +29,7 @@ abstract final class AnalyticsProps {
   static const attachmentCount = 'attachment_count';
   static const publishingType = 'publishing_type';
   static const type = 'type';
+  static const speciesId = 'species_id';
   static const httpMethod = 'http_method';
   static const path = 'path';
   static const status = 'status';

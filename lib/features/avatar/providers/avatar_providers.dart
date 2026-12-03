@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/data/avatar_repository.dart';
 import 'package:upfler_mobile/features/avatar/models/avatar_manifest.dart';
@@ -36,6 +38,7 @@ class AvatarMeController extends AsyncNotifier<UserAvatar> {
     final saved = await ref
         .read(avatarRepositoryProvider)
         .saveMe(loadout: loadout, svgData: svgData);
+    ref.track(AnalyticsEvents.avatarSaved);
     if (!_stillSignedInAs(username)) return;
     state = AsyncData(saved);
     await ref.read(sessionProvider.notifier).refreshUser();

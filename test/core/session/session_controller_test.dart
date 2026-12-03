@@ -411,4 +411,29 @@ void main() {
     expect(analytics.resets, 1);
     expect(container.read(sessionProvider).status, SessionStatus.signedOut);
   });
+
+  test('a failed Google exchange does not track user_logged_in', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/google/exchange'
+          ? (400, {'detail': 'Invalid code'})
+          : (200, _me),
+    );
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(),
+      null,
+      (url, scheme) async => 'upfler://auth?code=one-time',
+      analytics,
+    );
+    await _settled(container);
+
+    await expectLater(
+      container.read(sessionProvider.notifier).loginWithGoogle(),
+      throwsA(anything),
+    );
+
+    expect(analytics.events, isEmpty);
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+  });
 }

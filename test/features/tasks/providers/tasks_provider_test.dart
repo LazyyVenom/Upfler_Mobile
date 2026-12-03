@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/tasks/data/tasks_repository.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
 
+import '../../../support/fake_analytics.dart';
 import '../../../support/fake_responder_adapter.dart';
 
 Map<String, dynamic> _taskJson(
@@ -30,9 +32,13 @@ Map<String, dynamic> _page(List<Map<String, dynamic>> items) => {
   'pages': 1,
 };
 
-ProviderContainer _container(FakeResponderAdapter adapter) {
+ProviderContainer _container(
+  FakeResponderAdapter adapter, {
+  FakeAnalytics? analytics,
+}) {
   return ProviderContainer.test(
     overrides: [
+      if (analytics != null) analyticsProvider.overrideWithValue(analytics),
       currentUsernameProvider.overrideWithValue('anubhav'),
       tasksRepositoryProvider.overrideWithValue(
         TasksRepository(buildFakeDio(adapter)),
@@ -176,5 +182,57 @@ void main() {
       'publishing_type': 'PRIVATE',
       'end_time': null,
     });
+  });
+
+  test('complete tracks task_completed once after the API succeeds', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'PATCH') {
+        return (200, _taskJson('a', completed: true));
+      }
+      if (options.path == '/tasks/me/stats') {
+        return (200, {'completed_total': 1, 'open_total': 0});
+      }
+      return (200, _page([_taskJson('a')]));
+    });
+    final container = _container(adapter, analytics: analytics);
+    final controller = container.read(tasksProvider.notifier);
+    await controller.fetch();
+
+    await controller.complete('a');
+
+    expect(analytics.events, hasLength(1));
+    expect(analytics.events.single.name, 'task_completed');
+    expect(analytics.events.single.properties, {'task_id': 'a'});
+  });
+
+  test('a failed complete tracks nothing', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'PATCH') return (500, {'detail': 'Boom'});
+      return (200, _page([_taskJson('a')]));
+    });
+    final container = _container(adapter, analytics: analytics);
+    final controller = container.read(tasksProvider.notifier);
+    await controller.fetch();
+
+    await expectLater(controller.complete('a'), throwsA(anything));
+
+    expect(analytics.events, isEmpty);
+  });
+
+  test('uncomplete does not track task_completed', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'PATCH') return (200, _taskJson('a'));
+      return (200, _page([_taskJson('a', completed: true)]));
+    });
+    final container = _container(adapter, analytics: analytics);
+    final controller = container.read(tasksProvider.notifier);
+    await controller.fetch();
+
+    await controller.uncomplete('a');
+
+    expect(analytics.events, isEmpty);
   });
 }
