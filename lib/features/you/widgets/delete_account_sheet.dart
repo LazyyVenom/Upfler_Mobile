@@ -11,10 +11,12 @@ class DeleteAccountSheet extends StatefulWidget {
     super.key,
     required this.hasPassword,
     required this.onConfirm,
+    this.onSignInAgain,
   });
 
   final bool hasPassword;
   final Future<void> Function(String? password) onConfirm;
+  final VoidCallback? onSignInAgain;
 
   @override
   State<DeleteAccountSheet> createState() => _DeleteAccountSheetState();
@@ -23,6 +25,7 @@ class DeleteAccountSheet extends StatefulWidget {
 class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
   final _password = TextEditingController();
   bool _busy = false;
+  bool _signInAgain = false;
   String? _error;
 
   @override
@@ -44,6 +47,7 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
     setState(() {
       _busy = true;
       _error = null;
+      _signInAgain = false;
     });
     final password = widget.hasPassword ? _password.text : null;
     try {
@@ -53,9 +57,12 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
       }
     } on Object catch (error) {
       if (mounted) {
-        setState(
-          () => _error = apiErrorMessage(error, 'Could not delete account'),
-        );
+        setState(() {
+          _signInAgain = needsSignInAgain(error);
+          _error = _signInAgain
+              ? signInAgainMessage
+              : apiErrorMessage(error, 'Could not delete account');
+        });
       }
     } finally {
       if (mounted) {
@@ -99,6 +106,17 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
           UiInput(controller: _password, hint: 'Password', obscure: true),
         if (_error != null)
           UiText(_error!, size: UiTextSize.xs, color: ui.danger),
+        if (_signInAgain && widget.onSignInAgain != null)
+          UiButton(
+            label: 'Sign in again',
+            variant: UiButtonVariant.outline,
+            size: UiButtonSize.sm,
+            fullWidth: true,
+            onPressed: () {
+              Navigator.of(context).pop(false);
+              widget.onSignInAgain!();
+            },
+          ),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           spacing: UiSpace.s2,

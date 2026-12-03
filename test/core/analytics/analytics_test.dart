@@ -63,14 +63,27 @@ void main() {
     );
   });
 
-  test('userIdFromAccessToken reads the id claim', () {
+  test('userIdFromAccessToken reads the sub claim', () {
     expect(
-      userIdFromAccessToken(_jwt({'id': 'b2c1e9a0-uuid', 'type': 'access'})),
+      userIdFromAccessToken(_jwt({'sub': 'b2c1e9a0-uuid', 'type': 'access'})),
       'b2c1e9a0-uuid',
     );
-    expect(userIdFromAccessToken(_jwt({'role': 'USER'})), isNull);
+    expect(userIdFromAccessToken(_jwt({'id': 'legacy'})), isNull);
     expect(userIdFromAccessToken('not-a-jwt'), isNull);
     expect(userIdFromAccessToken('a.!!!.c'), isNull);
     expect(userIdFromAccessToken(null), isNull);
+  });
+
+  test('session replay masks all text and images', () {
+    final config = posthogConfigFor(
+      const AnalyticsConfig(
+        apiKey: 'k',
+        host: 'https://ph.test',
+        environment: 'production',
+      ),
+    );
+    expect(config.sessionReplay, isTrue);
+    expect(config.sessionReplayConfig.maskAllTexts, isTrue);
+    expect(config.sessionReplayConfig.maskAllImages, isTrue);
   });
 }

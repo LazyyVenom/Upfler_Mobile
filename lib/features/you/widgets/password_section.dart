@@ -24,6 +24,7 @@ class _PasswordSectionState extends ConsumerState<PasswordSection> {
   final _confirm = TextEditingController();
   bool _busy = false;
   bool _done = false;
+  bool _signInAgain = false;
   String? _error;
 
   @override
@@ -41,6 +42,7 @@ class _PasswordSectionState extends ConsumerState<PasswordSection> {
     setState(() {
       _error = null;
       _done = false;
+      _signInAgain = false;
     });
     final next = _next.text;
     final problem =
@@ -68,9 +70,12 @@ class _PasswordSectionState extends ConsumerState<PasswordSection> {
       setState(() => _done = true);
     } on Object catch (error) {
       if (mounted) {
-        setState(
-          () => _error = apiErrorMessage(error, 'Could not update password'),
-        );
+        setState(() {
+          _signInAgain = needsSignInAgain(error);
+          _error = _signInAgain
+              ? signInAgainMessage
+              : apiErrorMessage(error, 'Could not update password');
+        });
       }
     } finally {
       if (mounted) {
@@ -104,6 +109,14 @@ class _PasswordSectionState extends ConsumerState<PasswordSection> {
           ),
           if (_error != null)
             UiText(_error!, size: UiTextSize.xs, color: ui.danger),
+          if (_signInAgain)
+            UiButton(
+              label: 'Sign in again',
+              variant: UiButtonVariant.outline,
+              size: UiButtonSize.sm,
+              fullWidth: true,
+              onPressed: () => ref.read(youActionsProvider).logout(),
+            ),
           UiButton(
             label: _done ? 'Updated' : 'Update Password',
             size: UiButtonSize.sm,

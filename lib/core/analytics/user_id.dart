@@ -10,7 +10,7 @@ String? userIdFromAccessToken(String? token) {
     );
     final claims = jsonDecode(payload);
     if (claims is! Map) return null;
-    final id = claims['id'] ?? claims['sub'];
+    final id = claims['sub'];
     return id is String && id.isNotEmpty ? id : null;
   } on Object {
     return null;

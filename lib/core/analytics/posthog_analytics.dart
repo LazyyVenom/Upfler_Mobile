@@ -90,11 +90,6 @@ String platformName() {
   };
 }
 
-PostHogTextMask _maskInputsOnly(String text, Widget widget) =>
-    widget is EditableText
-    ? const PostHogTextMask.all()
-    : const PostHogTextMask.none();
-
 PostHogConfig posthogConfigFor(AnalyticsConfig config) {
   final posthog = PostHogConfig(config.apiKey)
     ..host = config.host
@@ -102,9 +97,8 @@ PostHogConfig posthogConfigFor(AnalyticsConfig config) {
     ..personProfiles = PostHogPersonProfiles.identifiedOnly
     ..sessionReplay = true;
   posthog.sessionReplayConfig
-    ..maskAllTexts = false
-    ..maskAllImages = false
-    ..textMaskPolicy = _maskInputsOnly;
+    ..maskAllTexts = true
+    ..maskAllImages = true;
   posthog.errorTrackingConfig
     ..captureFlutterErrors = true
     ..capturePlatformDispatcherErrors = true

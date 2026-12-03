@@ -12,19 +12,46 @@ const _tokenJson = {
 
 void main() {
   group('AuthRepository', () {
-    test('exchangeGoogleCode posts the code and parses tokens', () async {
+    test('exchangeGoogleCode posts the code and verifier', () async {
       final adapter = FakeResponderAdapter.json(_tokenJson);
       final repo = AuthRepository(buildFakeDio(adapter));
 
-      final token = await repo.exchangeGoogleCode('one-time-code');
+      final token = await repo.exchangeGoogleCode('one-time-code', 'verifier');
 
       expect(adapter.last.method, 'POST');
-      expect(adapter.last.uri.path, '/auth/google/mobile/exchange');
-      expect(adapter.last.data, {'code': 'one-time-code'});
+      expect(adapter.last.uri.path, '/auth/google/exchange');
+      expect(adapter.last.data, {
+        'code': 'one-time-code',
+        'code_verifier': 'verifier',
+      });
       expect(
         token,
         const Token(accessToken: 'access-1', refreshToken: 'refresh-1'),
       );
+    });
+
+    test('watchDeviceToken asks for a watch session', () async {
+      final adapter = FakeResponderAdapter.json({
+        'access_token': 'wa',
+        'refresh_token': 'wr',
+      });
+      final repo = AuthRepository(buildFakeDio(adapter));
+
+      final token = await repo.watchDeviceToken();
+
+      expect(adapter.last.uri.path, '/auth/device-token');
+      expect(adapter.last.data, {'client': 'watch'});
+      expect(token.refreshToken, 'wr');
+    });
+
+    test('logout posts the refresh token', () async {
+      final adapter = FakeResponderAdapter.json(null, status: 204);
+      final repo = AuthRepository(buildFakeDio(adapter));
+
+      await repo.logout('r1');
+
+      expect(adapter.last.uri.path, '/auth/logout');
+      expect(adapter.last.data, {'refresh_token': 'r1'});
     });
 
     test('token_type falls back to bearer when absent', () {

@@ -5,6 +5,7 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
     private let channel = "upfler/watch"
     private var pendingContext: [String: Any]?
     private var lastContext: [String: Any]?
+    private var availabilityWaiters: [FlutterResult] = []
 
     func register(with messenger: FlutterBinaryMessenger) {
         let methodChannel = FlutterMethodChannel(name: channel, binaryMessenger: messenger)
@@ -23,6 +24,8 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
 
     private func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
+        case "isAvailable":
+            reportAvailability(result)
         case "setSession":
             guard
                 let args = call.arguments as? [String: Any],
@@ -38,6 +41,22 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
             push(["signedOut": true], result: result)
         default:
             result(FlutterMethodNotImplemented)
+        }
+    }
+
+    private func reportAvailability(_ result: @escaping FlutterResult) {
+        guard WCSession.isSupported() else {
+            result(false)
+            return
+        }
+        let session = WCSession.default
+        switch session.activationState {
+        case .activated:
+            result(session.isPaired && session.isWatchAppInstalled)
+        case .notActivated:
+            availabilityWaiters.append(result)
+        default:
+            result(false)
         }
     }
 
@@ -63,8 +82,14 @@ final class WatchSessionBridge: NSObject, WCSessionDelegate {
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         DispatchQueue.main.async { [weak self] in
-            guard error == nil, activationState == .activated, let context = self?.pendingContext else { return }
-            self?.pendingContext = nil
+            guard let self else { return }
+            let waiters = self.availabilityWaiters
+            self.availabilityWaiters = []
+            let available = error == nil && activationState == .activated
+                && session.isPaired && session.isWatchAppInstalled
+            waiters.forEach { $0(available) }
+            guard error == nil, activationState == .activated, let context = self.pendingContext else { return }
+            self.pendingContext = nil
             try? session.updateApplicationContext(context)
         }
     }

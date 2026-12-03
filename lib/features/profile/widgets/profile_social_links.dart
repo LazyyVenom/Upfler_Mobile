@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/features/you/utils/social_links.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -71,7 +72,7 @@ class _SocialLinkButton extends StatelessWidget {
 
   static Future<void> _open(BuildContext context, String url) async {
     final toast = UiToast.of(context);
-    final uri = Uri.tryParse(url);
+    final uri = openableWebUri(url);
     try {
       final opened =
           uri != null &&

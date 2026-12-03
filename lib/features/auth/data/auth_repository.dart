@@ -9,12 +9,27 @@ class AuthRepository {
 
   final Dio _dio;
 
-  Future<Token> exchangeGoogleCode(String code) async {
+  Future<Token> exchangeGoogleCode(String code, String verifier) async {
     final res = await _dio.post<Map<String, dynamic>>(
-      Endpoints.googleMobileExchange,
-      data: {'code': code},
+      Endpoints.googleExchange,
+      data: {'code': code, 'code_verifier': verifier},
     );
     return Token.fromJson(res.data!);
+  }
+
+  Future<Token> watchDeviceToken() async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      Endpoints.deviceToken,
+      data: {'client': 'watch'},
+    );
+    return Token.fromJson(res.data!);
+  }
+
+  Future<void> logout(String refreshToken) async {
+    await _dio.post<void>(
+      Endpoints.logout,
+      data: {'refresh_token': refreshToken},
+    );
   }
 }
 

@@ -117,9 +117,7 @@ public final class SessionStore: @unchecked Sendable {
         guard let data = Data(base64Encoded: b64),
             let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return nil }
-        if let s = obj["id"] as? String { return s }
-        if let n = obj["id"] as? NSNumber { return n.stringValue }
-        return nil
+        return obj["sub"] as? String
     }
 
     private static func fingerprint(_ access: String, _ refresh: String, _ base: String) -> String {

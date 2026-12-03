@@ -180,6 +180,47 @@ void main() {
     expect(failures, 0);
   });
 
+  test('refresh 429 keeps tokens and the session', () async {
+    final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
+    var failures = 0;
+    final adapter = FakeResponderAdapter((options) async {
+      if (options.path == _refresh) {
+        return (429, {'detail': 'Too many requests'});
+      }
+      return (401, {'detail': 'expired'});
+    });
+    final client = _client(
+      storage: storage,
+      adapter: adapter,
+      onAuthFailure: () => failures++,
+    );
+
+    await expectLater(
+      client.dio.get<dynamic>(_habits),
+      throwsA(isA<DioException>().having((e) => statusOf(e), 'status', 429)),
+    );
+    expect(await storage.readRefresh(), 'r1');
+    expect(failures, 0);
+  });
+
+  test('stores the rotated refresh token after a refresh', () async {
+    final storage = InMemoryTokenStorage(access: 'old', refresh: 'r1');
+    final adapter = FakeResponderAdapter((options) async {
+      if (options.path == _refresh) return _refreshOk(options);
+      return options.headers['Authorization'] == 'Bearer new'
+          ? (200, <String, dynamic>{})
+          : (401, {'detail': 'expired'});
+    });
+    final client = _client(storage: storage, adapter: adapter);
+
+    await client.dio.get<dynamic>(_habits);
+
+    expect(adapter.requests.firstWhere((r) => r.path == _refresh).data, {
+      'refresh_token': 'r1',
+    });
+    expect(await storage.readRefresh(), 'r2');
+  });
+
   test('401 without a refresh token clears, notifies and cancels', () async {
     final storage = InMemoryTokenStorage(access: 'old');
     var failures = 0;

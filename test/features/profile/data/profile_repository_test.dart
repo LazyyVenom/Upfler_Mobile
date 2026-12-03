@@ -135,7 +135,7 @@ void main() {
       expect(adapter.last.data, {'last_name': null, 'bio': null});
     });
 
-    test('deleteMe sends the password in a DELETE body', () async {
+    test('deleteMe sends the current password in a DELETE body', () async {
       final adapter = FakeResponderAdapter.json(null, status: 204);
       final repo = ProfileRepository(buildFakeDio(adapter));
 
@@ -143,7 +143,7 @@ void main() {
 
       expect(adapter.last.method, 'DELETE');
       expect(adapter.last.uri.path, '/users/me');
-      expect(adapter.last.data, {'password': 'password123'});
+      expect(adapter.last.data, {'current_password': 'password123'});
     });
 
     test('deleteMe sends an empty body when no password is given', () async {

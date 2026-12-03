@@ -28,6 +28,15 @@ String? validateHttpUrl(String value) {
   return valid ? null : _urlMessage;
 }
 
+Uri? openableWebUri(String url) {
+  final uri = Uri.tryParse(url.trim());
+  if (uri == null || uri.host.isEmpty) {
+    return null;
+  }
+  final scheme = uri.scheme.toLowerCase();
+  return scheme == 'http' || scheme == 'https' ? uri : null;
+}
+
 typedef SocialFields = ({
   String github,
   String twitter,

@@ -65,7 +65,7 @@ void main() {
     await _pumpLogin(
       tester,
       adapter: FakeResponderAdapter.json(_tokenResponse),
-      sheet: (url, scheme) async => 'upfler://auth/callback?code=c',
+      sheet: (url, scheme) async => 'upfler://auth?code=c',
     );
 
     expect(find.text('Welcome to Upfler'), findsOneWidget);
@@ -93,7 +93,7 @@ void main() {
     final storage = InMemoryTokenStorage();
     final opened = <String>[];
     final adapter = FakeResponderAdapter((options) {
-      if (options.path == '/auth/google/mobile/exchange') {
+      if (options.path == '/auth/google/exchange') {
         return (200, _tokenResponse);
       }
       return (200, _me);
@@ -104,7 +104,7 @@ void main() {
       storage: storage,
       sheet: (url, scheme) async {
         opened.add('$url $scheme');
-        return 'upfler://auth/callback?code=one-time';
+        return 'upfler://auth?code=one-time';
       },
     );
 
@@ -112,12 +112,16 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(opened, hasLength(1));
-    expect(opened.single, endsWith('/auth/google?platform=mobile upfler'));
+    expect(opened.single, contains('/auth/google/login?platform=mobile'));
+    expect(opened.single, contains('&code_challenge='));
+    expect(opened.single, endsWith(' upfler'));
     final exchange = adapter.requests.firstWhere(
-      (r) => r.path == '/auth/google/mobile/exchange',
+      (r) => r.path == '/auth/google/exchange',
     );
     expect(exchange.method, 'POST');
-    expect(exchange.data, {'code': 'one-time'});
+    final body = exchange.data! as Map;
+    expect(body['code'], 'one-time');
+    expect(body['code_verifier'], hasLength(64));
     expect(await storage.readAccess(), 'access');
     expect(await storage.readRefresh(), 'refresh');
   });
@@ -129,8 +133,7 @@ void main() {
     await _pumpLogin(
       tester,
       adapter: adapter,
-      sheet: (url, scheme) async =>
-          'upfler://auth/callback?error=email_not_verified',
+      sheet: (url, scheme) async => 'upfler://auth?error=email_not_verified',
     );
 
     await tester.tap(find.text('Continue with Google'));
@@ -151,13 +154,53 @@ void main() {
     await _pumpLogin(
       tester,
       adapter: adapter,
-      sheet: (url, scheme) async => 'upfler://auth/callback?code=stale',
+      sheet: (url, scheme) async => 'upfler://auth?code=stale',
     );
 
     await tester.tap(find.text('Continue with Google'));
     await tester.pumpAndSettle();
 
     expect(find.text('Invalid or expired code'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('shows the email collision message from the exchange', (
+    tester,
+  ) async {
+    const detail =
+        'An account with this email exists. Log in with your password.';
+    final adapter = FakeResponderAdapter(
+      (options) => (409, <String, dynamic>{'detail': detail}),
+    );
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      sheet: (url, scheme) async => 'upfler://auth?code=c',
+    );
+
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(detail), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('shows a rate limit message when sign in is throttled', (
+    tester,
+  ) async {
+    final adapter = FakeResponderAdapter(
+      (options) => (429, <String, dynamic>{'detail': 'Too many requests'}),
+    );
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      sheet: (url, scheme) async => 'upfler://auth?code=c',
+    );
+
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Too many attempts, try again shortly'), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
 

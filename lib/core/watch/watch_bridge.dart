@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 abstract interface class WatchBridge {
+  Future<bool> isAvailable();
+
   Future<void> setSession({
     required String access,
     required String refresh,
@@ -17,6 +19,20 @@ class MethodChannelWatchBridge implements WatchBridge {
   ]);
 
   final MethodChannel _channel;
+
+  @override
+  Future<bool> isAvailable() async {
+    try {
+      final available = await _channel
+          .invokeMethod<bool>('isAvailable')
+          .timeout(const Duration(seconds: 5), onTimeout: () => false);
+      return available ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
 
   @override
   Future<void> setSession({

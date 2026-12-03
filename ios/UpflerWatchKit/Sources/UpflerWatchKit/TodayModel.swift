@@ -22,6 +22,7 @@ public final class TodayModel: ObservableObject {
     private let api: APIClient
     private let queue: MutationQueue
     private let snapshotURL: URL
+    private let complicationURL: URL?
     private let reloadWidgets: () -> Void
     private let now: () -> Date
     private let haptic: (TodayHaptic) -> Void
@@ -31,7 +32,7 @@ public final class TodayModel: ObservableObject {
 
     public init(
         session: SessionStore, api: APIClient, queue: MutationQueue, snapshotURL: URL,
-        reloadWidgets: @escaping () -> Void = {}, now: @escaping () -> Date = { Date() },
+        complicationURL: URL? = nil, reloadWidgets: @escaping () -> Void = {}, now: @escaping () -> Date = { Date() },
         haptic: @escaping (TodayHaptic) -> Void = { _ in }
     ) {
         self.haptic = haptic
@@ -40,6 +41,7 @@ public final class TodayModel: ObservableObject {
         self.api = api
         self.queue = queue
         self.snapshotURL = snapshotURL
+        self.complicationURL = complicationURL
         self.reloadWidgets = reloadWidgets
         isSignedIn = session.credentials != nil
         if isSignedIn, let snap = SnapshotStore.load(from: snapshotURL) {
@@ -232,14 +234,17 @@ public final class TodayModel: ObservableObject {
         loadFailed = false
         isSignedIn = false
         try? FileManager.default.removeItem(at: snapshotURL)
+        if let complicationURL { try? FileManager.default.removeItem(at: complicationURL) }
         await queue.clear()
         reloadWidgets()
     }
 
     private func persist() {
-        SnapshotStore.save(
-            WatchSnapshot(habits: habits, tasks: tasks, goals: goals, updatedAt: Date()),
-            to: snapshotURL)
+        let snapshot = WatchSnapshot(habits: habits, tasks: tasks, goals: goals, updatedAt: Date())
+        SnapshotStore.save(snapshot, to: snapshotURL)
+        if let complicationURL {
+            ComplicationStore.save(ComplicationCounts(snapshot: snapshot), to: complicationURL)
+        }
         reloadWidgets()
     }
 }

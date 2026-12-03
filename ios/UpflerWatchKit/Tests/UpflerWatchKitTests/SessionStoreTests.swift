@@ -52,6 +52,11 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertEqual(s.credentials?.refresh, "r2")
     }
 
+    func testAccountIdReadsSubClaim() {
+        XCTAssertEqual(SessionStore.accountId(jwt(id: "u1")), "u1")
+        XCTAssertNil(SessionStore.accountId("not-a-jwt"))
+    }
+
     func testSameAccountApplyDoesNotSignOut() {
         let s = SessionStore(defaults: UserDefaults(suiteName: UUID().uuidString)!, secrets: MemorySecretStorage())
         nonisolated(unsafe) var fired = 0

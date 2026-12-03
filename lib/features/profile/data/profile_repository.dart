@@ -42,7 +42,10 @@ class ProfileRepository {
   }
 
   Future<void> deleteMe({String? password}) async {
-    await _dio.delete<void>(Endpoints.me, data: {'password': ?password});
+    await _dio.delete<void>(
+      Endpoints.me,
+      data: {'current_password': ?password},
+    );
   }
 
   Future<Token?> changePassword(PasswordChange change) async {

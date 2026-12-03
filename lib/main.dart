@@ -11,6 +11,7 @@ import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
 Future<void> main() async {
+  Env.ensureSecureApiBaseUrl();
   WidgetsFlutterBinding.ensureInitialized();
   initTimeZones();
   final (analytics, prefs) = await (
