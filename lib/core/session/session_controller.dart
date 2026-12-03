@@ -7,10 +7,9 @@ import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/analytics/user_id.dart';
 import 'package:upfler_mobile/core/api/api_client_provider.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
-import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/session/user_scope.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
-import 'package:upfler_mobile/core/watch/watch_bridge.dart';
+import 'package:upfler_mobile/core/watch/watch_link.dart';
 import 'package:upfler_mobile/features/auth/data/auth_repository.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 import 'package:upfler_mobile/features/auth/models/token.dart';
@@ -60,25 +59,13 @@ class SessionController extends Notifier<SessionState> {
       state = const SessionState.signedOut();
       return;
     }
-    final refresh = await _storage.readRefresh();
-    if (refresh != null && refresh.isNotEmpty) {
-      await _pushToWatch(access, refresh);
-    }
     await _loadUser();
+    _linkWatch();
   }
 
-  Future<void> _pushToWatch(String access, String refresh) async {
-    try {
-      await ref
-          .read(watchBridgeProvider)
-          .setSession(
-            access: access,
-            refresh: refresh,
-            baseUrl: Env.apiBaseUrl,
-          );
-    } on Object {
-      return;
-    }
+  void _linkWatch() {
+    if (!ref.mounted || !state.isSignedIn) return;
+    unawaited(ref.read(watchLinkProvider).link());
   }
 
   Future<void> _loadUser() async {
@@ -119,12 +106,14 @@ class SessionController extends Notifier<SessionState> {
 
   Future<void> _clearSession() async {
     await _storage.clear();
+    await ref.read(watchLinkProvider).unlink();
     await resetUserScopedState();
   }
 
   Future<void> _signIn(Token token) async {
     await _storage.save(token.accessToken, token.refreshToken);
     await _loadUser();
+    _linkWatch();
   }
 
   Future<void> _logIn(Token token, String method) async {
@@ -135,19 +124,21 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> loginWithGoogle() async {
-    final code = await requestGoogleCode(ref.read(authSheetProvider));
-    if (code == null) {
+    final google = await requestGoogleCode(ref.read(authSheetProvider));
+    if (google == null) {
       return;
     }
     final token = await ref
         .read(authRepositoryProvider)
-        .exchangeGoogleCode(code);
+        .exchangeGoogleCode(google.code, google.verifier);
     await _logIn(token, LoginMethods.google);
   }
 
   Future<void> applyTokens(Token token) => _signIn(token);
 
   Future<void> refreshUser() => _loadUser();
+
+  void relinkWatch() => _linkWatch();
 
   void updateUser(UserMe user) {
     if (state.isSignedIn) {
@@ -156,11 +147,29 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> logout() async {
+    final refresh = await _readRefresh();
     ref.read(apiClientProvider).resetAuthState();
     _resetAnalytics();
+    if (refresh != null) {
+      unawaited(
+        ref
+            .read(authRepositoryProvider)
+            .logout(refresh)
+            .then((_) {}, onError: (Object _) {}),
+      );
+    }
     await _clearSession();
     if (!ref.mounted) return;
     state = const SessionState.signedOut();
+  }
+
+  Future<String?> _readRefresh() async {
+    try {
+      final refresh = await _storage.readRefresh();
+      return refresh == null || refresh.isEmpty ? null : refresh;
+    } on Object {
+      return null;
+    }
   }
 
   void handleAuthFailure() {
@@ -168,6 +177,7 @@ class SessionController extends Notifier<SessionState> {
       return;
     }
     _resetAnalytics();
+    unawaited(ref.read(watchLinkProvider).unlink());
     unawaited(resetUserScopedState());
     state = const SessionState.signedOut();
   }

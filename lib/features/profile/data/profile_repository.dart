@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
 import 'package:upfler_mobile/core/api/page.dart';
-import 'package:upfler_mobile/features/auth/models/token.dart';
 import 'package:upfler_mobile/features/profile/models/notification_preferences.dart';
 import 'package:upfler_mobile/features/profile/models/notification_preferences_update.dart';
 import 'package:upfler_mobile/features/profile/models/password_change.dart';
@@ -42,16 +41,14 @@ class ProfileRepository {
   }
 
   Future<void> deleteMe({String? password}) async {
-    await _dio.delete<void>(Endpoints.me, data: {'password': ?password});
+    await _dio.delete<void>(
+      Endpoints.me,
+      data: {'current_password': ?password},
+    );
   }
 
-  Future<Token?> changePassword(PasswordChange change) async {
-    final res = await _dio.post<Map<String, dynamic>>(
-      Endpoints.passwordMe,
-      data: change.toJson(),
-    );
-    final data = res.data;
-    return data == null ? null : Token.fromJson(data);
+  Future<void> changePassword(PasswordChange change) async {
+    await _dio.post<void>(Endpoints.passwordMe, data: change.toJson());
   }
 
   Future<PublicProfile> fetchPublicProfile(String username) async {

@@ -147,18 +147,15 @@ class YouActions {
     String? currentPassword,
     required String newPassword,
   }) async {
-    final token = await _profile.changePassword(
+    await _profile.changePassword(
       PasswordChange(
         currentPassword: hasPassword ? currentPassword : null,
         newPassword: newPassword,
       ),
     );
     final session = _ref.read(sessionProvider.notifier);
-    if (token == null) {
-      await session.logout();
-      return;
-    }
-    await session.applyTokens(token);
+    session.relinkWatch();
+    await session.refreshUser();
   }
 
   Future<void> deleteAccount({String? password}) {

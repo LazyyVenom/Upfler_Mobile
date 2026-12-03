@@ -27,6 +27,9 @@ class PostMarkdownBody extends StatelessWidget {
       data: data,
       shrinkWrap: true,
       styleSheet: _styleSheet(context, body),
+      imageBuilder: (uri, title, alt) => alt == null || alt.trim().isEmpty
+          ? const SizedBox.shrink()
+          : Text(alt, style: body.copyWith(color: ui.textSecondary)),
       bulletBuilder: (params) => _ListMarker(
         params: params,
         lineHeight: lineHeight,

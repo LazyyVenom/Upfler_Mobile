@@ -1,15 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 
+import '../../support/fake_analytics.dart';
 import '../../support/fake_responder_adapter.dart';
 import '../../support/test_app.dart';
 import 'pets_fixtures.dart';
 
-Future<ProviderContainer> _container(FakeResponderAdapter adapter) async {
+Future<ProviderContainer> _container(
+  FakeResponderAdapter adapter, {
+  FakeAnalytics? analytics,
+}) async {
   final container = ProviderContainer(
-    overrides: await testOverrides(adapter: adapter),
+    overrides: [
+      ...await testOverrides(adapter: adapter),
+      if (analytics != null) analyticsProvider.overrideWithValue(analytics),
+    ],
   );
   addTearDown(container.dispose);
   return container;
@@ -223,12 +231,15 @@ void main() {
         }
         return (404, {'detail': 'missing'});
       });
-      final container = await _container(adapter);
+      final analytics = FakeAnalytics();
+      final container = await _container(adapter, analytics: analytics);
       final notifier = container.read(petsProvider.notifier);
 
       final pet = await notifier.adopt(speciesId: 'owl');
 
       expect(pet?.id, 'new');
+      expect(analytics.events.single.name, 'pet_adopted');
+      expect(analytics.events.single.properties, {'species_id': 'owl'});
       final post = adapter.requests.firstWhere((r) => r.method == 'POST');
       expect(post.data, {'species_id': 'owl'});
       expect(container.read(petsProvider).species.single.id, 'owl');
@@ -246,5 +257,20 @@ void main() {
     );
     expect(next.where((p) => p.isPrimary).map((p) => p.id), ['b']);
     expect(next, hasLength(2));
+  });
+
+  test('a failed adopt tracks nothing', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter(
+      (options) => (400, {'detail': 'Not enough treats'}),
+    );
+    final container = await _container(adapter, analytics: analytics);
+
+    final pet = await container
+        .read(petsProvider.notifier)
+        .adopt(speciesId: 'owl');
+
+    expect(pet, isNull);
+    expect(analytics.events, isEmpty);
   });
 }

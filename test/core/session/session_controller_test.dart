@@ -5,17 +5,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/core/analytics/analytics.dart';
-import 'package:upfler_mobile/core/storage/watch_sync_token_storage.dart';
 import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_bridge.dart';
+import 'package:upfler_mobile/core/watch/watch_link.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 
 import '../../support/fake_analytics.dart';
 import '../../support/fake_responder_adapter.dart';
 import '../../support/fake_watch_bridge.dart';
 import '../../support/in_memory_token_storage.dart';
+import '../../support/in_memory_watch_token_store.dart';
 import '../../support/test_app.dart';
 
 const _me = {
@@ -38,6 +39,7 @@ Future<ProviderContainer> _container(
   WatchBridge? watchBridge,
   AuthSheet? authSheet,
   Analytics? analytics,
+  WatchTokenStore? watchTokens,
 ]) async {
   final container = ProviderContainer(
     overrides: [
@@ -45,6 +47,7 @@ Future<ProviderContainer> _container(
         adapter: adapter,
         storage: storage,
         watchBridge: watchBridge,
+        watchTokens: watchTokens,
       ),
       if (authSheet != null) authSheetProvider.overrideWithValue(authSheet),
       if (analytics != null) analyticsProvider.overrideWithValue(analytics),
@@ -57,7 +60,13 @@ Future<ProviderContainer> _container(
 String _jwt(String userId) {
   String part(Object value) =>
       base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
-  return '${part({'alg': 'HS256'})}.${part({'id': userId})}.sig';
+  return '${part({'alg': 'HS256'})}.${part({'sub': userId})}.sig';
+}
+
+Future<void> _drain() async {
+  for (var i = 0; i < 20; i++) {
+    await Future<void>.delayed(Duration.zero);
+  }
 }
 
 Future<SessionState> _settled(ProviderContainer container) async {
@@ -99,7 +108,7 @@ void main() {
     () async {
       final storage = InMemoryTokenStorage();
       final adapter = FakeResponderAdapter(
-        (options) => options.path == '/auth/google/mobile/exchange'
+        (options) => options.path == '/auth/google/exchange'
             ? (200, _token)
             : (200, _me),
       );
@@ -107,38 +116,18 @@ void main() {
         adapter,
         storage,
         null,
-        (url, scheme) async => 'upfler://auth/callback?code=one-time',
+        (url, scheme) async => 'upfler://auth?code=one-time',
       );
       await _settled(container);
       await container.read(sessionProvider.notifier).loginWithGoogle();
       expect(container.read(sessionProvider).user?.username, 'demo');
       expect(await storage.readAccess(), 'new-access');
-      expect(adapter.requests.first.path, '/auth/google/mobile/exchange');
-      expect(adapter.requests.first.data, {'code': 'one-time'});
+      expect(adapter.requests.first.path, '/auth/google/exchange');
+      final body = adapter.requests.first.data! as Map;
+      expect(body['code'], 'one-time');
+      expect(body['code_verifier'], hasLength(64));
     },
   );
-
-  test('Google login pushes the new session to the watch', () async {
-    final bridge = RecordingWatchBridge();
-    final adapter = FakeResponderAdapter(
-      (options) => options.path == '/auth/google/mobile/exchange'
-          ? (200, _token)
-          : (200, _me),
-    );
-    final container = await _container(
-      adapter,
-      WatchSyncTokenStorage(InMemoryTokenStorage(), bridge),
-      bridge,
-      (url, scheme) async => 'upfler://auth/callback?code=one-time',
-    );
-    await _settled(container);
-    await container.read(sessionProvider.notifier).loginWithGoogle();
-    expect(bridge.sessions.last, (
-      access: 'new-access',
-      refresh: 'new-refresh',
-      baseUrl: Env.apiBaseUrl,
-    ));
-  });
 
   test('a cancelled Google sheet leaves the user signed out', () async {
     final storage = InMemoryTokenStorage();
@@ -154,6 +143,142 @@ void main() {
     expect(container.read(sessionProvider).status, SessionStatus.signedOut);
     expect(adapter.requests, isEmpty);
     expect(await storage.readAccess(), isNull);
+  });
+
+  test('logout revokes the refresh token and the watch session', () async {
+    final storage = InMemoryTokenStorage(access: 'a', refresh: 'r');
+    final watchTokens = InMemoryWatchTokenStore('watch-r');
+    final bridge = RecordingWatchBridge();
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/logout' ? (204, null) : (200, _me),
+    );
+    final container = await _container(
+      adapter,
+      storage,
+      bridge,
+      null,
+      null,
+      watchTokens,
+    );
+    await _settled(container);
+    await container.read(sessionProvider.notifier).logout();
+    await _drain();
+    final logouts = adapter.requests
+        .where((r) => r.path == '/auth/logout')
+        .map((r) => r.data)
+        .toList();
+    expect(logouts, [
+      {'refresh_token': 'r'},
+      {'refresh_token': 'watch-r'},
+    ]);
+    expect(watchTokens.value, isNull);
+    expect(bridge.clears, 1);
+    expect(await storage.readRefresh(), isNull);
+  });
+
+  test('logout signs out even when the server is unreachable', () async {
+    final storage = InMemoryTokenStorage(access: 'a', refresh: 'r');
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/logout' ? (503, null) : (200, _me),
+    );
+    final container = await _container(adapter, storage);
+    await _settled(container);
+    await container.read(sessionProvider.notifier).logout();
+    await _drain();
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+    expect(await storage.readAccess(), isNull);
+  });
+
+  test('sign in mints a watch session when a watch is paired', () async {
+    final bridge = RecordingWatchBridge()..available = true;
+    final watchTokens = InMemoryWatchTokenStore('old-watch-r');
+    final adapter = FakeResponderAdapter((options) {
+      return switch (options.path) {
+        '/auth/google/exchange' => (200, _token),
+        '/auth/device-token' => (
+          200,
+          {'access_token': 'watch-a', 'refresh_token': 'watch-r'},
+        ),
+        '/auth/logout' => (204, null),
+        _ => (200, _me),
+      };
+    });
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(),
+      bridge,
+      (url, scheme) async => 'upfler://auth?code=one-time',
+      null,
+      watchTokens,
+    );
+    await _settled(container);
+    await container.read(sessionProvider.notifier).loginWithGoogle();
+    await _drain();
+    final deviceToken = adapter.requests.singleWhere(
+      (r) => r.path == '/auth/device-token',
+    );
+    expect(deviceToken.data, {'client': 'watch'});
+    expect(deviceToken.headers['Authorization'], 'Bearer new-access');
+    expect(bridge.sessions.single, (
+      access: 'watch-a',
+      refresh: 'watch-r',
+      baseUrl: Env.apiBaseUrl,
+    ));
+    expect(watchTokens.value, 'watch-r');
+    expect(adapter.requests.singleWhere((r) => r.path == '/auth/logout').data, {
+      'refresh_token': 'old-watch-r',
+    });
+  });
+
+  test('restore links the watch without sharing the phone tokens', () async {
+    final bridge = RecordingWatchBridge()..available = true;
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/device-token'
+          ? (200, {'access_token': 'watch-a', 'refresh_token': 'watch-r'})
+          : (200, _me),
+    );
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: 'a', refresh: 'r'),
+      bridge,
+    );
+    await _settled(container);
+    await _drain();
+    expect(bridge.sessions.single.refresh, 'watch-r');
+    expect(bridge.sessions.single.access, 'watch-a');
+  });
+
+  test('no watch session is minted without a paired watch', () async {
+    final bridge = RecordingWatchBridge();
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: 'a', refresh: 'r'),
+      bridge,
+    );
+    await _settled(container);
+    await _drain();
+    expect(bridge.sessions, isEmpty);
+    expect(adapter.countFor('/auth/device-token'), 0);
+  });
+
+  test('a failed auth refresh clears the watch session', () async {
+    final bridge = RecordingWatchBridge();
+    final watchTokens = InMemoryWatchTokenStore('watch-r');
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: 'a', refresh: 'r'),
+      bridge,
+      null,
+      null,
+      watchTokens,
+    );
+    await _settled(container);
+    container.read(sessionProvider.notifier).handleAuthFailure();
+    await _drain();
+    expect(bridge.clears, 1);
+    expect(watchTokens.value, isNull);
   });
 
   test('logout clears tokens and signs out', () async {
@@ -215,34 +340,6 @@ void main() {
     expect(await storage.readAccess(), 'a');
   });
 
-  test('restore pushes stored tokens to the watch', () async {
-    final bridge = RecordingWatchBridge();
-    final adapter = FakeResponderAdapter((options) => (200, _me));
-    final container = await _container(
-      adapter,
-      InMemoryTokenStorage(access: 'a', refresh: 'r'),
-      bridge,
-    );
-    await _settled(container);
-    expect(bridge.sessions.single, (
-      access: 'a',
-      refresh: 'r',
-      baseUrl: Env.apiBaseUrl,
-    ));
-  });
-
-  test('restore does not push to the watch without a refresh token', () async {
-    final bridge = RecordingWatchBridge();
-    final adapter = FakeResponderAdapter((options) => (200, _me));
-    final container = await _container(
-      adapter,
-      InMemoryTokenStorage(access: 'a'),
-      bridge,
-    );
-    await _settled(container);
-    expect(bridge.sessions, isEmpty);
-  });
-
   test('a watch bridge error does not affect restore', () async {
     final bridge = RecordingWatchBridge()..error = StateError('watch down');
     final adapter = FakeResponderAdapter((options) => (200, _me));
@@ -276,7 +373,7 @@ void main() {
   test('Google login tracks user_logged_in and logout resets', () async {
     final analytics = FakeAnalytics();
     final adapter = FakeResponderAdapter(
-      (options) => options.path == '/auth/google/mobile/exchange'
+      (options) => options.path == '/auth/google/exchange'
           ? (200, {..._token, 'access_token': _jwt('user-uuid')})
           : (200, _me),
     );
@@ -284,7 +381,7 @@ void main() {
       adapter,
       InMemoryTokenStorage(),
       null,
-      (url, scheme) async => 'upfler://auth/callback?code=one-time',
+      (url, scheme) async => 'upfler://auth?code=one-time',
       analytics,
     );
     await _settled(container);
@@ -312,6 +409,31 @@ void main() {
     container.read(sessionProvider.notifier).handleAuthFailure();
 
     expect(analytics.resets, 1);
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+  });
+
+  test('a failed Google exchange does not track user_logged_in', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/google/exchange'
+          ? (400, {'detail': 'Invalid code'})
+          : (200, _me),
+    );
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(),
+      null,
+      (url, scheme) async => 'upfler://auth?code=one-time',
+      analytics,
+    );
+    await _settled(container);
+
+    await expectLater(
+      container.read(sessionProvider.notifier).loginWithGoogle(),
+      throwsA(anything),
+    );
+
+    expect(analytics.events, isEmpty);
     expect(container.read(sessionProvider).status, SessionStatus.signedOut);
   });
 }

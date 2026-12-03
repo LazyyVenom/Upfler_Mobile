@@ -60,4 +60,15 @@ void main() {
       );
     });
   });
+
+  test('openableWebUri only allows http and https links with a host', () {
+    expect(openableWebUri('https://github.com/ada'), isNotNull);
+    expect(openableWebUri('HTTP://example.com'), isNotNull);
+    expect(openableWebUri('javascript:alert(1)'), isNull);
+    expect(openableWebUri('tel:+123'), isNull);
+    expect(openableWebUri('file:///etc/passwd'), isNull);
+    expect(openableWebUri('upfler://auth?code=x'), isNull);
+    expect(openableWebUri('https://'), isNull);
+    expect(openableWebUri('not a url'), isNull);
+  });
 }

@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:upfler_mobile/features/auth/models/token.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
 import 'package:upfler_mobile/features/profile/models/account_enums.dart';
 import 'package:upfler_mobile/features/profile/models/notification_preferences_update.dart';
@@ -135,7 +134,7 @@ void main() {
       expect(adapter.last.data, {'last_name': null, 'bio': null});
     });
 
-    test('deleteMe sends the password in a DELETE body', () async {
+    test('deleteMe sends the current password in a DELETE body', () async {
       final adapter = FakeResponderAdapter.json(null, status: 204);
       final repo = ProfileRepository(buildFakeDio(adapter));
 
@@ -143,7 +142,7 @@ void main() {
 
       expect(adapter.last.method, 'DELETE');
       expect(adapter.last.uri.path, '/users/me');
-      expect(adapter.last.data, {'password': 'password123'});
+      expect(adapter.last.data, {'current_password': 'password123'});
     });
 
     test('deleteMe sends an empty body when no password is given', () async {
@@ -156,44 +155,41 @@ void main() {
       expect(adapter.last.data, <String, dynamic>{});
     });
 
-    test('changePassword posts both passwords and parses new tokens', () async {
-      final adapter = FakeResponderAdapter.json({
-        'access_token': 'access-2',
-        'refresh_token': 'refresh-2',
-        'token_type': 'bearer',
-      });
-      final repo = ProfileRepository(buildFakeDio(adapter));
+    test(
+      'changePassword posts both passwords and accepts an empty 204',
+      () async {
+        final adapter = FakeResponderAdapter.json(null, status: 204);
+        final repo = ProfileRepository(buildFakeDio(adapter));
 
-      final token = await repo.changePassword(
-        const PasswordChange(
-          currentPassword: 'old-password',
-          newPassword: 'new-password',
-        ),
-      );
+        await repo.changePassword(
+          const PasswordChange(
+            currentPassword: 'old-password',
+            newPassword: 'new-password',
+          ),
+        );
 
-      expect(adapter.last.method, 'POST');
-      expect(adapter.last.uri.path, '/users/me/password');
-      expect(adapter.last.data, {
-        'current_password': 'old-password',
-        'new_password': 'new-password',
-      });
-      expect(
-        token,
-        const Token(accessToken: 'access-2', refreshToken: 'refresh-2'),
-      );
-    });
+        expect(adapter.last.method, 'POST');
+        expect(adapter.last.uri.path, '/users/me/password');
+        expect(adapter.last.data, {
+          'current_password': 'old-password',
+          'new_password': 'new-password',
+        });
+      },
+    );
 
-    test('changePassword returns null when the response has no body', () async {
-      final adapter = FakeResponderAdapter.json(null);
-      final repo = ProfileRepository(buildFakeDio(adapter));
+    test(
+      'changePassword omits current_password for Google-only users',
+      () async {
+        final adapter = FakeResponderAdapter.json(null, status: 204);
+        final repo = ProfileRepository(buildFakeDio(adapter));
 
-      final token = await repo.changePassword(
-        const PasswordChange(newPassword: 'new-password'),
-      );
+        await repo.changePassword(
+          const PasswordChange(newPassword: 'new-password'),
+        );
 
-      expect(token, isNull);
-      expect(adapter.last.data, {'new_password': 'new-password'});
-    });
+        expect(adapter.last.data, {'new_password': 'new-password'});
+      },
+    );
 
     test('fetchPublicProfile gets the profile path and parses it', () async {
       final adapter = FakeResponderAdapter.json(_publicProfileJson);

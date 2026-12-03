@@ -1,7 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:upfler_mobile/core/storage/watch_sync_token_storage.dart';
-import 'package:upfler_mobile/core/watch/watch_bridge.dart';
+
+const deviceOnlySecureStorage = FlutterSecureStorage(
+  iOptions: IOSOptions(
+    accessibility: KeychainAccessibility.first_unlock_this_device,
+  ),
+);
 
 abstract interface class TokenStorage {
   Future<String?> readAccess();
@@ -14,7 +18,7 @@ abstract interface class TokenStorage {
 }
 
 class SecureTokenStorage implements TokenStorage {
-  const SecureTokenStorage([this._storage = const FlutterSecureStorage()]);
+  const SecureTokenStorage([this._storage = deviceOnlySecureStorage]);
 
   static const _accessKey = 'access_token';
   static const _refreshKey = 'refresh_token';
@@ -41,8 +45,5 @@ class SecureTokenStorage implements TokenStorage {
 }
 
 final tokenStorageProvider = Provider<TokenStorage>(
-  (ref) => WatchSyncTokenStorage(
-    const SecureTokenStorage(),
-    ref.read(watchBridgeProvider),
-  ),
+  (ref) => const SecureTokenStorage(),
 );

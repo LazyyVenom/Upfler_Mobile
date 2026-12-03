@@ -14,6 +14,7 @@ Future<void> startDeleteAccount(BuildContext context, WidgetRef ref) async {
     builder: (_) => DeleteAccountSheet(
       hasPassword: hasPassword,
       onConfirm: (password) => actions.deleteAccount(password: password),
+      onSignInAgain: actions.logout,
     ),
   );
   if (deleted == true) {

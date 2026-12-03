@@ -5,7 +5,11 @@ typedef WatchSession = ({String access, String refresh, String baseUrl});
 class RecordingWatchBridge implements WatchBridge {
   final sessions = <WatchSession>[];
   int clears = 0;
+  bool available = false;
   Object? error;
+
+  @override
+  Future<bool> isAvailable() async => available;
 
   @override
   Future<void> setSession({

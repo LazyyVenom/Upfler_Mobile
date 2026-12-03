@@ -15,11 +15,12 @@ final class AppModel: ObservableObject {
         let defaults = UserDefaults(suiteName: "group.com.upfler.app.companion") ?? .standard
         let store = SessionStore(defaults: defaults)
         let api = APIClient(session: store)
-        let dir = Self.containerURL()
+        let dir = SharedContainer.privateDirectory()
         let queue = MutationQueue(fileURL: dir.appendingPathComponent("queue.json"), client: api)
         let model = TodayModel(
             session: store, api: api, queue: queue,
             snapshotURL: dir.appendingPathComponent("snapshot.json"),
+            complicationURL: SharedContainer.complicationURL(),
             reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() },
             haptic: { WKInterfaceDevice.current().play($0 == .click ? .click : .failure) })
         session = store
@@ -47,9 +48,5 @@ final class AppModel: ObservableObject {
         await today.refresh()
         if today.isSignedIn { runtime.requestPermission() }
         await focus.resumeIfNeeded()
-    }
-
-    static func containerURL() -> URL {
-        SharedContainer.directory()
     }
 }

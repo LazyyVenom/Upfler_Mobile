@@ -160,7 +160,7 @@ class AuthInterceptor extends Interceptor {
         throw _signedOut(options);
       }
       final status = err.response?.statusCode;
-      if (status != null && status >= 400 && status < 500) {
+      if (status != null && status >= 400 && status < 500 && status != 429) {
         await storage.clear();
         onAuthFailure();
         throw _signedOut(options);

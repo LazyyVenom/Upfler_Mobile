@@ -8,15 +8,18 @@ import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_bridge.dart';
+import 'package:upfler_mobile/core/watch/watch_link.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 
 import 'fake_watch_bridge.dart';
 import 'in_memory_token_storage.dart';
+import 'in_memory_watch_token_store.dart';
 
 Future<List<Override>> testOverrides({
   required HttpClientAdapter adapter,
   TokenStorage? storage,
   WatchBridge? watchBridge,
+  WatchTokenStore? watchTokens,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -26,6 +29,9 @@ Future<List<Override>> testOverrides({
     tokenStorageProvider.overrideWithValue(tokens),
     watchBridgeProvider.overrideWithValue(
       watchBridge ?? RecordingWatchBridge(),
+    ),
+    watchTokenStoreProvider.overrideWithValue(
+      watchTokens ?? InMemoryWatchTokenStore(),
     ),
     apiClientProvider.overrideWith(
       (ref) => createApiClient(

@@ -45,6 +45,22 @@ void main() {
     expect(calls.single.method, 'clearSession');
   });
 
+  test('isAvailable reports the native answer', () async {
+    messenger.setMockMethodCallHandler(_channel, (call) async {
+      return call.method == 'isAvailable';
+    });
+
+    expect(await const MethodChannelWatchBridge().isAvailable(), isTrue);
+  });
+
+  test('isAvailable is false without the native side', () async {
+    messenger.setMockMethodCallHandler(_channel, (call) async {
+      throw MissingPluginException();
+    });
+
+    expect(await const MethodChannelWatchBridge().isAvailable(), isFalse);
+  });
+
   test('missing plugin is swallowed', () async {
     messenger.setMockMethodCallHandler(_channel, (call) async {
       throw MissingPluginException();

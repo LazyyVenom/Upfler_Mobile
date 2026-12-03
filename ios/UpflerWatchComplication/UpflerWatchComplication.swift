@@ -32,8 +32,8 @@ struct StreakProvider: TimelineProvider {
     }
 
     private func current(_ date: Date = Date()) -> StreakEntry {
-        let snapshot = SnapshotStore.load(from: SharedContainer.snapshotURL())
-        return StreakEntry(date: date, data: ComplicationEntry(snapshot: snapshot, now: date))
+        let counts = ComplicationStore.load(from: SharedContainer.complicationURL())
+        return StreakEntry(date: date, data: ComplicationEntry(counts: counts, now: date))
     }
 }
 

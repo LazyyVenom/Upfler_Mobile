@@ -209,6 +209,41 @@ final class TodayModelTests: XCTestCase {
         XCTAssertTrue(pending.isEmpty)
     }
 
+    func testComplicationFileHoldsCountsOnlyAndIsRemovedOnUnauthorized() async {
+        let (store, api) = makeKit()
+        let queue = MutationQueue(fileURL: tempURL(), client: api)
+        let complication = tempURL()
+        let model = TodayModel(
+            session: store, api: api, queue: queue, snapshotURL: tempURL(),
+            complicationURL: complication)
+        let h = Habit(templateId: UUID(), name: "Secret habit", value: 1, targetValue: 1, streak: 4)
+        StubProtocol.handler = { c in
+            if c.path.hasPrefix("/v1/habits") {
+                return (200, self.habitsJSON(h, value: 1).replacingOccurrences(of: "\"H\"", with: "\"Secret habit\""))
+            }
+            if c.path.hasPrefix("/v1/tasks") {
+                return (200, #"{"items":[{"id":"\#(UUID().uuidString)","title":"Secret task","completed":false,"end_time":null}]}"#)
+            }
+            return (200, #"{"items":[]}"#)
+        }
+        await model.refresh()
+        let raw = try? String(contentsOf: complication, encoding: .utf8)
+        XCTAssertNotNil(raw)
+        XCTAssertFalse(raw?.contains("Secret") ?? true)
+        XCTAssertEqual(
+            ComplicationEntry(counts: ComplicationStore.load(from: complication)),
+            ComplicationEntry(streak: 2, done: 1, total: 1))
+
+        StubProtocol.handler = { _ in (401, "{}") }
+        await model.refresh()
+        for _ in 0..<100 where FileManager.default.fileExists(atPath: complication.path) {
+            try? await Task.sleep(nanoseconds: 10_000_000)
+        }
+        XCTAssertFalse(model.isSignedIn)
+        XCTAssertNil(store.credentials)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: complication.path))
+    }
+
     func testMaybeAppliedToggleKeepsStateAndQueuesSameId() async {
         let h = habit()
         let (model, _, queue, _) = await makeModel(habits: [h])

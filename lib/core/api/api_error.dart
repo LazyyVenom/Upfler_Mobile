@@ -1,8 +1,16 @@
 import 'package:dio/dio.dart';
 
+const tooManyRequestsMessage = 'Too many attempts, try again shortly';
+const signInAgainDetail = 'Please sign in again';
+const signInAgainMessage =
+    'For your security, sign in again to make this change.';
+
 String apiErrorMessage(Object error, String fallback) {
   if (error is! DioException) {
     return fallback;
+  }
+  if (error.response?.statusCode == 429) {
+    return tooManyRequestsMessage;
   }
   final data = error.response?.data;
   if (data is! Map) {
@@ -29,3 +37,11 @@ bool isCancelled(Object error) =>
 
 int? statusOf(Object error) =>
     error is DioException ? error.response?.statusCode : null;
+
+bool needsSignInAgain(Object error) {
+  if (error is! DioException || error.response?.statusCode != 403) {
+    return false;
+  }
+  final data = error.response?.data;
+  return data is Map && data['detail'] == signInAgainDetail;
+}

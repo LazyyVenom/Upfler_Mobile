@@ -70,4 +70,38 @@ void main() {
     expect(statusOf(cancel), isNull);
     expect(statusOf(StateError('x')), isNull);
   });
+
+  test('rate limited responses get a friendly message', () {
+    expect(
+      apiErrorMessage(_err({'detail': 'Too many requests'}, status: 429), 'fb'),
+      'Too many attempts, try again shortly',
+    );
+  });
+
+  test('a Google account email collision shows the backend detail', () {
+    const detail =
+        'An account with this email exists. Log in with your password.';
+    expect(
+      apiErrorMessage(_err({'detail': detail}, status: 409), 'fb'),
+      detail,
+    );
+  });
+
+  test('needsSignInAgain matches only the re-auth 403', () {
+    expect(
+      needsSignInAgain(_err({'detail': 'Please sign in again'}, status: 403)),
+      isTrue,
+    );
+    expect(
+      needsSignInAgain(
+        _err({'detail': 'Please confirm your password'}, status: 403),
+      ),
+      isFalse,
+    );
+    expect(
+      needsSignInAgain(_err({'detail': 'Please sign in again'}, status: 401)),
+      isFalse,
+    );
+    expect(needsSignInAgain(StateError('x')), isFalse);
+  });
 }

@@ -86,5 +86,5 @@ func jwt(id: String) -> String {
         Data(s.utf8).base64EncodedString().replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: "=", with: "")
     }
-    return "\(enc(#"{"alg":"none"}"#)).\(enc(#"{"id":"\#(id)","role":"user","ver":1}"#)).sig"
+    return "\(enc(#"{"alg":"none"}"#)).\(enc(#"{"sub":"\#(id)","exp":4102444800}"#)).sig"
 }
