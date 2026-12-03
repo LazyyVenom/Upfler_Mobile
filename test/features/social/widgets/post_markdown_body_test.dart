@@ -94,4 +94,20 @@ void main() {
     expect(tester.getTopLeft(find.text('Plain item')).dx, checkedLeft);
     expect(tester.getRect(visual).right, lessThan(checkedLeft));
   });
+
+  testWidgets('never loads remote images and shows alt text instead', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      'Look ![tracking pixel](https://attacker.test/x.png) here\n\n'
+      '![](https://attacker.test/y.png)\n\n'
+      '[![linked badge](https://attacker.test/z.png)](https://attacker.test)',
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Image), findsNothing);
+    expect(find.text('tracking pixel'), findsOneWidget);
+    expect(find.text('linked badge'), findsOneWidget);
+    expect(find.textContaining('attacker'), findsNothing);
+  });
 }
