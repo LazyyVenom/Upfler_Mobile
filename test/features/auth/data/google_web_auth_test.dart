@@ -49,17 +49,29 @@ void main() {
     }
   });
 
-  test('shows the email collision reason', () {
+  test('shows a retry message when the Google session expired', () {
     expect(
-      () => googleCodeFrom('upfler://auth?error=email_exists'),
+      () => googleCodeFrom('upfler://auth?error=session_expired'),
       throwsA(
         isA<GoogleAuthException>().having(
           (e) => e.message,
           'message',
-          'An account with this email exists. Log in with your password.',
+          'Google sign-in took too long. Please try again',
         ),
       ),
     );
+  });
+
+  test('verifier and challenge fit the PKCE length and alphabet rules', () {
+    for (var i = 0; i < 20; i++) {
+      final verifier = createCodeVerifier();
+      expect(verifier.length, inInclusiveRange(43, 128));
+      expect(verifier, matches(RegExp(r'^[A-Za-z0-9._~-]+$')));
+      expect(
+        codeChallengeFor(verifier),
+        matches(RegExp(r'^[A-Za-z0-9_-]{43}$')),
+      );
+    }
   });
 
   test('returns null when the user cancels the sheet', () async {

@@ -34,8 +34,7 @@ class GoogleAuthException implements Exception {
     'account_inactive' => 'This account is not active',
     'no_email' => 'Your Google account has no email address',
     'email_not_verified' => 'Your Google email is not verified',
-    'email_exists' =>
-      'An account with this email exists. Log in with your password.',
+    'session_expired' => 'Google sign-in took too long. Please try again',
     _ => 'Google sign-in failed',
   };
 
