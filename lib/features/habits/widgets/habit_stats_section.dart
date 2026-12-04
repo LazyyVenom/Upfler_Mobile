@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/analytics/models/analytics_period.dart';
 import 'package:upfler_mobile/features/analytics/providers/habit_stats_provider.dart';
 import 'package:upfler_mobile/features/analytics/widgets/habit_heatmap_calendar.dart';
@@ -8,7 +8,6 @@ import 'package:upfler_mobile/features/analytics/widgets/habit_trend_chart.dart'
 import 'package:upfler_mobile/features/analytics/widgets/stat_summary_cards.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -31,20 +30,18 @@ class HabitStatsSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ui = context.ui;
-    final stats = ref.watch(
-      habitStatsProvider((
-        habitId: habitId,
-        username: username,
-        year: period.year,
-        month: period.month,
-      )),
-    );
+    final provider = habitStatsProvider((
+      habitId: habitId,
+      username: username,
+      year: period.year,
+      month: period.month,
+    ));
+    final stats = ref.watch(provider);
     return stats.when(
       loading: () => const _StatsSkeleton(),
-      error: (error, _) => UiEmptyState(
-        message: apiErrorMessage(error, 'Failed to load habit stats'),
-        messageColor: ui.danger,
-        variant: UiEmptyStateVariant.compact,
+      error: (error, _) => UiFailureInline(
+        error: error,
+        onRetry: () => ref.invalidate(provider),
       ),
       data: (data) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,

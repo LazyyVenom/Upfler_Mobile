@@ -24,9 +24,10 @@ const tabDestinations = <TabDestination>[
 ];
 
 class UiTabShell extends StatelessWidget {
-  const UiTabShell({super.key, required this.navigationShell});
+  const UiTabShell({super.key, required this.navigationShell, this.banner});
 
   final StatefulNavigationShell navigationShell;
+  final Widget? banner;
 
   void _select(BuildContext context, int index) {
     if (index == 1 && navigationShell.currentIndex == 1) {
@@ -56,6 +57,7 @@ class UiTabShell extends StatelessWidget {
         currentIndex: navigationShell.currentIndex,
         onSelect: (index) => _select(context, index),
         onCreate: () => showCreateSheet(context),
+        banner: banner,
         child: navigationShell,
       ),
     );
@@ -69,12 +71,14 @@ class UiTabScaffold extends StatelessWidget {
     required this.onSelect,
     required this.onCreate,
     required this.child,
+    this.banner,
   });
 
   final int currentIndex;
   final ValueChanged<int> onSelect;
   final VoidCallback onCreate;
   final Widget child;
+  final Widget? banner;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +99,18 @@ class UiTabScaffold extends StatelessWidget {
                     viewPadding: media.viewPadding.copyWith(bottom: 0),
                     viewInsets: media.viewInsets.copyWith(bottom: 0),
                   ),
-                  child: child,
+                  child: Stack(
+                    children: [
+                      Positioned.fill(child: child),
+                      if (banner != null)
+                        Positioned(
+                          left: UiSpace.s4,
+                          right: UiSpace.s4,
+                          bottom: UiSpace.s3,
+                          child: banner!,
+                        ),
+                    ],
+                  ),
                 ),
               ),
               if (!keyboardUp)

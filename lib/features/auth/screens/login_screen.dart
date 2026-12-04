@@ -38,9 +38,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final expired = ref.watch(sessionProvider.select((s) => s.expired));
     return AuthScaffold(
       onGoogle: _googleLoading ? null : _continueWithGoogle,
       googleLoading: _googleLoading,
+      sessionExpired: expired,
+      onDismissExpired: ref.read(sessionProvider.notifier).dismissExpired,
     );
   }
 }

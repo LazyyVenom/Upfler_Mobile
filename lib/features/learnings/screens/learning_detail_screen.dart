@@ -134,14 +134,9 @@ class LearningDetailScreen extends ConsumerWidget {
                     actionLabel: isSignedIn ? 'Go back' : 'Go to UpFler',
                     onAction: () => _goBack(context, isSignedIn),
                   )
-                : UiEmptyState(
-                    message: apiErrorMessage(
-                      detail.error!,
-                      'Could not load learning',
-                    ),
-                    messageColor: ui.danger,
-                    actionLabel: 'Retry',
-                    onAction: () =>
+                : UiFailureInline(
+                    error: detail.error,
+                    onRetry: () =>
                         ref.invalidate(learningDetailProvider(learningId)),
                   )
           else

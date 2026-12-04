@@ -26,6 +26,7 @@ import 'package:upfler_mobile/features/notifications/providers/unread_count_prov
 import 'package:upfler_mobile/shared/layout/app_shell.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/layout/native_route.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 
 const _publicOnlyPaths = {'/login', '/signup'};
 const _splashPath = '/splash';
@@ -244,7 +245,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) =>
         appRedirect(ref.read(sessionProvider).status, state.uri),
-    errorBuilder: (context, state) => const NotFoundScreen(),
+    errorBuilder: (context, state) => NotFoundScreen(error: state.error),
     observers: _observersFrom(analytics.navigatorObserver),
     routes: appRoutes(observer: analytics.navigatorObserver),
   );
@@ -293,6 +294,9 @@ class _TabShellHostState extends ConsumerState<TabShellHost> {
 
   @override
   Widget build(BuildContext context) {
-    return UiTabShell(navigationShell: widget.navigationShell);
+    return UiTabShell(
+      navigationShell: widget.navigationShell,
+      banner: const UiOfflineBanner(),
+    );
   }
 }

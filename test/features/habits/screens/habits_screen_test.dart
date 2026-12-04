@@ -191,7 +191,7 @@ void main() {
   ) async {
     await _pump(tester, _adapter(habitsStatus: 500));
 
-    expect(find.text('Failed to load habits'), findsOneWidget);
+    expect(find.text("Couldn't load this"), findsOneWidget);
   });
 
   testWidgets('logs a daily habit with SET and bursts the reward', (

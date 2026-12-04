@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/models/follow_list_mode.dart';
 import 'package:upfler_mobile/features/profile/providers/follow_list_provider.dart';
@@ -107,11 +107,9 @@ class _FollowListScreenState extends ConsumerState<FollowListScreen> {
               child: UiSwipeSlide(
                 child: list.when(
                   loading: () => const PersonListSkeleton(),
-                  error: (error, _) => UiEmptyState(
-                    message: apiErrorMessage(error, 'Failed to load users'),
-                    variant: UiEmptyStateVariant.compact,
-                    actionLabel: 'Retry',
-                    onAction: () => ref.invalidate(followListProvider(_key)),
+                  error: (error, _) => UiFailureInline(
+                    error: error,
+                    onRetry: () => ref.invalidate(followListProvider(_key)),
                   ),
                   data: (state) {
                     if (state.items.isEmpty) {

@@ -20,26 +20,33 @@ enum SessionStatus { restoring, signedOut, signedIn }
 
 @immutable
 class SessionState {
-  const SessionState._(this.status, this.user);
+  const SessionState._(this.status, this.user, {this.expired = false});
 
   const SessionState.restoring() : this._(SessionStatus.restoring, null);
 
   const SessionState.signedOut() : this._(SessionStatus.signedOut, null);
+
+  const SessionState.expired()
+    : this._(SessionStatus.signedOut, null, expired: true);
 
   const SessionState.signedIn(UserMe? user)
     : this._(SessionStatus.signedIn, user);
 
   final SessionStatus status;
   final UserMe? user;
+  final bool expired;
 
   bool get isSignedIn => status == SessionStatus.signedIn;
 
   @override
   bool operator ==(Object other) =>
-      other is SessionState && other.status == status && other.user == user;
+      other is SessionState &&
+      other.status == status &&
+      other.user == user &&
+      other.expired == expired;
 
   @override
-  int get hashCode => Object.hash(status, user);
+  int get hashCode => Object.hash(status, user, expired);
 }
 
 class SessionController extends Notifier<SessionState> {
@@ -80,7 +87,9 @@ class SessionController extends Notifier<SessionState> {
         if (state.isSignedIn) _resetAnalytics();
         await _clearSession();
         if (!ref.mounted) return;
-        state = const SessionState.signedOut();
+        state = state.status == SessionStatus.signedOut
+            ? state
+            : const SessionState.signedOut();
       } else {
         state = SessionState.signedIn(state.user);
       }
@@ -179,7 +188,11 @@ class SessionController extends Notifier<SessionState> {
     _resetAnalytics();
     unawaited(ref.read(watchLinkProvider).unlink());
     unawaited(resetUserScopedState());
-    state = const SessionState.signedOut();
+    state = const SessionState.expired();
+  }
+
+  void dismissExpired() {
+    if (state.expired) state = const SessionState.signedOut();
   }
 }
 

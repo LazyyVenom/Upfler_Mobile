@@ -19,6 +19,7 @@ final class PetsState {
     this.quote,
     this.loading = false,
     this.error,
+    this.loadError,
   });
 
   final List<Pet> pets;
@@ -28,6 +29,7 @@ final class PetsState {
   final Quote? quote;
   final bool loading;
   final String? error;
+  final Object? loadError;
 
   Pet? get primary {
     for (final pet in pets) {
@@ -48,6 +50,8 @@ final class PetsState {
     bool? loading,
     String? error,
     bool clearError = false,
+    Object? loadError,
+    bool clearLoadError = false,
   }) {
     return PetsState(
       pets: pets ?? this.pets,
@@ -57,6 +61,7 @@ final class PetsState {
       quote: clearQuote ? null : (quote ?? this.quote),
       loading: loading ?? this.loading,
       error: clearError ? null : (error ?? this.error),
+      loadError: clearLoadError ? null : (loadError ?? this.loadError),
     );
   }
 }
@@ -105,6 +110,7 @@ final class PetsController extends Notifier<PetsState> {
         clearQuote: data.quote == null,
         loading: false,
         clearError: true,
+        clearLoadError: true,
       );
     } on Object catch (error) {
       if (!_stillSignedInAs(username) || isCancelled(error)) {
@@ -113,6 +119,7 @@ final class PetsController extends Notifier<PetsState> {
       state = state.copyWith(
         loading: false,
         error: apiErrorMessage(error, 'Failed to load companions'),
+        loadError: error,
       );
     }
   }

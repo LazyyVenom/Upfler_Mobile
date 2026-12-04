@@ -472,8 +472,8 @@ void main() {
     await _pumpOther(tester, adapter, username: 'ghost');
     await tester.pumpAndSettle();
 
-    expect(find.text('User not found.'), findsOneWidget);
-    expect(find.text('Retry'), findsNothing);
+    expect(find.text('This page wandered off'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
   });
 
   testWidgets('a server error offers retry', (tester) async {
@@ -491,8 +491,12 @@ void main() {
     await _pumpOther(tester, adapter);
     await tester.pumpAndSettle();
 
-    expect(find.text('Could not load profile.'), findsOneWidget);
-    await tester.tap(find.text('Retry'));
+    expect(find.text("Couldn't load this"), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('failure-view-couldNotLoad')),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Try again'));
     await tester.pumpAndSettle();
 
     expect(find.text('Ada Lovelace'), findsOneWidget);

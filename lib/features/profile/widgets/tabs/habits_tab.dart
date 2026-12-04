@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
@@ -42,11 +41,9 @@ class HabitsTab extends ConsumerWidget {
     if (habits.hasError && !habits.hasValue) {
       return ProfileTabList(
         children: [
-          UiEmptyState(
-            message: apiErrorMessage(habits.error!, 'Could not load habits'),
-            variant: UiEmptyStateVariant.compact,
-            actionLabel: 'Retry',
-            onAction: () => ref.invalidate(myHabitsProvider),
+          UiFailureInline(
+            error: habits.error,
+            onRetry: () => ref.invalidate(myHabitsProvider),
           ),
         ],
       );

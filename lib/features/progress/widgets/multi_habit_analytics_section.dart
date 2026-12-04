@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/progress/providers/multi_habit_analytics_provider.dart';
 import 'package:upfler_mobile/features/progress/widgets/multi_habit_consistency_matrix.dart';
 import 'package:upfler_mobile/features/progress/widgets/multi_habit_kpi_bar.dart';
@@ -18,11 +18,9 @@ class MultiHabitAnalyticsSection extends ConsumerWidget {
     final analytics = ref.watch(multiHabitAnalyticsProvider);
     return analytics.when(
       loading: () => const _Loading(),
-      error: (error, _) => UiEmptyState(
-        message: apiErrorMessage(error, 'Failed to load habit analytics'),
-        messageColor: context.ui.danger,
-        actionLabel: 'Retry',
-        onAction: () => ref.invalidate(multiHabitAnalyticsProvider),
+      error: (error, _) => UiFailureInline(
+        error: error,
+        onRetry: () => ref.invalidate(multiHabitAnalyticsProvider),
       ),
       data: (data) {
         if (data.rows.isEmpty) {

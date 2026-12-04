@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/profile/models/user_search.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
 import 'package:upfler_mobile/features/social/providers/user_search_provider.dart';
@@ -105,9 +106,9 @@ class _Results extends ConsumerWidget {
         .watch(userSearchProvider(term))
         .when(
           loading: () => const PersonListSkeleton(rows: 4),
-          error: (_, _) => const UiEmptyState(
-            message: 'Could not search',
-            variant: UiEmptyStateVariant.compact,
+          error: (error, _) => UiFailureInline(
+            error: error,
+            onRetry: () => ref.invalidate(userSearchProvider(term)),
           ),
           data: (users) {
             if (users.isEmpty) {
@@ -142,9 +143,9 @@ class _Suggested extends ConsumerWidget {
         .watch(suggestedPeopleProvider)
         .when(
           loading: () => const PersonListSkeleton(rows: 4),
-          error: (_, _) => const UiEmptyState(
-            message: 'Could not load members',
-            variant: UiEmptyStateVariant.compact,
+          error: (error, _) => UiFailureInline(
+            error: error,
+            onRetry: () => ref.invalidate(suggestedPeopleProvider),
           ),
           data: (people) {
             if (people.users.isEmpty) {

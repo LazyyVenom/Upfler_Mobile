@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/progress/models/tracker.dart';
 import 'package:upfler_mobile/features/progress/models/tracker_display.dart';
 import 'package:upfler_mobile/features/progress/providers/custom_progress_provider.dart';
@@ -80,23 +81,11 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
           if (state.loading && items.isEmpty) {
             return const UiSkeletonBlock(rows: 3, rowHeight: 32);
           }
-          if (state.error != null && items.isEmpty) {
-            return Column(
-              children: [
-                UiEmptyState(
-                  message: state.error!,
-                  messageColor: ui.danger,
-                  variant: UiEmptyStateVariant.compact,
-                ),
-                const SizedBox(height: UiSpace.s2),
-                UiButton(
-                  label: 'Retry',
-                  variant: UiButtonVariant.outline,
-                  size: UiButtonSize.xs,
-                  onPressed: () =>
-                      ref.read(customProgressProvider.notifier).fetchItems(),
-                ),
-              ],
+          if (state.loadError != null && items.isEmpty) {
+            return UiFailureInline(
+              error: state.loadError,
+              onRetry: () =>
+                  ref.read(customProgressProvider.notifier).fetchItems(),
             );
           }
           if (items.isEmpty) {

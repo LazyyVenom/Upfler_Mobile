@@ -223,15 +223,10 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
           children: [
             ?header,
             Expanded(
-              child: UiEmptyState(
-                message: statusOf(error) == 404
-                    ? 'User not found.'
-                    : 'Could not load profile.',
-                variant: UiEmptyStateVariant.compact,
-                actionLabel: statusOf(error) == 404 ? null : 'Retry',
-                onAction: statusOf(error) == 404
-                    ? null
-                    : () => ref.invalidate(publicProfileProvider(username)),
+              child: UiFailureView(
+                error: error,
+                showHome: !widget.tabRoot,
+                onRetry: () => ref.invalidate(publicProfileProvider(username)),
               ),
             ),
           ],

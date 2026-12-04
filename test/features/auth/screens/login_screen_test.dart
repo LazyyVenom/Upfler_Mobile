@@ -14,6 +14,7 @@ import 'package:upfler_mobile/shared/widgets/upfler_logo.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/in_memory_token_storage.dart';
+import '../../../support/settle.dart';
 import '../../../support/test_app.dart';
 import '../auth_fonts.dart';
 
@@ -252,5 +253,37 @@ void main() {
 
     expect(router.state.uri.toString(), '/login?from=%2Ftasks');
     expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('a session that expired shows a friendly notice', (tester) async {
+    await _pumpLogin(
+      tester,
+      adapter: FakeResponderAdapter((_) => (401, {'detail': 'expired'})),
+      sheet: (url, scheme) async => 'upfler://auth?code=c',
+      storage: InMemoryTokenStorage(access: 'old', refresh: 'old'),
+    );
+    await settleWidgets(tester);
+
+    expect(
+      find.byKey(const ValueKey('failure-notice-sessionExpired')),
+      findsOneWidget,
+    );
+    expect(find.text('Your session took a nap'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Dismiss'));
+    await tester.pump();
+    expect(find.text('Your session took a nap'), findsNothing);
+    expect(find.text('Continue with Google'), findsOneWidget);
+  });
+
+  testWidgets('a fresh sign in shows no session notice', (tester) async {
+    await _pumpLogin(
+      tester,
+      adapter: FakeResponderAdapter.json(_tokenResponse),
+      sheet: (url, scheme) async => 'upfler://auth?code=c',
+    );
+    await settleWidgets(tester);
+
+    expect(find.text('Your session took a nap'), findsNothing);
   });
 }

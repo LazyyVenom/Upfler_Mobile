@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_templates_provider.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_tile.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -23,9 +22,11 @@ class StartNewHabitRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final ui = context.ui;
-    final templates = ref.watch(
-      habitTemplateSearchProvider((categoryId: null, searchQuery: null)),
-    );
+    final provider = habitTemplateSearchProvider((
+      categoryId: null,
+      searchQuery: null,
+    ));
+    final templates = ref.watch(provider);
     final items = (templates.value ?? const []).take(_rowLimit).toList();
 
     return Column(
@@ -60,13 +61,9 @@ class StartNewHabitRow extends ConsumerWidget {
           ],
         ),
         if (templates.hasError)
-          UiEmptyState(
-            message: apiErrorMessage(
-              templates.error!,
-              'Failed to load templates',
-            ),
-            messageColor: ui.danger,
-            variant: UiEmptyStateVariant.compact,
+          UiFailureInline(
+            error: templates.error,
+            onRetry: () => ref.invalidate(provider),
           )
         else if (templates.isLoading && !templates.hasValue)
           SizedBox(

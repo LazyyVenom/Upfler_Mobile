@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_action.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
@@ -196,17 +197,15 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
           const SizedBox(height: UiSpace.s4),
           if (primary == null && state.loading)
             const UiSkeletonBlock(rows: 2, rowHeight: 140)
+          else if (primary == null && state.loadError != null)
+            UiFailureInline(error: state.loadError, onRetry: _load)
           else if (primary == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: UiSpace.s6),
               child: UiEmptyState(
-                message: state.error ?? 'No companions yet',
-                description: state.error == null
-                    ? 'Your companion will appear here once it hatches.'
-                    : null,
-                icon: state.error == null
-                    ? FontAwesomeIcons.paw
-                    : FontAwesomeIcons.triangleExclamation,
+                message: 'No companions yet',
+                description: 'Your companion will appear here once it hatches.',
+                icon: FontAwesomeIcons.paw,
                 actionLabel: 'Retry',
                 onAction: _load,
               ),

@@ -69,11 +69,9 @@ class _MyGoalsState extends ConsumerState<_MyGoals> {
             ),
       children: [
         if (state.error != null && goals.isEmpty)
-          UiEmptyState(
-            message: state.error!,
-            variant: UiEmptyStateVariant.compact,
-            actionLabel: 'Retry',
-            onAction: () => ref.read(goalsProvider.notifier).fetch(),
+          UiFailureInline(
+            error: state.error,
+            onRetry: () => ref.read(goalsProvider.notifier).fetch(),
           )
         else if (goals.isEmpty)
           ProfileTabEmpty(

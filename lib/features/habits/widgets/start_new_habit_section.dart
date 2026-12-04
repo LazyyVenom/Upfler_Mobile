@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_templates_provider.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_tile.dart';
@@ -56,7 +56,6 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final categories = ref.watch(habitCategoriesProvider);
     final templates = ref.watch(habitTemplateSearchProvider(_query));
     final categoryOptions = [
@@ -86,13 +85,9 @@ class _StartNewHabitSectionState extends ConsumerState<StartNewHabitSection> {
             },
           ),
         if (templates.hasError)
-          UiEmptyState(
-            message: apiErrorMessage(
-              templates.error!,
-              'Failed to load templates',
-            ),
-            messageColor: ui.danger,
-            variant: UiEmptyStateVariant.compact,
+          UiFailureInline(
+            error: templates.error,
+            onRetry: () => ref.invalidate(habitTemplateSearchProvider(_query)),
           )
         else if (templates.isLoading && !templates.hasValue)
           const UiSkeletonBlock(rows: 3, rowHeight: 64)

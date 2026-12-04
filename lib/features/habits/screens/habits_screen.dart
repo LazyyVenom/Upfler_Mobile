@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_item.dart';
@@ -84,12 +84,10 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     AsyncValue<List<UserHabit>> habits,
     List<UserHabit> all,
   ) {
-    final ui = context.ui;
     if (habits.hasError) {
-      return UiEmptyState(
-        message: apiErrorMessage(habits.error!, 'Failed to load habits'),
-        messageColor: ui.danger,
-        variant: UiEmptyStateVariant.compact,
+      return UiFailureInline(
+        error: habits.error,
+        onRetry: () => ref.invalidate(myHabitsProvider),
       );
     }
     if (habits.isLoading && !habits.hasValue) {

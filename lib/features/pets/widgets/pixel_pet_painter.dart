@@ -52,6 +52,7 @@ final class PixelPetPainter extends CustomPainter {
     required this.mood,
     this.anim = PetAnim.idle,
     this.frame = 0,
+    this.eyesClosed = false,
   });
 
   final String speciesId;
@@ -59,6 +60,7 @@ final class PixelPetPainter extends CustomPainter {
   final PetMood mood;
   final PetAnim anim;
   final int frame;
+  final bool eyesClosed;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -100,16 +102,18 @@ final class PixelPetPainter extends CustomPainter {
     canvas.restore();
   }
 
-  _EyeStyle _eyeStyle(int step) => switch (anim) {
-    PetAnim.sleeping => _EyeStyle.closed,
-    PetAnim.happy => _EyeStyle.smile,
-    PetAnim.eating => step.isOdd ? _EyeStyle.smile : _EyeStyle.open,
-    PetAnim.idle => switch (mood) {
-      PetMood.sleepy => _EyeStyle.closed,
-      PetMood.ecstatic => _EyeStyle.smile,
-      PetMood.hungry || PetMood.content => _EyeStyle.open,
-    },
-  };
+  _EyeStyle _eyeStyle(int step) => eyesClosed
+      ? _EyeStyle.closed
+      : switch (anim) {
+          PetAnim.sleeping => _EyeStyle.closed,
+          PetAnim.happy => _EyeStyle.smile,
+          PetAnim.eating => step.isOdd ? _EyeStyle.smile : _EyeStyle.open,
+          PetAnim.idle => switch (mood) {
+            PetMood.sleepy => _EyeStyle.closed,
+            PetMood.ecstatic => _EyeStyle.smile,
+            PetMood.hungry || PetMood.content => _EyeStyle.open,
+          },
+        };
 
   void _drawShadow(Canvas canvas, PixelSpan shadow, int hop) {
     final inset = hop.abs() ~/ 2 + 1;
@@ -290,5 +294,6 @@ final class PixelPetPainter extends CustomPainter {
       oldDelegate.stage != stage ||
       oldDelegate.mood != mood ||
       oldDelegate.anim != anim ||
-      oldDelegate.frame != frame;
+      oldDelegate.frame != frame ||
+      oldDelegate.eyesClosed != eyesClosed;
 }

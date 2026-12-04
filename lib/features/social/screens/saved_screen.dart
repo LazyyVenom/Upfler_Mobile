@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/bookmarks/data/bookmarks_repository.dart';
@@ -44,6 +45,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
   bool _loading = true;
   bool _loadingMore = false;
   String? _error;
+  Object? _loadError;
   int _requestId = 0;
 
   @override
@@ -70,6 +72,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
         _loading = true;
       }
       _error = null;
+      _loadError = null;
     });
     try {
       final page = await ref
@@ -93,6 +96,7 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     } catch (error) {
       if (!mounted || id != _requestId || isCancelled(error)) return;
       setState(() {
+        _loadError = error;
         _error = apiErrorMessage(error, 'Failed to load saved items');
       });
     } finally {
@@ -178,6 +182,10 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
     if (_loading) {
       return const UiSkeletonList(rows: 5);
     }
+    final loadError = _loadError;
+    if (_items.isEmpty && loadError != null) {
+      return UiFailureInline(error: loadError, onRetry: () => _load(_tab, 0));
+    }
     if (_items.isEmpty) {
       return UiEmptyState(
         message: _error ?? 'Nothing saved yet',
@@ -187,8 +195,6 @@ class _SavedScreenState extends ConsumerState<SavedScreen> {
         icon: _error == null
             ? FontAwesomeIcons.bookmark
             : FontAwesomeIcons.triangleExclamation,
-        actionLabel: _error != null ? 'Retry' : null,
-        onAction: _error != null ? () => _load(_tab, 0) : null,
       );
     }
     return Column(

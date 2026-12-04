@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/upfler_logo.dart';
 
@@ -10,10 +11,14 @@ class AuthScaffold extends StatelessWidget {
     super.key,
     required this.onGoogle,
     required this.googleLoading,
+    this.sessionExpired = false,
+    this.onDismissExpired,
   });
 
   final VoidCallback? onGoogle;
   final bool googleLoading;
+  final bool sessionExpired;
+  final VoidCallback? onDismissExpired;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +47,11 @@ class AuthScaffold extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: UiSpace.s4,
                     children: [
+                      if (sessionExpired)
+                        UiFailureNotice(
+                          kind: FailureKind.sessionExpired,
+                          onDismiss: onDismissExpired,
+                        ),
                       Container(
                         padding: const EdgeInsets.all(UiSpace.s6),
                         decoration: BoxDecoration(

@@ -66,9 +66,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
       if (id != _requestId) return;
       state = state.copyWith(
         loading: false,
-        error: isCancelled(error)
-            ? null
-            : apiErrorMessage(error, 'Failed to load feed'),
+        error: isCancelled(error) ? null : error,
       );
     }
   }
@@ -98,9 +96,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
       if (id != _requestId) return;
       state = state.copyWith(
         loading: false,
-        error: isCancelled(error)
-            ? null
-            : apiErrorMessage(error, 'Failed to load feed'),
+        error: isCancelled(error) ? null : error,
       );
     }
   }
@@ -117,9 +113,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
       if (id != _postRequestId) return;
       state = state.copyWith(
         currentPost: null,
-        currentPostError: isCancelled(error)
-            ? null
-            : apiErrorMessage(error, 'Post not found'),
+        currentPostError: isCancelled(error) ? null : error,
       );
     }
   }
@@ -155,9 +149,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
       if (id != _userPostsRequestId) return;
       state = state.copyWith(
         userPostsLoading: false,
-        userPostsError: isCancelled(error)
-            ? null
-            : apiErrorMessage(error, 'Failed to load posts'),
+        userPostsError: isCancelled(error) ? null : error,
       );
     }
   }
@@ -193,9 +185,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
       if (id != _userPostsRequestId) return;
       state = state.copyWith(
         userPostsLoading: false,
-        userPostsError: isCancelled(error)
-            ? null
-            : apiErrorMessage(error, 'Failed to load posts'),
+        userPostsError: isCancelled(error) ? null : error,
       );
     }
   }

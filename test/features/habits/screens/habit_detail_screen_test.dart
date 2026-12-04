@@ -368,7 +368,7 @@ void main() {
       location: '/today/habits/$_templateId',
     );
 
-    expect(find.text('Failed to load habit stats'), findsOneWidget);
+    expect(find.text("Couldn't load this"), findsOneWidget);
     expect(find.text('Longest Streak'), findsNothing);
   });
 
@@ -382,7 +382,11 @@ void main() {
       location: '/today/habits/$_templateId',
     );
 
-    expect(find.text('Habit template not found.'), findsOneWidget);
+    expect(find.text('This page wandered off'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('failure-inline-notFound')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('deleting a log calls the endpoint and removes the row', (

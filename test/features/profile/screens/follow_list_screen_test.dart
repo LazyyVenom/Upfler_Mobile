@@ -86,7 +86,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Lists are down'), findsOneWidget);
+    expect(find.text("Couldn't load this"), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('failure-inline-couldNotLoad')),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 

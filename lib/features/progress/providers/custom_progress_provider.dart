@@ -12,12 +12,14 @@ class CustomProgressState {
     this.entriesById = const {},
     this.loading = false,
     this.error,
+    this.loadError,
   });
 
   final List<Tracker> items;
   final Map<String, List<TrackerEntry>> entriesById;
   final bool loading;
   final String? error;
+  final Object? loadError;
 
   CustomProgressState copyWith({
     List<Tracker>? items,
@@ -25,12 +27,14 @@ class CustomProgressState {
     bool? loading,
     String? error,
     bool clearError = false,
+    Object? loadError,
   }) {
     return CustomProgressState(
       items: items ?? this.items,
       entriesById: entriesById ?? this.entriesById,
       loading: loading ?? this.loading,
       error: clearError ? null : (error ?? this.error),
+      loadError: clearError ? null : (loadError ?? this.loadError),
     );
   }
 }
@@ -88,6 +92,7 @@ class CustomProgressController extends Notifier<CustomProgressState> {
       state = state.copyWith(
         loading: false,
         error: apiErrorMessage(error, 'Failed to load trackers'),
+        loadError: error,
       );
       return false;
     }

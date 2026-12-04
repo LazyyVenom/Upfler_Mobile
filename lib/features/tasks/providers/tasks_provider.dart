@@ -47,9 +47,7 @@ class TasksController extends Notifier<TasksState> {
       if (!_alive(token) || seq != _fetchSeq) return;
       state = state.copyWith(
         loading: false,
-        error: isCancelled(error)
-            ? null
-            : apiErrorMessage(error, 'Failed to load tasks'),
+        error: isCancelled(error) ? null : error,
       );
     }
   }
@@ -66,11 +64,7 @@ class TasksController extends Notifier<TasksState> {
       );
     } catch (error) {
       if (!_alive(token) || seq != _totalSeq) return;
-      state = state.copyWith(
-        error: isCancelled(error)
-            ? null
-            : apiErrorMessage(error, 'Failed to load tasks'),
-      );
+      state = state.copyWith(error: isCancelled(error) ? null : error);
     }
   }
 

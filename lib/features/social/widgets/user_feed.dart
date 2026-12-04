@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/social/models/feed_filter.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
@@ -117,11 +118,9 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
         else if (state.error != null && posts.isEmpty)
           SliverToBoxAdapter(
             child: UiSwipeSlide(
-              child: UiEmptyState(
-                message: state.error!,
-                icon: FontAwesomeIcons.triangleExclamation,
-                actionLabel: 'Retry',
-                onAction: () => notifier.fetchFeed(),
+              child: UiFailureInline(
+                error: state.error,
+                onRetry: () => notifier.fetchFeed(),
               ),
             ),
           )

@@ -172,9 +172,7 @@ class NotificationsController extends Notifier<NotificationsState> {
       }
       state = state.copyWith(
         loading: false,
-        error: isCancelled(error)
-            ? state.error
-            : apiErrorMessage(error, 'Failed to load notifications'),
+        error: isCancelled(error) ? state.error : error,
       );
     }
   }

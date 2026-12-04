@@ -57,7 +57,7 @@ void main() {
     await tester.pumpWidget(await scopedApp(adapter: adapter, home: _tab()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Trackers are down'), findsOneWidget);
+    expect(find.text("Couldn't load this"), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
 }

@@ -10,6 +10,6 @@ abstract class TasksState with _$TasksState {
     int? completedTotal,
     int? openTotal,
     @Default(false) bool loading,
-    String? error,
+    Object? error,
   }) = _TasksState;
 }
