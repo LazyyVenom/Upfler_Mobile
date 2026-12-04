@@ -41,11 +41,13 @@ struct HomeView: View {
             .padding(.bottom, model.undo == nil ? 0 : 44)
             .animation(.snappy, value: quickLog.map(\.id))
         }
+        .scrollBounceBehavior(.basedOnSize)
         .overlay(alignment: .bottom) {
             UndoBanner(model: model)
                 .animation(.snappy, value: model.undo?.id)
         }
         .navigationTitle("Today")
+        .containerBackground(PageTint.gradient(.upflerInk), for: .tabView)
     }
 
     private var hero: some View {

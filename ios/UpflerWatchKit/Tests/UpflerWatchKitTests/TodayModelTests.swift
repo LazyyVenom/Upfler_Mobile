@@ -426,11 +426,11 @@ final class TodayModelTests: XCTestCase {
         let url = tempURL()
         let h = habit(target: 1, value: 1)
         let yesterday = Date().addingTimeInterval(-86400 * 2)
-        SnapshotStore.save(WatchSnapshot(habits: [h], tasks: [], goals: [], updatedAt: yesterday), to: url)
+        SnapshotStore.save(WatchSnapshot(habits: [h], tasks: [], updatedAt: yesterday), to: url)
         let model = TodayModel(session: store, api: api, queue: queue, snapshotURL: url)
         XCTAssertEqual(model.habits.count, 1)
         XCTAssertFalse(model.habits[0].isDone)
-        SnapshotStore.save(WatchSnapshot(habits: [h], tasks: [], goals: [], updatedAt: Date()), to: url)
+        SnapshotStore.save(WatchSnapshot(habits: [h], tasks: [], updatedAt: Date()), to: url)
         let model2 = TodayModel(session: store, api: api, queue: queue, snapshotURL: url)
         XCTAssertTrue(model2.habits[0].isDone)
     }

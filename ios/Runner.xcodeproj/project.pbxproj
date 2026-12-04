@@ -7,7 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		080915958600B25EE8D0833A /* GoalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */; };
 		A1C0FFEE0000000000000003 /* WatchComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE0000000000000004 /* WatchComponents.swift */; };
 		A1C0FFEE0000000000000001 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE0000000000000002 /* HomeView.swift */; };
 		12BCFD734C0AC033484060EA /* UpflerWatchKit in Frameworks */ = {isa = PBXBuildFile; productRef = D4A307D3E8E530216AD7F55B /* UpflerWatchKit */; };
@@ -149,7 +148,6 @@
 		EBC751ED24FE5BEFC1F153BA /* UpflerWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UpflerWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1C0FFEE0000000000000002 /* HomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		A1C0FFEE0000000000000004 /* WatchComponents.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchComponents.swift; sourceTree = "<group>"; };
-		FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GoalsView.swift; sourceTree = "<group>"; };
 		FF1ED5D19F7A590917EA5405 /* UpflerWatchTourTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = UpflerWatchTourTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -211,7 +209,6 @@
 				6A70352F04CC6EC2C51F6495 /* HabitsView.swift */,
 				560EB03947668DA6835FC9D3 /* SignedOutView.swift */,
 				1ABFB754433DD3BE2FD80C10 /* TasksView.swift */,
-				FDEB2A5472C6F0C9EEF62A41 /* GoalsView.swift */,
 				A1C0FFEE0000000000000004 /* WatchComponents.swift */,
 				A1C0FFEE0000000000000002 /* HomeView.swift */,
 				E926DE10194F0C395C724794 /* FocusView.swift */,
@@ -581,7 +578,6 @@
 				B793D7EB23B4CB089750B47F /* HabitsView.swift in Sources */,
 				F4126993279B4B757D4FCDA0 /* SignedOutView.swift in Sources */,
 				8E2C301E768D4024086E749E /* TasksView.swift in Sources */,
-				080915958600B25EE8D0833A /* GoalsView.swift in Sources */,
 				A1C0FFEE0000000000000003 /* WatchComponents.swift in Sources */,
 				A1C0FFEE0000000000000001 /* HomeView.swift in Sources */,
 				9D6841AAD3AAA52CFBCBBE27 /* FocusView.swift in Sources */,

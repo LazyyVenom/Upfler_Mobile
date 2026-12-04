@@ -1,9 +1,14 @@
 import SwiftUI
 import UpflerWatchKit
 
+enum WatchPage: Hashable {
+    case home, habits, tasks, focus
+}
+
 struct RootView: View {
     @ObservedObject var model: TodayModel
     let focus: FocusModel
+    @State private var page: WatchPage = .home
 
     var body: some View {
         Group {
@@ -15,14 +20,17 @@ struct RootView: View {
                 LoadFailedView(model: model)
             } else {
                 NavigationStack {
-                    TabView {
+                    TabView(selection: $page) {
                         HomeView(model: model)
+                            .tag(WatchPage.home)
                         HabitsView(model: model)
+                            .tag(WatchPage.habits)
                         TasksView(model: model)
-                        FocusView(model: focus, pet: model.pet)
-                        GoalsView(model: model)
+                            .tag(WatchPage.tasks)
+                        FocusView(model: focus, pet: model.pet, active: page == .focus)
+                            .tag(WatchPage.focus)
                     }
-                    .tabViewStyle(.verticalPage)
+                    .tabViewStyle(.page(indexDisplayMode: .automatic))
                 }
             }
         }

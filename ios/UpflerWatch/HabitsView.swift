@@ -49,6 +49,7 @@ struct HabitsView: View {
                             trailing: "\(model.progress.done)/\(model.progress.total)")
                     }
                 }
+                .scrollBounceBehavior(.basedOnSize)
             }
         }
         .navigationTitle("Habits")
@@ -127,6 +128,7 @@ struct HabitDetailView: View {
     @State private var value: Double = 0
     @State private var loaded = false
     @State private var saving = false
+    @FocusState private var crownFocused: Bool
 
     private var habit: Habit? { model.habits.first { $0.id == habitId } }
 
@@ -151,83 +153,92 @@ struct HabitDetailView: View {
         let step = habit.step
         let fraction = habit.targetValue > 0 ? min(1, value / habit.targetValue) : (value > 0 ? 1 : 0)
         let changed = value != habit.value
-        return ScrollView {
-            VStack(spacing: 8) {
-                ZStack {
-                    ProgressRing(progress: fraction, lineWidth: 8)
-                        .animation(.snappy, value: fraction)
-                    VStack(spacing: 0) {
-                        Text(Habit.format(value))
-                            .font(.system(size: 32, weight: .bold, design: .rounded))
-                            .monospacedDigit()
-                            .contentTransition(.numericText(value: value))
-                            .minimumScaleFactor(0.5)
-                            .lineLimit(1)
-                        Text("of \(Habit.format(habit.targetValue))\(habit.unitAbbreviation.map { " \($0)" } ?? "")")
-                            .font(.caption2)
-                            .foregroundStyle(Color.upflerMuted)
-                            .lineLimit(1)
-                    }
-                    .padding(.horizontal, 16)
+        return VStack(spacing: 6) {
+            ZStack {
+                ProgressRing(progress: fraction, lineWidth: 8)
+                    .animation(.snappy, value: fraction)
+                VStack(spacing: 0) {
+                    Text(Habit.format(value))
+                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: value))
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                    Text("of \(Habit.format(habit.targetValue))\(habit.unitAbbreviation.map { " \($0)" } ?? "")")
+                        .font(.caption2)
+                        .foregroundStyle(Color.upflerMuted)
+                        .lineLimit(1)
                 }
-                .frame(width: 104, height: 104)
-                .focusable(true)
-                .digitalCrownRotation(
-                    $value, from: range.lowerBound, through: range.upperBound, by: step,
-                    sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(habit.name)
-                .accessibilityValue("\(Habit.format(value)) of \(Habit.format(habit.targetValue))")
-                .accessibilityAdjustableAction { direction in
-                    switch direction {
-                    case .increment: bump(step, range)
-                    case .decrement: bump(-step, range)
-                    @unknown default: break
-                    }
-                }
-                HStack(spacing: 8) {
-                    stepper("minus", label: "Decrease") { bump(-step, range) }
-                        .disabled(value <= range.lowerBound)
-                    stepper("plus", label: "Increase") { bump(step, range) }
-                        .disabled(value >= range.upperBound)
-                }
-                if changed {
-                    Button {
-                        save(habit, value)
-                    } label: {
-                        Text(saving ? "Saving…" : "Save \(Habit.format(value))")
-                    }
-                    .buttonStyle(InkButtonStyle())
-                    .disabled(saving)
-                } else if !habit.isDone {
-                    Button {
-                        value = habit.targetValue
-                        save(habit, habit.targetValue)
-                    } label: {
-                        Label("Complete", systemImage: "checkmark")
-                    }
-                    .buttonStyle(InkButtonStyle())
-                    .disabled(saving)
-                }
-                Text("Turn the Digital Crown to adjust")
-                    .font(.caption2)
-                    .foregroundStyle(Color.upflerMuted)
-                    .multilineTextAlignment(.center)
+                .padding(.horizontal, 16)
             }
-            .padding(.horizontal, 4)
+            .aspectRatio(1, contentMode: .fit)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .focusable(true)
+            .focused($crownFocused)
+            .focusEffectDisabled()
+            .digitalCrownRotation(
+                $value, from: range.lowerBound, through: range.upperBound, by: step,
+                sensitivity: .medium, isContinuous: false, isHapticFeedbackEnabled: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(habit.name)
+            .accessibilityValue("\(Habit.format(value)) of \(Habit.format(habit.targetValue))")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: bump(step, range)
+                case .decrement: bump(-step, range)
+                @unknown default: break
+                }
+            }
+            HStack(spacing: 6) {
+                stepper("minus", label: "Decrease") { bump(-step, range) }
+                    .disabled(value <= range.lowerBound)
+                action(habit, changed: changed)
+                stepper("plus", label: "Increase") { bump(step, range) }
+                    .disabled(value >= range.upperBound)
+            }
         }
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { crownFocused = true }
         .navigationTitle(habit.name)
+    }
+
+    @ViewBuilder
+    private func action(_ habit: Habit, changed: Bool) -> some View {
+        if changed {
+            Button {
+                save(habit, value)
+            } label: {
+                Text(saving ? "Saving…" : "Save")
+            }
+            .buttonStyle(InkButtonStyle())
+            .disabled(saving)
+            .accessibilityLabel("Save \(Habit.format(value))")
+        } else if !habit.isDone {
+            Button {
+                value = habit.targetValue
+                save(habit, habit.targetValue)
+            } label: {
+                Label("Done", systemImage: "checkmark")
+            }
+            .buttonStyle(InkButtonStyle())
+            .disabled(saving)
+            .accessibilityLabel("Complete")
+        } else {
+            Label("Done", systemImage: "checkmark")
+                .font(.system(.footnote, design: .rounded).weight(.semibold))
+                .foregroundStyle(Color.upflerMuted)
+                .frame(maxWidth: .infinity, minHeight: 40)
+        }
     }
 
     private func stepper(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 18, weight: .bold))
-                .frame(maxWidth: .infinity, minHeight: 40)
-                .background(Capsule().fill(Color.upflerTrack))
-                .foregroundStyle(Color.upflerInk)
+                .font(.system(size: 14, weight: .bold))
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(InkButtonStyle(fill: .upflerTrack, foreground: .upflerInk))
+        .frame(width: 44)
         .accessibilityLabel(label)
     }
 

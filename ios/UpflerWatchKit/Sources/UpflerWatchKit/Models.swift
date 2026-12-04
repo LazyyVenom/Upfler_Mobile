@@ -55,20 +55,6 @@ public struct TaskItem: Codable, Identifiable, Sendable, Equatable {
     }
 }
 
-public struct Goal: Codable, Identifiable, Sendable, Equatable {
-    public var id: UUID
-    public var title: String
-    public var description: String?
-    public var quote: String?
-
-    public init(id: UUID, title: String, description: String? = nil, quote: String? = nil) {
-        self.id = id
-        self.title = title
-        self.description = description
-        self.quote = quote
-    }
-}
-
 public struct FocusSettings: Codable, Sendable, Equatable {
     public var focusMinutes: Int
     public var autoLog: Bool

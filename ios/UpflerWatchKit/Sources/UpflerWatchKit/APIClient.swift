@@ -72,10 +72,6 @@ public actor APIClient {
         _ = try await send("PATCH", "/tasks/\(id.uuidString.lowercased())", body: body)
     }
 
-    public func goals() async throws -> [Goal] {
-        try decode(Page<Goal>.self, from: try await send("GET", "/goals/me")).items
-    }
-
     private struct PetsPage: Decodable, Sendable { let pets: [PetSummary] }
 
     public func primaryPet() async throws -> PetSummary? {
