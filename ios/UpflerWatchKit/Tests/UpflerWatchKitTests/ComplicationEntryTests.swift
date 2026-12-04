@@ -48,4 +48,24 @@ final class ComplicationEntryTests: XCTestCase {
     func testProgressClampsToOne() {
         XCTAssertEqual(ComplicationEntry(streak: 1, done: 5, total: 3).progress, 1)
     }
+
+    func testComplicationTextIsCountsOnly() {
+        let some = ComplicationEntry(streak: 7, done: 2, total: 5)
+        XCTAssertEqual(some.countText, "2/5")
+        XCTAssertEqual(some.inlineText, "2/5 · 7d")
+        XCTAssertEqual(some.detailText, "3 habits to go")
+        XCTAssertEqual(some.accessibilityText, "Streak 7 days, 2 of 5 habits done")
+        XCTAssertFalse(some.isAllDone)
+        let one = ComplicationEntry(streak: 1, done: 3, total: 4)
+        XCTAssertEqual(one.detailText, "1 habit to go")
+        let done = ComplicationEntry(streak: 12, done: 4, total: 4)
+        XCTAssertTrue(done.isAllDone)
+        XCTAssertEqual(done.inlineText, "All done · 12d")
+        XCTAssertEqual(done.detailText, "All habits done")
+        let empty = ComplicationEntry(streak: 3, done: 0, total: 0)
+        XCTAssertEqual(empty.countText, "—")
+        XCTAssertEqual(empty.inlineText, "3-day streak")
+        XCTAssertEqual(empty.detailText, "Nothing due today")
+        XCTAssertEqual(ComplicationEntry(streak: 0, done: 0, total: 0).inlineText, "Upfler")
+    }
 }

@@ -22,7 +22,7 @@ final class AppModel: ObservableObject {
             snapshotURL: dir.appendingPathComponent("snapshot.json"),
             complicationURL: SharedContainer.complicationURL(),
             reloadWidgets: { WidgetCenter.shared.reloadAllTimelines() },
-            haptic: { WKInterfaceDevice.current().play($0 == .click ? .click : .failure) })
+            haptic: { Haptics.feedback($0) })
         session = store
         today = model
         focus = FocusModel(

@@ -42,18 +42,20 @@ struct StreakWidgetView: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
     var entry: StreakEntry
 
+    private var data: ComplicationEntry { entry.data }
+
     private var flame: Color {
-        renderingMode == .fullColor ? Color.upflerWarning : .primary
+        renderingMode == .fullColor ? Color.upflerFlame : .primary
     }
 
-    private var description: String {
-        "Streak \(entry.data.streak) days, \(entry.data.done) of \(entry.data.total) habits done"
+    private var ring: Color {
+        renderingMode == .fullColor ? Color.upflerInk : .primary
     }
 
     var body: some View {
         content
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(description)
+            .accessibilityLabel(data.accessibilityText)
             .containerBackground(.fill.tertiary, for: .widget)
     }
 
@@ -61,36 +63,75 @@ struct StreakWidgetView: View {
     private var content: some View {
         switch family {
         case .accessoryRectangular:
-            HStack(spacing: 6) {
-                Image(systemName: "flame.fill")
-                    .widgetAccentable()
-                    .foregroundStyle(flame)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Streak \(entry.data.streak) days")
-                        .font(.headline)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Text("\(entry.data.done)/\(entry.data.total) habits today")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                }
-                Spacer(minLength: 0)
-            }
+            rectangular
         case .accessoryInline:
-            Label("\(entry.data.streak) · \(entry.data.done)/\(entry.data.total)", systemImage: "flame.fill")
+            Label(data.inlineText, systemImage: data.isAllDone ? "checkmark.circle.fill" : "flame.fill")
+        case .accessoryCorner:
+            Image(systemName: data.isAllDone ? "checkmark" : "flame.fill")
+                .font(.title3.weight(.bold))
+                .foregroundStyle(data.isAllDone ? ring : flame)
+                .widgetAccentable()
+                .widgetLabel {
+                    Gauge(value: data.progress) {
+                        Text("Habits")
+                    } currentValueLabel: {
+                        Text(data.countText)
+                    } minimumValueLabel: {
+                        Text("\(data.streak)")
+                    } maximumValueLabel: {
+                        Text("")
+                    }
+                    .tint(ring)
+                }
         default:
-            Gauge(value: entry.data.progress) {
-                Image(systemName: "flame.fill")
-                    .widgetAccentable()
-                    .foregroundStyle(flame)
-            } currentValueLabel: {
-                Text("\(entry.data.streak)")
-            }
-            .gaugeStyle(.accessoryCircular)
-            .tint(.accentColor)
+            circular
         }
+    }
+
+    private var circular: some View {
+        Gauge(value: data.progress) {
+            Image(systemName: "flame.fill")
+        } currentValueLabel: {
+            VStack(spacing: -2) {
+                Image(systemName: data.isAllDone ? "checkmark" : "flame.fill")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(data.isAllDone ? ring : flame)
+                    .widgetAccentable()
+                Text("\(data.streak)")
+                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                    .minimumScaleFactor(0.6)
+            }
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+        .tint(ring)
+    }
+
+    private var rectangular: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 4) {
+                Image(systemName: "flame.fill")
+                    .foregroundStyle(flame)
+                    .widgetAccentable()
+                Text("\(data.streak) day streak")
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .font(.system(.headline, design: .rounded))
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(data.countText)
+                    .font(.system(.title3, design: .rounded).weight(.bold))
+                    .monospacedDigit()
+                Text(data.detailText)
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            Gauge(value: data.progress) { EmptyView() }
+                .gaugeStyle(.accessoryLinearCapacity)
+                .tint(ring)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -100,9 +141,11 @@ struct StreakWidget: Widget {
             StreakWidgetView(entry: entry)
                 .redacted(reason: entry.isPlaceholder ? .placeholder : [])
         }
-        .configurationDisplayName("Streak")
-        .description("Your habit streak.")
-        .supportedFamilies([.accessoryCircular, .accessoryRectangular, .accessoryInline])
+        .configurationDisplayName("Today")
+        .description("Your streak and today's habit progress.")
+        .supportedFamilies([
+            .accessoryCircular, .accessoryRectangular, .accessoryInline, .accessoryCorner,
+        ])
     }
 }
 

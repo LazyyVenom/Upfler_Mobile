@@ -5,7 +5,15 @@ public enum AddTaskResult: Sendable, Equatable {
 }
 
 public enum TodayHaptic: Sendable, Equatable {
-    case click, failure
+    case click, success, celebrate, failure
+}
+
+public struct HabitUndo: Equatable, Sendable {
+    public let id: UUID
+    public let habitId: UUID
+    public let name: String
+    public let previous: Double
+    public let completed: Bool
 }
 
 @MainActor
@@ -17,6 +25,10 @@ public final class TodayModel: ObservableObject {
     @Published public private(set) var loaded = false
     @Published public private(set) var loadFailed = false
     @Published public private(set) var pendingSync = 0
+    @Published public private(set) var pet: PetSummary?
+    @Published public private(set) var isOffline = false
+    @Published public private(set) var lastSyncedAt: Date?
+    @Published public private(set) var undo: HabitUndo?
 
     private let session: SessionStore
     private let api: APIClient
@@ -53,11 +65,18 @@ public final class TodayModel: ObservableObject {
             }
             tasks = snap.tasks
             goals = snap.goals
+            pet = snap.pet
         }
         session.onSignOut = { [weak self] in
             Task { @MainActor in await self?.handleSignOut() }
         }
     }
+
+    public var progress: DayProgress { DayProgress(habits: habits) }
+
+    public var hasData: Bool { !habits.isEmpty || !tasks.isEmpty || !goals.isEmpty }
+
+    public var reaction: PetReaction { PetReaction(progress: progress, pet: pet, now: now()) }
 
     public func sessionChanged() async {
         isSignedIn = session.credentials != nil
@@ -82,17 +101,20 @@ public final class TodayModel: ObservableObject {
         async let h = try? api.habits()
         async let t = try? api.openTasks()
         async let g = try? api.goals()
-        let (newHabits, newTasks, newGoals) = await (h, t, g)
+        async let p = try? api.primaryPet()
+        let (newHabits, newTasks, newGoals, newPet) = await (h, t, g, p)
         guard session.credentials != nil else {
             await handleSignOut()
             return
         }
+        let reached = newHabits != nil || newTasks != nil || newGoals != nil
         defer {
             loaded = true
-            loadFailed =
-                newHabits == nil && newTasks == nil && newGoals == nil && habits.isEmpty
-                && tasks.isEmpty && goals.isEmpty
+            isOffline = !reached
+            if reached { lastSyncedAt = now() }
+            loadFailed = !reached && !hasData
         }
+        if let newPet { pet = newPet }
         let pending = await queue.pending
         pendingSync = pending.count
         if var fresh = newHabits {
@@ -126,40 +148,77 @@ public final class TodayModel: ObservableObject {
     }
 
     public func toggleHabit(_ id: UUID) async {
+        guard let habit = habits.first(where: { $0.templateId == id }) else { return }
+        let target: Double = habit.isDone ? 0 : (habit.targetValue > 0 ? habit.targetValue : 1)
+        await setHabit(id, value: target)
+    }
+
+    public func setHabit(_ id: UUID, value: Double, recordUndo: Bool = true) async {
         guard inFlightHabits[id] == nil,
             let i = habits.firstIndex(where: { $0.templateId == id })
         else { return }
         let before = habits[i]
-        let target: Double = before.isDone ? 0 : (before.targetValue > 0 ? before.targetValue : 1)
+        let target = max(0, value)
+        guard target != before.value else { return }
         habits[i].value = target
+        let becameDone = !before.isDone && habits[i].isDone
         inFlightHabits[id] = target
         persist()
+        if becameDone {
+            haptic(progress.isAllDone ? .celebrate : .success)
+        } else {
+            haptic(.click)
+        }
         let requestId = UUID()
         let day = APIClient.dayString(now())
         defer { inFlightHabits[id] = nil }
         let mutation = Mutation.habit(
             templateId: id, value: target, requestId: requestId, day: day)
+        let applied: Bool
         if await queue.pending.contains(where: { $0.habitId == id }) {
             await queue.enqueue(mutation)
             await queue.flush()
             await refreshPending()
-            haptic(.click)
+            applied = true
+        } else {
+            do {
+                try await api.setHabit(id, value: target, requestId: requestId, day: day)
+                isOffline = false
+                applied = true
+            } catch let e as APIError where Self.keepsOptimistic(e) {
+                await queue.enqueue(mutation)
+                await refreshPending()
+                if e == .offline { isOffline = true }
+                applied = true
+            } catch {
+                if let j = habits.firstIndex(where: { $0.templateId == id }) {
+                    habits[j].value = before.value
+                    persist()
+                }
+                applied = false
+            }
+        }
+        guard applied else {
+            haptic(.failure)
             return
         }
-        do {
-            try await api.setHabit(id, value: target, requestId: requestId, day: day)
-            haptic(.click)
-        } catch let e as APIError where Self.keepsOptimistic(e) {
-            await queue.enqueue(mutation)
-            await refreshPending()
-            haptic(.click)
-        } catch {
-            if let j = habits.firstIndex(where: { $0.templateId == id }) {
-                habits[j].value = before.value
-                persist()
-            }
-            haptic(.failure)
+        if recordUndo {
+            undo = HabitUndo(
+                id: UUID(), habitId: id, name: before.name, previous: before.value,
+                completed: becameDone)
+        } else if undo?.habitId == id {
+            undo = nil
         }
+    }
+
+    public func undoLast() async {
+        guard let u = undo else { return }
+        undo = nil
+        await setHabit(u.habitId, value: u.previous, recordUndo: false)
+    }
+
+    public func dismissUndo(_ id: UUID) {
+        if undo?.id == id { undo = nil }
     }
 
     public func toggleTask(_ id: UUID) async {
@@ -170,21 +229,21 @@ public final class TodayModel: ObservableObject {
         tasks[i].completed = target
         inFlightTasks[id] = target
         persist()
+        haptic(target ? .success : .click)
         defer { inFlightTasks[id] = nil }
         if await queue.pending.contains(where: { $0.taskId == id }) {
             await queue.enqueue(.task(id: id, completed: target))
             await queue.flush()
             await refreshPending()
-            haptic(.click)
             return
         }
         do {
             try await api.setTask(id, completed: target)
-            haptic(.click)
+            isOffline = false
         } catch let e as APIError where Self.keepsOptimistic(e) {
             await queue.enqueue(.task(id: id, completed: target))
             await refreshPending()
-            haptic(.click)
+            if e == .offline { isOffline = true }
         } catch {
             if let j = tasks.firstIndex(where: { $0.id == id }) {
                 tasks[j].completed = before
@@ -204,9 +263,12 @@ public final class TodayModel: ObservableObject {
         do {
             let created = try await api.addTask(title: trimmed, endTime: end)
             tasks.insert(created, at: 0)
+            isOffline = false
             persist()
+            haptic(.success)
             return .added
         } catch APIError.offline {
+            isOffline = true
             return .offline
         } catch {
             return .checkOnIPhone
@@ -229,6 +291,10 @@ public final class TodayModel: ObservableObject {
         habits = []
         tasks = []
         goals = []
+        pet = nil
+        undo = nil
+        isOffline = false
+        lastSyncedAt = nil
         pendingSync = 0
         loaded = false
         loadFailed = false
@@ -240,7 +306,8 @@ public final class TodayModel: ObservableObject {
     }
 
     private func persist() {
-        let snapshot = WatchSnapshot(habits: habits, tasks: tasks, goals: goals, updatedAt: Date())
+        let snapshot = WatchSnapshot(
+            habits: habits, tasks: tasks, goals: goals, pet: pet, updatedAt: now())
         SnapshotStore.save(snapshot, to: snapshotURL)
         if let complicationURL {
             ComplicationStore.save(ComplicationCounts(snapshot: snapshot), to: complicationURL)

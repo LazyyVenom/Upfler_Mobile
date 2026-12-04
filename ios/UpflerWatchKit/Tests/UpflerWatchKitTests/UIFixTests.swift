@@ -61,16 +61,21 @@ final class UIFixTests: XCTestCase {
         XCTAssertEqual(model.pendingSync, 1)
     }
 
-    func testClickHapticOnSuccessAndFailureOnRollback() async {
+    func testHapticsReflectCompletionAndRollback() async {
         let haptics = Haptics()
-        let h = habit()
-        let (model, _) = makeToday(habits: [h], haptics: haptics)
+        let a = habit()
+        let b = habit()
+        let (model, _) = makeToday(habits: [a, b], haptics: haptics)
         StubProtocol.handler = { _ in (200, "{}") }
-        await model.toggleHabit(h.templateId)
-        XCTAssertEqual(haptics.events, [.click])
+        await model.toggleHabit(a.templateId)
+        XCTAssertEqual(haptics.events, [.success])
+        await model.toggleHabit(b.templateId)
+        XCTAssertEqual(haptics.events, [.success, .celebrate])
+        await model.toggleHabit(b.templateId)
+        XCTAssertEqual(haptics.events, [.success, .celebrate, .click])
         StubProtocol.handler = { _ in (422, "{}") }
-        await model.toggleHabit(h.templateId)
-        XCTAssertEqual(haptics.events, [.click, .failure])
+        await model.toggleHabit(b.templateId)
+        XCTAssertEqual(haptics.events, [.success, .celebrate, .click, .celebrate, .failure])
     }
 
     func testTaskHaptics() async {
@@ -80,10 +85,10 @@ final class UIFixTests: XCTestCase {
         model.tasks = [t]
         StubProtocol.handler = { _ in (422, "{}") }
         await model.toggleTask(t.id)
-        XCTAssertEqual(haptics.events, [.failure])
+        XCTAssertEqual(haptics.events, [.success, .failure])
         StubProtocol.handler = { _ in (200, "{}") }
         await model.toggleTask(t.id)
-        XCTAssertEqual(haptics.events, [.failure, .click])
+        XCTAssertEqual(haptics.events, [.success, .failure, .success])
     }
 
     func testAddedTaskGoesToTop() async {

@@ -43,6 +43,7 @@ public final class FocusModel: ObservableObject {
     @Published public private(set) var lastOutcome: FocusOutcome?
 
     private var sessionId = UUID()
+    private var customMinutes: Int?
     private var concluding = false
     private var endTask: Task<Void, Never>?
     private var dismissTask: Task<Void, Never>?
@@ -106,6 +107,7 @@ public final class FocusModel: ObservableObject {
         outcomeTask = nil
         justFinished = false
         lastOutcome = nil
+        customMinutes = nil
         defaults.removeObject(forKey: Self.activeKey)
         defaults.removeObject(forKey: Self.settingsKey)
         effects.cancelEnd()
@@ -121,10 +123,23 @@ public final class FocusModel: ObservableObject {
                 defaults.set(data, forKey: Self.settingsKey)
             }
             if !timer.isStarted {
-                settings = fresh
-                timer = FocusTimer(plannedSeconds: fresh.focusMinutes * 60)
+                var next = fresh
+                if let customMinutes { next.focusMinutes = customMinutes }
+                settings = next
+                timer = FocusTimer(plannedSeconds: next.focusMinutes * 60)
             }
         }
+    }
+
+    public static let minuteRange = 1...180
+
+    public func setMinutes(_ minutes: Int) {
+        guard !timer.isStarted, !concluding else { return }
+        let clamped = min(max(minutes, Self.minuteRange.lowerBound), Self.minuteRange.upperBound)
+        guard clamped != settings.focusMinutes else { return }
+        customMinutes = clamped
+        settings.focusMinutes = clamped
+        timer = FocusTimer(plannedSeconds: clamped * 60)
     }
 
     public func start() {
