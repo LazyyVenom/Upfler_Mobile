@@ -27,6 +27,27 @@ public struct ComplicationEntry: Equatable, Sendable {
     public var progress: Double {
         total > 0 ? min(1, Double(done) / Double(total)) : 0
     }
+
+    public var isAllDone: Bool { total > 0 && done >= total }
+
+    public var countText: String { total > 0 ? "\(min(done, total))/\(total)" : "—" }
+
+    public var inlineText: String {
+        if total == 0 { return streak > 0 ? "\(streak)-day streak" : "Upfler" }
+        if isAllDone { return "All done · \(streak)d" }
+        return "\(countText) · \(streak)d"
+    }
+
+    public var detailText: String {
+        if total == 0 { return "Nothing due today" }
+        if isAllDone { return "All habits done" }
+        return "\(total - done) habit\(total - done == 1 ? "" : "s") to go"
+    }
+
+    public var accessibilityText: String {
+        if total == 0 { return "Streak \(streak) days, nothing due today" }
+        return "Streak \(streak) days, \(min(done, total)) of \(total) habits done"
+    }
 }
 
 public struct ComplicationCounts: Codable, Equatable, Sendable {

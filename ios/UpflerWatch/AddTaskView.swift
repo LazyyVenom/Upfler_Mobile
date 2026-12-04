@@ -6,6 +6,7 @@ struct AddTaskView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var title = ""
     @State private var saving = false
+    @State private var added = false
     @State private var message: String?
 
     private var trimmed: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -13,45 +14,72 @@ struct AddTaskView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 8) {
-                    TextField("New task", text: $title)
-                        .accessibilityLabel("Task title")
-                        .submitLabel(.done)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.sentences)
-                        .disabled(saving)
-                        .onSubmit { Task { await save() } }
-                    if tooLong {
-                        Text("Max 200 characters")
-                            .font(.footnote)
-                            .foregroundStyle(Color.upflerWarning)
-                    } else if let message {
-                        Text(message)
-                            .font(.footnote)
-                            .foregroundStyle(Color.upflerDanger)
-                            .multilineTextAlignment(.center)
+            Group {
+                if added {
+                    VStack(spacing: 8) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: 52))
+                            .foregroundStyle(Color.upflerInk)
+                            .symbolEffect(.bounce, value: added)
+                        Text("Added for today")
+                            .font(.system(.headline, design: .rounded))
                     }
-                    Button {
-                        Task { await save() }
-                    } label: {
-                        if saving {
-                            ProgressView()
-                        } else {
-                            Text("Add")
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.accentColor)
-                    .disabled(saving || trimmed.isEmpty || tooLong)
+                    .transition(.scale.combined(with: .opacity))
+                } else {
+                    form
                 }
             }
+            .navigationTitle("New task")
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel", systemImage: "xmark") { dismiss() }
+                        .disabled(saving)
                 }
             }
         }
+    }
+
+    private var form: some View {
+        ScrollView {
+            VStack(spacing: 8) {
+                TextField("Dictate or scribble", text: $title)
+                    .accessibilityLabel("Task title")
+                    .submitLabel(.done)
+                    .textInputAutocapitalization(.sentences)
+                    .disabled(saving)
+                    .onSubmit { Task { await save() } }
+                if tooLong {
+                    note("Keep it under 200 characters", systemImage: "text.badge.xmark", color: .upflerWarning)
+                } else if let message {
+                    note(message, systemImage: "exclamationmark.triangle.fill", color: .upflerDanger)
+                } else {
+                    Text("Due by the end of today")
+                        .font(.caption2)
+                        .foregroundStyle(Color.upflerMuted)
+                }
+                Button {
+                    Task { await save() }
+                } label: {
+                    if saving {
+                        ProgressView()
+                            .tint(Color.upflerOnInk)
+                    } else {
+                        Label("Add task", systemImage: "plus")
+                    }
+                }
+                .buttonStyle(InkButtonStyle())
+                .disabled(saving || trimmed.isEmpty || tooLong)
+                .opacity(trimmed.isEmpty || tooLong ? 0.5 : 1)
+            }
+            .padding(.horizontal, 2)
+        }
+    }
+
+    private func note(_ text: String, systemImage: String, color: Color) -> some View {
+        Label(text, systemImage: systemImage)
+            .font(.caption2)
+            .foregroundStyle(color)
+            .multilineTextAlignment(.center)
     }
 
     private func save() async {
@@ -61,10 +89,18 @@ struct AddTaskView: View {
         let result = await model.addTask(title: title)
         saving = false
         switch result {
-        case .added: dismiss()
-        case .offline: message = "No connection — try again"
-        case .invalid: message = "Enter a title"
-        case .checkOnIPhone: message = "Might have saved — check iPhone"
+        case .added:
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { added = true }
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            dismiss()
+        case .offline:
+            Haptics.play(.failure)
+            message = "You're offline. Try again when connected."
+        case .invalid:
+            message = "Give the task a title"
+        case .checkOnIPhone:
+            Haptics.play(.failure)
+            message = "It may have saved. Check Upfler on your iPhone."
         }
     }
 }

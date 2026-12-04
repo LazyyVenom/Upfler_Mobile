@@ -1,17 +1,16 @@
 import SwiftUI
+import UpflerWatchKit
 
 struct SignedOutView: View {
     var body: some View {
-        VStack(spacing: 8) {
-            Text("Upfler")
-                .font(.headline)
-                .foregroundStyle(Color.accentColor)
-            Image(systemName: "iphone")
-                .font(.title2)
-                .foregroundStyle(Color.accentColor)
-            Text("Open Upfler on your iPhone to sign in")
-                .multilineTextAlignment(.center)
+        PetMessageView(
+            pet: nil, reaction: .sleepy, title: "Welcome to Upfler",
+            message: "Open Upfler on your iPhone and sign in. Your watch wakes up on its own."
+        ) {
+            Label("Waiting for iPhone", systemImage: "iphone")
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(Color.upflerMuted)
+                .symbolEffect(.pulse)
         }
-        .padding()
     }
 }

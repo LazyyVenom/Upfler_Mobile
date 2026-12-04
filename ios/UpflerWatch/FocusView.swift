@@ -90,6 +90,7 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
 
 struct FocusView: View {
     @ObservedObject var model: FocusModel
+    let pet: PetSummary?
     @Environment(\.isLuminanceReduced) private var dimmed
     @ScaledMetric(relativeTo: .title) private var timerSize: CGFloat = 30
 
@@ -111,9 +112,9 @@ struct FocusView: View {
 
     private var doneLabel: String {
         switch model.lastOutcome {
-        case .saved: return "Done · saved"
-        case .queued: return "Done · will sync"
-        default: return "Done"
+        case .saved: return "Session saved"
+        case .queued: return "Saved · will sync"
+        default: return "Nice focus"
         }
     }
 
@@ -123,15 +124,30 @@ struct FocusView: View {
         return ScrollView {
             VStack(spacing: 8) {
                 ring(at: date, finished: finished)
-                if model.lastOutcome == .tooShort && !timer.isStarted && !finished {
-                    Text("Under 1 min — not saved")
+                if finished {
+                    Text(doneLabel)
+                        .font(.system(.headline, design: .rounded))
+                        .transition(.opacity)
+                } else if let note = outcomeNote, !timer.isStarted {
+                    Text(note)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.upflerMuted)
                         .multilineTextAlignment(.center)
                 }
                 controls
             }
             .padding(.horizontal, 4)
+            .animation(.snappy, value: timer.isStarted)
+            .animation(.snappy, value: finished)
+        }
+    }
+
+    private var outcomeNote: String? {
+        switch model.lastOutcome {
+        case .tooShort: return "Under 1 min, not saved"
+        case .saved: return "Session saved"
+        case .queued: return "Saved · will sync"
+        case nil: return nil
         }
     }
 
@@ -140,16 +156,13 @@ struct FocusView: View {
         let remaining = timer.remaining(at: date)
         let progress = finished ? 1 : timer.progress(at: date)
         return ZStack {
-            Circle().stroke(Color.upflerTrack, lineWidth: 8)
-            Circle()
-                .trim(from: 0, to: progress)
-                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 8, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .opacity(dimmed ? 0.6 : 1)
+            ProgressRing(progress: progress, lineWidth: 10)
+                .opacity(dimmed ? 0.5 : 1)
+                .animation(.linear(duration: 1), value: progress)
             if finished {
-                Image(systemName: "checkmark")
-                    .font(.system(size: timerSize * 1.4, weight: .bold))
-                    .foregroundStyle(Color.accentColor)
+                PixelPetView(pet: pet, reaction: .celebrating, animate: !dimmed)
+                    .padding(28)
+                    .transition(.scale.combined(with: .opacity))
             } else {
                 VStack(spacing: 0) {
                     timeText(timer: timer, remaining: remaining, at: date)
@@ -157,28 +170,29 @@ struct FocusView: View {
                         .monospacedDigit()
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
-                    if timer.isPaused {
-                        Text("Paused")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    } else if !timer.isStarted {
-                        Text("\(model.settings.focusMinutes) min")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                    }
+                        .foregroundStyle(dimmed ? Color.upflerMuted : Color.upflerInk)
+                    Text(statusText(timer))
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.upflerMuted)
+                        .textCase(.uppercase)
                 }
-                .padding(.horizontal, 14)
+                .padding(.horizontal, 18)
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: 116)
-        .padding(4)
+        .frame(maxWidth: 136)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Focus timer")
         .accessibilityValue(
             finished ? doneLabel : "\(remaining / 60) minutes \(remaining % 60) seconds remaining"
         )
         .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private func statusText(_ timer: FocusTimer) -> String {
+        if timer.isPaused { return "Paused" }
+        if timer.isRunning { return "Focusing" }
+        return "Ready"
     }
 
     @ViewBuilder
@@ -196,24 +210,45 @@ struct FocusView: View {
     private var controls: some View {
         let timer = model.timer
         if !timer.isStarted {
-            Button {
-                model.start()
-            } label: {
-                Label("Start", systemImage: "play.fill")
+            HStack(spacing: 6) {
+                minuteButton("minus", delta: -5)
+                Button {
+                    model.start()
+                } label: {
+                    Label("Start", systemImage: "play.fill")
+                }
+                .buttonStyle(InkButtonStyle())
+                minuteButton("plus", delta: 5)
             }
-            .buttonStyle(PillButtonStyle(color: .accentColor))
         } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    pauseResume(timer)
-                    stopButton
+            HStack(spacing: 8) {
+                pauseResume(timer)
+                Button {
+                    Task { await model.stop() }
+                } label: {
+                    Image(systemName: "stop.fill")
                 }
-                VStack(spacing: 6) {
-                    pauseResume(timer)
-                    stopButton
-                }
+                .buttonStyle(InkButtonStyle(fill: .upflerTrack, foreground: .upflerDanger))
+                .frame(width: 56)
+                .accessibilityLabel("Stop")
             }
         }
+    }
+
+    private func minuteButton(_ symbol: String, delta: Int) -> some View {
+        let minutes = model.settings.focusMinutes
+        let next = max(5, ((minutes + delta) / 5) * 5)
+        return Button {
+            model.setMinutes(min(next, FocusModel.minuteRange.upperBound))
+            Haptics.play(.click)
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .bold))
+        }
+        .buttonStyle(InkButtonStyle(fill: .upflerTrack, foreground: .upflerInk))
+        .frame(width: 44)
+        .disabled(delta < 0 ? minutes <= 5 : minutes >= FocusModel.minuteRange.upperBound)
+        .accessibilityLabel(delta < 0 ? "Shorter, now \(minutes) minutes" : "Longer, now \(minutes) minutes")
     }
 
     @ViewBuilder
@@ -224,50 +259,14 @@ struct FocusView: View {
             } label: {
                 Label("Pause", systemImage: "pause.fill")
             }
-            .buttonStyle(PillButtonStyle(color: .gray.opacity(0.35)))
+            .buttonStyle(InkButtonStyle())
         } else {
             Button {
                 model.resume()
             } label: {
                 Label("Resume", systemImage: "play.fill")
             }
-            .buttonStyle(PillButtonStyle(color: .accentColor))
-        }
-    }
-
-    private var stopButton: some View {
-        Button {
-            Task { await model.stop() }
-        } label: {
-            Label("Stop", systemImage: "stop.fill")
-        }
-        .buttonStyle(PillButtonStyle(color: .upflerDanger))
-    }
-}
-
-private struct PillButtonStyle: ButtonStyle {
-    let color: Color
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.footnote.weight(.semibold))
-            .labelStyle(PillLabelStyle())
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.vertical, 6)
-            .padding(.horizontal, 12)
-            .background(Capsule().fill(color))
-            .foregroundStyle(.white)
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .contentShape(Capsule())
-    }
-}
-
-private struct PillLabelStyle: LabelStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: 4) {
-            configuration.icon.imageScale(.small)
-            configuration.title
+            .buttonStyle(InkButtonStyle())
         }
     }
 }

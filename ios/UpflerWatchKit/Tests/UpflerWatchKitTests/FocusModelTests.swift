@@ -39,6 +39,29 @@ final class FocusModelTests: XCTestCase {
         XCTAssertEqual(m2.timer.plannedSeconds, 2400)
     }
 
+    func testSetMinutesClampsAndSurvivesSettingsReload() async {
+        let (m, _, log, _) = make()
+        m.setMinutes(10)
+        XCTAssertEqual(m.timer.plannedSeconds, 600)
+        m.setMinutes(0)
+        XCTAssertEqual(m.settings.focusMinutes, 1)
+        m.setMinutes(500)
+        XCTAssertEqual(m.settings.focusMinutes, 180)
+        m.setMinutes(45)
+        StubProtocol.handler = { _ in
+            (200, "{\"focus_minutes\":25,\"auto_log\":true,\"default_template_id\":null}")
+        }
+        await m.loadSettings()
+        XCTAssertEqual(m.timer.plannedSeconds, 2700)
+        XCTAssertTrue(m.settings.autoLog)
+        m.start()
+        XCTAssertEqual(log.scheduled.count, 1)
+        m.setMinutes(5)
+        XCTAssertEqual(m.timer.plannedSeconds, 2700)
+        m.reset()
+        XCTAssertEqual(m.timer.plannedSeconds, 1500)
+    }
+
     func testStartSchedulesAndSurvivesRelaunch() async {
         let (m, clock, log, d) = make()
         m.start()

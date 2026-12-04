@@ -76,6 +76,12 @@ public actor APIClient {
         try decode(Page<Goal>.self, from: try await send("GET", "/goals/me")).items
     }
 
+    private struct PetsPage: Decodable, Sendable { let pets: [PetSummary] }
+
+    public func primaryPet() async throws -> PetSummary? {
+        PetSummary.primary(in: try decode(PetsPage.self, from: try await send("GET", "/pets/me")).pets)
+    }
+
     public func focusSettings() async throws -> FocusSettings {
         try decode(FocusSettings.self, from: try await send("GET", "/focus/settings"))
     }
