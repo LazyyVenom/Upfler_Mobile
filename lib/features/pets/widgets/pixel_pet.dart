@@ -12,6 +12,7 @@ final class PixelPet extends StatefulWidget {
     this.anim = PetAnim.idle,
     this.size = 96,
     this.animate = true,
+    this.eyesClosed = false,
     super.key,
   });
 
@@ -21,6 +22,7 @@ final class PixelPet extends StatefulWidget {
   final PetAnim anim;
   final double size;
   final bool animate;
+  final bool eyesClosed;
 
   @override
   State<PixelPet> createState() => _PixelPetState();
@@ -90,6 +92,7 @@ final class _PixelPetState extends State<PixelPet> {
             mood: widget.mood,
             anim: widget.anim,
             frame: _frame,
+            eyesClosed: widget.eyesClosed,
           ),
         ),
       ),

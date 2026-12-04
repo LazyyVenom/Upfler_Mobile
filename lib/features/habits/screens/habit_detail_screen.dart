@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/analytics/models/analytics_period.dart';
 import 'package:upfler_mobile/features/analytics/providers/habit_stats_provider.dart';
@@ -23,7 +23,6 @@ import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
@@ -141,10 +140,9 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
       final error = habits.error;
       if (error != null) {
         return [
-          UiEmptyState(
-            message: apiErrorMessage(error, 'Failed to load your habits.'),
-            messageColor: ui.danger,
-            variant: UiEmptyStateVariant.compact,
+          UiFailureInline(
+            error: error,
+            onRetry: () => ref.invalidate(myHabitsProvider),
           ),
         ];
       }
@@ -203,15 +201,9 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     AsyncValue<HabitTemplate> template,
   ) {
     if (template.hasError) {
-      final notFound = statusOf(template.error!) == 404;
-      return UiEmptyState(
-        message: notFound
-            ? 'Habit template not found.'
-            : apiErrorMessage(
-                template.error!,
-                'Failed to load habit template.',
-              ),
-        variant: UiEmptyStateVariant.compact,
+      return UiFailureInline(
+        error: template.error,
+        onRetry: () => ref.invalidate(habitTemplateProvider(widget.habitId)),
       );
     }
     return const UiSkeleton(height: 160);

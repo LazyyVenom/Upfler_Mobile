@@ -89,7 +89,7 @@ void main() {
       _adapter(listResponse: (500, {'detail': 'Learnings are down'})),
     );
 
-    expect(find.text('Learnings are down'), findsOneWidget);
+    expect(find.text("Couldn't load this"), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
 

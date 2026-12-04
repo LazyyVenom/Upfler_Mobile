@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 const _userPostsPageSize = 10;
@@ -50,7 +49,6 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final state = ref.watch(socialFeedProvider);
     final notifier = ref.read(socialFeedProvider.notifier);
     final matches = state.userPostsKey == widget.username;
@@ -79,23 +77,10 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
             onAction: mine ? () => showCreatePostSheet(context) : null,
           ),
         if (error != null)
-          Column(
-            spacing: UiSpace.s2,
-            children: [
-              UiText(
-                error,
-                align: TextAlign.center,
-                size: UiTextSize.xs,
-                color: ui.textMuted,
-              ),
-              UiButton(
-                label: 'Retry',
-                variant: UiButtonVariant.outline,
-                size: UiButtonSize.xs,
-                onPressed: () =>
-                    visible.isEmpty ? _fetch() : notifier.loadMoreUserPosts(),
-              ),
-            ],
+          UiFailureInline(
+            error: error,
+            onRetry: () =>
+                visible.isEmpty ? _fetch() : notifier.loadMoreUserPosts(),
           ),
         if (loading && visible.isNotEmpty) const UiSkeletonPost(),
       ],

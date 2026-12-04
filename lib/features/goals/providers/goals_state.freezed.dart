@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$GoalsState {
 
- List<Goal> get goals; bool get loading; String? get error;
+ List<Goal> get goals; bool get loading; Object? get error;
 /// Create a copy of GoalsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,14 +27,14 @@ $GoalsStateCopyWith<GoalsState> get copyWith => _$GoalsStateCopyWithImpl<GoalsSt
 @override
 bool operator ==(Object other) {
   final _this = this as GoalsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalsState&&const DeepCollectionEquality().equals(other.goals, _this.goals)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.error, _this.error) || other.error == _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GoalsState&&const DeepCollectionEquality().equals(other.goals, _this.goals)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&const DeepCollectionEquality().equals(other.error, _this.error));
 }
 
 
 @override
 int get hashCode {
   final _this = this as GoalsState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.goals),_this.loading,_this.error);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.goals),_this.loading,const DeepCollectionEquality().hash(_this.error));
 }
 
 @override
@@ -51,7 +51,7 @@ abstract mixin class $GoalsStateCopyWith<$Res>  {
   factory $GoalsStateCopyWith(GoalsState value, $Res Function(GoalsState) _then) = _$GoalsStateCopyWithImpl;
 @useResult
 $Res call({
- List<Goal> goals, bool loading, String? error
+ List<Goal> goals, bool loading, Object? error
 });
 
 
@@ -72,8 +72,7 @@ class _$GoalsStateCopyWithImpl<$Res>
   return _then(GoalsState(
 goals: null == goals ? _self.goals : goals // ignore: cast_nullable_to_non_nullable
 as List<Goal>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
-as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as bool,error: freezed == error ? _self.error : error ,
   ));
 }
 
@@ -158,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Goal> goals,  bool loading,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Goal> goals,  bool loading,  Object? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GoalsState() when $default != null:
 return $default(_that.goals,_that.loading,_that.error);case _:
@@ -179,7 +178,7 @@ return $default(_that.goals,_that.loading,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Goal> goals,  bool loading,  String? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Goal> goals,  bool loading,  Object? error)  $default,) {final _that = this;
 switch (_that) {
 case _GoalsState():
 return $default(_that.goals,_that.loading,_that.error);case _:
@@ -199,7 +198,7 @@ return $default(_that.goals,_that.loading,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Goal> goals,  bool loading,  String? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Goal> goals,  bool loading,  Object? error)?  $default,) {final _that = this;
 switch (_that) {
 case _GoalsState() when $default != null:
 return $default(_that.goals,_that.loading,_that.error);case _:
@@ -225,7 +224,7 @@ class _GoalsState implements GoalsState {
 }
 
 @override@JsonKey() final  bool loading;
-@override final  String? error;
+@override final  Object? error;
 
 /// Create a copy of GoalsState
 /// with the given fields replaced by the non-null parameter values.
@@ -237,13 +236,13 @@ _$GoalsStateCopyWith<_GoalsState> get copyWith => __$GoalsStateCopyWithImpl<_Goa
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GoalsState&&const DeepCollectionEquality().equals(other.goals, _goals)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GoalsState&&const DeepCollectionEquality().equals(other.goals, _goals)&&(identical(other.loading, loading) || other.loading == loading)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_goals),loading,error);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_goals),loading,const DeepCollectionEquality().hash(error));
 }
 
 @override
@@ -259,7 +258,7 @@ abstract mixin class _$GoalsStateCopyWith<$Res> implements $GoalsStateCopyWith<$
   factory _$GoalsStateCopyWith(_GoalsState value, $Res Function(_GoalsState) _then) = __$GoalsStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<Goal> goals, bool loading, String? error
+ List<Goal> goals, bool loading, Object? error
 });
 
 
@@ -280,8 +279,7 @@ class __$GoalsStateCopyWithImpl<$Res>
   return _then(_GoalsState(
 goals: null == goals ? _self._goals : goals // ignore: cast_nullable_to_non_nullable
 as List<Goal>,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
-as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as bool,error: freezed == error ? _self.error : error ,
   ));
 }
 

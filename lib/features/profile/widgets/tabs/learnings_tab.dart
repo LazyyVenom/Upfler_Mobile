@@ -90,14 +90,9 @@ class _MyLearnings extends ConsumerWidget {
             ),
       children: [
         if (learnings.hasError && !learnings.hasValue)
-          UiEmptyState(
-            message: apiErrorMessage(
-              learnings.error!,
-              'Could not load learnings',
-            ),
-            variant: UiEmptyStateVariant.compact,
-            actionLabel: 'Retry',
-            onAction: () => ref.invalidate(learningsProvider),
+          UiFailureInline(
+            error: learnings.error,
+            onRetry: () => ref.invalidate(learningsProvider),
           )
         else if (items.isEmpty)
           ProfileTabEmpty(

@@ -436,4 +436,40 @@ void main() {
     expect(analytics.events, isEmpty);
     expect(container.read(sessionProvider).status, SessionStatus.signedOut);
   });
+
+  test('a failed refresh marks the session as expired', () async {
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: _jwt('user-uuid'), refresh: 'r'),
+      null,
+      null,
+      FakeAnalytics(),
+    );
+    await _settled(container);
+    expect(container.read(sessionProvider).expired, isFalse);
+
+    container.read(sessionProvider.notifier).handleAuthFailure();
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+    expect(container.read(sessionProvider).expired, isTrue);
+
+    container.read(sessionProvider.notifier).dismissExpired();
+    expect(container.read(sessionProvider).expired, isFalse);
+    expect(container.read(sessionProvider).status, SessionStatus.signedOut);
+  });
+
+  test('a manual logout is not an expired session', () async {
+    final adapter = FakeResponderAdapter((options) => (200, _me));
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: _jwt('user-uuid'), refresh: 'r'),
+      null,
+      null,
+      FakeAnalytics(),
+    );
+    await _settled(container);
+
+    await container.read(sessionProvider.notifier).logout();
+    expect(container.read(sessionProvider).expired, isFalse);
+  });
 }

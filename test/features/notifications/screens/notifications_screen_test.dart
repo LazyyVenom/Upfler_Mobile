@@ -202,7 +202,11 @@ void main() {
 
     await _pumpScreen(tester, server);
 
-    expect(find.text('Server down'), findsOneWidget);
+    expect(find.text("Couldn't load this"), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('failure-inline-couldNotLoad')),
+      findsOneWidget,
+    );
     expect(server.where('GET', '/notifications'), hasLength(1));
 
     server.listStatus = 200;

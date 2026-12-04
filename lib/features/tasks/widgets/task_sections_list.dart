@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_provider.dart';
@@ -14,7 +15,6 @@ import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 import 'package:upfler_mobile/shared/widgets/ui_swipe_row.dart';
@@ -213,10 +213,9 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
       if (state.error != null)
         Padding(
           padding: const EdgeInsets.only(bottom: UiSpace.s3),
-          child: UiEmptyState(
-            message: state.error!,
-            messageColor: ui.danger,
-            variant: UiEmptyStateVariant.compact,
+          child: UiFailureInline(
+            error: state.error,
+            onRetry: () => refreshTasks(ref),
           ),
         ),
       if (empty) _EmptyTasks(onAdd: () => showTaskSheet(context)),

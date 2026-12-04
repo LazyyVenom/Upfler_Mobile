@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$NotificationsState {
 
- List<NotificationResponse> get items; int get page; bool get hasMore; NotificationFilter get filter; bool get loading; String? get error;
+ List<NotificationResponse> get items; int get page; bool get hasMore; NotificationFilter get filter; bool get loading; Object? get error;
 /// Create a copy of NotificationsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,14 +27,14 @@ $NotificationsStateCopyWith<NotificationsState> get copyWith => _$NotificationsS
 @override
 bool operator ==(Object other) {
   final _this = this as NotificationsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationsState&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&(identical(other.error, _this.error) || other.error == _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NotificationsState&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.hasMore, _this.hasMore) || other.hasMore == _this.hasMore)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.loading, _this.loading) || other.loading == _this.loading)&&const DeepCollectionEquality().equals(other.error, _this.error));
 }
 
 
 @override
 int get hashCode {
   final _this = this as NotificationsState;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.page,_this.hasMore,_this.filter,_this.loading,_this.error);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.page,_this.hasMore,_this.filter,_this.loading,const DeepCollectionEquality().hash(_this.error));
 }
 
 @override
@@ -51,7 +51,7 @@ abstract mixin class $NotificationsStateCopyWith<$Res>  {
   factory $NotificationsStateCopyWith(NotificationsState value, $Res Function(NotificationsState) _then) = _$NotificationsStateCopyWithImpl;
 @useResult
 $Res call({
- List<NotificationResponse> items, int page, bool hasMore, NotificationFilter filter, bool loading, String? error
+ List<NotificationResponse> items, int page, bool hasMore, NotificationFilter filter, bool loading, Object? error
 });
 
 
@@ -75,8 +75,7 @@ as List<NotificationResponse>,page: null == page ? _self.page : page // ignore: 
 as int,hasMore: null == hasMore ? _self.hasMore : hasMore // ignore: cast_nullable_to_non_nullable
 as bool,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as NotificationFilter,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
-as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as bool,error: freezed == error ? _self.error : error ,
   ));
 }
 
@@ -161,7 +160,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<NotificationResponse> items,  int page,  bool hasMore,  NotificationFilter filter,  bool loading,  String? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<NotificationResponse> items,  int page,  bool hasMore,  NotificationFilter filter,  bool loading,  Object? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NotificationsState() when $default != null:
 return $default(_that.items,_that.page,_that.hasMore,_that.filter,_that.loading,_that.error);case _:
@@ -182,7 +181,7 @@ return $default(_that.items,_that.page,_that.hasMore,_that.filter,_that.loading,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<NotificationResponse> items,  int page,  bool hasMore,  NotificationFilter filter,  bool loading,  String? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<NotificationResponse> items,  int page,  bool hasMore,  NotificationFilter filter,  bool loading,  Object? error)  $default,) {final _that = this;
 switch (_that) {
 case _NotificationsState():
 return $default(_that.items,_that.page,_that.hasMore,_that.filter,_that.loading,_that.error);case _:
@@ -202,7 +201,7 @@ return $default(_that.items,_that.page,_that.hasMore,_that.filter,_that.loading,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<NotificationResponse> items,  int page,  bool hasMore,  NotificationFilter filter,  bool loading,  String? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<NotificationResponse> items,  int page,  bool hasMore,  NotificationFilter filter,  bool loading,  Object? error)?  $default,) {final _that = this;
 switch (_that) {
 case _NotificationsState() when $default != null:
 return $default(_that.items,_that.page,_that.hasMore,_that.filter,_that.loading,_that.error);case _:
@@ -231,7 +230,7 @@ class _NotificationsState implements NotificationsState {
 @override@JsonKey() final  bool hasMore;
 @override@JsonKey() final  NotificationFilter filter;
 @override@JsonKey() final  bool loading;
-@override final  String? error;
+@override final  Object? error;
 
 /// Create a copy of NotificationsState
 /// with the given fields replaced by the non-null parameter values.
@@ -243,13 +242,13 @@ _$NotificationsStateCopyWith<_NotificationsState> get copyWith => __$Notificatio
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationsState&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.loading, loading) || other.loading == loading)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NotificationsState&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasMore, hasMore) || other.hasMore == hasMore)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.loading, loading) || other.loading == loading)&&const DeepCollectionEquality().equals(other.error, error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,hasMore,filter,loading,error);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),page,hasMore,filter,loading,const DeepCollectionEquality().hash(error));
 }
 
 @override
@@ -265,7 +264,7 @@ abstract mixin class _$NotificationsStateCopyWith<$Res> implements $Notification
   factory _$NotificationsStateCopyWith(_NotificationsState value, $Res Function(_NotificationsState) _then) = __$NotificationsStateCopyWithImpl;
 @override @useResult
 $Res call({
- List<NotificationResponse> items, int page, bool hasMore, NotificationFilter filter, bool loading, String? error
+ List<NotificationResponse> items, int page, bool hasMore, NotificationFilter filter, bool loading, Object? error
 });
 
 
@@ -289,8 +288,7 @@ as List<NotificationResponse>,page: null == page ? _self.page : page // ignore: 
 as int,hasMore: null == hasMore ? _self.hasMore : hasMore // ignore: cast_nullable_to_non_nullable
 as bool,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as NotificationFilter,loading: null == loading ? _self.loading : loading // ignore: cast_nullable_to_non_nullable
-as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as String?,
+as bool,error: freezed == error ? _self.error : error ,
   ));
 }
 

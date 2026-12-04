@@ -12,6 +12,6 @@ abstract class NotificationsState with _$NotificationsState {
     @Default(false) bool hasMore,
     @Default(NotificationFilter.all) NotificationFilter filter,
     @Default(false) bool loading,
-    String? error,
+    Object? error,
   }) = _NotificationsState;
 }

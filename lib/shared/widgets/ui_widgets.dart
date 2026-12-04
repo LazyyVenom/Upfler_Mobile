@@ -48,3 +48,4 @@ export 'ui_theme_toggle.dart';
 export 'ui_toast.dart';
 export 'ui_underline_tabs.dart';
 export 'ui_visibility_toggle.dart';
+export 'ui_failure.dart';

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_filter.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_response.dart';
 import 'package:upfler_mobile/features/notifications/providers/notifications_provider.dart';
@@ -167,13 +168,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 hasScrollBody: false,
                 child: UiSwipeSlide(
                   child: Center(
-                    child: UiEmptyState(
-                      message: 'Could not load notifications',
-                      description: state.error,
-                      icon: FontAwesomeIcons.triangleExclamation,
-                      iconColor: ui.danger,
-                      actionLabel: 'Retry',
-                      onAction: controller.reload,
+                    child: UiFailureInline(
+                      error: state.error,
+                      onRetry: controller.reload,
                     ),
                   ),
                 ),

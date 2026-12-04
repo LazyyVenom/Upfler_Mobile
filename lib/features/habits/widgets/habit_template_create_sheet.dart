@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template_create.dart';
@@ -163,10 +164,12 @@ class _HabitTemplateCreateFormState
           ),
         ),
         if (optionsError)
-          UiEmptyState(
-            message: 'Failed to load categories and units',
-            messageColor: ui.danger,
-            variant: UiEmptyStateVariant.compact,
+          UiFailureInline(
+            error: categories.error ?? units.error,
+            onRetry: () {
+              ref.invalidate(habitCategoriesProvider);
+              ref.invalidate(habitUnitsProvider);
+            },
           ),
         if (_error != null)
           UiEmptyState(

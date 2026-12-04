@@ -8,6 +8,6 @@ abstract class GoalsState with _$GoalsState {
   const factory GoalsState({
     @Default(<Goal>[]) List<Goal> goals,
     @Default(false) bool loading,
-    String? error,
+    Object? error,
   }) = _GoalsState;
 }

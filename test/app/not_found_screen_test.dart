@@ -6,7 +6,7 @@ import 'package:upfler_mobile/shared/theme/app_theme.dart';
 import 'package:upfler_mobile/shared/theme/ui_colors.dart';
 
 void main() {
-  testWidgets('shows the 404 copy and returns home when tapped', (
+  testWidgets('shows the lost owl and returns home when tapped', (
     tester,
   ) async {
     final router = GoRouter(
@@ -23,16 +23,33 @@ void main() {
       ),
     );
 
-    expect(find.text('404'), findsOneWidget);
-    expect(find.text('Page Not Found'), findsOneWidget);
-    expect(
-      find.text("The page you're looking for doesn't exist or has been moved."),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('failure-view-notFound')), findsOneWidget);
+    expect(find.text('This page wandered off'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
 
-    await tester.tap(find.text('Return to Home'));
+    await tester.tap(find.text('Go home'));
     await tester.pumpAndSettle();
 
     expect(find.text('home screen'), findsOneWidget);
+  });
+
+  testWidgets('an unknown route in the router shows the not found view', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/nowhere/at/all',
+      errorBuilder: (_, state) => NotFoundScreen(error: state.error),
+      routes: [
+        GoRoute(path: '/feed', builder: (_, _) => const Text('home screen')),
+      ],
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        theme: buildAppTheme(UiColors.light(), Brightness.light),
+        routerConfig: router,
+      ),
+    );
+
+    expect(find.text('This page wandered off'), findsOneWidget);
   });
 }

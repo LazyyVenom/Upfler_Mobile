@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_templates_provider.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_create_sheet.dart';
@@ -36,13 +36,9 @@ class YourHabitTemplatesSection extends ConsumerWidget {
           onPressed: () => showHabitTemplateCreateSheet(context),
         ),
         if (mine.hasError)
-          UiEmptyState(
-            message: apiErrorMessage(
-              mine.error!,
-              'Failed to load your templates',
-            ),
-            messageColor: ui.danger,
-            variant: UiEmptyStateVariant.compact,
+          UiFailureInline(
+            error: mine.error,
+            onRetry: () => ref.invalidate(myHabitTemplatesProvider),
           )
         else if (items.isEmpty && mine.isLoading)
           const UiSkeletonBlock(rows: 2, rowHeight: 64)

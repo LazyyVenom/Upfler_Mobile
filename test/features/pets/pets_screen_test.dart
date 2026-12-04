@@ -296,7 +296,7 @@ void main() {
     );
     await _mount(tester, adapter);
 
-    expect(find.text('Sanctuary offline'), findsOneWidget);
+    expect(find.text("Couldn't load this"), findsOneWidget);
     expect(find.text('Retry'), findsOneWidget);
   });
   testWidgets('pets header actions wrap below the title at phone width', (

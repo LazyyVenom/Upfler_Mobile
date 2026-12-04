@@ -25,14 +25,14 @@ class SocialFeedState {
   final FeedFilter filter;
   final int total;
   final bool loading;
-  final String? error;
+  final Object? error;
   final FeedPost? currentPost;
-  final String? currentPostError;
+  final Object? currentPostError;
   final String? userPostsKey;
   final List<FeedPost> userPosts;
   final int userPostsTotal;
   final bool userPostsLoading;
-  final String? userPostsError;
+  final Object? userPostsError;
 
   SocialFeedState copyWith({
     List<FeedPost>? posts,
@@ -53,13 +53,13 @@ class SocialFeedState {
       filter: filter ?? this.filter,
       total: total ?? this.total,
       loading: loading ?? this.loading,
-      error: identical(error, _unset) ? this.error : error as String?,
+      error: identical(error, _unset) ? this.error : error,
       currentPost: identical(currentPost, _unset)
           ? this.currentPost
           : currentPost as FeedPost?,
       currentPostError: identical(currentPostError, _unset)
           ? this.currentPostError
-          : currentPostError as String?,
+          : currentPostError,
       userPostsKey: identical(userPostsKey, _unset)
           ? this.userPostsKey
           : userPostsKey as String?,
@@ -68,7 +68,7 @@ class SocialFeedState {
       userPostsLoading: userPostsLoading ?? this.userPostsLoading,
       userPostsError: identical(userPostsError, _unset)
           ? this.userPostsError
-          : userPostsError as String?,
+          : userPostsError,
     );
   }
 }

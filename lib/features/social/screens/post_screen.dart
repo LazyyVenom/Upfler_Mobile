@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
@@ -132,10 +134,15 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       username: post.author.username,
                       postId: post.id,
                     ),
-                  ] else if (state.currentPostError != null)
+                  ] else if (_unavailable(state.currentPostError))
                     _UnavailablePost(
                       isSignedIn: isSignedIn,
                       onAction: () => _goBack(isSignedIn),
+                    )
+                  else if (state.currentPostError != null)
+                    UiFailureInline(
+                      error: state.currentPostError,
+                      onRetry: _fetch,
                     )
                   else
                     const UiSkeletonPost(),
@@ -147,6 +154,12 @@ class _PostScreenState extends ConsumerState<PostScreen> {
       ),
     );
   }
+}
+
+bool _unavailable(Object? error) {
+  if (error == null) return false;
+  final status = statusOf(error);
+  return status == 403 || status == 404;
 }
 
 class _UnavailablePost extends StatelessWidget {

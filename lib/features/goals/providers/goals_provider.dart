@@ -45,9 +45,7 @@ class GoalsController extends Notifier<GoalsState> {
       if (!_alive(token) || seq != _fetchSeq) return;
       state = state.copyWith(
         loading: false,
-        error: isCancelled(error)
-            ? null
-            : apiErrorMessage(error, 'Failed to load goals'),
+        error: isCancelled(error) ? null : error,
       );
     }
   }

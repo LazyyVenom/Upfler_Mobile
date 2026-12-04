@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_logs_provider.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_row.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
@@ -49,15 +49,14 @@ class _HabitHistoryLogListState extends ConsumerState<HabitHistoryLogList> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
-    final logs = ref.watch(habitLogsProvider(widget.templateId));
+    final provider = habitLogsProvider(widget.templateId);
+    final logs = ref.watch(provider);
     final unit = widget.unitAbbreviation ?? '';
     return logs.when(
       loading: () => const UiSkeleton(height: UiSpace.s12),
-      error: (error, _) => UiEmptyState(
-        message: apiErrorMessage(error, 'Failed to load logs'),
-        messageColor: ui.danger,
-        variant: UiEmptyStateVariant.compact,
+      error: (error, _) => UiFailureInline(
+        error: error,
+        onRetry: () => ref.invalidate(provider),
       ),
       data: (items) {
         if (items.isEmpty) {
