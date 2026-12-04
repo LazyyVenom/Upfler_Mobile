@@ -16,7 +16,7 @@ final class UpflerWatchTourTests: XCTestCase {
         }
         app.launch()
         for _ in 0..<2 {
-            app.swipeDown()
+            app.swipeRight()
             RunLoop.current.run(until: Date().addingTimeInterval(1))
         }
     }
@@ -49,7 +49,7 @@ final class UpflerWatchTourTests: XCTestCase {
         for _ in 0..<15 {
             if let reveal, reveal.exists { break }
             if reveal == nil, titleShown(title) { break }
-            app.swipeUp()
+            app.swipeLeft()
         }
         let shown = waitUntil(5) { self.titleShown(title) || reveal?.exists == true }
         XCTAssertTrue(shown, title)
@@ -86,7 +86,6 @@ final class UpflerWatchTourTests: XCTestCase {
         XCTAssertTrue(waitUntil(10) { self.state(self.app.switches.element(boundBy: 0)) == before }, "habit did not restore")
         shot("03_habit_restored")
 
-        app.swipeUp()
         page("Tasks", reveal: app.buttons["Add task"])
         shot("04_tasks")
         app.buttons["Add task"].tap()
@@ -133,10 +132,6 @@ final class UpflerWatchTourTests: XCTestCase {
         created.tap()
         XCTAssertTrue(app.buttons["Add task"].waitForExistence(timeout: 5) || titleShown("Tasks"))
         shot("07_task_completed")
-
-        app.swipeUp()
-        page("Goals")
-        shot("08_goals")
 
         page("Focus", reveal: app.buttons["Start"])
         XCTAssertTrue(app.buttons["Start"].waitForExistence(timeout: 10))

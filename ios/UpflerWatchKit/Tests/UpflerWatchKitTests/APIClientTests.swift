@@ -71,7 +71,7 @@ final class APIClientTests: XCTestCase {
     func testSignedOutWithoutCredentials() async {
         let (_, api) = makeKit(signedIn: false)
         do {
-            _ = try await api.goals()
+            _ = try await api.habits()
             XCTFail("expected throw")
         } catch {
             XCTAssertEqual(error as? APIError, .signedOut)
@@ -96,18 +96,15 @@ final class APIClientTests: XCTestCase {
         }
     }
 
-    func testTasksAndGoalsDecodePagedItemsWithLooseDates() async throws {
+    func testTasksDecodePagedItemsWithLooseDates() async throws {
         let (_, api) = makeKit()
-        let id = UUID(), g = UUID()
-        StubProtocol.handler = { c in
-            if c.path.contains("/tasks/me") {
-                return (200, """
-                {"items":[{"id":"\(id.uuidString)","title":"T","completed":false,"end_time":"2026-10-20T23:59:59.123456"},
-                {"id":"\(UUID().uuidString)","title":"U","completed":false,"end_time":"2026-10-20T23:59:59+05:30"},
-                {"id":"\(UUID().uuidString)","title":"V","completed":false,"end_time":null}],"total":3,"page":1,"size":50,"pages":1}
-                """)
-            }
-            return (200, #"{"items":[{"id":"\#(g.uuidString)","title":"G","description":null,"quote":"q"}],"total":1,"page":1,"size":50,"pages":1}"#)
+        let id = UUID()
+        StubProtocol.handler = { _ in
+            (200, """
+            {"items":[{"id":"\(id.uuidString)","title":"T","completed":false,"end_time":"2026-10-20T23:59:59.123456"},
+            {"id":"\(UUID().uuidString)","title":"U","completed":false,"end_time":"2026-10-20T23:59:59+05:30"},
+            {"id":"\(UUID().uuidString)","title":"V","completed":false,"end_time":null}],"total":3,"page":1,"size":50,"pages":1}
+            """)
         }
         let tasks = try await api.openTasks()
         XCTAssertEqual(tasks.count, 3)
@@ -115,8 +112,6 @@ final class APIClientTests: XCTestCase {
         XCTAssertNotNil(tasks[0].endTime)
         XCTAssertNotNil(tasks[1].endTime)
         XCTAssertNil(tasks[2].endTime)
-        let goals = try await api.goals()
-        XCTAssertEqual(goals.first?.quote, "q")
     }
 
     func testAddTaskAndPatchAndFocus() async throws {

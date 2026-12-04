@@ -3,16 +3,14 @@ import Foundation
 public struct WatchSnapshot: Codable, Sendable, Equatable {
     public var habits: [Habit]
     public var tasks: [TaskItem]
-    public var goals: [Goal]
     public var pet: PetSummary?
     public var updatedAt: Date
 
     public init(
-        habits: [Habit], tasks: [TaskItem], goals: [Goal], pet: PetSummary? = nil, updatedAt: Date
+        habits: [Habit], tasks: [TaskItem], pet: PetSummary? = nil, updatedAt: Date
     ) {
         self.habits = habits
         self.tasks = tasks
-        self.goals = goals
         self.pet = pet
         self.updatedAt = updatedAt
     }
@@ -21,7 +19,7 @@ public struct WatchSnapshot: Codable, Sendable, Equatable {
 
     public var doneCount: Int { habits.filter(\.isDone).count }
 
-    private enum CodingKeys: String, CodingKey { case habits, tasks, goals, pet, updatedAt }
+    private enum CodingKeys: String, CodingKey { case habits, tasks, pet, updatedAt }
 }
 
 public enum SnapshotStore {

@@ -11,26 +11,49 @@ struct PetMessageView<Accessory: View>: View {
     @Environment(\.isLuminanceReduced) private var dimmed
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 6) {
-                PixelPetView(pet: pet, reaction: reaction, animate: !dimmed)
-                    .frame(width: 64, height: 64)
-                Text(title)
-                    .font(.system(.headline, design: .rounded))
-                    .foregroundStyle(Color.upflerInk)
-                    .multilineTextAlignment(.center)
-                Text(message)
-                    .font(.footnote)
-                    .foregroundStyle(Color.upflerMuted)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                accessory()
-                    .padding(.top, 4)
+        ViewThatFits(in: .vertical) {
+            content(petSize: 64)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            content(petSize: 44)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ScrollView {
+                content(petSize: 44)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 6)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private func content(petSize: CGFloat) -> some View {
+        VStack(spacing: 6) {
+            PixelPetView(pet: pet, reaction: reaction, animate: !dimmed)
+                .frame(width: petSize, height: petSize)
+            Text(title)
+                .font(.system(.headline, design: .rounded))
+                .foregroundStyle(Color.upflerInk)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(Color.upflerMuted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            accessory()
+                .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 6)
+    }
+}
+
+enum PageTint {
+    static func gradient(_ color: Color) -> LinearGradient {
+        LinearGradient(
+            stops: [
+                .init(color: color.opacity(0.18), location: 0),
+                .init(color: color.opacity(0.04), location: 0.55),
+                .init(color: .clear, location: 1),
+            ],
+            startPoint: .top, endPoint: .bottom)
     }
 }
 

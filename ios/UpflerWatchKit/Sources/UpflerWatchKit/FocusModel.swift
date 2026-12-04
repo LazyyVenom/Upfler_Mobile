@@ -131,15 +131,52 @@ public final class FocusModel: ObservableObject {
         }
     }
 
-    public static let minuteRange = 1...180
+    public static let minuteRange = 5...120
+    public static let minuteStep = 5
 
-    public func setMinutes(_ minutes: Int) {
-        guard !timer.isStarted, !concluding else { return }
+    public static func snapped(_ minutes: Double) -> Int {
+        guard minutes.isFinite else { return minuteRange.lowerBound }
+        let step = Double(minuteStep)
+        let rounded = Int((minutes / step).rounded() * step)
+        return min(max(rounded, minuteRange.lowerBound), minuteRange.upperBound)
+    }
+
+    public static func stepped(_ minutes: Int, by steps: Int) -> Int {
+        let base =
+            steps > 0
+            ? (minutes / minuteStep) * minuteStep
+            : ((minutes + minuteStep - 1) / minuteStep) * minuteStep
+        let next = base + steps * minuteStep
+        return min(max(next, minuteRange.lowerBound), minuteRange.upperBound)
+    }
+
+    public var crownMinutes: Double {
+        Double(min(max(settings.focusMinutes, Self.minuteRange.lowerBound), Self.minuteRange.upperBound))
+    }
+
+    public var canShorten: Bool { !timer.isStarted && settings.focusMinutes > Self.minuteRange.lowerBound }
+
+    public var canLengthen: Bool { !timer.isStarted && settings.focusMinutes < Self.minuteRange.upperBound }
+
+    @discardableResult
+    public func setMinutes(fromCrown value: Double) -> Bool {
+        setMinutes(Self.snapped(value))
+    }
+
+    @discardableResult
+    public func stepMinutes(by steps: Int) -> Bool {
+        setMinutes(Self.stepped(settings.focusMinutes, by: steps))
+    }
+
+    @discardableResult
+    public func setMinutes(_ minutes: Int) -> Bool {
+        guard !timer.isStarted, !concluding else { return false }
         let clamped = min(max(minutes, Self.minuteRange.lowerBound), Self.minuteRange.upperBound)
-        guard clamped != settings.focusMinutes else { return }
+        guard clamped != settings.focusMinutes else { return false }
         customMinutes = clamped
         settings.focusMinutes = clamped
         timer = FocusTimer(plannedSeconds: clamped * 60)
+        return true
     }
 
     public func start() {

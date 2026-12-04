@@ -44,9 +44,9 @@ final class FocusModelTests: XCTestCase {
         m.setMinutes(10)
         XCTAssertEqual(m.timer.plannedSeconds, 600)
         m.setMinutes(0)
-        XCTAssertEqual(m.settings.focusMinutes, 1)
+        XCTAssertEqual(m.settings.focusMinutes, 5)
         m.setMinutes(500)
-        XCTAssertEqual(m.settings.focusMinutes, 180)
+        XCTAssertEqual(m.settings.focusMinutes, 120)
         m.setMinutes(45)
         StubProtocol.handler = { _ in
             (200, "{\"focus_minutes\":25,\"auto_log\":true,\"default_template_id\":null}")
@@ -60,6 +60,71 @@ final class FocusModelTests: XCTestCase {
         XCTAssertEqual(m.timer.plannedSeconds, 2700)
         m.reset()
         XCTAssertEqual(m.timer.plannedSeconds, 1500)
+    }
+
+    func testCrownSnapsToFiveMinuteDetentsWithinRange() {
+        XCTAssertEqual(FocusModel.snapped(25), 25)
+        XCTAssertEqual(FocusModel.snapped(27.4), 25)
+        XCTAssertEqual(FocusModel.snapped(27.6), 30)
+        XCTAssertEqual(FocusModel.snapped(-10), 5)
+        XCTAssertEqual(FocusModel.snapped(0), 5)
+        XCTAssertEqual(FocusModel.snapped(119), 120)
+        XCTAssertEqual(FocusModel.snapped(400), 120)
+        XCTAssertEqual(FocusModel.snapped(.nan), 5)
+        XCTAssertEqual(FocusModel.snapped(.infinity), 5)
+    }
+
+    func testSteppingLandsOnTheNextDetent() {
+        XCTAssertEqual(FocusModel.stepped(25, by: 1), 30)
+        XCTAssertEqual(FocusModel.stepped(25, by: -1), 20)
+        XCTAssertEqual(FocusModel.stepped(23, by: 1), 25)
+        XCTAssertEqual(FocusModel.stepped(23, by: -1), 20)
+        XCTAssertEqual(FocusModel.stepped(3, by: 1), 5)
+        XCTAssertEqual(FocusModel.stepped(5, by: -1), 5)
+        XCTAssertEqual(FocusModel.stepped(120, by: 1), 120)
+        XCTAssertEqual(FocusModel.stepped(150, by: -1), 120)
+        XCTAssertEqual(FocusModel.stepped(25, by: 3), 40)
+    }
+
+    func testCrownUpdatesDurationLiveOnlyWhileIdle() async {
+        let (m, _, log, _) = make()
+        XCTAssertEqual(m.crownMinutes, 25)
+        XCTAssertTrue(m.setMinutes(fromCrown: 41))
+        XCTAssertEqual(m.settings.focusMinutes, 40)
+        XCTAssertEqual(m.timer.plannedSeconds, 2400)
+        XCTAssertEqual(m.timer.remaining(at: Date()), 2400)
+        XCTAssertFalse(m.setMinutes(fromCrown: 39))
+        XCTAssertTrue(m.stepMinutes(by: 1))
+        XCTAssertEqual(m.settings.focusMinutes, 45)
+        XCTAssertTrue(m.stepMinutes(by: -2))
+        XCTAssertEqual(m.settings.focusMinutes, 35)
+        XCTAssertTrue(m.setMinutes(fromCrown: 0))
+        XCTAssertFalse(m.canShorten)
+        XCTAssertTrue(m.canLengthen)
+        XCTAssertTrue(m.setMinutes(fromCrown: 500))
+        XCTAssertEqual(m.crownMinutes, 120)
+        XCTAssertTrue(m.canShorten)
+        XCTAssertFalse(m.canLengthen)
+        m.start()
+        XCTAssertEqual(log.scheduled.count, 1)
+        XCTAssertFalse(m.setMinutes(fromCrown: 10))
+        XCTAssertFalse(m.stepMinutes(by: -1))
+        XCTAssertFalse(m.canShorten)
+        XCTAssertFalse(m.canLengthen)
+        XCTAssertEqual(m.timer.plannedSeconds, 7200)
+        XCTAssertEqual(log.scheduled.count, 1)
+    }
+
+    func testCrownValueClampsServerDurationOutsideRange() async {
+        let (m, _, _, _) = make()
+        StubProtocol.handler = { _ in
+            (200, "{\"focus_minutes\":150,\"auto_log\":false,\"default_template_id\":null}")
+        }
+        await m.loadSettings()
+        XCTAssertEqual(m.settings.focusMinutes, 150)
+        XCTAssertEqual(m.crownMinutes, 120)
+        XCTAssertTrue(m.stepMinutes(by: -1))
+        XCTAssertEqual(m.settings.focusMinutes, 120)
     }
 
     func testStartSchedulesAndSurvivesRelaunch() async {

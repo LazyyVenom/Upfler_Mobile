@@ -20,7 +20,6 @@ public struct HabitUndo: Equatable, Sendable {
 public final class TodayModel: ObservableObject {
     @Published public var habits: [Habit] = []
     @Published public var tasks: [TaskItem] = []
-    @Published public var goals: [Goal] = []
     @Published public var isSignedIn: Bool
     @Published public private(set) var loaded = false
     @Published public private(set) var loadFailed = false
@@ -64,7 +63,6 @@ public final class TodayModel: ObservableObject {
                 return h
             }
             tasks = snap.tasks
-            goals = snap.goals
             pet = snap.pet
         }
         session.onSignOut = { [weak self] in
@@ -74,7 +72,7 @@ public final class TodayModel: ObservableObject {
 
     public var progress: DayProgress { DayProgress(habits: habits) }
 
-    public var hasData: Bool { !habits.isEmpty || !tasks.isEmpty || !goals.isEmpty }
+    public var hasData: Bool { !habits.isEmpty || !tasks.isEmpty }
 
     public var reaction: PetReaction { PetReaction(progress: progress, pet: pet, now: now()) }
 
@@ -100,14 +98,13 @@ public final class TodayModel: ObservableObject {
         await refreshPending()
         async let h = try? api.habits()
         async let t = try? api.openTasks()
-        async let g = try? api.goals()
         async let p = try? api.primaryPet()
-        let (newHabits, newTasks, newGoals, newPet) = await (h, t, g, p)
+        let (newHabits, newTasks, newPet) = await (h, t, p)
         guard session.credentials != nil else {
             await handleSignOut()
             return
         }
-        let reached = newHabits != nil || newTasks != nil || newGoals != nil
+        let reached = newHabits != nil || newTasks != nil
         defer {
             loaded = true
             isOffline = !reached
@@ -143,7 +140,6 @@ public final class TodayModel: ObservableObject {
             }
             tasks = fresh
         }
-        if let newGoals { goals = newGoals }
         persist()
     }
 
@@ -290,7 +286,6 @@ public final class TodayModel: ObservableObject {
     private func handleSignOut() async {
         habits = []
         tasks = []
-        goals = []
         pet = nil
         undo = nil
         isOffline = false
@@ -307,7 +302,7 @@ public final class TodayModel: ObservableObject {
 
     private func persist() {
         let snapshot = WatchSnapshot(
-            habits: habits, tasks: tasks, goals: goals, pet: pet, updatedAt: now())
+            habits: habits, tasks: tasks, pet: pet, updatedAt: now())
         SnapshotStore.save(snapshot, to: snapshotURL)
         if let complicationURL {
             ComplicationStore.save(ComplicationCounts(snapshot: snapshot), to: complicationURL)

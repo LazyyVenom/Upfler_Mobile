@@ -8,7 +8,7 @@ final class ComplicationEntryTests: XCTestCase {
             Habit(templateId: UUID(), name: "b", value: 0, targetValue: 2, streak: 3),
             Habit(templateId: UUID(), name: "c", value: 2, targetValue: 2, streak: 1),
         ]
-        let s = WatchSnapshot(habits: hs, tasks: [], goals: [], updatedAt: Date())
+        let s = WatchSnapshot(habits: hs, tasks: [], updatedAt: Date())
         XCTAssertEqual(
             ComplicationEntry(counts: ComplicationCounts(snapshot: s)),
             ComplicationEntry(streak: 12, done: 2, total: 3))
@@ -24,8 +24,8 @@ final class ComplicationEntryTests: XCTestCase {
         ]
         let now = Date()
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: now)!
-        let stale = WatchSnapshot(habits: hs, tasks: [], goals: [], updatedAt: yesterday)
-        let fresh = WatchSnapshot(habits: hs, tasks: [], goals: [], updatedAt: now)
+        let stale = WatchSnapshot(habits: hs, tasks: [], updatedAt: yesterday)
+        let fresh = WatchSnapshot(habits: hs, tasks: [], updatedAt: now)
         XCTAssertEqual(
             ComplicationEntry(counts: ComplicationCounts(snapshot: stale), now: now),
             ComplicationEntry(streak: 5, done: 0, total: 2))

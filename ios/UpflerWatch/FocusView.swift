@@ -91,8 +91,18 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
 struct FocusView: View {
     @ObservedObject var model: FocusModel
     let pet: PetSummary?
+    let active: Bool
     @Environment(\.isLuminanceReduced) private var dimmed
-    @ScaledMetric(relativeTo: .title) private var timerSize: CGFloat = 30
+    @ScaledMetric(relativeTo: .title) private var timerSize: CGFloat = 34
+    @FocusState private var crownFocused: Bool
+
+    private var adjustable: Bool { active && !model.timer.isStarted }
+
+    private var crown: Binding<Double> {
+        Binding(
+            get: { model.crownMinutes },
+            set: { model.setMinutes(fromCrown: $0) })
+    }
 
     var body: some View {
         Group {
@@ -106,7 +116,12 @@ struct FocusView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { crownFocused = adjustable }
+        .onChange(of: adjustable) { _, now in crownFocused = now }
         .navigationTitle("Focus")
+        .containerBackground(
+            PageTint.gradient(model.timer.isStarted ? .upflerFlame : .upflerInk), for: .tabView)
         .task { await model.loadSettings() }
     }
 
@@ -121,25 +136,35 @@ struct FocusView: View {
     private func content(at date: Date) -> some View {
         let timer = model.timer
         let finished = model.justFinished && !timer.isStarted
-        return ScrollView {
-            VStack(spacing: 8) {
-                ring(at: date, finished: finished)
-                if finished {
-                    Text(doneLabel)
-                        .font(.system(.headline, design: .rounded))
-                        .transition(.opacity)
-                } else if let note = outcomeNote, !timer.isStarted {
-                    Text(note)
-                        .font(.footnote)
-                        .foregroundStyle(Color.upflerMuted)
-                        .multilineTextAlignment(.center)
-                }
-                controls
+        return VStack(spacing: 6) {
+            ring(at: date, finished: finished)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .focusable(adjustable)
+                .focused($crownFocused)
+                .focusEffectDisabled()
+                .digitalCrownRotation(
+                    crown, from: Double(FocusModel.minuteRange.lowerBound),
+                    through: Double(FocusModel.minuteRange.upperBound),
+                    by: Double(FocusModel.minuteStep), sensitivity: .medium, isContinuous: false,
+                    isHapticFeedbackEnabled: true)
+            if finished {
+                Text(doneLabel)
+                    .font(.system(.headline, design: .rounded))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .transition(.opacity)
+            } else if let note = outcomeNote, !timer.isStarted {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(Color.upflerMuted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
-            .padding(.horizontal, 4)
-            .animation(.snappy, value: timer.isStarted)
-            .animation(.snappy, value: finished)
+            controls
         }
+        .padding(.horizontal, 4)
+        .animation(.snappy, value: timer.isStarted)
+        .animation(.snappy, value: finished)
     }
 
     private var outcomeNote: String? {
@@ -168,6 +193,8 @@ struct FocusView: View {
                     timeText(timer: timer, remaining: remaining, at: date)
                         .font(.system(size: timerSize, weight: .semibold, design: .rounded))
                         .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(remaining)))
+                        .animation(.snappy, value: timer.isStarted ? 0 : timer.plannedSeconds)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
                         .foregroundStyle(dimmed ? Color.upflerMuted : Color.upflerInk)
@@ -180,19 +207,26 @@ struct FocusView: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
-        .frame(maxWidth: 136)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Focus timer")
         .accessibilityValue(
             finished ? doneLabel : "\(remaining / 60) minutes \(remaining % 60) seconds remaining"
         )
         .accessibilityAddTraits(.updatesFrequently)
+        .accessibilityAdjustableAction { direction in
+            guard !timer.isStarted else { return }
+            switch direction {
+            case .increment: model.stepMinutes(by: 1)
+            case .decrement: model.stepMinutes(by: -1)
+            @unknown default: break
+            }
+        }
     }
 
     private func statusText(_ timer: FocusTimer) -> String {
         if timer.isPaused { return "Paused" }
         if timer.isRunning { return "Focusing" }
-        return "Ready"
+        return "Turn crown"
     }
 
     @ViewBuilder
@@ -211,14 +245,14 @@ struct FocusView: View {
         let timer = model.timer
         if !timer.isStarted {
             HStack(spacing: 6) {
-                minuteButton("minus", delta: -5)
+                minuteButton("minus", steps: -1)
                 Button {
                     model.start()
                 } label: {
                     Label("Start", systemImage: "play.fill")
                 }
                 .buttonStyle(InkButtonStyle())
-                minuteButton("plus", delta: 5)
+                minuteButton("plus", steps: 1)
             }
         } else {
             HStack(spacing: 8) {
@@ -235,20 +269,18 @@ struct FocusView: View {
         }
     }
 
-    private func minuteButton(_ symbol: String, delta: Int) -> some View {
+    private func minuteButton(_ symbol: String, steps: Int) -> some View {
         let minutes = model.settings.focusMinutes
-        let next = max(5, ((minutes + delta) / 5) * 5)
         return Button {
-            model.setMinutes(min(next, FocusModel.minuteRange.upperBound))
-            Haptics.play(.click)
+            if model.stepMinutes(by: steps) { Haptics.play(.click) }
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: .bold))
         }
         .buttonStyle(InkButtonStyle(fill: .upflerTrack, foreground: .upflerInk))
         .frame(width: 44)
-        .disabled(delta < 0 ? minutes <= 5 : minutes >= FocusModel.minuteRange.upperBound)
-        .accessibilityLabel(delta < 0 ? "Shorter, now \(minutes) minutes" : "Longer, now \(minutes) minutes")
+        .disabled(steps < 0 ? !model.canShorten : !model.canLengthen)
+        .accessibilityLabel(steps < 0 ? "Shorter, now \(minutes) minutes" : "Longer, now \(minutes) minutes")
     }
 
     @ViewBuilder

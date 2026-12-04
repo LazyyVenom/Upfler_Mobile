@@ -49,6 +49,7 @@ struct TasksView: View {
                 PageHeader(title: "Tasks", trailing: model.tasks.isEmpty ? nil : "\(openCount) open")
             }
         }
+        .scrollBounceBehavior(.basedOnSize)
         .navigationTitle("Tasks")
         .sheet(isPresented: $adding) {
             AddTaskView(model: model)
