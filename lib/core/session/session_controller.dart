@@ -176,9 +176,10 @@ class SessionController extends Notifier<SessionState> {
     }
   }
 
-  Future<void> logout() async {
+  Future<void> logout({bool track = true}) async {
     final refresh = await _readRefresh();
     ref.read(apiClientProvider).resetAuthState();
+    if (track && state.isSignedIn) ref.track(AnalyticsEvents.userLoggedOut);
     _resetAnalytics();
     if (refresh != null) {
       unawaited(

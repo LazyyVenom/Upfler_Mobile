@@ -1,14 +1,21 @@
 abstract final class AnalyticsEvents {
   static const habitLogged = 'habit_logged';
+  static const habitLogUndone = 'habit_log_undone';
+  static const habitAdopted = 'habit_adopted';
+  static const habitAttached = 'habit_attached';
   static const taskCompleted = 'task_completed';
   static const taskCreated = 'task_created';
+  static const focusSessionStarted = 'focus_session_started';
   static const focusSessionCompleted = 'focus_session_completed';
   static const postCreated = 'post_created';
   static const learningCreated = 'learning_created';
   static const goalCreated = 'goal_created';
   static const userFollowed = 'user_followed';
+  static const userUnfollowed = 'user_unfollowed';
   static const reactionAdded = 'reaction_added';
   static const userLoggedIn = 'user_logged_in';
+  static const userLoggedOut = 'user_logged_out';
+  static const failureShown = 'failure_shown';
   static const petAdopted = 'pet_adopted';
   static const avatarSaved = 'avatar_saved';
 }
@@ -16,6 +23,7 @@ abstract final class AnalyticsEvents {
 abstract final class AnalyticsProps {
   static const environment = 'environment';
   static const platform = 'platform';
+  static const appVersion = 'app_version';
   static const username = 'username';
   static const method = 'method';
   static const templateId = 'template_id';
@@ -24,7 +32,10 @@ abstract final class AnalyticsProps {
   static const taskId = 'task_id';
   static const mode = 'mode';
   static const durationMin = 'duration_min';
-  static const habitAttached = 'habit_attached';
+  static const hasHabit = 'has_habit';
+  static const earlyStop = 'early_stop';
+  static const surface = 'surface';
+  static const kind = 'kind';
   static const hasAttachment = 'has_attachment';
   static const attachmentCount = 'attachment_count';
   static const publishingType = 'publishing_type';
@@ -38,6 +49,10 @@ abstract final class AnalyticsProps {
 abstract final class LoginMethods {
   static const google = 'google';
   static const apple = 'apple';
+}
+
+abstract final class AttachSurfaces {
+  static const focus = 'focus';
 }
 
 abstract final class FollowSources {

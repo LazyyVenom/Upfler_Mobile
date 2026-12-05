@@ -37,7 +37,9 @@ class _HabitLogListState extends ConsumerState<HabitLogList> {
       _error = null;
     });
     try {
-      await ref.read(myHabitsProvider.notifier).removeLog(logId);
+      await ref
+          .read(myHabitsProvider.notifier)
+          .removeLog(logId, templateId: widget.templateId);
     } on Object catch (error) {
       if (!mounted || isCancelled(error)) {
         return;

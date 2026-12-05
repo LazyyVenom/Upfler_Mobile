@@ -2,13 +2,24 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/network_status.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
 import 'package:upfler_mobile/shared/theme/app_theme.dart';
 import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
 
-Widget _host(Widget child, {bool reduceMotion = false}) => ProviderScope(
-  overrides: [networkProbeProvider.overrideWithValue(() async => false)],
+import '../../support/fake_analytics.dart';
+
+Widget _host(
+  Widget child, {
+  bool reduceMotion = false,
+  FakeAnalytics? analytics,
+}) => ProviderScope(
+  overrides: [
+    networkProbeProvider.overrideWithValue(() async => false),
+    if (analytics != null) analyticsProvider.overrideWithValue(analytics),
+  ],
   child: MaterialApp(
     theme: buildAppTheme(UiColors.light(), Brightness.light),
     home: MediaQuery(
@@ -207,5 +218,77 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Dismiss'));
     expect(dismissed, isTrue);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  List<Object> shownKinds(FakeAnalytics analytics) => [
+    for (final event in analytics.events)
+      if (event.name == AnalyticsEvents.failureShown) event.properties['kind']!,
+  ];
+
+  testWidgets('failure_shown fires once per shown kind, not per rebuild', (
+    tester,
+  ) async {
+    final analytics = FakeAnalytics();
+    await tester.pumpWidget(
+      _host(
+        const UiFailureView(kind: FailureKind.couldNotLoad),
+        analytics: analytics,
+      ),
+    );
+    await tester.pumpWidget(
+      _host(
+        const UiFailureView(kind: FailureKind.couldNotLoad),
+        analytics: analytics,
+      ),
+    );
+    expect(shownKinds(analytics), ['could_not_load']);
+
+    await tester.pumpWidget(
+      _host(
+        const UiFailureView(kind: FailureKind.notFound),
+        analytics: analytics,
+      ),
+    );
+    expect(shownKinds(analytics), ['could_not_load', 'not_found']);
+  });
+
+  testWidgets('inline and notice failures report their kind', (tester) async {
+    final analytics = FakeAnalytics();
+    await tester.pumpWidget(
+      _host(
+        const Column(
+          children: [
+            UiFailureInline(kind: FailureKind.rateLimited),
+            UiFailureNotice(kind: FailureKind.sessionExpired),
+          ],
+        ),
+        analytics: analytics,
+      ),
+    );
+
+    expect(shownKinds(analytics), ['rate_limited', 'session_expired']);
+  });
+
+  testWidgets('a build failure reports a crash once', (tester) async {
+    final analytics = FakeAnalytics();
+    await tester.pumpWidget(
+      _host(
+        const UiBuildFailure(details: FlutterErrorDetails(exception: 'boom')),
+        analytics: analytics,
+      ),
+    );
+
+    expect(shownKinds(analytics), [crashFailure]);
+  });
+
+  test('every failure kind has a snake_case analytics name', () {
+    expect(FailureKind.values.map((k) => k.analyticsName), [
+      'not_found',
+      'broken',
+      'offline',
+      'could_not_load',
+      'rate_limited',
+      'session_expired',
+    ]);
   });
 }

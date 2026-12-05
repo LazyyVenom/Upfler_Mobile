@@ -12,6 +12,19 @@ enum FailureKind {
   sessionExpired,
 }
 
+const crashFailure = 'crash';
+
+extension FailureKindName on FailureKind {
+  String get analyticsName => switch (this) {
+    FailureKind.notFound => 'not_found',
+    FailureKind.broken => 'broken',
+    FailureKind.offline => 'offline',
+    FailureKind.couldNotLoad => 'could_not_load',
+    FailureKind.rateLimited => 'rate_limited',
+    FailureKind.sessionExpired => 'session_expired',
+  };
+}
+
 const _offlineTypes = {DioExceptionType.connectionError};
 
 const _timeoutTypes = {

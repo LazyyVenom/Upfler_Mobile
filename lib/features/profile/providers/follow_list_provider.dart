@@ -100,6 +100,9 @@ class FollowListController extends AsyncNotifier<FollowListState> {
     try {
       if (wasFollowing) {
         await _repository.unfollow(username);
+        ref.track(AnalyticsEvents.userUnfollowed, {
+          AnalyticsProps.source: FollowSources.followList,
+        });
       } else {
         await _repository.follow(username);
         ref.track(AnalyticsEvents.userFollowed, {

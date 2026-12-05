@@ -63,6 +63,28 @@ String _jwt(String userId) {
   return '${part({'alg': 'HS256'})}.${part({'sub': userId})}.sig';
 }
 
+class _OrderedAnalytics extends FakeAnalytics {
+  final calls = <String>[];
+
+  @override
+  void capture(String event, [Map<String, Object> properties = const {}]) {
+    calls.add('capture:$event');
+    super.capture(event, properties);
+  }
+
+  @override
+  void identify(String userId, {Map<String, Object> properties = const {}}) {
+    calls.add('identify');
+    super.identify(userId, properties: properties);
+  }
+
+  @override
+  void reset() {
+    calls.add('reset');
+    super.reset();
+  }
+}
+
 Future<void> _drain() async {
   for (var i = 0; i < 20; i++) {
     await Future<void>.delayed(Duration.zero);
@@ -394,6 +416,45 @@ void main() {
     expect(analytics.resets, 1);
   });
 
+  test('logout tracks user_logged_out before resetting analytics', () async {
+    final analytics = _OrderedAnalytics();
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/logout' ? (204, null) : (200, _me),
+    );
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: _jwt('user-uuid'), refresh: 'r'),
+      null,
+      null,
+      analytics,
+    );
+    await _settled(container);
+
+    await container.read(sessionProvider.notifier).logout();
+
+    expect(analytics.calls, ['identify', 'capture:user_logged_out', 'reset']);
+  });
+
+  test('logout after account deletion resets without tracking', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter(
+      (options) => options.path == '/auth/logout' ? (204, null) : (200, _me),
+    );
+    final container = await _container(
+      adapter,
+      InMemoryTokenStorage(access: _jwt('user-uuid'), refresh: 'r'),
+      null,
+      null,
+      analytics,
+    );
+    await _settled(container);
+
+    await container.read(sessionProvider.notifier).logout(track: false);
+
+    expect(analytics.events, isEmpty);
+    expect(analytics.resets, 1);
+  });
+
   test('handleAuthFailure resets analytics for a signed in user', () async {
     final analytics = FakeAnalytics();
     final adapter = FakeResponderAdapter((options) => (200, _me));
@@ -409,6 +470,7 @@ void main() {
     container.read(sessionProvider.notifier).handleAuthFailure();
 
     expect(analytics.resets, 1);
+    expect(analytics.events, isEmpty);
     expect(container.read(sessionProvider).status, SessionStatus.signedOut);
   });
 

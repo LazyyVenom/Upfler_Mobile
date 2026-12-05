@@ -125,7 +125,14 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
       }
       announceRewardsAndSyncXp(context, ref, response.rewards);
       Navigator.of(context).pop();
-      if (toast != null) undoHabitLogToast(toast, notifier, response.id);
+      if (toast != null) {
+        undoHabitLogToast(
+          toast,
+          notifier,
+          response.id,
+          templateId: widget.habit.templateId,
+        );
+      }
     } on Object catch (error) {
       if (!mounted || isCancelled(error)) {
         return;

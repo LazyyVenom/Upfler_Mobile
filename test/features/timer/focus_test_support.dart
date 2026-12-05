@@ -5,9 +5,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
 
+import '../../support/fake_analytics.dart';
 import '../../support/fake_responder_adapter.dart';
 import '../../support/test_app.dart';
 import '../../support/in_memory_token_storage.dart';
@@ -141,6 +143,7 @@ Future<ProviderContainer> focusContainer({
   required FakeResponderAdapter adapter,
   required FakeClock clock,
   Map<String, String> storedValues = const {},
+  FakeAnalytics? analytics,
 }) async {
   final overrides = await testOverrides(
     adapter: adapter,
@@ -151,7 +154,11 @@ Future<ProviderContainer> focusContainer({
     await prefs.setString(entry.key, entry.value);
   }
   final container = ProviderContainer(
-    overrides: [...overrides, focusNowMsProvider.overrideWithValue(clock.call)],
+    overrides: [
+      ...overrides,
+      focusNowMsProvider.overrideWithValue(clock.call),
+      if (analytics != null) analyticsProvider.overrideWithValue(analytics),
+    ],
   );
   addTearDown(container.dispose);
   container.read(sessionProvider);

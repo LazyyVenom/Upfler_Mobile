@@ -17,15 +17,18 @@ class _RecordingSession extends FakeSession {
   _RecordingSession(super.initial);
 
   static int logouts = 0;
+  static final tracked = <bool>[];
 
   @override
-  Future<void> logout() async {
+  Future<void> logout({bool track = true}) async {
     logouts += 1;
+    tracked.add(track);
   }
 }
 
 Future<void> _pump(WidgetTester tester) async {
   _RecordingSession.logouts = 0;
+  _RecordingSession.tracked.clear();
   await tester.binding.setSurfaceSize(const Size(800, 2000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final adapter = FakeResponderAdapter((options) => (200, meJson));
@@ -88,5 +91,21 @@ void main() {
     await tester.tap(find.widgetWithText(UiButton, 'Log out'));
     await tester.pumpAndSettle();
     expect(_RecordingSession.logouts, 1);
+    expect(_RecordingSession.tracked, [true]);
+  });
+
+  testWidgets('deleting the account signs out without a logout event', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    await tester.tap(find.text('Delete account'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'secret-password');
+    await tester.pump();
+    await tester.tap(find.text('Permanently Delete'));
+    await tester.pumpAndSettle();
+
+    expect(_RecordingSession.tracked, [false]);
   });
 }
