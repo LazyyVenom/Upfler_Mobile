@@ -91,12 +91,18 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
 struct FocusView: View {
     @ObservedObject var model: FocusModel
     let pet: PetSummary?
+    let habits: [Habit]
     let active: Bool
     @Environment(\.isLuminanceReduced) private var dimmed
-    @ScaledMetric(relativeTo: .title) private var timerSize: CGFloat = 34
     @FocusState private var crownFocused: Bool
+    @State private var picking = false
 
-    private var adjustable: Bool { active && !model.timer.isStarted }
+    private var adjustable: Bool { active && !model.timer.isStarted && !picking }
+
+    private var attached: Habit? {
+        guard let id = model.attachedHabitId else { return nil }
+        return habits.first { $0.templateId == id }
+    }
 
     private var crown: Binding<Double> {
         Binding(
@@ -117,101 +123,151 @@ struct FocusView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear { crownFocused = adjustable }
+        .onAppear {
+            crownFocused = adjustable
+            model.dropAttachment(unlessIn: habits)
+        }
         .onChange(of: adjustable) { _, now in crownFocused = now }
-        .navigationTitle("Focus")
+        .onChange(of: habits) { _, now in model.dropAttachment(unlessIn: now) }
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    picking = true
+                } label: {
+                    Image(systemName: attached == nil ? "link" : "link.circle.fill")
+                        .foregroundStyle(attached == nil ? Color.upflerInk : Color.upflerFlame)
+                }
+                .disabled(!model.canAttach)
+                .accessibilityLabel(attached == nil ? "Attach habit" : "Change attached habit")
+            }
+        }
+        .sheet(isPresented: $picking) {
+            FocusHabitPicker(
+                habits: habits.filter(\.isTimeBased), selectedId: model.attachedHabitId
+            ) { id in
+                picking = false
+                Task { await model.attach(id) }
+            }
+        }
         .containerBackground(
             PageTint.gradient(model.timer.isStarted ? .upflerFlame : .upflerInk), for: .tabView)
         .task { await model.loadSettings() }
     }
 
-    private var doneLabel: String {
-        switch model.lastOutcome {
-        case .saved: return "Session saved"
-        case .queued: return "Saved · will sync"
-        default: return "Nice focus"
-        }
-    }
-
     private func content(at date: Date) -> some View {
         let timer = model.timer
         let finished = model.justFinished && !timer.isStarted
-        return VStack(spacing: 6) {
-            ring(at: date, finished: finished)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .focusable(adjustable)
-                .focused($crownFocused)
-                .focusEffectDisabled()
-                .digitalCrownRotation(
-                    crown, from: Double(FocusModel.minuteRange.lowerBound),
-                    through: Double(FocusModel.minuteRange.upperBound),
-                    by: Double(FocusModel.minuteStep), sensitivity: .medium, isContinuous: false,
-                    isHapticFeedbackEnabled: true)
+        return VStack(spacing: 4) {
+            habitLine
+                .opacity(finished ? 0 : 1)
+            Spacer(minLength: 0)
             if finished {
-                Text(doneLabel)
-                    .font(.system(.headline, design: .rounded))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .transition(.opacity)
-            } else if let note = outcomeNote, !timer.isStarted {
-                Text(note)
-                    .font(.footnote)
-                    .foregroundStyle(Color.upflerMuted)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                celebration
+            } else {
+                clock(at: date)
             }
+            Spacer(minLength: 0)
             controls
         }
         .padding(.horizontal, 4)
+        .padding(.bottom, 14)
         .animation(.snappy, value: timer.isStarted)
         .animation(.snappy, value: finished)
     }
 
-    private var outcomeNote: String? {
+    @ViewBuilder
+    private var habitLine: some View {
+        if let attached {
+            Button {
+                picking = true
+            } label: {
+                HStack(spacing: 4) {
+                    Image(systemName: "link")
+                        .imageScale(.small)
+                        .foregroundStyle(Color.upflerFlame)
+                    Text(attached.name)
+                        .lineLimit(1)
+                }
+                .font(.system(.footnote, design: .rounded).weight(.semibold))
+                .foregroundStyle(Color.upflerMuted)
+                .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.plain)
+            .disabled(!model.canAttach)
+            .accessibilityLabel("Attached habit \(attached.name)")
+        } else {
+            Color.clear.frame(height: 1)
+        }
+    }
+
+    private var celebration: some View {
+        VStack(spacing: 2) {
+            PixelPetView(pet: pet, reaction: .celebrating, animate: !dimmed)
+                .aspectRatio(1, contentMode: .fit)
+                .frame(maxHeight: 84)
+            if let symbol = outcomeSymbol {
+                Image(systemName: symbol)
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(Color.upflerFlame)
+            }
+        }
+        .transition(.scale.combined(with: .opacity))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(outcomeLabel ?? "Focus complete")
+    }
+
+    private var outcomeSymbol: String? {
         switch model.lastOutcome {
-        case .tooShort: return "Under 1 min, not saved"
+        case .saved: return "checkmark.circle.fill"
+        case .queued: return "arrow.triangle.2.circlepath"
+        default: return nil
+        }
+    }
+
+    private var outcomeLabel: String? {
+        switch model.lastOutcome {
         case .saved: return "Session saved"
-        case .queued: return "Saved · will sync"
+        case .queued: return "Saved, will sync"
+        case .tooShort: return "Under 1 minute, not saved"
         case nil: return nil
         }
     }
 
-    private func ring(at date: Date, finished: Bool) -> some View {
+    private func clock(at date: Date) -> some View {
         let timer = model.timer
         let remaining = timer.remaining(at: date)
-        let progress = finished ? 1 : timer.progress(at: date)
-        return ZStack {
-            ProgressRing(progress: progress, lineWidth: 10)
-                .opacity(dimmed ? 0.5 : 1)
-                .animation(.linear(duration: 1), value: progress)
-            if finished {
-                PixelPetView(pet: pet, reaction: .celebrating, animate: !dimmed)
-                    .padding(28)
-                    .transition(.scale.combined(with: .opacity))
-            } else {
-                VStack(spacing: 0) {
-                    timeText(timer: timer, remaining: remaining, at: date)
-                        .font(.system(size: timerSize, weight: .semibold, design: .rounded))
-                        .monospacedDigit()
-                        .contentTransition(.numericText(value: Double(remaining)))
-                        .animation(.snappy, value: timer.isStarted ? 0 : timer.plannedSeconds)
-                        .minimumScaleFactor(0.5)
-                        .lineLimit(1)
-                        .foregroundStyle(dimmed ? Color.upflerMuted : Color.upflerInk)
-                    Text(statusText(timer))
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(Color.upflerMuted)
-                        .textCase(.uppercase)
-                }
-                .padding(.horizontal, 18)
+        let progress = timer.progress(at: date)
+        return VStack(spacing: 6) {
+            timeText(timer: timer, remaining: remaining, at: date)
+                .font(.system(size: 96, weight: .bold, design: .rounded))
+                .monospacedDigit()
+                .contentTransition(.numericText(value: Double(remaining)))
+                .animation(.snappy, value: timer.isStarted ? 0 : timer.plannedSeconds)
+                .minimumScaleFactor(0.3)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity)
+                .foregroundStyle(timeColor(timer))
+            progressBar(progress)
+                .opacity(timer.isStarted ? (dimmed ? 0.4 : 1) : 0)
+            if model.lastOutcome == .tooShort, !timer.isStarted {
+                Image(systemName: "clock.badge.xmark")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Color.upflerMuted)
+                    .accessibilityLabel("Under 1 minute, not saved")
             }
         }
-        .aspectRatio(1, contentMode: .fit)
+        .contentShape(Rectangle())
+        .focusable(adjustable)
+        .focused($crownFocused)
+        .focusEffectDisabled()
+        .digitalCrownRotation(
+            crown, from: Double(FocusModel.minuteRange.lowerBound),
+            through: Double(FocusModel.minuteRange.upperBound),
+            by: Double(FocusModel.minuteStep), sensitivity: .medium, isContinuous: false,
+            isHapticFeedbackEnabled: true)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Focus timer")
-        .accessibilityValue(
-            finished ? doneLabel : "\(remaining / 60) minutes \(remaining % 60) seconds remaining"
-        )
+        .accessibilityValue(accessibilityValue(timer, remaining: remaining))
         .accessibilityAddTraits(.updatesFrequently)
         .accessibilityAdjustableAction { direction in
             guard !timer.isStarted else { return }
@@ -223,16 +279,37 @@ struct FocusView: View {
         }
     }
 
-    private func statusText(_ timer: FocusTimer) -> String {
-        if timer.isPaused { return "Paused" }
-        if timer.isRunning { return "Focusing" }
-        return "Turn crown"
+    private func accessibilityValue(_ timer: FocusTimer, remaining: Int) -> String {
+        let time = "\(remaining / 60) minutes \(remaining % 60) seconds"
+        if timer.isPaused { return "Paused, \(time) remaining" }
+        if timer.isRunning { return "\(time) remaining" }
+        return "\(remaining / 60) minutes"
+    }
+
+    private func timeColor(_ timer: FocusTimer) -> Color {
+        if dimmed || timer.isPaused { return .upflerMuted }
+        return .upflerInk
+    }
+
+    private func progressBar(_ progress: Double) -> some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.upflerTrack)
+                Capsule()
+                    .fill(Color.upflerFlame)
+                    .frame(width: max(3, geo.size.width * progress))
+                    .animation(.linear(duration: 1), value: progress)
+            }
+        }
+        .frame(height: 3)
+        .padding(.horizontal, 12)
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder
     private func timeText(timer: FocusTimer, remaining: Int, at date: Date) -> some View {
         if dimmed && timer.isRunning {
-            Text("\((remaining + 59) / 60) min")
+            Text("\((remaining + 59) / 60)m")
         } else if timer.isRunning, let end = timer.endDate, end > date {
             Text(timerInterval: date...end, countsDown: true, showsHours: timer.plannedSeconds >= 3600)
         } else {
@@ -243,62 +320,107 @@ struct FocusView: View {
     @ViewBuilder
     private var controls: some View {
         let timer = model.timer
-        if !timer.isStarted {
-            HStack(spacing: 6) {
-                minuteButton("minus", steps: -1)
-                Button {
+        HStack(spacing: 10) {
+            if !timer.isStarted {
+                RoundIconButton(symbol: "minus", label: "Shorter, now \(model.settings.focusMinutes) minutes") {
+                    if model.stepMinutes(by: -1) { Haptics.play(.click) }
+                }
+                .disabled(!model.canShorten)
+                RoundIconButton(symbol: "play.fill", label: "Start", primary: true) {
                     model.start()
-                } label: {
-                    Label("Start", systemImage: "play.fill")
                 }
-                .buttonStyle(InkButtonStyle())
-                minuteButton("plus", steps: 1)
-            }
-        } else {
-            HStack(spacing: 8) {
-                pauseResume(timer)
-                Button {
+                RoundIconButton(symbol: "plus", label: "Longer, now \(model.settings.focusMinutes) minutes") {
+                    if model.stepMinutes(by: 1) { Haptics.play(.click) }
+                }
+                .disabled(!model.canLengthen)
+            } else {
+                if timer.isRunning {
+                    RoundIconButton(symbol: "pause.fill", label: "Pause", primary: true) {
+                        Task { await model.pause() }
+                    }
+                } else {
+                    RoundIconButton(symbol: "play.fill", label: "Resume", primary: true) {
+                        model.resume()
+                    }
+                }
+                RoundIconButton(symbol: "stop.fill", label: "Stop", tint: .upflerDanger) {
                     Task { await model.stop() }
-                } label: {
-                    Image(systemName: "stop.fill")
                 }
-                .buttonStyle(InkButtonStyle(fill: .upflerTrack, foreground: .upflerDanger))
-                .frame(width: 56)
-                .accessibilityLabel("Stop")
             }
         }
+        .frame(maxWidth: .infinity)
     }
+}
 
-    private func minuteButton(_ symbol: String, steps: Int) -> some View {
-        let minutes = model.settings.focusMinutes
-        return Button {
-            if model.stepMinutes(by: steps) { Haptics.play(.click) }
-        } label: {
+struct RoundIconButton: View {
+    let symbol: String
+    let label: String
+    var primary = false
+    var tint: Color = .upflerInk
+    let action: () -> Void
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 14, weight: .bold))
+                .font(.system(size: 17, weight: .bold))
+                .foregroundStyle(primary ? Color.upflerOnInk : tint)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(primary ? Color.upflerInk : Color.upflerTrack))
+                .opacity(enabled ? 1 : 0.35)
+                .contentShape(Circle())
         }
-        .buttonStyle(InkButtonStyle(fill: .upflerTrack, foreground: .upflerInk))
-        .frame(width: 44)
-        .disabled(steps < 0 ? !model.canShorten : !model.canLengthen)
-        .accessibilityLabel(steps < 0 ? "Shorter, now \(minutes) minutes" : "Longer, now \(minutes) minutes")
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
     }
+}
 
-    @ViewBuilder
-    private func pauseResume(_ timer: FocusTimer) -> some View {
-        if timer.isRunning {
-            Button {
-                Task { await model.pause() }
-            } label: {
-                Label("Pause", systemImage: "pause.fill")
+struct FocusHabitPicker: View {
+    let habits: [Habit]
+    let selectedId: UUID?
+    let onPick: (UUID?) -> Void
+
+    var body: some View {
+        List {
+            if selectedId != nil {
+                Button(role: .destructive) {
+                    onPick(nil)
+                } label: {
+                    Label("Detach", systemImage: "xmark.circle")
+                }
             }
-            .buttonStyle(InkButtonStyle())
-        } else {
-            Button {
-                model.resume()
-            } label: {
-                Label("Resume", systemImage: "play.fill")
+            if habits.isEmpty {
+                Text("No time-based habits")
+                    .font(.footnote)
+                    .foregroundStyle(Color.upflerMuted)
+                    .listRowBackground(Color.clear)
             }
-            .buttonStyle(InkButtonStyle())
+            ForEach(habits) { habit in
+                let selected = habit.templateId == selectedId
+                Button {
+                    onPick(selected ? nil : habit.templateId)
+                } label: {
+                    HStack(spacing: 6) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(habit.name)
+                                .font(.system(.body, design: .rounded).weight(.semibold))
+                                .lineLimit(2)
+                            Text(habit.progressText)
+                                .font(.caption2)
+                                .monospacedDigit()
+                                .foregroundStyle(Color.upflerMuted)
+                        }
+                        Spacer(minLength: 2)
+                        if selected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(Color.upflerFlame)
+                        }
+                    }
+                }
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
         }
+        .navigationTitle("Attach habit")
     }
 }

@@ -7,6 +7,7 @@ public struct Habit: Codable, Identifiable, Sendable, Equatable {
     public var targetValue: Double
     public var streak: Int
     public var unitAbbreviation: String?
+    public var unitName: String?
 
     public var id: UUID { templateId }
 
@@ -16,7 +17,7 @@ public struct Habit: Codable, Identifiable, Sendable, Equatable {
 
     public init(
         templateId: UUID, name: String, value: Double, targetValue: Double, streak: Int,
-        unitAbbreviation: String? = nil
+        unitAbbreviation: String? = nil, unitName: String? = nil
     ) {
         self.templateId = templateId
         self.name = name
@@ -24,10 +25,11 @@ public struct Habit: Codable, Identifiable, Sendable, Equatable {
         self.targetValue = targetValue
         self.streak = streak
         self.unitAbbreviation = unitAbbreviation
+        self.unitName = unitName
     }
 
     private enum CodingKeys: String, CodingKey {
-        case templateId, name, value, targetValue, streak, unitAbbreviation
+        case templateId, name, value, targetValue, streak, unitAbbreviation, unitName
     }
 
     public init(from decoder: Decoder) throws {
@@ -38,6 +40,20 @@ public struct Habit: Codable, Identifiable, Sendable, Equatable {
         targetValue = try c.decodeIfPresent(Double.self, forKey: .targetValue) ?? 0
         streak = try c.decodeIfPresent(Int.self, forKey: .streak) ?? 0
         unitAbbreviation = try c.decodeIfPresent(String.self, forKey: .unitAbbreviation)
+        unitName = try c.decodeIfPresent(String.self, forKey: .unitName)
+    }
+
+    private static let timeUnits: Set<String> = [
+        "min", "mins", "minute", "minutes", "h", "hr", "hrs", "hour", "hours", "s", "sec", "secs",
+        "second", "seconds", "pomo", "pomodoro", "pomodoros", "session", "sessions", "block",
+        "blocks",
+    ]
+
+    public var isTimeBased: Bool {
+        [unitName, unitAbbreviation].contains { label in
+            guard let label else { return false }
+            return Self.timeUnits.contains(label.trimmingCharacters(in: .whitespaces).lowercased())
+        }
     }
 }
 
@@ -94,6 +110,13 @@ public struct FocusSessionUpload: Codable, Sendable, Equatable {
         self.completed = completed
         self.logToHabit = logToHabit
         self.clientSessionId = clientSessionId
+    }
+
+    public var detached: FocusSessionUpload {
+        var copy = self
+        copy.templateId = nil
+        copy.logToHabit = false
+        return copy
     }
 }
 
