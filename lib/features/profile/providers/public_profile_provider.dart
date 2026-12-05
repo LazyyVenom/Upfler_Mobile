@@ -45,6 +45,9 @@ class PublicProfileController extends AsyncNotifier<PublicProfile> {
         });
       } else {
         await repository.unfollow(username);
+        ref.track(AnalyticsEvents.userUnfollowed, {
+          AnalyticsProps.source: FollowSources.profile,
+        });
       }
     } catch (_) {
       final latest = state.value;

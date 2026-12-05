@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
@@ -78,6 +80,12 @@ class FocusTimerController extends Notifier<FocusTimerState> {
     );
     _persist();
     _startTicker();
+    if (freshSession && state.mode == FocusMode.focus) {
+      ref.track(AnalyticsEvents.focusSessionStarted, {
+        AnalyticsProps.mode: FocusKind.timer.name,
+        AnalyticsProps.hasHabit: state.selectedHabitId != null,
+      });
+    }
   }
 
   void pause() {
@@ -160,6 +168,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
   }
 
   void selectHabit(String? habitId) {
+    trackHabitAttached(ref, habitId, state.selectedHabitId);
     state = state.copyWith(selectedHabitId: habitId);
     _persist();
     unawaited(

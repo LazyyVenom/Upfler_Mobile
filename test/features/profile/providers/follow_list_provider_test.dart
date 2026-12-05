@@ -1,20 +1,27 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/data/follow_repository.dart';
 import 'package:upfler_mobile/features/profile/models/follow_list_mode.dart';
 import 'package:upfler_mobile/features/profile/providers/follow_list_provider.dart';
 
+import '../../../support/fake_analytics.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../support/profile_test_support.dart';
 
 const _key = (username: 'ada', mode: FollowListMode.followers);
 
-ProviderContainer _container(FakeResponderAdapter adapter) {
+ProviderContainer _container(
+  FakeResponderAdapter adapter, {
+  FakeAnalytics? analytics,
+}) {
   return ProviderContainer.test(
     overrides: [
       currentUsernameProvider.overrideWithValue(demoUsername),
+      if (analytics != null) analyticsProvider.overrideWithValue(analytics),
       followRepositoryProvider.overrideWithValue(
         FollowRepository(buildFakeDio(adapter)),
       ),
@@ -60,7 +67,8 @@ void main() {
         ]),
       );
     });
-    final container = _container(adapter);
+    final analytics = FakeAnalytics();
+    final container = _container(adapter, analytics: analytics);
     container.listen(followListProvider(_key), (_, _) {});
     final notifier = container.read(followListProvider(_key).notifier);
     await container.read(followListProvider(_key).future);
@@ -72,6 +80,14 @@ void main() {
     expect(items[0].youFollow, isFalse);
     expect(items[1].youFollow, isTrue);
     expect(adapter.requests.map((r) => r.method), ['GET', 'DELETE', 'PUT']);
+    expect(analytics.events.map((e) => e.name), [
+      AnalyticsEvents.userUnfollowed,
+      AnalyticsEvents.userFollowed,
+    ]);
+    expect(
+      analytics.events.map((e) => e.properties),
+      everyElement({'source': 'follow_list'}),
+    );
   });
 
   test('a failed toggle rolls the row back and rethrows', () async {

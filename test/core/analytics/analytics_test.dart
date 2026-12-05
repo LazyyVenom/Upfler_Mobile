@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/analytics/analytics_config.dart';
 import 'package:upfler_mobile/core/analytics/posthog_analytics.dart';
@@ -11,6 +12,23 @@ String _jwt(Map<String, Object> claims) {
   String part(Object value) =>
       base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
   return '${part({'alg': 'HS256'})}.${part(claims)}.sig';
+}
+
+class _RecordingPosthog implements Posthog {
+  final calls = <String>[];
+  final registered = <String, Object>{};
+
+  @override
+  Future<void> register(String key, Object value) async {
+    calls.add('register:$key');
+    registered[key] = value;
+  }
+
+  @override
+  Future<void> reset() async => calls.add('reset');
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -85,5 +103,52 @@ void main() {
     expect(config.sessionReplay, isTrue);
     expect(config.sessionReplayConfig.maskAllTexts, isTrue);
     expect(config.sessionReplayConfig.maskAllImages, isTrue);
+  });
+
+  test('super properties include platform and app version', () async {
+    final client = _RecordingPosthog();
+    PosthogAnalytics(
+      'production',
+      platform: 'ios',
+      appVersion: '1.0.0',
+      client: client,
+    ).registerSuperProperties();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(client.registered, {
+      'environment': 'production',
+      'platform': 'ios',
+      'app_version': '1.0.0',
+    });
+  });
+
+  test('reset re-registers the super properties', () async {
+    final client = _RecordingPosthog();
+    PosthogAnalytics(
+      'test',
+      platform: 'ios',
+      appVersion: '2.1.0',
+      client: client,
+    ).reset();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(client.calls, [
+      'reset',
+      'register:environment',
+      'register:platform',
+      'register:app_version',
+    ]);
+  });
+
+  test('a missing app version is not registered', () async {
+    final client = _RecordingPosthog();
+    PosthogAnalytics(
+      'test',
+      platform: 'ios',
+      client: client,
+    ).registerSuperProperties();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(client.registered.keys, ['environment', 'platform']);
   });
 }

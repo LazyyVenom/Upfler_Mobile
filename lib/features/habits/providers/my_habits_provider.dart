@@ -29,7 +29,15 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
   }
 
   Future<void> take(TakeHabitRequest request) async {
+    final adopted = !(state.value ?? const <UserHabit>[]).any(
+      (habit) => habit.templateId == request.templateId,
+    );
     await ref.read(habitsRepositoryProvider).take(request);
+    if (adopted) {
+      ref.track(AnalyticsEvents.habitAdopted, {
+        AnalyticsProps.templateId: request.templateId,
+      });
+    }
     await refresh();
   }
 
@@ -64,9 +72,12 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
     return response;
   }
 
-  Future<void> removeLog(String logId) async {
+  Future<void> removeLog(String logId, {required String templateId}) async {
     final user = ref.read(currentUsernameProvider);
     await ref.read(habitLogsRepositoryProvider).remove(logId);
+    ref.track(AnalyticsEvents.habitLogUndone, {
+      AnalyticsProps.templateId: templateId,
+    });
     if (!ref.isCurrentUser(user)) return;
     ref.invalidate(habitLogsForDayProvider);
     await refresh();

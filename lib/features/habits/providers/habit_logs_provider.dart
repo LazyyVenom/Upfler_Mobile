@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/models/habit_log.dart';
@@ -47,6 +49,9 @@ class HabitLogsController extends AsyncNotifier<List<HabitLogListItem>> {
   Future<void> remove(String logId) async {
     final user = ref.read(currentUsernameProvider);
     await ref.read(habitLogsRepositoryProvider).remove(logId);
+    ref.track(AnalyticsEvents.habitLogUndone, {
+      AnalyticsProps.templateId: templateId,
+    });
     if (!ref.isCurrentUser(user)) return;
     final current = state.value ?? const <HabitLogListItem>[];
     state = AsyncData([

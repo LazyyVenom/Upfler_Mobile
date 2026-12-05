@@ -3,19 +3,26 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/data/follow_repository.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
 import 'package:upfler_mobile/features/profile/providers/public_profile_provider.dart';
 
+import '../../../support/fake_analytics.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../support/profile_test_support.dart';
 
-ProviderContainer _container(FakeResponderAdapter adapter) {
+ProviderContainer _container(
+  FakeResponderAdapter adapter, {
+  FakeAnalytics? analytics,
+}) {
   final dio = buildFakeDio(adapter);
   return ProviderContainer.test(
     overrides: [
       currentUsernameProvider.overrideWithValue(demoUsername),
+      if (analytics != null) analyticsProvider.overrideWithValue(analytics),
       profileRepositoryProvider.overrideWithValue(ProfileRepository(dio)),
       followRepositoryProvider.overrideWithValue(FollowRepository(dio)),
     ],
@@ -132,5 +139,49 @@ void main() {
     expect(profile.youFollow, isFalse);
     expect(profile.followers, 0);
     expect(adapter.countFor('/users/me/following/ada'), 1);
+  });
+
+  test(
+    'follow and unfollow track their events with the profile source',
+    () async {
+      final analytics = FakeAnalytics();
+      final adapter = FakeResponderAdapter((options) {
+        if (options.method == 'PUT' || options.method == 'DELETE') {
+          return (204, null);
+        }
+        return (200, publicProfileJson());
+      });
+      final container = _container(adapter, analytics: analytics);
+      container.listen(publicProfileProvider('ada'), (_, _) {});
+      await container.read(publicProfileProvider('ada').future);
+      final notifier = container.read(publicProfileProvider('ada').notifier);
+
+      await notifier.follow();
+      await notifier.unfollow();
+
+      expect(analytics.events.map((e) => e.name), [
+        AnalyticsEvents.userFollowed,
+        AnalyticsEvents.userUnfollowed,
+      ]);
+      expect(analytics.events.last.properties, {'source': 'profile'});
+    },
+  );
+
+  test('a failed unfollow tracks nothing', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'DELETE') return (500, {'detail': 'boom'});
+      return (200, publicProfileJson(youFollow: true, followers: 1));
+    });
+    final container = _container(adapter, analytics: analytics);
+    container.listen(publicProfileProvider('ada'), (_, _) {});
+    await container.read(publicProfileProvider('ada').future);
+
+    await expectLater(
+      container.read(publicProfileProvider('ada').notifier).unfollow(),
+      throwsA(isA<DioException>()),
+    );
+
+    expect(analytics.events, isEmpty);
   });
 }

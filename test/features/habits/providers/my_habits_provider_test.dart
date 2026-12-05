@@ -144,7 +144,9 @@ void main() {
     addTearDown(container.dispose);
     await container.read(myHabitsProvider.future);
 
-    await container.read(myHabitsProvider.notifier).removeLog('log-1');
+    await container
+        .read(myHabitsProvider.notifier)
+        .removeLog('log-1', templateId: 't-water');
 
     final methods = adapter.requests.map((r) => '${r.method} ${r.path}');
     expect(methods, contains('DELETE /habits/logs/log-1'));
@@ -301,6 +303,67 @@ void main() {
               mode: LogMode.set,
             ),
           ),
+      throwsA(anything),
+    );
+
+    expect(analytics.events, isEmpty);
+  });
+
+  test('take tracks habit_adopted only for a new habit', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'POST') return (200, null);
+      return (200, [_water]);
+    });
+    final container = await _container(adapter, analytics: analytics);
+    addTearDown(container.dispose);
+    await container.read(myHabitsProvider.future);
+    final notifier = container.read(myHabitsProvider.notifier);
+
+    await notifier.take(
+      const TakeHabitRequest(templateId: 't-water', targetValue: 10),
+    );
+    expect(analytics.events, isEmpty);
+
+    await notifier.take(
+      const TakeHabitRequest(templateId: 't-tea', targetValue: 1),
+    );
+    expect(analytics.events.single.name, AnalyticsEvents.habitAdopted);
+    expect(analytics.events.single.properties, {'template_id': 't-tea'});
+  });
+
+  test('removeLog tracks habit_log_undone after the API succeeds', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'DELETE') return (204, null);
+      return (200, [_water]);
+    });
+    final container = await _container(adapter, analytics: analytics);
+    addTearDown(container.dispose);
+    await container.read(myHabitsProvider.future);
+
+    await container
+        .read(myHabitsProvider.notifier)
+        .removeLog('log-1', templateId: 't-water');
+
+    expect(analytics.events.single.name, AnalyticsEvents.habitLogUndone);
+    expect(analytics.events.single.properties, {'template_id': 't-water'});
+  });
+
+  test('a failed removeLog tracks nothing', () async {
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'DELETE') return (500, {'detail': 'boom'});
+      return (200, [_water]);
+    });
+    final container = await _container(adapter, analytics: analytics);
+    addTearDown(container.dispose);
+    await container.read(myHabitsProvider.future);
+
+    await expectLater(
+      container
+          .read(myHabitsProvider.notifier)
+          .removeLog('log-1', templateId: 't-water'),
       throwsA(anything),
     );
 

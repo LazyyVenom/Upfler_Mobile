@@ -162,8 +162,8 @@ class YouActions {
     return _profile.deleteMe(password: password);
   }
 
-  Future<void> logout() {
-    return _ref.read(sessionProvider.notifier).logout();
+  Future<void> logout({bool track = true}) {
+    return _ref.read(sessionProvider.notifier).logout(track: track);
   }
 }
 

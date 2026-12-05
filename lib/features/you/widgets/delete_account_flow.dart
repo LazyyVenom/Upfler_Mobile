@@ -18,6 +18,6 @@ Future<void> startDeleteAccount(BuildContext context, WidgetRef ref) async {
     ),
   );
   if (deleted == true) {
-    await actions.logout();
+    await actions.logout(track: false);
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/api/failure_kind.dart';
 import 'package:upfler_mobile/core/api/network_status.dart';
@@ -74,9 +76,56 @@ String? _serverDetail(Object? error, FailureKind kind) {
 
 void _goHome(BuildContext context) => GoRouter.maybeOf(context)?.go(feedPath);
 
-Widget _withAutoRetry(FailureKind kind, VoidCallback? onRetry, Widget child) {
-  if (kind != FailureKind.offline || onRetry == null) return child;
-  return _RetryWhenOnline(onRetry: onRetry, child: child);
+Widget _failureShell(
+  FailureKind kind,
+  VoidCallback? onRetry,
+  Widget child, {
+  required bool report,
+}) {
+  final shown = FailureShown(
+    kind: report ? kind.analyticsName : null,
+    child: child,
+  );
+  if (kind != FailureKind.offline || onRetry == null) return shown;
+  return _RetryWhenOnline(onRetry: onRetry, child: shown);
+}
+
+class FailureShown extends StatefulWidget {
+  const FailureShown({super.key, required this.kind, required this.child});
+
+  final String? kind;
+  final Widget child;
+
+  @override
+  State<FailureShown> createState() => _FailureShownState();
+}
+
+class _FailureShownState extends State<FailureShown> {
+  @override
+  void initState() {
+    super.initState();
+    _report();
+  }
+
+  @override
+  void didUpdateWidget(FailureShown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.kind != widget.kind) _report();
+  }
+
+  void _report() {
+    final kind = widget.kind;
+    if (kind == null) return;
+    final scope = context
+        .findAncestorWidgetOfExactType<UncontrolledProviderScope>();
+    scope?.container.read(analyticsProvider).capture(
+      AnalyticsEvents.failureShown,
+      {AnalyticsProps.kind: kind},
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class _RetryWhenOnline extends ConsumerWidget {
@@ -102,6 +151,7 @@ class UiFailureView extends StatelessWidget {
     this.onRetry,
     this.onHome,
     this.showHome = true,
+    this.report = true,
   });
 
   final Object? error;
@@ -109,6 +159,7 @@ class UiFailureView extends StatelessWidget {
   final VoidCallback? onRetry;
   final VoidCallback? onHome;
   final bool showHome;
+  final bool report;
 
   FailureKind get resolvedKind => kind ?? failureKindOf(error);
 
@@ -120,9 +171,10 @@ class UiFailureView extends StatelessWidget {
     final body = _serverDetail(error, kind) ?? copy.body;
     final retry = kind == FailureKind.notFound ? null : onRetry;
     final home = showHome ? (onHome ?? () => _goHome(context)) : null;
-    return _withAutoRetry(
+    return _failureShell(
       kind,
       onRetry,
+      report: report,
       ColoredBox(
         color: ui.base,
         child: Center(
@@ -213,11 +265,18 @@ class UiFailureView extends StatelessWidget {
 }
 
 class UiFailureInline extends StatelessWidget {
-  const UiFailureInline({super.key, this.error, this.kind, this.onRetry});
+  const UiFailureInline({
+    super.key,
+    this.error,
+    this.kind,
+    this.onRetry,
+    this.report = true,
+  });
 
   final Object? error;
   final FailureKind? kind;
   final VoidCallback? onRetry;
+  final bool report;
 
   FailureKind get resolvedKind => kind ?? failureKindOf(error);
 
@@ -228,9 +287,10 @@ class UiFailureInline extends StatelessWidget {
     final copy = failureCopyOf(kind);
     final body = _serverDetail(error, kind) ?? copy.body;
     final retry = onRetry;
-    return _withAutoRetry(
+    return _failureShell(
       kind,
       retry,
+      report: report,
       Container(
         key: ValueKey('failure-inline-${kind.name}'),
         width: double.infinity,
@@ -292,7 +352,7 @@ class UiFailureNotice extends StatelessWidget {
     final ui = context.ui;
     final copy = failureCopyOf(kind);
     final dismiss = onDismiss;
-    return Container(
+    final notice = Container(
       key: ValueKey('failure-notice-${kind.name}'),
       padding: const EdgeInsets.all(UiSpace.s3),
       decoration: BoxDecoration(
@@ -341,6 +401,7 @@ class UiFailureNotice extends StatelessWidget {
         ],
       ),
     );
+    return FailureShown(kind: kind.analyticsName, child: notice);
   }
 }
 
@@ -427,10 +488,19 @@ class UiBuildFailure extends StatelessWidget {
             constraints.maxHeight >= 420 &&
             constraints.maxWidth >= 280;
         return roomy
-            ? UiFailureView(kind: FailureKind.broken, onRetry: retry)
-            : UiFailureInline(kind: FailureKind.broken, onRetry: retry);
+            ? UiFailureView(
+                kind: FailureKind.broken,
+                onRetry: retry,
+                report: false,
+              )
+            : UiFailureInline(
+                kind: FailureKind.broken,
+                onRetry: retry,
+                report: false,
+              );
       },
     );
+    content = FailureShown(kind: crashFailure, child: content);
     content = Material(type: MaterialType.transparency, child: content);
     final theme = Theme.of(context);
     if (theme.extension<UiColors>() == null) {

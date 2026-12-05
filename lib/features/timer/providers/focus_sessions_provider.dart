@@ -172,13 +172,15 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
     _inFlight.add(input.clientSessionId);
     try {
       final res = await _repo.createSession(input);
-      if (input.completed) {
-        ref.track(AnalyticsEvents.focusSessionCompleted, {
-          AnalyticsProps.mode: input.kind.name,
-          AnalyticsProps.durationMin: (input.durationSeconds / 60).round(),
-          AnalyticsProps.habitAttached: input.templateId != null,
-        });
-      }
+      final planned = input.plannedSeconds;
+      ref.track(AnalyticsEvents.focusSessionCompleted, {
+        AnalyticsProps.mode: input.kind.name,
+        AnalyticsProps.durationMin: (input.durationSeconds / 60).round(),
+        AnalyticsProps.earlyStop:
+            !input.completed ||
+            (planned != null && input.durationSeconds < planned),
+        AnalyticsProps.hasHabit: input.templateId != null,
+      });
       if (_stale(startEpoch)) {
         return null;
       }
@@ -345,6 +347,16 @@ bool _isPermanentFailure(Object error) {
 
 bool _isExpired(FocusSessionCreate input, DateTime now) {
   return now.difference(input.endedAt) > _maxSessionAge;
+}
+
+void trackHabitAttached(Ref ref, String? habitId, String? previous) {
+  if (habitId == null || habitId == previous) {
+    return;
+  }
+  ref.track(AnalyticsEvents.habitAttached, {
+    AnalyticsProps.surface: AttachSurfaces.focus,
+    AnalyticsProps.templateId: habitId,
+  });
 }
 
 DateTime _dayOf(String key) => DateFormat('yyyy-MM-dd').parse(key);

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
@@ -56,6 +58,7 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
     if (state.isRunning) {
       return;
     }
+    final freshSession = state.clientSessionId == null;
     state = state.copyWith(
       isRunning: true,
       startTime: _now - state.elapsedMs,
@@ -64,6 +67,12 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
     );
     _persist();
     _startTicker();
+    if (freshSession) {
+      ref.track(AnalyticsEvents.focusSessionStarted, {
+        AnalyticsProps.mode: FocusKind.stopwatch.name,
+        AnalyticsProps.hasHabit: state.selectedHabitId != null,
+      });
+    }
   }
 
   void pause() {
@@ -113,6 +122,7 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
   }
 
   void selectHabit(String? habitId) {
+    trackHabitAttached(ref, habitId, state.selectedHabitId);
     state = state.copyWith(selectedHabitId: habitId);
     _persist();
   }

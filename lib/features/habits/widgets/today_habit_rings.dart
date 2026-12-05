@@ -74,7 +74,12 @@ class _TodayHabitRingsState extends ConsumerState<TodayHabitRings> {
           response.rewards,
         );
       }
-      undoHabitLogToast(toast, notifier, response.id);
+      undoHabitLogToast(
+        toast,
+        notifier,
+        response.id,
+        templateId: habit.templateId,
+      );
     } on Object catch (error) {
       if (mounted && !isCancelled(error)) {
         UiToast.of(context)
