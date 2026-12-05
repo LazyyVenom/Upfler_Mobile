@@ -36,6 +36,9 @@ struct RootView: View {
                 }
             }
         }
+        .onOpenURL { url in
+            if WidgetLinks.isFocus(url) { page = .focus }
+        }
         .animation(.easeInOut(duration: 0.25), value: model.isSignedIn)
         .animation(.easeInOut(duration: 0.25), value: model.loaded)
         .animation(.easeInOut(duration: 0.25), value: model.loadFailed)

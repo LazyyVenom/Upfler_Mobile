@@ -11,6 +11,7 @@ public struct FocusEffects {
     public var endRuntime: () -> Void
     public var finishHaptic: () -> Void
     public var stopHaptic: () -> Void
+    public var publish: (FocusLive?) -> Void
 
     public init(
         scheduleEnd: @escaping (Date) -> Void = { _ in },
@@ -18,7 +19,8 @@ public struct FocusEffects {
         beginRuntime: @escaping () -> Void = {},
         endRuntime: @escaping () -> Void = {},
         finishHaptic: @escaping () -> Void = {},
-        stopHaptic: @escaping () -> Void = {}
+        stopHaptic: @escaping () -> Void = {},
+        publish: @escaping (FocusLive?) -> Void = { _ in }
     ) {
         self.scheduleEnd = scheduleEnd
         self.cancelEnd = cancelEnd
@@ -26,6 +28,7 @@ public struct FocusEffects {
         self.endRuntime = endRuntime
         self.finishHaptic = finishHaptic
         self.stopHaptic = stopHaptic
+        self.publish = publish
     }
 }
 
@@ -54,6 +57,7 @@ public final class FocusModel: ObservableObject {
     private let defaults: UserDefaults
     private let effects: FocusEffects
     private let now: () -> Date
+    private let habitName: @MainActor (UUID) -> String?
     private let sleep: @Sendable (TimeInterval) async throws -> Void
 
     static let activeKey = "focus.active"
@@ -63,6 +67,7 @@ public final class FocusModel: ObservableObject {
     public init(
         api: APIClient, queue: MutationQueue, defaults: UserDefaults,
         effects: FocusEffects = FocusEffects(), now: @escaping () -> Date = { Date() },
+        habitName: @escaping @MainActor (UUID) -> String? = { _ in nil },
         sleep: @escaping @Sendable (TimeInterval) async throws -> Void = {
             try await Task.sleep(nanoseconds: UInt64($0 * 1_000_000_000))
         }
@@ -73,6 +78,7 @@ public final class FocusModel: ObservableObject {
         self.defaults = defaults
         self.effects = effects
         self.now = now
+        self.habitName = habitName
         let cached =
             defaults.data(forKey: Self.settingsKey).flatMap {
                 try? Coding.makeDecoder().decode(FocusSettings.self, from: $0)
@@ -96,6 +102,7 @@ public final class FocusModel: ObservableObject {
             effects.beginRuntime()
             armEndTask()
         }
+        publishLive()
         await tick()
     }
 
@@ -113,6 +120,7 @@ public final class FocusModel: ObservableObject {
         defaults.removeObject(forKey: Self.settingsKey)
         effects.cancelEnd()
         effects.endRuntime()
+        effects.publish(nil)
         settings = Self.fallback
         timer = FocusTimer(plannedSeconds: settings.focusMinutes * 60)
     }
@@ -199,7 +207,10 @@ public final class FocusModel: ObservableObject {
         guard canAttach, habitId != settings.defaultTemplateId else { return false }
         habitEdits += 1
         settings.defaultTemplateId = habitId
-        if timer.isStarted { persist() }
+        if timer.isStarted {
+            persist()
+            publishLive()
+        }
         cacheHabit(habitId)
         await queue.enqueue(.focusHabit(templateId: habitId))
         await queue.flush()
@@ -211,7 +222,10 @@ public final class FocusModel: ObservableObject {
             !habits.contains(where: { $0.templateId == id })
         else { return }
         settings.defaultTemplateId = nil
-        if timer.isStarted { persist() }
+        if timer.isStarted {
+            persist()
+            publishLive()
+        }
     }
 
     private func pendingHabitChoice() async -> UUID?? {
@@ -241,6 +255,7 @@ public final class FocusModel: ObservableObject {
         t.start(at: now())
         timer = t
         persist()
+        publishLive()
         effects.beginRuntime()
         if let end = t.endDate { effects.scheduleEnd(end) }
         armEndTask()
@@ -256,6 +271,7 @@ public final class FocusModel: ObservableObject {
         endTask = nil
         timer.pause(at: now())
         persist()
+        publishLive()
         effects.cancelEnd()
         effects.endRuntime()
     }
@@ -264,6 +280,7 @@ public final class FocusModel: ObservableObject {
         guard timer.isPaused else { return }
         timer.resume(at: now())
         persist()
+        publishLive()
         effects.beginRuntime()
         if let end = timer.endDate { effects.scheduleEnd(end) }
         armEndTask()
@@ -322,6 +339,9 @@ public final class FocusModel: ObservableObject {
         guard !concluding else { return }
         concluding = true
         defer { concluding = false }
+        let planned = timer.plannedSeconds
+        let end = timer.endDate ?? now()
+        let name = currentHabitName
         endTask?.cancel()
         endTask = nil
         effects.cancelEnd()
@@ -329,6 +349,7 @@ public final class FocusModel: ObservableObject {
         if let upload { await queue.enqueue(.focus(upload)) }
         defaults.removeObject(forKey: Self.activeKey)
         timer = FocusTimer(plannedSeconds: settings.focusMinutes * 60)
+        effects.publish(finished ? .finished(plannedSeconds: planned, at: end, habitName: name) : nil)
         if finished {
             effects.finishHaptic()
             justFinished = true
@@ -363,6 +384,18 @@ public final class FocusModel: ObservableObject {
             try? await Task.sleep(nanoseconds: 3_000_000_000)
             if !Task.isCancelled { self?.lastOutcome = nil }
         }
+    }
+
+    private var currentHabitName: String? {
+        settings.defaultTemplateId.flatMap(habitName)
+    }
+
+    public var live: FocusLive? {
+        FocusLive(timer: timer, habitName: currentHabitName, at: now())
+    }
+
+    private func publishLive() {
+        effects.publish(live)
     }
 
     private func persist() {
