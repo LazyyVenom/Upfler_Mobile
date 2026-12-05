@@ -10,6 +10,7 @@ import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/user_scope.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_link.dart';
+import 'package:upfler_mobile/features/auth/data/apple_auth.dart';
 import 'package:upfler_mobile/features/auth/data/auth_repository.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 import 'package:upfler_mobile/features/auth/models/token.dart';
@@ -141,6 +142,26 @@ class SessionController extends Notifier<SessionState> {
         .read(authRepositoryProvider)
         .exchangeGoogleCode(google.code, google.verifier);
     await _logIn(token, LoginMethods.google);
+  }
+
+  Future<void> loginWithApple() async {
+    final nonce = createAppleNonce();
+    final apple = await ref.read(appleCredentialProvider)(
+      hashAppleNonce(nonce),
+    );
+    if (apple == null) {
+      return;
+    }
+    final token = await ref
+        .read(authRepositoryProvider)
+        .signInWithApple(
+          identityToken: apple.identityToken,
+          nonce: nonce,
+          authorizationCode: apple.authorizationCode,
+          firstName: cleanName(apple.givenName),
+          lastName: cleanName(apple.familyName),
+        );
+    await _logIn(token, LoginMethods.apple);
   }
 
   Future<void> applyTokens(Token token) => _signIn(token);

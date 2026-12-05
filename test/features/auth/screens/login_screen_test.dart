@@ -60,7 +60,7 @@ Future<void> _pumpLogin(
 void main() {
   useAuthFonts();
 
-  testWidgets('shows the logo, Google, and a disabled Apple option', (
+  testWidgets('shows the logo and Google, without Apple off iOS', (
     tester,
   ) async {
     await _pumpLogin(
@@ -76,12 +76,8 @@ void main() {
     );
     expect(find.byType(UpflerLogo), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
-    expect(find.text('Continue with Apple'), findsOneWidget);
-    expect(find.byType(UiButton), findsNWidgets(2));
-    final apple = tester.widget<UiButton>(
-      find.widgetWithText(UiButton, 'Continue with Apple'),
-    );
-    expect(apple.onPressed, isNull);
+    expect(find.text('Continue with Apple'), findsNothing);
+    expect(find.byType(UiButton), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(find.text('OR'), findsNothing);
     expect(find.text('Sign up'), findsNothing);

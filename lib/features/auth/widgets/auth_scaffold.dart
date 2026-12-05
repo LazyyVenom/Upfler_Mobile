@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/widgets/apple_sign_in_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -11,12 +12,20 @@ class AuthScaffold extends StatelessWidget {
     super.key,
     required this.onGoogle,
     required this.googleLoading,
+    required this.onOpenLink,
+    this.showApple = false,
+    this.onApple,
+    this.appleLoading = false,
     this.sessionExpired = false,
     this.onDismissExpired,
   });
 
   final VoidCallback? onGoogle;
   final bool googleLoading;
+  final ValueChanged<Uri> onOpenLink;
+  final bool showApple;
+  final VoidCallback? onApple;
+  final bool appleLoading;
   final bool sessionExpired;
   final VoidCallback? onDismissExpired;
 
@@ -64,6 +73,11 @@ class AuthScaffold extends StatelessWidget {
                           spacing: UiSpace.s5,
                           children: [
                             const _Heading(),
+                            if (showApple)
+                              AppleSignInButton(
+                                loading: appleLoading,
+                                onPressed: onApple,
+                              ),
                             UiButton(
                               label: 'Continue with Google',
                               variant: UiButtonVariant.outline,
@@ -76,16 +90,7 @@ class AuthScaffold extends StatelessWidget {
                               loading: googleLoading,
                               onPressed: onGoogle,
                             ),
-                            const UiButton(
-                              label: 'Continue with Apple',
-                              variant: UiButtonVariant.outline,
-                              size: UiButtonSize.md,
-                              fullWidth: true,
-                              leftIcon: FaIcon(
-                                FontAwesomeIcons.apple,
-                                size: UiIconSize.lg,
-                              ),
-                            ),
+                            _LegalNotice(onOpen: onOpenLink),
                           ],
                         ),
                       ),
@@ -100,6 +105,61 @@ class AuthScaffold extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+final termsUri = Uri.parse('https://upfler.com/terms');
+final privacyUri = Uri.parse('https://upfler.com/privacy');
+
+class _LegalNotice extends StatelessWidget {
+  const _LegalNotice({required this.onOpen});
+
+  final ValueChanged<Uri> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.ui.textMuted;
+    return Wrap(
+      alignment: WrapAlignment.center,
+      children: [
+        UiText(
+          'By continuing you agree to our ',
+          size: UiTextSize.xs,
+          color: color,
+        ),
+        _LegalLink(label: 'Terms', onTap: () => onOpen(termsUri)),
+        UiText(' and ', size: UiTextSize.xs, color: color),
+        _LegalLink(label: 'Privacy Policy', onTap: () => onOpen(privacyUri)),
+      ],
+    );
+  }
+}
+
+class _LegalLink extends StatelessWidget {
+  const _LegalLink({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ui = context.ui;
+    return Semantics(
+      link: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Text(
+          label,
+          style: context.text(
+            UiTextSize.xs,
+            weight: UiWeight.semibold,
+            color: ui.textSecondary,
+            decoration: TextDecoration.underline,
           ),
         ),
       ),

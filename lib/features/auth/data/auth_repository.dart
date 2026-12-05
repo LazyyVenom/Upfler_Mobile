@@ -17,6 +17,26 @@ class AuthRepository {
     return Token.fromJson(res.data!);
   }
 
+  Future<Token> signInWithApple({
+    required String identityToken,
+    required String nonce,
+    String? authorizationCode,
+    String? firstName,
+    String? lastName,
+  }) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      Endpoints.appleSignIn,
+      data: {
+        'identity_token': identityToken,
+        'nonce': nonce,
+        'authorization_code': ?authorizationCode,
+        'first_name': ?firstName,
+        'last_name': ?lastName,
+      },
+    );
+    return Token.fromJson(res.data!);
+  }
+
   Future<Token> watchDeviceToken() async {
     final res = await _dio.post<Map<String, dynamic>>(
       Endpoints.deviceToken,

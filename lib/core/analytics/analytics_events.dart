@@ -37,6 +37,7 @@ abstract final class AnalyticsProps {
 
 abstract final class LoginMethods {
   static const google = 'google';
+  static const apple = 'apple';
 }
 
 abstract final class FollowSources {
