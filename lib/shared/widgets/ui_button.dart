@@ -37,6 +37,7 @@ class UiButton extends StatelessWidget {
     this.fullWidth = false,
     this.semanticLabel,
     this.foregroundColor,
+    this.backgroundColor,
     this.tint,
     this.shape = UiButtonShape.rounded,
     this.minWidth = 0,
@@ -61,6 +62,7 @@ class UiButton extends StatelessWidget {
   final bool fullWidth;
   final String? semanticLabel;
   final Color? foregroundColor;
+  final Color? backgroundColor;
   final Color? tint;
   final UiButtonShape shape;
   final double minWidth;
@@ -81,8 +83,9 @@ class UiButton extends StatelessWidget {
     final button = UiPressable(
       onTap: enabled ? onPressed : null,
       builder: (context, pressed) {
-        final colors = _tinted(
-          _UiButtonColors.of(ui, variant, pressed, foregroundColor),
+        final colors = _filled(
+          _tinted(_UiButtonColors.of(ui, variant, pressed, foregroundColor)),
+          pressed,
         );
         final content = _buildContent(
           context,
@@ -158,6 +161,15 @@ class UiButton extends StatelessWidget {
         width: fullWidth ? double.infinity : null,
         child: Opacity(opacity: enabled ? 1 : 0.5, child: hitArea),
       ),
+    );
+  }
+
+  _UiButtonColors _filled(_UiButtonColors colors, bool pressed) {
+    final color = backgroundColor;
+    if (color == null) return colors;
+    return _UiButtonColors(
+      background: pressed ? color.withValues(alpha: 0.9) : color,
+      foreground: colors.foreground,
     );
   }
 

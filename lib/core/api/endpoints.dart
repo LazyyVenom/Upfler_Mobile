@@ -46,6 +46,7 @@ abstract final class Endpoints {
   static const petsQuote = '/pets/quote';
   static const googleLogin = '/auth/google/login';
   static const googleExchange = '/auth/google/exchange';
+  static const appleSignIn = '/auth/apple';
   static const logout = '/auth/logout';
   static const deviceToken = '/auth/device-token';
 }
