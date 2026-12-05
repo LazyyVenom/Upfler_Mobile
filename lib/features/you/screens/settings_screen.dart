@@ -78,6 +78,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const SizedBox(height: UiSpace.s6),
           UiSettingsGroup(
+            label: 'Privacy',
+            items: [
+              UiSettingsItem(
+                icon: FontAwesomeIcons.ban,
+                title: 'Blocked users',
+                onTap: () => context.push('/you/settings/blocked'),
+              ),
+            ],
+          ),
+          const SizedBox(height: UiSpace.s6),
+          UiSettingsGroup(
             label: 'Account',
             items: [
               UiSettingsItem(

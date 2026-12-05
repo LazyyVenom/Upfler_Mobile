@@ -15,6 +15,7 @@ abstract final class Endpoints {
   static const goals = '/goals';
   static const goalsMe = '/goals/me';
   static const followUnfollow = '/users/me/following';
+  static const blocksMe = '/users/me/blocks';
   static const habitsLogs = '/habits/logs';
   static const socialFeed = '/social/feed';
   static const socialPosts = '/social/posts';

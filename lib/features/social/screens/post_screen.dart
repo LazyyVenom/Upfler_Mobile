@@ -127,7 +127,7 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       key: ValueKey(post.id),
                       post: post,
                       isDetail: true,
-                      onDeleted: () => _goBack(isSignedIn),
+                      onRemoved: () => _goBack(isSignedIn),
                     ),
                     const SizedBox(height: UiSpace.s4),
                     MoreFromUser(
