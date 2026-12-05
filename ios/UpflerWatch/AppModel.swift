@@ -25,8 +25,17 @@ final class AppModel: ObservableObject {
             haptic: { Haptics.feedback($0) })
         session = store
         today = model
+        var effects = runtime.effects
+        effects.publish = { live in
+            FocusLiveStore.save(live, to: SharedContainer.focusURL())
+            for kind in WidgetKinds.all { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
+            if #available(watchOS 11.0, *) {
+                WidgetCenter.shared.invalidateRelevance(ofKind: WidgetKinds.focus)
+            }
+        }
         focus = FocusModel(
-            api: api, queue: queue, defaults: defaults, effects: runtime.effects)
+            api: api, queue: queue, defaults: defaults, effects: effects,
+            habitName: { id in model.habits.first { $0.templateId == id }?.name })
         let focusModel = focus
         let previous = store.onSignOut
         store.onSignOut = {
