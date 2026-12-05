@@ -45,6 +45,7 @@ public final class FocusModel: ObservableObject {
     private var sessionId = UUID()
     private var customMinutes: Int?
     private var concluding = false
+    private var habitEdits = 0
     private var endTask: Task<Void, Never>?
     private var dismissTask: Task<Void, Never>?
     private var outcomeTask: Task<Void, Never>?
@@ -118,13 +119,23 @@ public final class FocusModel: ObservableObject {
 
     public func loadSettings() async {
         guard !timer.isStarted else { return }
+        let edits = habitEdits
         if let fresh = try? await api.focusSettings(), fresh.focusMinutes > 0 {
+            let choice = await pendingHabitChoice()
             if let data = try? Coding.makeEncoder().encode(fresh) {
                 defaults.set(data, forKey: Self.settingsKey)
             }
             if !timer.isStarted {
                 var next = fresh
                 if let customMinutes { next.focusMinutes = customMinutes }
+                if edits != habitEdits {
+                    next.defaultTemplateId = settings.defaultTemplateId
+                } else if let choice {
+                    next.defaultTemplateId = choice
+                }
+                if next.defaultTemplateId != fresh.defaultTemplateId {
+                    cacheHabit(next.defaultTemplateId)
+                }
                 settings = next
                 timer = FocusTimer(plannedSeconds: next.focusMinutes * 60)
             }
@@ -177,6 +188,46 @@ public final class FocusModel: ObservableObject {
         settings.focusMinutes = clamped
         timer = FocusTimer(plannedSeconds: clamped * 60)
         return true
+    }
+
+    public var attachedHabitId: UUID? { settings.defaultTemplateId }
+
+    public var canAttach: Bool { !timer.isRunning && !concluding }
+
+    @discardableResult
+    public func attach(_ habitId: UUID?) async -> Bool {
+        guard canAttach, habitId != settings.defaultTemplateId else { return false }
+        habitEdits += 1
+        settings.defaultTemplateId = habitId
+        if timer.isStarted { persist() }
+        cacheHabit(habitId)
+        await queue.enqueue(.focusHabit(templateId: habitId))
+        await queue.flush()
+        return true
+    }
+
+    public func dropAttachment(unlessIn habits: [Habit]) {
+        guard let id = settings.defaultTemplateId, !habits.isEmpty,
+            !habits.contains(where: { $0.templateId == id })
+        else { return }
+        settings.defaultTemplateId = nil
+        if timer.isStarted { persist() }
+    }
+
+    private func pendingHabitChoice() async -> UUID?? {
+        for case .focusHabit(let id) in await queue.pending.reversed() { return .some(id) }
+        return nil
+    }
+
+    private func cacheHabit(_ habitId: UUID?) {
+        var cached =
+            defaults.data(forKey: Self.settingsKey).flatMap {
+                try? Coding.makeDecoder().decode(FocusSettings.self, from: $0)
+            } ?? Self.fallback
+        cached.defaultTemplateId = habitId
+        if let data = try? Coding.makeEncoder().encode(cached) {
+            defaults.set(data, forKey: Self.settingsKey)
+        }
     }
 
     public func start() {

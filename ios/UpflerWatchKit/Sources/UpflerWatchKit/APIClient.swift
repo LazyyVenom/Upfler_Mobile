@@ -86,6 +86,27 @@ public actor APIClient {
         _ = try await send("POST", "/focus/sessions", body: try encoder.encode(s))
     }
 
+    private struct FocusSettingsBody: Codable {
+        var focusMinutes: Int
+        var shortBreakMinutes: Int
+        var longBreakMinutes: Int
+        var longBreakInterval: Int
+        var autoLog: Bool
+        var defaultTemplateId: UUID?
+    }
+
+    public func setFocusHabit(_ templateId: UUID?) async throws {
+        var body = try decode(
+            FocusSettingsBody.self, from: try await send("GET", "/focus/settings"))
+        body.defaultTemplateId = templateId
+        do {
+            _ = try await send("PUT", "/focus/settings", body: try encoder.encode(body))
+        } catch APIError.server(404) where templateId != nil {
+            body.defaultTemplateId = nil
+            _ = try await send("PUT", "/focus/settings", body: try encoder.encode(body))
+        }
+    }
+
     public static func dayString(_ day: Date) -> String {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d-%02d-%02d", c.year ?? 1970, c.month ?? 1, c.day ?? 1)

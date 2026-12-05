@@ -27,7 +27,9 @@ struct RootView: View {
                             .tag(WatchPage.habits)
                         TasksView(model: model)
                             .tag(WatchPage.tasks)
-                        FocusView(model: focus, pet: model.pet, active: page == .focus)
+                        FocusView(
+                            model: focus, pet: model.pet, habits: model.habits,
+                            active: page == .focus)
                             .tag(WatchPage.focus)
                     }
                     .tabViewStyle(.page(indexDisplayMode: .automatic))

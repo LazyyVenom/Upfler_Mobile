@@ -4,6 +4,7 @@ public enum Mutation: Codable, Sendable, Equatable {
     case habit(templateId: UUID, value: Double, requestId: UUID, day: String? = nil)
     case task(id: UUID, completed: Bool)
     case focus(FocusSessionUpload)
+    case focusHabit(templateId: UUID?)
 }
 
 extension Mutation {
@@ -46,6 +47,12 @@ public actor MutationQueue {
     public var pending: [Mutation] { items.map(\.mutation) }
 
     public func enqueue(_ m: Mutation) {
+        if case .focusHabit = m {
+            items.removeAll {
+                if case .focusHabit = $0.mutation { return true }
+                return false
+            }
+        }
         items.append(Entry(mutation: m, attempts: 0))
         persist()
     }
@@ -105,7 +112,13 @@ public actor MutationQueue {
         case .task(let id, let completed):
             try await client.setTask(id, completed: completed)
         case .focus(let s):
-            try await client.saveFocus(s)
+            do {
+                try await client.saveFocus(s)
+            } catch APIError.server(404) where s.templateId != nil {
+                try await client.saveFocus(s.detached)
+            }
+        case .focusHabit(let id):
+            try await client.setFocusHabit(id)
         }
     }
 

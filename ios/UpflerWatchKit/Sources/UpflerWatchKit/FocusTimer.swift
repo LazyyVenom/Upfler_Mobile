@@ -69,9 +69,11 @@ public struct FocusTimer: Codable, Sendable, Equatable {
         guard let started = firstStart else { return nil }
         let seconds = completed ? plannedSeconds : min(Int(elapsed(at: endedAt)), plannedSeconds)
         guard seconds >= 60 else { return nil }
+        let habit = settings.defaultTemplateId
         return FocusSessionUpload(
-            templateId: settings.defaultTemplateId, plannedSeconds: plannedSeconds,
+            templateId: habit, plannedSeconds: plannedSeconds,
             durationSeconds: seconds, startedAt: started, endedAt: endedAt,
-            completed: completed, logToHabit: settings.autoLog, clientSessionId: sessionId)
+            completed: completed, logToHabit: settings.autoLog && habit != nil,
+            clientSessionId: sessionId)
     }
 }
