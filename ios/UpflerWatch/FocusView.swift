@@ -363,14 +363,14 @@ struct RoundIconButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .bold))
-                .foregroundStyle(primary ? Color.upflerOnInk : tint)
+                .font(.system(size: primary ? 17 : 15, weight: .semibold))
+                .foregroundStyle(primary ? tint : tint.opacity(0.8))
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(primary ? Color.upflerInk : Color.upflerTrack))
+                .background(Circle().fill(primary ? QuietFill.prominent : QuietFill.regular))
                 .opacity(enabled ? 1 : 0.35)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressScaleStyle())
         .accessibilityLabel(label)
     }
 }

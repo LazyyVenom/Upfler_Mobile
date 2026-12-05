@@ -74,12 +74,12 @@ struct LoadFailedView: View {
                 }
             } label: {
                 if retrying {
-                    ProgressView().tint(Color.upflerOnInk)
+                    ProgressView().tint(Color.upflerInk)
                 } else {
                     Label("Try again", systemImage: "arrow.clockwise")
                 }
             }
-            .buttonStyle(InkButtonStyle())
+            .buttonStyle(QuietButtonStyle(prominent: true))
             .disabled(retrying)
         }
     }

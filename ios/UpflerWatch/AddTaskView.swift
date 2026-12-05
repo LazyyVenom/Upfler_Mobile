@@ -62,12 +62,12 @@ struct AddTaskView: View {
                 } label: {
                     if saving {
                         ProgressView()
-                            .tint(Color.upflerOnInk)
+                            .tint(Color.upflerInk)
                     } else {
                         Label("Add task", systemImage: "plus")
                     }
                 }
-                .buttonStyle(InkButtonStyle())
+                .buttonStyle(QuietButtonStyle(prominent: true))
                 .disabled(saving || trimmed.isEmpty || tooLong)
                 .opacity(trimmed.isEmpty || tooLong ? 0.5 : 1)
             }

@@ -64,16 +64,16 @@ public struct FocusTimer: Codable, Sendable, Equatable {
     }
 
     public func upload(
-        endedAt: Date, completed: Bool, settings: FocusSettings, sessionId: UUID
+        endedAt: Date, finished: Bool, settings: FocusSettings, sessionId: UUID
     ) -> FocusSessionUpload? {
-        guard let started = firstStart else { return nil }
-        let seconds = completed ? plannedSeconds : min(Int(elapsed(at: endedAt)), plannedSeconds)
+        guard isStarted else { return nil }
+        let seconds = finished ? plannedSeconds : min(Int(elapsed(at: endedAt)), plannedSeconds)
         guard seconds >= 60 else { return nil }
         let habit = settings.defaultTemplateId
         return FocusSessionUpload(
             templateId: habit, plannedSeconds: plannedSeconds,
-            durationSeconds: seconds, startedAt: started, endedAt: endedAt,
-            completed: completed, logToHabit: settings.autoLog && habit != nil,
+            durationSeconds: seconds, startedAt: endedAt.addingTimeInterval(-Double(seconds)),
+            endedAt: endedAt, completed: true, logToHabit: settings.autoLog && habit != nil,
             clientSessionId: sessionId)
     }
 }

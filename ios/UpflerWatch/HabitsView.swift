@@ -67,7 +67,7 @@ struct HabitRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            CheckBadge(done: habit.isDone, fraction: habit.fraction)
+            CheckBadge(done: habit.isDone)
             VStack(alignment: .leading, spacing: 2) {
                 Text(habit.name)
                     .font(.system(.body, design: .rounded).weight(.semibold))
@@ -85,6 +85,11 @@ struct HabitRow: View {
                 }
                 .font(.caption2)
                 .foregroundStyle(Color.upflerMuted)
+                if habit.isQuantity, !habit.isDone {
+                    ProgressLine(progress: habit.fraction, height: 3)
+                        .padding(.top, 2)
+                        .animation(.easeOut(duration: 0.3), value: habit.fraction)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -154,25 +159,26 @@ struct HabitDetailView: View {
         let fraction = habit.targetValue > 0 ? min(1, value / habit.targetValue) : (value > 0 ? 1 : 0)
         let changed = value != habit.value
         return VStack(spacing: 6) {
-            ZStack {
-                ProgressRing(progress: fraction, lineWidth: 8)
+            VStack(spacing: 4) {
+                Spacer(minLength: 0)
+                Text(Habit.format(value))
+                    .font(.system(size: 52, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                    .contentTransition(.numericText(value: value))
+                    .minimumScaleFactor(0.4)
+                    .lineLimit(1)
+                Text("of \(Habit.format(habit.targetValue))\(habit.unitAbbreviation.map { " \($0)" } ?? "")")
+                    .font(.caption2)
+                    .foregroundStyle(Color.upflerMuted)
+                    .lineLimit(1)
+                ProgressLine(progress: fraction, height: 4)
                     .animation(.snappy, value: fraction)
-                VStack(spacing: 0) {
-                    Text(Habit.format(value))
-                        .font(.system(size: 32, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .contentTransition(.numericText(value: value))
-                        .minimumScaleFactor(0.5)
-                        .lineLimit(1)
-                    Text("of \(Habit.format(habit.targetValue))\(habit.unitAbbreviation.map { " \($0)" } ?? "")")
-                        .font(.caption2)
-                        .foregroundStyle(Color.upflerMuted)
-                        .lineLimit(1)
-                }
-                .padding(.horizontal, 16)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 4)
+                Spacer(minLength: 0)
             }
-            .aspectRatio(1, contentMode: .fit)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
             .focusable(true)
             .focused($crownFocused)
             .focusEffectDisabled()
@@ -211,7 +217,7 @@ struct HabitDetailView: View {
             } label: {
                 Text(saving ? "Saving…" : "Save")
             }
-            .buttonStyle(InkButtonStyle())
+            .buttonStyle(QuietButtonStyle(prominent: true))
             .disabled(saving)
             .accessibilityLabel("Save \(Habit.format(value))")
         } else if !habit.isDone {
@@ -221,7 +227,7 @@ struct HabitDetailView: View {
             } label: {
                 Label("Done", systemImage: "checkmark")
             }
-            .buttonStyle(InkButtonStyle())
+            .buttonStyle(QuietButtonStyle(prominent: true))
             .disabled(saving)
             .accessibilityLabel("Complete")
         } else {
@@ -237,7 +243,7 @@ struct HabitDetailView: View {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: .bold))
         }
-        .buttonStyle(InkButtonStyle(fill: .upflerTrack, foreground: .upflerInk))
+        .buttonStyle(QuietButtonStyle())
         .frame(width: 44)
         .accessibilityLabel(label)
     }

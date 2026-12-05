@@ -20,7 +20,7 @@ struct TasksView: View {
                 } label: {
                     Label("Add task", systemImage: "plus")
                 }
-                .buttonStyle(InkButtonStyle())
+                .buttonStyle(QuietButtonStyle())
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 2, leading: 0, bottom: 6, trailing: 0))
                 if model.tasks.isEmpty {
