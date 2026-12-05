@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/features/moderation/screens/blocked_users_screen.dart';
 import 'package:upfler_mobile/features/pets/pets_routes.dart';
 import 'package:upfler_mobile/features/social/social_routes.dart';
 import 'package:upfler_mobile/features/you/screens/appearance_screen.dart';
@@ -29,6 +30,10 @@ GoRoute settingsRoute() => nativeRoute(
     nativeRoute(
       path: 'notifications',
       builder: (context, state) => const NotificationSettingsScreen(),
+    ),
+    nativeRoute(
+      path: 'blocked',
+      builder: (context, state) => const BlockedUsersScreen(),
     ),
   ],
 );

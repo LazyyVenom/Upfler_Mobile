@@ -10,6 +10,8 @@ import 'package:upfler_mobile/features/avatar/widgets/avatar_studio_sheet.dart';
 import 'package:upfler_mobile/features/goals/providers/goals_provider.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/learnings/providers/learnings_provider.dart';
+import 'package:upfler_mobile/features/moderation/models/report_target.dart';
+import 'package:upfler_mobile/features/moderation/widgets/moderation_menu_button.dart';
 import 'package:upfler_mobile/features/profile/models/public_profile.dart';
 import 'package:upfler_mobile/features/profile/providers/profile_post_count_provider.dart';
 import 'package:upfler_mobile/features/profile/providers/public_profile_provider.dart';
@@ -191,6 +193,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
   Widget build(BuildContext context) {
     final username = widget.username;
     final profile = ref.watch(publicProfileProvider(username));
+    final isSignedIn = ref.watch(sessionProvider.select((s) => s.isSignedIn));
     final appBar = UiAppBar(
       title: username,
       large: widget.tabRoot,
@@ -201,6 +204,16 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
             icon: FontAwesomeIcons.gear,
             semanticLabel: 'Settings',
             onTap: () => context.push('$youPath/settings'),
+          ),
+        if (!widget.mine && isSignedIn)
+          ModerationMenuButton(
+            key: const ValueKey('profile-more'),
+            username: username,
+            reportTarget: UserReportTarget(username),
+            reportLabel: 'Report user',
+            blockLabel: 'Block user',
+            size: UiButtonSize.sm,
+            onBlocked: _leaveBlockedProfile,
           ),
       ],
     );
@@ -237,6 +250,15 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
   }
 
   void _select(ProfileTab tab) => setState(() => _tab = tab);
+
+  void _leaveBlockedProfile() {
+    if (!mounted) return;
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go('/feed');
+    }
+  }
 
   Widget _content(PublicProfile data, Widget? header) {
     final mine = widget.mine;

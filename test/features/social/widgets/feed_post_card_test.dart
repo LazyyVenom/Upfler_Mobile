@@ -16,7 +16,7 @@ Future<void> _pumpCard(
   required FeedPost post,
   bool signedIn = true,
   bool isDetail = false,
-  VoidCallback? onDeleted,
+  VoidCallback? onRemoved,
   List<Override> overrides = const [],
 }) {
   return pumpSocialApp(
@@ -33,7 +33,7 @@ Future<void> _pumpCard(
               FeedPostCard(
                 post: post,
                 isDetail: isDetail,
-                onDeleted: onDeleted,
+                onRemoved: onRemoved,
               ),
             ],
           ),
@@ -222,7 +222,7 @@ void main() {
       tester,
       adapter: adapter,
       post: _post(username: 'demo'),
-      onDeleted: () => deleted = true,
+      onRemoved: () => deleted = true,
     );
     await tester.pumpAndSettle();
 

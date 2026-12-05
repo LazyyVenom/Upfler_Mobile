@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
+import 'package:upfler_mobile/features/moderation/models/report_target.dart';
+import 'package:upfler_mobile/features/moderation/widgets/moderation_menu_button.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/models/reaction_helpers.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
@@ -28,12 +30,12 @@ class FeedPostCard extends ConsumerWidget {
     super.key,
     required this.post,
     this.isDetail = false,
-    this.onDeleted,
+    this.onRemoved,
   });
 
   final FeedPost post;
   final bool isDetail;
-  final VoidCallback? onDeleted;
+  final VoidCallback? onRemoved;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -173,6 +175,15 @@ class FeedPostCard extends ConsumerWidget {
                         ),
                         onPressed: () => _confirmDelete(context, ref),
                       ),
+                    ),
+                  if (isSignedIn && !isAuthor)
+                    ModerationMenuButton(
+                      key: const ValueKey('post-more'),
+                      username: post.author.username,
+                      reportTarget: PostReportTarget(post.id),
+                      reportLabel: 'Report post',
+                      blockLabel: 'Block @${post.author.username}',
+                      onBlocked: onRemoved,
                     ),
                 ],
               ),
@@ -320,7 +331,7 @@ class FeedPostCard extends ConsumerWidget {
     if (!confirmed || !context.mounted) return;
     await runSocialAction(context, () async {
       await ref.read(socialFeedProvider.notifier).deletePost(post.id);
-      onDeleted?.call();
+      onRemoved?.call();
     }, failure: 'Could not delete post');
   }
 }

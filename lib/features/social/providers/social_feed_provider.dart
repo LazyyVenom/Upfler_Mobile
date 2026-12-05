@@ -309,6 +309,22 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     }
   }
 
+  void removeAuthor(String username) {
+    bool byAuthor(FeedPost post) =>
+        post.author.username.toLowerCase() == username.toLowerCase();
+    final removed = state.posts.where(byAuthor).length;
+    final current = state.currentPost;
+    final userPosts = state.userPosts.where((post) => !byAuthor(post)).toList();
+    state = state.copyWith(
+      posts: state.posts.where((post) => !byAuthor(post)).toList(),
+      total: state.total > removed ? state.total - removed : 0,
+      userPosts: userPosts,
+      userPostsTotal:
+          state.userPostsTotal - (state.userPosts.length - userPosts.length),
+      currentPost: current != null && byAuthor(current) ? null : current,
+    );
+  }
+
   FeedPost? _findPost(String postId) {
     final current = state.currentPost;
     if (current?.id == postId) return current;
