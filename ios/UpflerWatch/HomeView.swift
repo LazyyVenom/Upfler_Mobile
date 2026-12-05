@@ -51,17 +51,27 @@ struct HomeView: View {
     }
 
     private var hero: some View {
-        ZStack {
-            ProgressRing(progress: progress.fraction, lineWidth: 9)
-                .animation(.spring(response: 0.7, dampingFraction: 0.8), value: progress.fraction)
-                .opacity(dimmed ? 0.6 : 1)
+        VStack(spacing: 8) {
             PixelPetView(pet: model.pet, reaction: model.reaction, animate: !dimmed)
-                .padding(22)
+                .frame(width: 104, height: 104)
+                .phaseAnimator([1.0, 1.08, 1.0], trigger: progress.isAllDone) { view, scale in
+                    view.scaleEffect(progress.isAllDone ? scale : 1)
+                } animation: { _ in .spring(response: 0.3, dampingFraction: 0.5) }
+            if !progress.isEmpty {
+                HStack(spacing: 6) {
+                    ProgressLine(progress: progress.fraction, height: 4)
+                        .animation(.spring(response: 0.7, dampingFraction: 0.8), value: progress.fraction)
+                        .opacity(dimmed ? 0.6 : 1)
+                    Text("\(progress.done)/\(progress.total)")
+                        .font(.system(.caption2, design: .rounded).weight(.semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.upflerMuted)
+                        .contentTransition(.numericText(value: Double(progress.done)))
+                }
+                .frame(width: 128)
+            }
         }
-        .frame(width: 112, height: 112)
-        .phaseAnimator([1.0, 1.08, 1.0], trigger: progress.isAllDone) { view, scale in
-            view.scaleEffect(progress.isAllDone ? scale : 1)
-        } animation: { _ in .spring(response: 0.3, dampingFraction: 0.5) }
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Today's habits")
         .accessibilityValue(
@@ -106,7 +116,7 @@ struct QuickLogRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                CheckBadge(done: habit.isDone, fraction: habit.fraction)
+                CheckBadge(done: habit.isDone)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(habit.name)
                         .font(.system(.body, design: .rounded).weight(.semibold))
@@ -118,6 +128,9 @@ struct QuickLogRow: View {
                             .font(.caption2)
                             .foregroundStyle(Color.upflerMuted)
                             .lineLimit(1)
+                        ProgressLine(progress: habit.fraction, height: 3)
+                            .padding(.top, 3)
+                            .animation(.easeOut(duration: 0.3), value: habit.fraction)
                     }
                 }
                 Spacer(minLength: 0)

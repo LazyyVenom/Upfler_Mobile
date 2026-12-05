@@ -26,7 +26,7 @@ final class FocusTimerTests: XCTestCase {
         var t = FocusTimer(plannedSeconds: 1500)
         t.start(at: t0)
         let end = t0.addingTimeInterval(1500)
-        let u = t.upload(endedAt: end, completed: true, settings: settings, sessionId: UUID())
+        let u = t.upload(endedAt: end, finished: true, settings: settings, sessionId: UUID())
         XCTAssertEqual(u?.durationSeconds, 1500)
         XCTAssertEqual(u?.plannedSeconds, 1500)
         XCTAssertEqual(u?.completed, true)
@@ -38,18 +38,41 @@ final class FocusTimerTests: XCTestCase {
         t.start(at: t0)
         XCTAssertNil(
             t.upload(
-                endedAt: t0.addingTimeInterval(59), completed: false, settings: settings,
+                endedAt: t0.addingTimeInterval(59), finished: false, settings: settings,
                 sessionId: UUID()))
     }
 
-    func testEarlyStopSavesNotCompleted() {
+    func testEarlyStopMatchesPhonePayload() {
+        var t = FocusTimer(plannedSeconds: 1500)
+        t.start(at: t0)
+        let end = t0.addingTimeInterval(90)
+        let u = t.upload(endedAt: end, finished: false, settings: settings, sessionId: UUID())
+        XCTAssertEqual(u?.durationSeconds, 90)
+        XCTAssertEqual(u?.plannedSeconds, 1500)
+        XCTAssertEqual(u?.completed, true)
+        XCTAssertEqual(u?.endedAt, end)
+        XCTAssertEqual(u?.startedAt, t0)
+    }
+
+    func testEarlyStopAfterPauseStartsAtEndMinusFocusedTime() {
+        var t = FocusTimer(plannedSeconds: 1500)
+        t.start(at: t0)
+        t.pause(at: t0.addingTimeInterval(100))
+        t.resume(at: t0.addingTimeInterval(1100))
+        let end = t0.addingTimeInterval(1150)
+        let u = t.upload(endedAt: end, finished: false, settings: settings, sessionId: UUID())
+        XCTAssertEqual(u?.durationSeconds, 150)
+        XCTAssertEqual(u?.completed, true)
+        XCTAssertEqual(u?.startedAt, end.addingTimeInterval(-150))
+    }
+
+    func testEarlyStopAtExactlyOneMinuteSaves() {
         var t = FocusTimer(plannedSeconds: 1500)
         t.start(at: t0)
         let u = t.upload(
-            endedAt: t0.addingTimeInterval(90), completed: false, settings: settings,
+            endedAt: t0.addingTimeInterval(60), finished: false, settings: settings,
             sessionId: UUID())
-        XCTAssertEqual(u?.durationSeconds, 90)
-        XCTAssertEqual(u?.completed, false)
+        XCTAssertEqual(u?.durationSeconds, 60)
     }
 
     func testUploadUsesSettingsAutoLogAndTemplate() {
@@ -57,7 +80,7 @@ final class FocusTimerTests: XCTestCase {
         t.start(at: t0)
         let id = UUID()
         let u = t.upload(
-            endedAt: t0.addingTimeInterval(120), completed: false, settings: settings,
+            endedAt: t0.addingTimeInterval(120), finished: false, settings: settings,
             sessionId: id)
         XCTAssertEqual(u?.logToHabit, true)
         XCTAssertEqual(u?.templateId, settings.defaultTemplateId)

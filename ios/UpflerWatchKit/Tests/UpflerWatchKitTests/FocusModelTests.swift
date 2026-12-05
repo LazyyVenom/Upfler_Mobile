@@ -338,6 +338,22 @@ final class FocusModelTests: XCTestCase {
         await m.stop()
         let posts = StubProtocol.log.filter { $0.method == "POST" }
         XCTAssertEqual(posts[0].body?["duration_seconds"] as? Int, 150)
+        XCTAssertEqual(posts[0].body?["completed"] as? Bool, true)
+    }
+
+    func testEarlyStopPostsCompletedWithElapsedLikePhone() async {
+        let (m, clock, _, _) = make()
+        StubProtocol.handler = { _ in (200, "{}") }
+        m.start()
+        clock.date.addTimeInterval(300)
+        await m.stop()
+        let posts = StubProtocol.log.filter { $0.method == "POST" }
+        XCTAssertEqual(posts.count, 1)
+        let body = posts[0].body
+        XCTAssertEqual(body?["completed"] as? Bool, true)
+        XCTAssertEqual(body?["duration_seconds"] as? Int, 300)
+        XCTAssertEqual(body?["planned_seconds"] as? Int, m.settings.focusMinutes * 60)
+        XCTAssertEqual(m.lastOutcome, .saved)
     }
 
     func testStartDismissesDoneState() async {

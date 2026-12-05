@@ -276,7 +276,7 @@ public final class FocusModel: ObservableObject {
             return
         }
         let upload = timer.upload(
-            endedAt: now(), completed: false, settings: settings, sessionId: sessionId)
+            endedAt: now(), finished: false, settings: settings, sessionId: sessionId)
         effects.stopHaptic()
         await conclude(upload)
     }
@@ -285,7 +285,7 @@ public final class FocusModel: ObservableObject {
         guard timer.isRunning, timer.isFinished(at: now()) else { return }
         let end = timer.endDate ?? now()
         let upload = timer.upload(
-            endedAt: end, completed: true, settings: settings, sessionId: sessionId)
+            endedAt: end, finished: true, settings: settings, sessionId: sessionId)
         await conclude(upload, finished: true)
     }
 

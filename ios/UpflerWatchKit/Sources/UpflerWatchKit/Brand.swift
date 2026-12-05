@@ -11,37 +11,42 @@ extension Color {
     public static let upflerOnInk = Color(red: 0x18 / 255, green: 0x18 / 255, blue: 0x1B / 255)
 }
 
-public struct ProgressRing: View {
+public struct ProgressLine: View {
     let progress: Double
-    let lineWidth: CGFloat
+    let height: CGFloat
     let tint: Color
 
-    public init(progress: Double, lineWidth: CGFloat = 8, tint: Color = .upflerInk) {
+    public init(progress: Double, height: CGFloat = 4, tint: Color = .upflerInk) {
         self.progress = progress
-        self.lineWidth = lineWidth
+        self.height = height
         self.tint = tint
     }
 
     public var body: some View {
-        ZStack {
-            Circle().stroke(Color.upflerTrack, lineWidth: lineWidth)
-            Circle()
-                .trim(from: 0, to: max(0.0001, min(1, progress)))
-                .stroke(tint, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .opacity(progress > 0 ? 1 : 0)
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.upflerTrack)
+                Capsule()
+                    .fill(tint)
+                    .frame(width: max(height, geo.size.width * min(1, max(0, progress))))
+                    .opacity(progress > 0 ? 1 : 0)
+            }
         }
-        .padding(lineWidth / 2)
+        .frame(height: height)
+        .accessibilityHidden(true)
     }
 }
 
-public struct InkButtonStyle: ButtonStyle {
-    let fill: Color
-    let foreground: Color
+public enum QuietFill {
+    public static let regular = Color.upflerInk.opacity(0.12)
+    public static let prominent = Color.upflerInk.opacity(0.22)
+}
 
-    public init(fill: Color = .upflerInk, foreground: Color = .upflerOnInk) {
-        self.fill = fill
-        self.foreground = foreground
+public struct QuietButtonStyle: ButtonStyle {
+    let prominent: Bool
+
+    public init(prominent: Bool = false) {
+        self.prominent = prominent
     }
 
     public func makeBody(configuration: Configuration) -> some View {
@@ -50,10 +55,10 @@ public struct InkButtonStyle: ButtonStyle {
             .lineLimit(1)
             .frame(maxWidth: .infinity, minHeight: 40)
             .padding(.horizontal, 10)
-            .background(Capsule().fill(fill))
-            .foregroundStyle(foreground)
+            .background(Capsule().fill(prominent ? QuietFill.prominent : QuietFill.regular))
+            .foregroundStyle(prominent ? Color.upflerInk : Color.upflerInk.opacity(0.85))
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .opacity(configuration.isPressed ? 0.7 : 1)
             .animation(.snappy(duration: 0.15), value: configuration.isPressed)
             .contentShape(Capsule())
     }

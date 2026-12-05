@@ -128,7 +128,6 @@ struct StreakPill: View {
 
 struct CheckBadge: View {
     let done: Bool
-    var fraction: Double = 0
     var size: CGFloat = 26
 
     var body: some View {
@@ -141,18 +140,11 @@ struct CheckBadge: View {
                     .transition(.scale.combined(with: .opacity))
             } else {
                 Circle().stroke(Color.upflerMuted.opacity(0.5), lineWidth: 2)
-                if fraction > 0 {
-                    Circle()
-                        .trim(from: 0, to: fraction)
-                        .stroke(Color.upflerInk, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                }
             }
         }
         .frame(width: size, height: size)
         .scaleEffect(done ? 1 : 0.92)
         .animation(.spring(response: 0.35, dampingFraction: 0.55), value: done)
-        .animation(.easeOut(duration: 0.3), value: fraction)
     }
 }
 
@@ -172,10 +164,10 @@ struct UndoBanner: View {
                 }
                 .font(.caption2.weight(.bold))
                 .buttonStyle(.plain)
-                .foregroundStyle(Color.upflerOnInk)
+                .foregroundStyle(Color.upflerInk)
                 .padding(.horizontal, 10)
                 .frame(minHeight: 30)
-                .background(Capsule().fill(Color.upflerInk))
+                .background(Capsule().fill(QuietFill.prominent))
             }
             .padding(.leading, 10)
             .padding(.trailing, 4)
