@@ -8,6 +8,7 @@ import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/moderation/models/report_target.dart';
 import 'package:upfler_mobile/features/moderation/widgets/moderation_menu_button.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
+import 'package:upfler_mobile/features/social/models/post_text.dart';
 import 'package:upfler_mobile/features/social/models/reaction_helpers.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
@@ -46,6 +47,8 @@ class FeedPostCard extends ConsumerWidget {
         me != null && me.toLowerCase() == post.author.username.toLowerCase();
     final postPath = tabPath(context, 'posts/${post.id}');
     final authorPath = tabPath(context, 'users/${post.author.username}');
+    final hasTitle = hasPostText(post.title);
+    final hasBody = hasPostText(post.content);
 
     void openPost() {
       if (!isDetail) context.push(postPath);
@@ -189,26 +192,27 @@ class FeedPostCard extends ConsumerWidget {
               ),
             ],
           ),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: openPost,
-            child: ReplayMask(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: UiSpace.s2_5,
-                children: [
-                  if (post.title != null && post.title!.isNotEmpty)
-                    UiText(
-                      post.title!,
-                      size: UiTextSize.base,
-                      weight: UiWeight.semibold,
-                      color: ui.textHeading,
-                    ),
-                  PostMarkdownBody(data: post.content),
-                ],
+          if (hasTitle || hasBody)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: openPost,
+              child: ReplayMask(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: UiSpace.s2_5,
+                  children: [
+                    if (hasTitle)
+                      UiText(
+                        post.title!.trim(),
+                        size: UiTextSize.base,
+                        weight: UiWeight.semibold,
+                        color: ui.textHeading,
+                      ),
+                    if (hasBody) PostMarkdownBody(data: post.content),
+                  ],
+                ),
               ),
             ),
-          ),
           if (post.attachments.isNotEmpty)
             Column(
               spacing: UiSpace.s2_5,

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
+import 'package:upfler_mobile/features/social/widgets/post_markdown_body.dart';
 import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
 
@@ -244,5 +245,40 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byTooltip('Delete post'), findsNothing);
+  });
+
+  testWidgets('blank content renders no markdown body', (tester) async {
+    await _pumpCard(
+      tester,
+      adapter: FakeResponderAdapter((_) => (200, null)),
+      post: FeedPost.fromJson(
+        postJson(
+          content: '',
+          attachments: [
+            attachmentJson(
+              type: 'HABIT_LOG',
+              snapshot: {'habit_id': 'h1', 'habit_name': 'Read'},
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(PostMarkdownBody), findsNothing);
+    expect(find.text('Read'), findsWidgets);
+  });
+
+  testWidgets('title-only post shows the title without a body', (tester) async {
+    await _pumpCard(
+      tester,
+      adapter: FakeResponderAdapter((_) => (200, null)),
+      post: FeedPost.fromJson(postJson(title: 'Week 3', content: '  ')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Week 3'), findsOneWidget);
+    expect(find.byType(PostMarkdownBody), findsNothing);
   });
 }

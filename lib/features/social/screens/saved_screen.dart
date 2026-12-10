@@ -9,6 +9,7 @@ import 'package:upfler_mobile/features/bookmarks/data/bookmarks_repository.dart'
 import 'package:upfler_mobile/features/bookmarks/models/bookmark_item.dart';
 import 'package:upfler_mobile/features/bookmarks/models/bookmark_target.dart';
 import 'package:upfler_mobile/features/bookmarks/providers/template_bookmarks_provider.dart';
+import 'package:upfler_mobile/features/social/models/post_text.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
@@ -283,7 +284,7 @@ class _SavedRow extends StatelessWidget {
                 GestureDetector(
                   onTap: () => context.push(link),
                   child: UiText(
-                    _rowTitle(item),
+                    postPreviewText(title: item.title, content: item.content),
                     size: UiTextSize.sm,
                     weight: UiWeight.semibold,
                     color: ui.text,
@@ -321,20 +322,4 @@ class _SavedRow extends StatelessWidget {
       ),
     );
   }
-}
-
-String _rowTitle(BookmarkItem item) {
-  final title = item.title;
-  if (title != null && title.isNotEmpty) return title;
-  final content = item.content;
-  if (content != null && content.isNotEmpty) return _plainText(content);
-  return 'Untitled';
-}
-
-String _plainText(String value) {
-  return value
-      .replaceAll(RegExp(r'```[\s\S]*?```'), ' ')
-      .replaceAll(RegExp(r'[`*_>#~\[\]()!-]'), '')
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
 }
