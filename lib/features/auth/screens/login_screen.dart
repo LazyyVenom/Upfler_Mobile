@@ -58,13 +58,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _openPasswordSignIn() {
+    var sheetOpen = true;
+    final session = ref.read(sessionProvider.notifier);
+    Future<void> submit(String identifier, String password) async {
+      try {
+        await session.loginWithPassword(identifier, password);
+      } on Object catch (error) {
+        if (!sheetOpen && !isCancelled(error)) {
+          _toast(apiErrorMessage(error, 'Sign-in failed'));
+        }
+        rethrow;
+      }
+    }
+
     showUiSheet<bool>(
       context,
       title: 'Sign in with password',
-      builder: (context) => PasswordSignInSheet(
-        onSubmit: ref.read(sessionProvider.notifier).loginWithPassword,
-      ),
-    );
+      builder: (context) => PasswordSignInSheet(onSubmit: submit),
+    ).whenComplete(() => sheetOpen = false);
   }
 
   Future<void> _openLink(Uri uri) async {
