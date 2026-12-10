@@ -32,8 +32,9 @@ FakeResponderAdapter _adapter() {
 
 Future<TextEditingController> _pumpField(
   WidgetTester tester,
-  FakeResponderAdapter adapter,
-) async {
+  FakeResponderAdapter adapter, {
+  int? maxLength,
+}) async {
   final controller = TextEditingController();
   addTearDown(controller.dispose);
   await pumpSocialApp(
@@ -45,7 +46,11 @@ Future<TextEditingController> _pumpField(
         builder: (context, state) => Scaffold(
           body: Padding(
             padding: const EdgeInsets.all(16),
-            child: MentionTextField(controller: controller, hint: 'Say hi'),
+            child: MentionTextField(
+              controller: controller,
+              hint: 'Say hi',
+              maxLength: maxLength,
+            ),
           ),
         ),
       ),
@@ -78,6 +83,21 @@ void main() {
     expect(controller.text, 'Thanks @ada ');
     expect(controller.selection.baseOffset, controller.text.length);
     expect(find.byKey(const ValueKey('mention-suggestions')), findsNothing);
+  });
+
+  testWidgets('a mention that would exceed the max length is not inserted', (
+    tester,
+  ) async {
+    final adapter = _adapter();
+    final controller = await _pumpField(tester, adapter, maxLength: 10);
+
+    await tester.enterText(find.byType(TextField), 'Thanks @a');
+    await tester.pump(mentionSearchDebounce);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('@alan'));
+    await tester.pumpAndSettle();
+
+    expect(controller.text, 'Thanks @a');
   });
 
   testWidgets('an email does not search for people', (tester) async {

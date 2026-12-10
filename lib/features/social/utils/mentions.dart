@@ -20,16 +20,29 @@ RegExp? resolvedMentionPattern(Iterable<String> mentions) {
   );
 }
 
+final _fencedCode = RegExp(r'(```|~~~)[\s\S]*?(?:\1|$)');
+final _inlineCode = RegExp(r'`[^`\n]*`');
+
+String _maskCode(String text) {
+  String blank(Match match) => ' ' * match[0]!.length;
+  return text
+      .replaceAllMapped(_fencedCode, blank)
+      .replaceAllMapped(_inlineCode, blank);
+}
+
 List<MentionSegment> splitMentions(String text, Iterable<String> mentions) {
   final pattern = resolvedMentionPattern(mentions);
   if (pattern == null) return [(text: text, handle: null)];
   final segments = <MentionSegment>[];
   var cursor = 0;
-  for (final match in pattern.allMatches(text)) {
+  for (final match in pattern.allMatches(_maskCode(text))) {
     if (match.start > cursor) {
       segments.add((text: text.substring(cursor, match.start), handle: null));
     }
-    segments.add((text: match[0]!, handle: match[1]!.toLowerCase()));
+    segments.add((
+      text: text.substring(match.start, match.end),
+      handle: match[1]!.toLowerCase(),
+    ));
     cursor = match.end;
   }
   if (cursor < text.length) {
@@ -82,6 +95,8 @@ ActiveMention? activeMentionAt(TextEditingValue value) {
   return (start: caret - query.length - 1, query: query.toLowerCase());
 }
 
+final _handleTail = RegExp('^$_handleChar*');
+
 TextEditingValue insertMention(
   TextEditingValue value,
   ActiveMention mention,
@@ -89,7 +104,7 @@ TextEditingValue insertMention(
 ) {
   final caret = value.selection.baseOffset;
   final insert = '@$username ';
-  final rest = value.text.substring(caret);
+  final rest = value.text.substring(caret).replaceFirst(_handleTail, '');
   final trimmedRest = rest.startsWith(' ') ? rest.substring(1) : rest;
   final text = value.text.substring(0, mention.start) + insert + trimmedRest;
   return TextEditingValue(

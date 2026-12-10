@@ -104,12 +104,11 @@ class _MentionTextFieldState extends ConsumerState<MentionTextField> {
   void _select(UserSearch user) {
     final active = _active;
     if (active == null) return;
+    final next = insertMention(widget.controller.value, active, user.username);
+    final maxLength = widget.maxLength;
+    if (maxLength != null && next.text.length > maxLength) return;
     _debounce?.cancel();
-    widget.controller.value = insertMention(
-      widget.controller.value,
-      active,
-      user.username,
-    );
+    widget.controller.value = next;
     ref.track(AnalyticsEvents.mentionInserted);
   }
 
