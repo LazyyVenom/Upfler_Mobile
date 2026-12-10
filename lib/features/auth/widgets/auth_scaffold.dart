@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/external_links.dart';
 import 'package:upfler_mobile/shared/widgets/apple_sign_in_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
@@ -13,6 +14,7 @@ class AuthScaffold extends StatelessWidget {
     required this.onGoogle,
     required this.googleLoading,
     required this.onOpenLink,
+    this.onPassword,
     this.showApple = false,
     this.onApple,
     this.appleLoading = false,
@@ -23,6 +25,7 @@ class AuthScaffold extends StatelessWidget {
   final VoidCallback? onGoogle;
   final bool googleLoading;
   final ValueChanged<Uri> onOpenLink;
+  final VoidCallback? onPassword;
   final bool showApple;
   final VoidCallback? onApple;
   final bool appleLoading;
@@ -90,6 +93,14 @@ class AuthScaffold extends StatelessWidget {
                               loading: googleLoading,
                               onPressed: onGoogle,
                             ),
+                            if (onPassword != null)
+                              Center(
+                                child: _TextLink(
+                                  label: 'Sign in with password',
+                                  size: UiTextSize.sm,
+                                  onTap: onPassword!,
+                                ),
+                              ),
                             _LegalNotice(onOpen: onOpenLink),
                           ],
                         ),
@@ -112,9 +123,6 @@ class AuthScaffold extends StatelessWidget {
   }
 }
 
-final termsUri = Uri.parse('https://upfler.com/terms');
-final privacyUri = Uri.parse('https://upfler.com/privacy');
-
 class _LegalNotice extends StatelessWidget {
   const _LegalNotice({required this.onOpen});
 
@@ -131,19 +139,24 @@ class _LegalNotice extends StatelessWidget {
           size: UiTextSize.xs,
           color: color,
         ),
-        _LegalLink(label: 'Terms', onTap: () => onOpen(termsUri)),
+        _TextLink(label: 'Terms', onTap: () => onOpen(termsUri)),
         UiText(' and ', size: UiTextSize.xs, color: color),
-        _LegalLink(label: 'Privacy Policy', onTap: () => onOpen(privacyUri)),
+        _TextLink(label: 'Privacy Policy', onTap: () => onOpen(privacyUri)),
       ],
     );
   }
 }
 
-class _LegalLink extends StatelessWidget {
-  const _LegalLink({required this.label, required this.onTap});
+class _TextLink extends StatelessWidget {
+  const _TextLink({
+    required this.label,
+    required this.onTap,
+    this.size = UiTextSize.xs,
+  });
 
   final String label;
   final VoidCallback onTap;
+  final UiTextSize size;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +169,7 @@ class _LegalLink extends StatelessWidget {
         child: Text(
           label,
           style: context.text(
-            UiTextSize.xs,
+            size,
             weight: UiWeight.semibold,
             color: ui.textSecondary,
             decoration: TextDecoration.underline,

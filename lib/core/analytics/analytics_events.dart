@@ -52,6 +52,7 @@ abstract final class AnalyticsProps {
 abstract final class LoginMethods {
   static const google = 'google';
   static const apple = 'apple';
+  static const password = 'password';
 }
 
 abstract final class AttachSurfaces {

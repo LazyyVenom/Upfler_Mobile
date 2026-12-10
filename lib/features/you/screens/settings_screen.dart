@@ -8,10 +8,12 @@ import 'package:upfler_mobile/features/you/providers/you_actions_provider.dart';
 import 'package:upfler_mobile/features/you/utils/timezone_options.dart';
 import 'package:upfler_mobile/features/you/widgets/delete_account_flow.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/external_links.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
 import 'package:upfler_mobile/shared/widgets/ui_settings_group.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -44,6 +46,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
     if (confirmed && mounted) {
       await ref.read(youActionsProvider).logout();
+    }
+  }
+
+  Future<void> _open(Uri uri) async {
+    bool opened;
+    try {
+      opened = await ref.read(linkOpenerProvider)(uri);
+    } on Object {
+      opened = false;
+    }
+    if (!opened && mounted) {
+      UiToast.of(context).push(text: 'Could not open link');
     }
   }
 
@@ -123,6 +137,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: 'Delete account',
                 destructive: true,
                 onTap: () => startDeleteAccount(context, ref),
+              ),
+            ],
+          ),
+          const SizedBox(height: UiSpace.s6),
+          UiSettingsGroup(
+            label: 'About',
+            items: [
+              UiSettingsItem(
+                icon: FontAwesomeIcons.circleQuestion,
+                title: 'Support',
+                onTap: () => _open(supportUri),
+              ),
+              UiSettingsItem(
+                icon: FontAwesomeIcons.shieldHalved,
+                title: 'Privacy Policy',
+                onTap: () => _open(privacyUri),
+              ),
+              UiSettingsItem(
+                icon: FontAwesomeIcons.fileLines,
+                title: 'Terms of Service',
+                onTap: () => _open(termsUri),
               ),
             ],
           ),

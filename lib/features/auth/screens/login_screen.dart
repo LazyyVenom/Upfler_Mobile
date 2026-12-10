@@ -5,15 +5,10 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/data/apple_auth.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 import 'package:upfler_mobile/features/auth/widgets/auth_scaffold.dart';
+import 'package:upfler_mobile/features/auth/widgets/password_sign_in_sheet.dart';
+import 'package:upfler_mobile/shared/utils/external_links.dart';
+import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-typedef LinkOpener = Future<bool> Function(Uri uri);
-
-final linkOpenerProvider = Provider<LinkOpener>(
-  (ref) =>
-      (uri) => launchUrl(uri, mode: LaunchMode.externalApplication),
-);
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -62,6 +57,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  void _openPasswordSignIn() {
+    showUiSheet<bool>(
+      context,
+      title: 'Sign in with password',
+      builder: (context) => PasswordSignInSheet(
+        onSubmit: ref.read(sessionProvider.notifier).loginWithPassword,
+      ),
+    );
+  }
+
   Future<void> _openLink(Uri uri) async {
     bool opened;
     try {
@@ -89,6 +94,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       showApple: ref.watch(appleSignInAvailableProvider),
       onApple: _busy ? null : _continueWithApple,
       appleLoading: _appleLoading,
+      onPassword: _busy ? null : _openPasswordSignIn,
       onOpenLink: _openLink,
       sessionExpired: expired,
       onDismissExpired: ref.read(sessionProvider.notifier).dismissExpired,

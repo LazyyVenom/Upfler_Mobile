@@ -123,6 +123,73 @@ void main() {
     expect(await storage.readRefresh(), 'refresh');
   });
 
+  testWidgets('password sign in posts credentials and stores the session', (
+    tester,
+  ) async {
+    final storage = InMemoryTokenStorage();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/auth/login') {
+        return (200, _tokenResponse);
+      }
+      return (200, _me);
+    });
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      storage: storage,
+      sheet: (url, scheme) async => fail('Google should not open'),
+    );
+
+    await tester.tap(find.text('Sign in with password'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(2));
+    await tester.enterText(fields.first, '  demo@upfler.test ');
+    await tester.enterText(fields.last, 'demo-pass');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(UiButton, 'Sign in'));
+    await tester.pumpAndSettle();
+
+    final login = adapter.requests.firstWhere((r) => r.path == '/auth/login');
+    expect(login.method, 'POST');
+    expect(login.data, {
+      'identifier': 'demo@upfler.test',
+      'password': 'demo-pass',
+    });
+    expect(await storage.readAccess(), 'access');
+    expect(await storage.readRefresh(), 'refresh');
+    expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('password sign in shows the API error and stays open', (
+    tester,
+  ) async {
+    final storage = InMemoryTokenStorage();
+    final adapter = FakeResponderAdapter(
+      (options) => (401, <String, dynamic>{'detail': 'Invalid credentials'}),
+    );
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      storage: storage,
+      sheet: (url, scheme) async => fail('Google should not open'),
+    );
+
+    await tester.tap(find.text('Sign in with password'));
+    await tester.pumpAndSettle();
+    final signIn = find.widgetWithText(UiButton, 'Sign in');
+    expect(tester.widget<UiButton>(signIn).onPressed, isNull);
+    await tester.enterText(find.byType(TextField).first, 'demo');
+    await tester.enterText(find.byType(TextField).last, 'wrong');
+    await tester.pump();
+    await tester.tap(signIn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Invalid credentials'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(await storage.readAccess(), isNull);
+  });
+
   testWidgets('shows a toast when the backend returns an error', (
     tester,
   ) async {

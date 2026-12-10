@@ -5,6 +5,7 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/you/screens/settings_screen.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/utils/external_links.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
@@ -26,7 +27,7 @@ class _RecordingSession extends FakeSession {
   }
 }
 
-Future<void> _pump(WidgetTester tester) async {
+Future<void> _pump(WidgetTester tester, {LinkOpener? opener}) async {
   _RecordingSession.logouts = 0;
   _RecordingSession.tracked.clear();
   await tester.binding.setSurfaceSize(const Size(800, 2000));
@@ -40,6 +41,7 @@ Future<void> _pump(WidgetTester tester) async {
         sessionProvider.overrideWith(
           () => _RecordingSession(SessionState.signedIn(testUser())),
         ),
+        if (opener != null) linkOpenerProvider.overrideWithValue(opener),
       ],
       child: MaterialApp(
         theme: themeFor(Brightness.light, AccentId.indigo),
@@ -107,5 +109,33 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_RecordingSession.tracked, [false]);
+  });
+
+  testWidgets('opens support and legal pages from About', (tester) async {
+    final opened = <Uri>[];
+    await _pump(
+      tester,
+      opener: (uri) async {
+        opened.add(uri);
+        return true;
+      },
+    );
+
+    expect(find.text('ABOUT'), findsOneWidget);
+    for (final title in ['Support', 'Privacy Policy', 'Terms of Service']) {
+      await tester.tap(find.text(title));
+      await tester.pump();
+    }
+
+    expect(opened, [supportUri, privacyUri, termsUri]);
+  });
+
+  testWidgets('tells the user when a link cannot open', (tester) async {
+    await _pump(tester, opener: (uri) async => false);
+
+    await tester.tap(find.text('Privacy Policy'));
+    await tester.pump();
+
+    expect(find.text('Could not open link'), findsOneWidget);
   });
 }
