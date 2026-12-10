@@ -12,6 +12,7 @@ import 'package:upfler_mobile/features/auth/models/token.dart';
 import 'package:upfler_mobile/features/auth/screens/login_screen.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
+import 'package:upfler_mobile/shared/utils/external_links.dart';
 import 'package:upfler_mobile/shared/widgets/apple_sign_in_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';

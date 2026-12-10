@@ -182,6 +182,13 @@ class SessionController extends Notifier<SessionState> {
     }
   }
 
+  Future<void> loginWithPassword(String identifier, String password) async {
+    final token = await ref
+        .read(authRepositoryProvider)
+        .loginWithPassword(identifier.trim(), password);
+    await _logIn(token, LoginMethods.password);
+  }
+
   Future<void> loginWithGoogle() async {
     final google = await requestGoogleCode(ref.read(authSheetProvider));
     if (google == null) {

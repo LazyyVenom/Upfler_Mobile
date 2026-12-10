@@ -86,4 +86,24 @@ void main() {
     );
     await const MethodChannelWatchBridge().clearSession();
   });
+
+  test('only iOS talks to the watch', () async {
+    expect(
+      watchBridgeFor(TargetPlatform.iOS, web: false),
+      isA<MethodChannelWatchBridge>(),
+    );
+    expect(
+      watchBridgeFor(TargetPlatform.iOS, web: true),
+      isA<UnsupportedWatchBridge>(),
+    );
+    final android = watchBridgeFor(TargetPlatform.android, web: false);
+    expect(android, isA<UnsupportedWatchBridge>());
+    expect(await android.isAvailable(), isFalse);
+    await android.setSession(
+      access: 'a',
+      refresh: 'r',
+      baseUrl: 'https://api.test',
+    );
+    await android.clearSession();
+  });
 }

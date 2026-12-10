@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 import 'package:upfler_mobile/features/auth/screens/login_screen.dart';
@@ -12,6 +15,7 @@ import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/widgets/upfler_logo.dart';
 
+import '../../../support/fake_analytics.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/in_memory_token_storage.dart';
 import '../../../support/settle.dart';
@@ -43,12 +47,17 @@ Future<void> _pumpLogin(
   required FakeResponderAdapter adapter,
   required AuthSheet sheet,
   InMemoryTokenStorage? storage,
+  Analytics? analytics,
 }) async {
   _phoneSize(tester);
   final overrides = await testOverrides(adapter: adapter, storage: storage);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [...overrides, authSheetProvider.overrideWithValue(sheet)],
+      overrides: [
+        ...overrides,
+        authSheetProvider.overrideWithValue(sheet),
+        if (analytics != null) analyticsProvider.overrideWithValue(analytics),
+      ],
       child: MaterialApp(
         theme: themeFor(Brightness.light, AccentId.indigo),
         home: const UiToastHost(child: LoginScreen()),
@@ -121,6 +130,113 @@ void main() {
     expect(body['code_verifier'], hasLength(64));
     expect(await storage.readAccess(), 'access');
     expect(await storage.readRefresh(), 'refresh');
+  });
+
+  testWidgets('password sign in posts credentials and stores the session', (
+    tester,
+  ) async {
+    final storage = InMemoryTokenStorage();
+    final analytics = FakeAnalytics();
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/auth/login') {
+        return (200, _tokenResponse);
+      }
+      return (200, _me);
+    });
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      storage: storage,
+      analytics: analytics,
+      sheet: (url, scheme) async => fail('Google should not open'),
+    );
+
+    await tester.tap(find.text('Sign in with password'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(2));
+    await tester.enterText(fields.first, '  demo@upfler.test ');
+    await tester.enterText(fields.last, 'demo-pass');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(UiButton, 'Sign in'));
+    await tester.pumpAndSettle();
+
+    final login = adapter.requests.firstWhere((r) => r.path == '/auth/login');
+    expect(login.method, 'POST');
+    expect(login.data, {
+      'identifier': 'demo@upfler.test',
+      'password': 'demo-pass',
+    });
+    expect(await storage.readAccess(), 'access');
+    expect(await storage.readRefresh(), 'refresh');
+    expect(find.byType(TextField), findsNothing);
+    final event = analytics.events.singleWhere(
+      (e) => e.name == 'user_logged_in',
+    );
+    expect(event.properties, {'method': 'password'});
+  });
+
+  testWidgets('password sign in failure after dismissing shows a toast', (
+    tester,
+  ) async {
+    final storage = InMemoryTokenStorage();
+    final gate = Completer<void>();
+    final adapter = FakeResponderAdapter((options) async {
+      await gate.future;
+      return (401, <String, dynamic>{'detail': 'Invalid credentials'});
+    });
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      storage: storage,
+      sheet: (url, scheme) async => fail('Google should not open'),
+    );
+
+    await tester.tap(find.text('Sign in with password'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'demo');
+    await tester.enterText(find.byType(TextField).last, 'wrong');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(UiButton, 'Sign in'));
+    await tester.pump();
+    await tester.tapAt(const Offset(195, 20));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Invalid credentials'), findsOneWidget);
+    expect(await storage.readAccess(), isNull);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('password sign in shows the API error and stays open', (
+    tester,
+  ) async {
+    final storage = InMemoryTokenStorage();
+    final adapter = FakeResponderAdapter(
+      (options) => (401, <String, dynamic>{'detail': 'Invalid credentials'}),
+    );
+    await _pumpLogin(
+      tester,
+      adapter: adapter,
+      storage: storage,
+      sheet: (url, scheme) async => fail('Google should not open'),
+    );
+
+    await tester.tap(find.text('Sign in with password'));
+    await tester.pumpAndSettle();
+    final signIn = find.widgetWithText(UiButton, 'Sign in');
+    expect(tester.widget<UiButton>(signIn).onPressed, isNull);
+    await tester.enterText(find.byType(TextField).first, 'demo');
+    await tester.enterText(find.byType(TextField).last, 'wrong');
+    await tester.pump();
+    await tester.tap(signIn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Invalid credentials'), findsOneWidget);
+    expect(find.byType(TextField), findsNWidgets(2));
+    expect(await storage.readAccess(), isNull);
   });
 
   testWidgets('shows a toast when the backend returns an error', (

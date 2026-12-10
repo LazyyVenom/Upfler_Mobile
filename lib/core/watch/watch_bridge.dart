@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -65,6 +66,28 @@ class MethodChannelWatchBridge implements WatchBridge {
   }
 }
 
+class UnsupportedWatchBridge implements WatchBridge {
+  const UnsupportedWatchBridge();
+
+  @override
+  Future<bool> isAvailable() async => false;
+
+  @override
+  Future<void> setSession({
+    required String access,
+    required String refresh,
+    required String baseUrl,
+  }) async {}
+
+  @override
+  Future<void> clearSession() async {}
+}
+
+WatchBridge watchBridgeFor(TargetPlatform platform, {bool web = kIsWeb}) =>
+    !web && platform == TargetPlatform.iOS
+    ? const MethodChannelWatchBridge()
+    : const UnsupportedWatchBridge();
+
 final watchBridgeProvider = Provider<WatchBridge>(
-  (ref) => const MethodChannelWatchBridge(),
+  (ref) => watchBridgeFor(defaultTargetPlatform),
 );

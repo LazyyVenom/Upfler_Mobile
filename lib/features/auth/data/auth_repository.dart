@@ -9,6 +9,14 @@ class AuthRepository {
 
   final Dio _dio;
 
+  Future<Token> loginWithPassword(String identifier, String password) async {
+    final res = await _dio.post<Map<String, dynamic>>(
+      Endpoints.login,
+      data: {'identifier': identifier, 'password': password},
+    );
+    return Token.fromJson(res.data!);
+  }
+
   Future<Token> exchangeGoogleCode(String code, String verifier) async {
     final res = await _dio.post<Map<String, dynamic>>(
       Endpoints.googleExchange,
