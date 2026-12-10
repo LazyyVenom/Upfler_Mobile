@@ -173,6 +173,12 @@ const _$HairStyleEnumMap = {
   HairStyle.sidePart: 'sidePart',
   HairStyle.curly: 'curly',
   HairStyle.buzz: 'buzz',
+  HairStyle.long: 'long',
+  HairStyle.wavy: 'wavy',
+  HairStyle.ponytail: 'ponytail',
+  HairStyle.bun: 'bun',
+  HairStyle.bob: 'bob',
+  HairStyle.braids: 'braids',
 };
 
 const _$HairColorEnumMap = {
@@ -190,6 +196,7 @@ const _$EyeExpressionEnumMap = {
   EyeExpression.happy: 'happy',
   EyeExpression.cool: 'cool',
   EyeExpression.wink: 'wink',
+  EyeExpression.lashes: 'lashes',
 };
 
 const _$EyeColorEnumMap = {
@@ -213,6 +220,7 @@ const _$MouthExpressionEnumMap = {
   MouthExpression.smirk: 'smirk',
   MouthExpression.grin: 'grin',
   MouthExpression.neutral: 'neutral',
+  MouthExpression.lipstick: 'lipstick',
 };
 
 const _$FacialHairEnumMap = {
@@ -230,6 +238,8 @@ const _$HeadwearEnumMap = {
   Headwear.beanie: 'beanie',
   Headwear.headphones: 'headphones',
   Headwear.bandana: 'bandana',
+  Headwear.bow: 'bow',
+  Headwear.flowerClip: 'flowerClip',
 };
 
 const _$HeadwearColorEnumMap = {

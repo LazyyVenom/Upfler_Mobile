@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_seed.dart';
+import 'package:upfler_mobile/features/avatar/utils/avatar_shapes.dart';
 
 const _websiteSeeds = [
   (
@@ -8,14 +9,14 @@ const _websiteSeeds = [
     config: {
       'skinTone': 'light',
       'headShape': 'classic',
-      'hairStyle': 'trainer',
+      'hairStyle': 'braids',
       'hairColor': 'black',
-      'eyes': 'cool',
+      'eyes': 'happy',
       'eyeColor': 'emerald',
       'eyebrows': 'soft',
-      'mouth': 'smile',
-      'facialHair': 'mustache',
-      'headwear': 'beanie',
+      'mouth': 'lipstick',
+      'facialHair': 'none',
+      'headwear': 'none',
       'headwearColor': 'blue',
       'glasses': 'none',
       'glassesColor': 'black',
@@ -31,16 +32,16 @@ const _websiteSeeds = [
     config: {
       'skinTone': 'deepBronze',
       'headShape': 'round',
-      'hairStyle': 'sidePart',
+      'hairStyle': 'ponytail',
       'hairColor': 'silver',
-      'eyes': 'cool',
+      'eyes': 'lashes',
       'eyeColor': 'darkBrown',
       'eyebrows': 'soft',
       'mouth': 'smile',
-      'facialHair': 'lightBeard',
-      'headwear': 'none',
+      'facialHair': 'none',
+      'headwear': 'flowerClip',
       'headwearColor': 'red',
-      'glasses': 'none',
+      'glasses': 'retroRound',
       'glassesColor': 'neon',
       'accessory': 'earring',
       'shirtColor': 'navy',
@@ -123,16 +124,16 @@ const _websiteSeeds = [
     config: {
       'skinTone': 'light',
       'headShape': 'classic',
-      'hairStyle': 'trainer',
+      'hairStyle': 'long',
       'hairColor': 'golden',
-      'eyes': 'happy',
+      'eyes': 'lashes',
       'eyeColor': 'darkBrown',
       'eyebrows': 'soft',
-      'mouth': 'grin',
-      'facialHair': 'stubble',
+      'mouth': 'smile',
+      'facialHair': 'none',
       'headwear': 'beanie',
       'headwearColor': 'black',
-      'glasses': 'none',
+      'glasses': 'pixelShades',
       'glassesColor': 'gold',
       'accessory': 'earring',
       'shirtColor': 'amber',
@@ -146,14 +147,14 @@ const _websiteSeeds = [
     config: {
       'skinTone': 'deepBronze',
       'headShape': 'round',
-      'hairStyle': 'sidePart',
+      'hairStyle': 'bob',
       'hairColor': 'black',
-      'eyes': 'cool',
+      'eyes': 'lashes',
       'eyeColor': 'darkBrown',
-      'eyebrows': 'soft',
-      'mouth': 'smile',
+      'eyebrows': 'neutral',
+      'mouth': 'lipstick',
       'facialHair': 'none',
-      'headwear': 'none',
+      'headwear': 'bow',
       'headwearColor': 'black',
       'glasses': 'none',
       'glassesColor': 'black',
@@ -175,6 +176,12 @@ void main() {
       expect(deterministicAvatarConfig(entry.seed), expected);
     });
   }
+
+  test('feminine seeds get a feminine hairstyle and no facial hair', () {
+    final ada = deterministicAvatarConfig('ada');
+    expect(feminineHairStyles, contains(ada.hairStyle));
+    expect(ada.facialHair, FacialHair.none);
+  });
 
   test('seed is case and surrounding whitespace insensitive', () {
     expect(
