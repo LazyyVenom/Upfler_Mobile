@@ -92,7 +92,6 @@ class StartNewHabitRow extends ConsumerWidget {
                   child: HabitTemplateTile(
                     name: template.name,
                     category: template.categoryName,
-                    iconUrl: template.iconUrl,
                     onTap: () => showHabitTakeSheet(context, template),
                   ),
                 );

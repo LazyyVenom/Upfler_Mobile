@@ -56,7 +56,6 @@ class YourHabitTemplatesSection extends ConsumerWidget {
                 HabitTemplateTile(
                   name: template.name,
                   category: template.categoryName,
-                  iconUrl: template.iconUrl,
                   onTap: () => showHabitTakeSheet(context, template),
                 ),
             ],

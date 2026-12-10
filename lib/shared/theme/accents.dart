@@ -64,7 +64,7 @@ enum AccentId {
       brightness == Brightness.dark ? dark : light;
 }
 
-const defaultAccent = AccentId.indigo;
+const defaultAccent = AccentId.zinc;
 
 AccentId? accentFromName(String? name) {
   for (final accent in AccentId.values) {
