@@ -25,12 +25,13 @@ Map<String, dynamic> _notif({
   String? entityId,
   bool read = false,
   String name = 'Ravi K',
+  Map<String, dynamic>? payload,
 }) => {
   'id': id,
   'type': type,
   'category': category,
   'entity_id': entityId,
-  'payload': null,
+  'payload': payload,
   'read': read,
   'created_at': '2026-10-14T09:00:00Z',
   'actor': {'username': 'ravi', 'name': name, 'avatar_url': null},
@@ -119,6 +120,11 @@ Future<void> _pumpScreen(WidgetTester tester, _Server server) async {
       GoRoute(
         path: '/feed/notifications/settings',
         builder: (context, state) => const NotificationSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/feed/posts/:post_id',
+        builder: (context, state) =>
+            Scaffold(body: Text('post ${state.pathParameters['post_id']}')),
       ),
       GoRoute(
         path: '/feed/users/:username',
@@ -313,6 +319,49 @@ void main() {
 
     expect(server.where('PATCH', '/notifications/a'), hasLength(1));
     expect(find.text('profile ravi'), findsOneWidget);
+  });
+
+  testWidgets('comment and mention rows show the snippet and open the post', (
+    tester,
+  ) async {
+    final server = _Server(
+      items: [
+        _notif(
+          id: 'c',
+          type: 'COMMENT',
+          entityId: 'post-1',
+          payload: {
+            'post_id': 'post-1',
+            'comment_id': 'comment-1',
+            'snippet': 'Love this',
+          },
+        ),
+        _notif(
+          id: 'm',
+          type: 'MENTION',
+          entityId: 'comment-2',
+          payload: {
+            'post_id': 'post-2',
+            'comment_id': 'comment-2',
+            'snippet': 'cc @me',
+          },
+        ),
+      ],
+      unread: 2,
+    );
+    await _pumpScreen(tester, server);
+
+    expect(find.text('Ravi K commented: Love this'), findsOneWidget);
+    expect(
+      find.text('Ravi K mentioned you in a comment: cc @me'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Ravi K mentioned you in a comment: cc @me'));
+    await settleWidgets(tester);
+
+    expect(server.where('PATCH', '/notifications/m'), hasLength(1));
+    expect(find.text('post post-2'), findsOneWidget);
   });
 
   testWidgets('tapping the actor avatar opens the actor profile', (

@@ -25,6 +25,8 @@ abstract class FeedPost with _$FeedPost {
     @Default(UserReactions())
     UserReactions userReactions,
     @JsonKey(name: 'is_bookmarked') @Default(false) bool isBookmarked,
+    @JsonKey(name: 'comments_count') @Default(0) int commentsCount,
+    @Default([]) List<String> mentions,
   }) = _FeedPost;
 
   factory FeedPost.fromJson(Map<String, dynamic> json) =>

@@ -149,6 +149,22 @@ void main() {
     expect(find.text('POST post-1'), findsOneWidget);
   });
 
+  testWidgets('the comment count opens the post', (tester) async {
+    final adapter = FakeResponderAdapter((_) => (200, null));
+    final post = _post().copyWith(commentsCount: 3);
+    await _pumpCard(tester, adapter: adapter, post: post);
+    await tester.pumpAndSettle();
+
+    final button = find.byKey(const ValueKey('post-comments-button'));
+    expect(
+      find.descendant(of: button, matching: find.text('3')),
+      findsOneWidget,
+    );
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('POST post-1'), findsOneWidget);
+  });
+
   testWidgets('detail view does not navigate on body tap', (tester) async {
     final adapter = FakeResponderAdapter((_) => (200, null));
     await _pumpCard(tester, adapter: adapter, post: _post(), isDetail: true);

@@ -11,6 +11,7 @@ class UiInput extends StatefulWidget {
   const UiInput({
     super.key,
     this.controller,
+    this.focusNode,
     this.label,
     this.hint,
     this.errorText,
@@ -30,6 +31,7 @@ class UiInput extends StatefulWidget {
   });
 
   final TextEditingController? controller;
+  final FocusNode? focusNode;
   final String? label;
   final String? hint;
   final String? errorText;
@@ -52,8 +54,11 @@ class UiInput extends StatefulWidget {
 }
 
 class _UiInputState extends State<UiInput> {
-  final FocusNode _focusNode = FocusNode();
+  FocusNode? _ownFocusNode;
   late bool _obscured = widget.obscure;
+
+  FocusNode get _focusNode =>
+      widget.focusNode ?? (_ownFocusNode ??= FocusNode());
 
   @override
   void initState() {
@@ -62,10 +67,17 @@ class _UiInputState extends State<UiInput> {
   }
 
   @override
+  void didUpdateWidget(UiInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode == widget.focusNode) return;
+    (oldWidget.focusNode ?? _ownFocusNode)?.removeListener(_onFocusChanged);
+    _focusNode.addListener(_onFocusChanged);
+  }
+
+  @override
   void dispose() {
-    _focusNode
-      ..removeListener(_onFocusChanged)
-      ..dispose();
+    _focusNode.removeListener(_onFocusChanged);
+    _ownFocusNode?.dispose();
     super.dispose();
   }
 

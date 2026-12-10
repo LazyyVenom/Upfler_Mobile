@@ -176,6 +176,8 @@ FaIconData _typeIcon(NotificationType type) {
   return switch (type) {
     NotificationType.follow => FontAwesomeIcons.userPlus,
     NotificationType.reaction => FontAwesomeIcons.heart,
+    NotificationType.comment => FontAwesomeIcons.comment,
+    NotificationType.mention => FontAwesomeIcons.at,
     NotificationType.levelUp => FontAwesomeIcons.trophy,
     NotificationType.system => FontAwesomeIcons.bell,
   };

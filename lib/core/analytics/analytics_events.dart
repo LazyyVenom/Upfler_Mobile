@@ -13,6 +13,8 @@ abstract final class AnalyticsEvents {
   static const userFollowed = 'user_followed';
   static const userUnfollowed = 'user_unfollowed';
   static const reactionAdded = 'reaction_added';
+  static const commentCreated = 'comment_created';
+  static const mentionInserted = 'mention_inserted';
   static const userLoggedIn = 'user_logged_in';
   static const userLoggedOut = 'user_logged_out';
   static const failureShown = 'failure_shown';
@@ -44,6 +46,7 @@ abstract final class AnalyticsProps {
   static const httpMethod = 'http_method';
   static const path = 'path';
   static const status = 'status';
+  static const mentionCount = 'mention_count';
 }
 
 abstract final class LoginMethods {

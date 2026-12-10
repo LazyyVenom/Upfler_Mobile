@@ -29,6 +29,10 @@ _FeedPost _$FeedPostFromJson(Map<String, dynamic> json) => _FeedPost(
       ? const UserReactions()
       : UserReactions.fromJson(json['user_reactions'] as Map<String, dynamic>),
   isBookmarked: json['is_bookmarked'] as bool? ?? false,
+  commentsCount: (json['comments_count'] as num?)?.toInt() ?? 0,
+  mentions:
+      (json['mentions'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$FeedPostToJson(_FeedPost instance) => <String, dynamic>{
@@ -44,6 +48,8 @@ Map<String, dynamic> _$FeedPostToJson(_FeedPost instance) => <String, dynamic>{
   'reactions': instance.reactions,
   'user_reactions': instance.userReactions,
   'is_bookmarked': instance.isBookmarked,
+  'comments_count': instance.commentsCount,
+  'mentions': instance.mentions,
 };
 
 const _$PublishingTypeEnumMap = {
