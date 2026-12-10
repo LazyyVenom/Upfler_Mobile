@@ -32,11 +32,13 @@ class FeedPostCard extends ConsumerWidget {
     required this.post,
     this.isDetail = false,
     this.onRemoved,
+    this.onCommentTap,
   });
 
   final FeedPost post;
   final bool isDetail;
   final VoidCallback? onRemoved;
+  final VoidCallback? onCommentTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -250,6 +252,21 @@ class FeedPostCard extends ConsumerWidget {
                           isSignedIn: isSignedIn,
                         ),
                       ),
+                    UiButton(
+                      key: const ValueKey('post-comments-button'),
+                      label: '${post.commentsCount}',
+                      semanticLabel: '${post.commentsCount} comments',
+                      variant: UiButtonVariant.outline,
+                      size: UiButtonSize.sm,
+                      foregroundColor: ui.textMuted,
+                      leftIcon: const FaIcon(
+                        FontAwesomeIcons.comment,
+                        size: UiIconSize.sm,
+                      ),
+                      onPressed: isDetail
+                          ? onCommentTap
+                          : () => context.push(postPath),
+                    ),
                   ],
                 ),
               ),

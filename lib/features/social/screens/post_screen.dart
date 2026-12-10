@@ -7,8 +7,10 @@ import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
+import 'package:upfler_mobile/features/social/widgets/comment_composer.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/features/social/widgets/more_from_user.dart';
+import 'package:upfler_mobile/features/social/widgets/post_comments_section.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
@@ -25,6 +27,14 @@ class PostScreen extends ConsumerStatefulWidget {
 }
 
 class _PostScreenState extends ConsumerState<PostScreen> {
+  final _commentFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _commentFocus.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -128,7 +138,12 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       post: post,
                       isDetail: true,
                       onRemoved: () => _goBack(isSignedIn),
+                      onCommentTap: isSignedIn
+                          ? _commentFocus.requestFocus
+                          : () => goToLogin(context),
                     ),
+                    const SizedBox(height: UiSpace.s4),
+                    PostCommentsSection(postId: post.id),
                     const SizedBox(height: UiSpace.s4),
                     MoreFromUser(
                       username: post.author.username,
@@ -149,6 +164,8 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                 ],
               ),
             ),
+            if (post != null)
+              CommentComposer(postId: post.id, focusNode: _commentFocus),
           ],
         ),
       ),
