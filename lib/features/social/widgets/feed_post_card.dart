@@ -208,7 +208,11 @@ class FeedPostCard extends ConsumerWidget {
                         weight: UiWeight.semibold,
                         color: ui.textHeading,
                       ),
-                    if (hasBody) PostMarkdownBody(data: post.content),
+                    if (hasBody)
+                      PostMarkdownBody(
+                        data: post.content,
+                        mentions: post.mentions,
+                      ),
                   ],
                 ),
               ),

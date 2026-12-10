@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:upfler_mobile/features/social/utils/mentions.dart';
+import 'package:upfler_mobile/features/social/widgets/mention_text.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_checkbox.dart';
 
@@ -9,9 +11,14 @@ const _checkboxBox = UiSpace.s4;
 const _dot = UiSpace.s1_5;
 
 class PostMarkdownBody extends StatelessWidget {
-  const PostMarkdownBody({super.key, required this.data});
+  const PostMarkdownBody({
+    super.key,
+    required this.data,
+    this.mentions = const [],
+  });
 
   final String data;
+  final List<String> mentions;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +33,11 @@ class PostMarkdownBody extends StatelessWidget {
     return MarkdownBody(
       data: data,
       shrinkWrap: true,
+      inlineSyntaxes: mentionSyntaxes(mentions),
+      onTapLink: (text, href, title) {
+        final handle = mentionHandleFromHref(href);
+        if (handle != null) openMentionedUser(context, handle);
+      },
       styleSheet: _styleSheet(context, body),
       imageBuilder: (uri, title, alt) => alt == null || alt.trim().isEmpty
           ? const SizedBox.shrink()
