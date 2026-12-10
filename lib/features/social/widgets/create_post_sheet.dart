@@ -5,6 +5,7 @@ import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/social/models/create_post_request.dart';
+import 'package:upfler_mobile/features/social/models/post_text.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_attachment_pickers.dart';
 import 'package:upfler_mobile/features/social/widgets/post_markdown_body.dart';
@@ -92,10 +93,18 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
 
   void _closePicker() => setState(() => _picker = null);
 
+  bool get _canPublish =>
+      !_submitting &&
+      canPublishPost(
+        title: _title.text,
+        content: _content.text,
+        attachmentCount: _attachments.length,
+      );
+
   Future<void> _submit() async {
-    final content = _content.text.trim();
-    if (content.isEmpty || _submitting) return;
+    if (!_canPublish) return;
     final title = _title.text.trim();
+    final content = _content.text.trim();
     setState(() {
       _submitting = true;
       _submitError = null;
@@ -326,10 +335,10 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
 
   Widget _buildFooter(BuildContext context) {
     final ui = context.ui;
-    return ValueListenableBuilder<TextEditingValue>(
-      valueListenable: _content,
-      builder: (context, value, _) {
-        final canPublish = value.text.trim().isNotEmpty && !_submitting;
+    return ListenableBuilder(
+      listenable: Listenable.merge([_title, _content]),
+      builder: (context, _) {
+        final canPublish = _canPublish;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: UiSpace.s3,
@@ -359,7 +368,13 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
               runSpacing: UiSpace.s2,
               children: [
                 if (_submitError != null)
-                  UiText(_submitError!, size: UiTextSize.xs, color: ui.danger),
+                  UiText(_submitError!, size: UiTextSize.xs, color: ui.danger)
+                else if (!canPublish && !_submitting)
+                  UiText(
+                    'Add a title, text or an attachment',
+                    size: UiTextSize.xs,
+                    color: ui.textMuted,
+                  ),
                 UiButton(
                   label: 'Cancel',
                   variant: UiButtonVariant.outline,

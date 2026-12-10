@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
+import 'package:upfler_mobile/features/social/models/post_text.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
@@ -98,7 +99,7 @@ class _MoreFromUserState extends ConsumerState<MoreFromUser> {
                 border: Border.all(color: ui.border),
               ),
               child: UiText(
-                post.title?.isNotEmpty == true ? post.title! : post.content,
+                postPreviewText(title: post.title, content: post.content),
                 size: UiTextSize.sm,
                 color: ui.text,
                 maxLines: 2,
