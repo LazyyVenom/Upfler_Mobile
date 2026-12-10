@@ -37,6 +37,8 @@ Map<String, dynamic> _$NotificationResponseToJson(
 const _$NotificationTypeEnumMap = {
   NotificationType.follow: 'FOLLOW',
   NotificationType.reaction: 'REACTION',
+  NotificationType.comment: 'COMMENT',
+  NotificationType.mention: 'MENTION',
   NotificationType.levelUp: 'LEVEL_UP',
   NotificationType.system: 'SYSTEM',
 };
