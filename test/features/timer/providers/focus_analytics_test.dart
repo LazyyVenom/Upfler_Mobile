@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/analytics/analytics_events.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_stopwatch_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
 
@@ -82,7 +82,7 @@ void main() {
       clock: clock,
       analytics: analytics,
     );
-    await c.read(focusHabitsProvider.future);
+    await c.read(myHabitsProvider.future);
     final timer = c.read(focusTimerProvider.notifier);
 
     timer.selectHabit(habitTemplateId);
@@ -110,7 +110,7 @@ void main() {
       clock: clock,
       analytics: analytics,
     );
-    await c.read(focusHabitsProvider.future);
+    await c.read(myHabitsProvider.future);
     final stopwatch = c.read(focusStopwatchProvider.notifier);
 
     stopwatch.selectHabit(habitTemplateId);

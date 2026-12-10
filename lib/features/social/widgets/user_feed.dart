@@ -81,7 +81,17 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(socialFeedProvider);
+    final state = ref.watch(
+      socialFeedProvider.select(
+        (s) => (
+          posts: s.posts,
+          total: s.total,
+          loading: s.loading,
+          error: s.error,
+          filter: s.filter,
+        ),
+      ),
+    );
     final notifier = ref.read(socialFeedProvider.notifier);
     final posts = state.posts;
     final hasMore = posts.length < state.total;

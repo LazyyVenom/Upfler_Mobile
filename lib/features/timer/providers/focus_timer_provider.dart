@@ -11,7 +11,7 @@ import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/models/focus_settings.dart';
 import 'package:upfler_mobile/features/timer/models/focus_timer_state.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/celebration.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_clock.dart';
@@ -36,7 +36,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
         _applySettings(settings);
       }
     });
-    ref.listen(focusHabitsProvider, (_, next) {
+    ref.listen(myHabitsProvider, (_, next) {
       final habits = next.value;
       final selected = state.selectedHabitId;
       if (habits != null &&
@@ -61,8 +61,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
   FocusSettings get _settings =>
       ref.read(focusSessionsProvider).settings ?? defaultFocusSettings;
 
-  List<UserHabit> get _habits =>
-      ref.read(focusHabitsProvider).value ?? const [];
+  List<UserHabit> get _habits => ref.read(myHabitsProvider).value ?? const [];
 
   int get _now => ref.read(focusNowMsProvider)();
 
@@ -288,7 +287,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
       autoLogOnComplete: settings.autoLog,
       selectedHabitId: ownedHabitId(
         settings.defaultTemplateId,
-        ref.read(focusHabitsProvider).value,
+        ref.read(myHabitsProvider).value,
       ),
     );
   }
@@ -298,7 +297,7 @@ class FocusTimerController extends Notifier<FocusTimerState> {
       autoLogOnComplete: settings.autoLog,
       selectedHabitId: ownedHabitId(
         settings.defaultTemplateId,
-        ref.read(focusHabitsProvider).value,
+        ref.read(myHabitsProvider).value,
       ),
     );
     if (!next.isRunning && next.sessionStartedAt == null) {

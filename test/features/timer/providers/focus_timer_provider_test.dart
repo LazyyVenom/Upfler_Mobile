@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
@@ -197,7 +197,7 @@ void main() {
           ),
         },
       );
-      await c.read(focusHabitsProvider.future);
+      await c.read(myHabitsProvider.future);
       c.read(focusTimerProvider);
       await settleAsync();
       clock.now = t0 + 1500 * 1000;

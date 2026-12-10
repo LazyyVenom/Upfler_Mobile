@@ -15,11 +15,10 @@ Future<void> main() async {
   Env.ensureSecureApiBaseUrl();
   WidgetsFlutterBinding.ensureInitialized();
   installFailureErrorWidget();
-  initTimeZones();
-  final (analytics, prefs) = await (
-    setupAnalytics(AnalyticsConfig.fromEnvironment(Env.apiBaseUrl)),
-    SharedPreferences.getInstance(),
-  ).wait;
+  final analytics = startAnalytics(
+    AnalyticsConfig.fromEnvironment(Env.apiBaseUrl),
+  );
+  final prefs = await SharedPreferences.getInstance();
   final app = ProviderScope(
     overrides: [
       ...appOverrides(prefs),
@@ -28,4 +27,5 @@ Future<void> main() async {
     child: const UpflerApp(),
   );
   runApp(analytics.enabled ? ReplayRoot(child: app) : app);
+  WidgetsBinding.instance.addPostFrameCallback((_) => initTimeZones());
 }

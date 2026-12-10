@@ -25,6 +25,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   String? _userPostsExclude;
   final Set<String> _reacting = {};
   final Set<String> _bookmarking = {};
+  final Map<FeedFilter, ({List<FeedPost> posts, int total})> _filterCache = {};
 
   SocialRepository get _social => ref.read(socialRepositoryProvider);
 
@@ -39,11 +40,24 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     _userPostsRequestId++;
     _reacting.clear();
     _bookmarking.clear();
+    _filterCache.clear();
     return const SocialFeedState();
   }
 
   Future<void> setFilter(FeedFilter filter) async {
-    state = state.copyWith(filter: filter, posts: const [], total: 0);
+    final leaving = state;
+    if (leaving.posts.isNotEmpty && !leaving.loading) {
+      _filterCache[leaving.filter] = (
+        posts: leaving.posts.take(socialFeedPageSize).toList(),
+        total: leaving.total,
+      );
+    }
+    final cached = _filterCache[filter];
+    state = state.copyWith(
+      filter: filter,
+      posts: cached?.posts ?? const [],
+      total: cached?.total ?? 0,
+    );
     await fetchFeed(filter: filter);
   }
 
@@ -129,6 +143,29 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     }
   }
 
+  int? fullUserPostsTotal(SocialFeedState s, String username) =>
+      s.userPostsKey == username &&
+          _userPostsExclude == null &&
+          !s.userPostsLoading &&
+          s.userPostsError == null
+      ? s.userPostsTotal
+      : null;
+
+  Future<void> ensureUserPosts(
+    String username, {
+    required int size,
+    String? excludePostId,
+  }) async {
+    final current = state;
+    if (current.userPostsKey == username &&
+        current.userPostsError == null &&
+        _userPostsSize == size &&
+        _userPostsExclude == excludePostId) {
+      return;
+    }
+    await fetchUserPosts(username, size: size, excludePostId: excludePostId);
+  }
+
   Future<void> fetchUserPosts(
     String username, {
     required int size,
@@ -202,6 +239,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   }
 
   Future<void> addPost(CreatePostRequest request) async {
+    _filterCache.clear();
     final username = ref.read(currentUsernameProvider);
     final created = await _social.createPost(request);
     ref.track(AnalyticsEvents.postCreated, {
@@ -217,9 +255,15 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
       }
     }
     if (!_stillSignedInAs(username)) return;
+    final ownList =
+        username != null &&
+        state.userPostsKey == username &&
+        _userPostsExclude == null;
     state = state.copyWith(
       posts: [created, ...state.posts],
       total: state.total + 1,
+      userPosts: ownList ? [created, ...state.userPosts] : null,
+      userPostsTotal: ownList ? state.userPostsTotal + 1 : null,
     );
     if (state.loading) unawaited(fetchFeed());
   }
@@ -263,6 +307,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   }
 
   Future<void> deletePost(String postId) async {
+    _filterCache.clear();
     final index = state.posts.indexWhere((post) => post.id == postId);
     final target = index == -1 ? null : state.posts[index];
     if (target != null) {
@@ -275,9 +320,13 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     try {
       await _social.deletePost(postId);
       if (!_stillSignedInAs(username)) return;
+      final listed = state.userPosts.any((post) => post.id == postId);
       state = state.copyWith(
         detailPosts: _withEntry(state.detailPosts, postId, null),
         userPosts: state.userPosts.where((post) => post.id != postId).toList(),
+        userPostsTotal: listed && state.userPostsTotal > 0
+            ? state.userPostsTotal - 1
+            : null,
       );
       if (state.loading) unawaited(fetchFeed());
     } catch (_) {
@@ -326,6 +375,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   }
 
   void removeAuthor(String username) {
+    _filterCache.clear();
     bool byAuthor(FeedPost post) =>
         post.author.username.toLowerCase() == username.toLowerCase();
     final removed = state.posts.where(byAuthor).length;
@@ -359,6 +409,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     String postId,
     FeedPost Function(FeedPost post) update,
   ) {
+    _filterCache.clear();
     FeedPost apply(FeedPost post) => post.id == postId ? update(post) : post;
     final detail = state.detailPosts[postId];
     return state.copyWith(

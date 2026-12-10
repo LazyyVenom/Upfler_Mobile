@@ -26,6 +26,11 @@ final habitTemplateSearchProvider = FutureProvider.autoDispose
             page: 1,
             size: habitTemplateSidebarPageSize,
           );
+      if (ref.mounted &&
+          query.categoryId == null &&
+          query.searchQuery == null) {
+        ref.keepAlive();
+      }
       return page.items;
     });
 

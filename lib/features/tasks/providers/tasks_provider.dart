@@ -6,10 +6,12 @@ import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/models/reward_summary.dart';
+import 'package:upfler_mobile/core/session/freshness.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/tasks/data/tasks_repository.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/providers/tasks_state.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 int? _adjustTotal(int? total, int delta) {
   return total == null ? null : math.max(0, total + delta);
@@ -20,11 +22,17 @@ class TasksController extends Notifier<TasksState> {
   int _fetchSeq = 0;
   int _totalSeq = 0;
   final Map<String, int> _toggleSeq = {};
+  DateTime? _fetchedAt;
+  DateTime? _statsFetchedAt;
+  bool _statsInFlight = false;
 
   @override
   TasksState build() {
     ref.watch(currentUsernameProvider);
     _token = Object();
+    _fetchedAt = null;
+    _statsFetchedAt = null;
+    _statsInFlight = false;
     ref.onDispose(() {
       _token = Object();
     });
@@ -35,6 +43,13 @@ class TasksController extends Notifier<TasksState> {
 
   bool _alive(Object token) => identical(token, _token);
 
+  DateTime _now() => ref.read(clockProvider)();
+
+  Future<void> refreshIfStale() => Future.wait([
+    if (!state.loading && isStale(_fetchedAt, _now())) fetch(),
+    if (!_statsInFlight && isStale(_statsFetchedAt, _now())) fetchStats(),
+  ]);
+
   Future<void> fetch() async {
     final token = _token;
     final seq = ++_fetchSeq;
@@ -42,6 +57,7 @@ class TasksController extends Notifier<TasksState> {
     try {
       final tasks = await _repo.fetchMine();
       if (!_alive(token) || seq != _fetchSeq) return;
+      _fetchedAt = _now();
       state = state.copyWith(tasks: tasks, loading: false);
     } catch (error) {
       if (!_alive(token) || seq != _fetchSeq) return;
@@ -55,9 +71,11 @@ class TasksController extends Notifier<TasksState> {
   Future<void> fetchStats() async {
     final token = _token;
     final seq = ++_totalSeq;
+    _statsInFlight = true;
     try {
       final stats = await _repo.fetchStats();
       if (!_alive(token) || seq != _totalSeq) return;
+      _statsFetchedAt = _now();
       state = state.copyWith(
         completedTotal: stats.completedTotal,
         openTotal: stats.openTotal,
@@ -65,6 +83,8 @@ class TasksController extends Notifier<TasksState> {
     } catch (error) {
       if (!_alive(token) || seq != _totalSeq) return;
       state = state.copyWith(error: isCancelled(error) ? null : error);
+    } finally {
+      if (seq == _totalSeq) _statsInFlight = false;
     }
   }
 

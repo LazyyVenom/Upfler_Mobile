@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_color.dart';
+import 'package:upfler_mobile/shared/utils/lru_cache.dart';
 
 final class AvatarMarkupFill {
   const AvatarMarkupFill({required this.path, required this.color});
@@ -30,6 +31,14 @@ String? svgMarkupFromSrc(String src) {
     return null;
   }
 }
+
+final _parsedSources = LruCache<String, AvatarMarkup?>(128);
+
+AvatarMarkup? avatarMarkupFromSrc(String src) =>
+    _parsedSources.putIfAbsent(src, () {
+      final markup = svgMarkupFromSrc(src);
+      return markup == null ? null : parseAvatarMarkup(markup);
+    });
 
 AvatarMarkup? parseAvatarMarkup(String markup) {
   final root = RegExp(r'<svg\b([^>]*)>').firstMatch(markup);

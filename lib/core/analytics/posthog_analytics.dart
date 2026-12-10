@@ -22,8 +22,14 @@ class PosthogAnalytics implements Analytics {
 
   final String environment;
   final String platform;
-  final String? appVersion;
   final Posthog _client;
+  String? appVersion;
+
+  void registerAppVersion(String? version) {
+    if (version == null || version.isEmpty) return;
+    appVersion = version;
+    _run(() => _client.register(AnalyticsProps.appVersion, version));
+  }
 
   @override
   bool get enabled => true;
@@ -125,17 +131,26 @@ Future<String?> appVersionName() async {
   }
 }
 
-Future<Analytics> setupAnalytics(AnalyticsConfig config) async {
+Analytics startAnalytics(
+  AnalyticsConfig config, {
+  Posthog? client,
+  Future<String?> Function() version = appVersionName,
+}) {
   if (!config.enabled) return const NoopAnalytics();
-  final version = appVersionName();
+  final posthog = client ?? Posthog();
   try {
-    await Posthog().setup(posthogConfigFor(config)).timeout(_setupTimeout);
-  } on TimeoutException {
-    return PosthogAnalytics(config.environment, appVersion: await version)
-      ..registerSuperProperties();
+    unawaited(
+      posthog
+          .setup(posthogConfigFor(config))
+          .then((_) {}, onError: (Object _) {}),
+    );
   } on Object {
     return const NoopAnalytics();
   }
-  return PosthogAnalytics(config.environment, appVersion: await version)
+  final analytics = PosthogAnalytics(config.environment, client: posthog)
     ..registerSuperProperties();
+  unawaited(
+    version().then(analytics.registerAppVersion, onError: (Object _) {}),
+  );
+  return analytics;
 }
