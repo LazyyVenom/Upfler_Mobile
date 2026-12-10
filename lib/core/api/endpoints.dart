@@ -20,6 +20,7 @@ abstract final class Endpoints {
   static const socialFeed = '/social/feed';
   static const socialPosts = '/social/posts';
   static const socialUsers = '/social/users';
+  static const socialComments = '/social/comments';
   static const learnings = '/learnings';
   static const suggestedUsers = '/users/suggested';
   static const avatarsManifest = '/avatars/manifest';

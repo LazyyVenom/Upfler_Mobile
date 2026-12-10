@@ -309,6 +309,12 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     }
   }
 
+  void setCommentsCount(String postId, int count) {
+    final post = _findPost(postId);
+    if (post == null || post.commentsCount == count) return;
+    state = _mapPost(postId, (post) => post.copyWith(commentsCount: count));
+  }
+
   void removeAuthor(String username) {
     bool byAuthor(FeedPost post) =>
         post.author.username.toLowerCase() == username.toLowerCase();

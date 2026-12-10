@@ -13,3 +13,9 @@ class UserReportTarget extends ReportTarget {
 
   final String username;
 }
+
+class CommentReportTarget extends ReportTarget {
+  const CommentReportTarget(this.commentId);
+
+  final String commentId;
+}

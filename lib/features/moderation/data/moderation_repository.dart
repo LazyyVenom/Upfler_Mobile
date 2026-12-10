@@ -23,6 +23,8 @@ class ModerationRepository {
     final path = switch (target) {
       PostReportTarget(:final postId) =>
         '${Endpoints.socialPosts}/$postId/report',
+      CommentReportTarget(:final commentId) =>
+        '${Endpoints.socialComments}/$commentId/report',
       UserReportTarget(:final username) => '${_user(username)}/report',
     };
     final trimmed = details?.trim();
