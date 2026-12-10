@@ -4,6 +4,7 @@ import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/social/data/social_repository.dart';
 import 'package:upfler_mobile/features/social/providers/post_comments_provider.dart';
+import 'package:upfler_mobile/features/social/providers/post_comments_state.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 
 import '../../../support/fake_analytics.dart';
@@ -55,42 +56,73 @@ void main() {
   });
 
   test('load more appends the next page before local comments', () async {
-    final adapter = FakeResponderAdapter((options) {
-      if (options.method == 'POST') {
-        return (201, commentJson(id: 'mine', username: demoUsername));
-      }
-      final page = options.queryParameters['page'];
-      if (page == 2) {
-        return (
-          200,
-          commentPageJson([
-            commentJson(id: 'c3'),
-            commentJson(id: 'mine', username: demoUsername),
-          ], total: 4),
-        );
-      }
-      return (
-        200,
-        commentPageJson([
-          commentJson(id: 'c1'),
-          commentJson(id: 'c2'),
-        ], total: 3),
-      );
-    });
-    final container = _container(adapter);
+    final server = PagedCommentServer([
+      for (var i = 0; i < 25; i++) commentJson(id: 'c$i'),
+    ]);
+    final container = _container(server.adapter);
     final notifier = await _loaded(container);
+    List<String> ids() => [
+      for (final c in container.read(postCommentsProvider('post-1')).items)
+        c.id,
+    ];
 
     await notifier.add('Hello');
-    expect(
-      container.read(postCommentsProvider('post-1')).items.map((c) => c.id),
-      ['c1', 'c2', 'mine'],
-    );
+    expect(ids().last, 'new-1');
+    expect(ids(), hasLength(21));
 
     await notifier.loadMore();
     final state = container.read(postCommentsProvider('post-1'));
-    expect(state.items.map((c) => c.id), ['c1', 'c2', 'c3', 'mine']);
-    expect(state.total, 4);
+    expect(ids(), [for (var i = 0; i < 25; i++) 'c$i', 'new-1']);
+    expect(state.total, 26);
     expect(state.hasMore, isFalse);
+  });
+
+  test(
+    'deleting then loading more leaves no gap and stops at the end',
+    () async {
+      final server = PagedCommentServer([
+        for (var i = 0; i < 45; i++) commentJson(id: 'c$i'),
+      ]);
+      final container = _container(server.adapter);
+      final notifier = await _loaded(container);
+      PostCommentsState read() =>
+          container.read(postCommentsProvider('post-1'));
+
+      await notifier.remove('c3');
+      await notifier.remove('c7');
+      while (read().hasMore) {
+        await notifier.loadMore();
+      }
+
+      expect(
+        [for (final c in read().items) c.id],
+        [
+          for (var i = 0; i < 45; i++)
+            if (i != 3 && i != 7) 'c$i',
+        ],
+      );
+      expect(read().total, 43);
+      expect(read().hasMore, isFalse);
+      expect(
+        server.adapter.requests.where((r) => r.method == 'GET'),
+        hasLength(4),
+      );
+    },
+  );
+
+  test('an empty page stops paging', () async {
+    final server = PagedCommentServer([
+      for (var i = 0; i < 20; i++) commentJson(id: 'c$i'),
+    ], reportedTotal: 30);
+    final container = _container(server.adapter);
+    final notifier = await _loaded(container);
+
+    expect(container.read(postCommentsProvider('post-1')).hasMore, isTrue);
+    await notifier.loadMore();
+
+    final state = container.read(postCommentsProvider('post-1'));
+    expect(state.hasMore, isFalse);
+    expect(state.total, 20);
   });
 
   test('add and remove keep the post comment count in sync', () async {
@@ -108,7 +140,7 @@ void main() {
     await container.read(socialFeedProvider.notifier).fetchPost('post-1');
     final notifier = await _loaded(container);
     int count() =>
-        container.read(socialFeedProvider).currentPost!.commentsCount;
+        container.read(socialFeedProvider).detailPosts['post-1']!.commentsCount;
 
     expect(count(), 1);
     await notifier.add('  Hello  ');
@@ -140,25 +172,5 @@ void main() {
     final state = container.read(postCommentsProvider('post-1'));
     expect(state.items.map((c) => c.id), ['c1', 'c2']);
     expect(state.total, 2);
-  });
-
-  test('removeAuthor drops that author\'s comments', () async {
-    final adapter = FakeResponderAdapter((options) {
-      return (
-        200,
-        commentPageJson([
-          commentJson(id: 'c1', username: 'troll'),
-          commentJson(id: 'c2'),
-        ]),
-      );
-    });
-    final container = _container(adapter);
-    final notifier = await _loaded(container);
-
-    notifier.removeAuthor('TROLL');
-
-    final state = container.read(postCommentsProvider('post-1'));
-    expect(state.items.map((c) => c.id), ['c2']);
-    expect(state.total, 1);
   });
 }

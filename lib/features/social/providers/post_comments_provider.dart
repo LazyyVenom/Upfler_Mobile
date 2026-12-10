@@ -51,7 +51,12 @@ class PostCommentsNotifier extends Notifier<PostCommentsState> {
     try {
       final page = await _social.fetchComments(postId, size: commentsPageSize);
       if (!ref.mounted || id != _requestId) return;
-      state = PostCommentsState(items: page.items, total: page.total, page: 1);
+      state = PostCommentsState(
+        items: page.items,
+        total: page.total,
+        loaded: true,
+        exhausted: page.items.length < commentsPageSize,
+      );
       _syncCount();
     } catch (error) {
       if (!ref.mounted || id != _requestId) return;
@@ -65,7 +70,8 @@ class PostCommentsNotifier extends Notifier<PostCommentsState> {
   Future<void> loadMore() async {
     if (state.loading || state.loadingMore || !state.hasMore) return;
     final id = _requestId;
-    final next = state.page + 1;
+    final delivered = state.items.where((c) => !_localIds.contains(c.id));
+    final next = delivered.length ~/ commentsPageSize + 1;
     state = state.copyWith(loadingMore: true);
     try {
       final page = await _social.fetchComments(
@@ -80,20 +86,21 @@ class PostCommentsNotifier extends Notifier<PostCommentsState> {
           if (!_localIds.contains(c.id)) c,
       ];
       final loadedIds = {for (final c in loaded) c.id};
+      final fresh = [
+        for (final c in page.items)
+          if (!loadedIds.contains(c.id)) c,
+      ];
       final local = [
         for (final c in state.items)
           if (_localIds.contains(c.id) && !fetchedIds.contains(c.id)) c,
       ];
       _localIds.removeWhere(fetchedIds.contains);
+      final items = [...loaded, ...fresh, ...local];
+      final exhausted = fresh.isEmpty || page.items.length < commentsPageSize;
       state = state.copyWith(
-        items: [
-          ...loaded,
-          for (final c in page.items)
-            if (!loadedIds.contains(c.id)) c,
-          ...local,
-        ],
-        total: page.total,
-        page: next,
+        items: items,
+        total: exhausted ? items.length : page.total,
+        exhausted: exhausted,
         loadingMore: false,
       );
       _syncCount();
@@ -138,11 +145,6 @@ class PostCommentsNotifier extends Notifier<PostCommentsState> {
       }
       rethrow;
     }
-  }
-
-  void removeAuthor(String username) {
-    final lower = username.toLowerCase();
-    _drop((c) => c.author.username.toLowerCase() == lower);
   }
 
   void _drop(bool Function(PostComment comment) test) {

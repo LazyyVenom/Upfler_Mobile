@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/features/social/screens/post_screen.dart';
 import 'package:upfler_mobile/features/social/social_routes.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../support/comment_test_support.dart';
@@ -10,12 +16,35 @@ import '../support/social_test_support.dart';
 FakeResponderAdapter _adapter({
   int? postStatus,
   List<Map<String, dynamic>> comments = const [],
+  bool failDelete = false,
+}) => FakeResponderAdapter(
+  _responder(
+    postStatus: postStatus,
+    comments: comments,
+    failDelete: failDelete,
+  ),
+);
+
+FakeResponder _responder({
+  int? postStatus,
+  List<Map<String, dynamic>> comments = const [],
+  bool failDelete = false,
 }) {
   final stored = [...comments];
-  return FakeResponderAdapter((options) {
+  final blocked = <String>{};
+  return (options) {
+    final blockPath = RegExp(r'^/users/(\w+)/block$').firstMatch(options.path);
+    if (blockPath != null && options.method == 'POST') {
+      blocked.add(blockPath[1]!);
+      return (204, null);
+    }
+    if (options.path == '/social/posts/post-2/comments') {
+      return (200, commentPageJson(const []));
+    }
     if (options.path == '/social/posts/post-1/comments') {
       if (options.method == 'POST') {
-        final content = (options.data as Map)['content'] as String;
+        final content =
+            (options.data as Map<String, dynamic>)['content'] as String;
         final created = commentJson(
           id: 'new-comment',
           username: demoUsername,
@@ -27,22 +56,40 @@ FakeResponderAdapter _adapter({
         stored.add(created);
         return (201, created);
       }
-      return (200, commentPageJson(stored));
+      return (
+        200,
+        commentPageJson([
+          for (final c in stored)
+            if (!blocked.contains(
+              (c['author'] as Map<String, dynamic>)['username'],
+            ))
+              c,
+        ]),
+      );
     }
     if (options.method == 'DELETE' &&
         options.path.startsWith('/social/comments/')) {
-      return (204, null);
+      return failDelete ? (500, {'detail': 'Server down'}) : (204, null);
     }
     if (options.path == '/social/posts/post-1') {
       return postStatus != null
           ? (postStatus, {'detail': 'Post not found'})
           : (200, postJson(id: 'post-1', content: 'Deep work'));
     }
-    if (options.path == '/social/users/ada/posts') {
-      return (200, pageJson([postJson(id: 'post-2', title: 'Earlier win')]));
+    if (options.path == '/social/posts/post-2') {
+      return (200, postJson(id: 'post-2', content: 'Second post'));
+    }
+    if (options.path.startsWith('/social/users/')) {
+      return (200, pageJson([postJson(id: 'post-9', title: 'Earlier win')]));
+    }
+    if (options.path == '/notifications/unread-count') {
+      return (200, {'count': 0});
+    }
+    if (options.path == '/notifications') {
+      return (200, pageJson(const []));
     }
     return (200, null);
-  });
+  };
 }
 
 void main() {
@@ -249,5 +296,131 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('LOGIN PAGE'), findsOneWidget);
     });
+
+    testWidgets('a failed delete restores the comment and shows a toast', (
+      tester,
+    ) async {
+      useTallSurface(tester);
+      await pumpSocialApp(
+        tester,
+        adapter: _adapter(
+          failDelete: true,
+          comments: [
+            commentJson(id: 'mine', username: demoUsername, canDelete: true),
+          ],
+        ),
+        location: '/p/post-1',
+        routes: socialRoutes,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('comment-delete-mine')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Server down'), findsOneWidget);
+      expect(find.byKey(const ValueKey('comment-delete-mine')), findsOneWidget);
+    });
+
+    testWidgets('blocking a commenter removes their comments', (tester) async {
+      useTallSurface(tester);
+      await pumpSocialApp(
+        tester,
+        adapter: _adapter(
+          comments: [
+            commentJson(id: 'bad', username: 'troll', content: 'Mean'),
+            commentJson(id: 'ok', content: 'Kind'),
+          ],
+        ),
+        location: '/p/post-1',
+        routes: socialRoutes,
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('comment-more-bad')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Block @troll'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(UiButton, 'Block'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mean'), findsNothing);
+      expect(find.text('Kind'), findsOneWidget);
+    });
+
+    testWidgets('load more disappears once every comment is shown', (
+      tester,
+    ) async {
+      useTallSurface(tester);
+      final server = PagedCommentServer([
+        for (var i = 0; i < 25; i++) commentJson(id: 'c$i', content: 'C$i'),
+      ]);
+      final base = _responder();
+      await pumpSocialApp(
+        tester,
+        adapter: FakeResponderAdapter(
+          (options) => options.path.endsWith('/comments')
+              ? server.respond(options)
+              : base(options),
+        ),
+        location: '/p/post-1',
+        routes: socialRoutes,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('C24', skipOffstage: false), findsNothing);
+      await tester.ensureVisible(find.text('Load more comments'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Load more comments'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('C24', skipOffstage: false), findsOneWidget);
+      expect(
+        find.text('Load more comments', skipOffstage: false),
+        findsNothing,
+      );
+    });
+
+    testWidgets('the send button uses an up arrow', (tester) async {
+      await pumpSocialApp(
+        tester,
+        adapter: _adapter(),
+        location: '/p/post-1',
+        routes: socialRoutes,
+      );
+      await tester.pumpAndSettle();
+
+      final icon = tester.widget<FaIcon>(
+        find.descendant(
+          of: find.byKey(const ValueKey('comment-send')),
+          matching: find.byType(FaIcon),
+        ),
+      );
+      expect(icon.icon?.codePoint, FontAwesomeIcons.arrowUp.codePoint);
+    });
+  });
+
+  testWidgets('stacked post screens each keep their own post', (tester) async {
+    useTallSurface(tester);
+    await pumpSocialApp(
+      tester,
+      adapter: _adapter(),
+      location: '/p/post-1',
+      routes: socialRoutes,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Deep work'), findsOneWidget);
+
+    final router = GoRouter.of(tester.element(find.byType(PostScreen)));
+    unawaited(router.push('/p/post-2'));
+    await tester.pumpAndSettle();
+    expect(find.text('Second post'), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Deep work'), findsOneWidget);
+    expect(find.byType(UiSkeletonPost), findsNothing);
   });
 }

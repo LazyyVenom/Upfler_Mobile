@@ -8,7 +8,8 @@ class PostCommentsState {
   const PostCommentsState({
     this.items = const [],
     this.total = 0,
-    this.page = 0,
+    this.loaded = false,
+    this.exhausted = false,
     this.loading = false,
     this.loadingMore = false,
     this.error,
@@ -16,17 +17,19 @@ class PostCommentsState {
 
   final List<PostComment> items;
   final int total;
-  final int page;
+  final bool loaded;
+  final bool exhausted;
   final bool loading;
   final bool loadingMore;
   final Object? error;
 
-  bool get hasMore => page > 0 && items.length < total;
+  bool get hasMore => loaded && !exhausted && items.length < total;
 
   PostCommentsState copyWith({
     List<PostComment>? items,
     int? total,
-    int? page,
+    bool? loaded,
+    bool? exhausted,
     bool? loading,
     bool? loadingMore,
     Object? error = _unset,
@@ -34,7 +37,8 @@ class PostCommentsState {
     return PostCommentsState(
       items: items ?? this.items,
       total: total ?? this.total,
-      page: page ?? this.page,
+      loaded: loaded ?? this.loaded,
+      exhausted: exhausted ?? this.exhausted,
       loading: loading ?? this.loading,
       loadingMore: loadingMore ?? this.loadingMore,
       error: identical(error, _unset) ? this.error : error,

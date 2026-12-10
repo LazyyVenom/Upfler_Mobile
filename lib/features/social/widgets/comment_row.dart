@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/analytics/replay_mask.dart';
+import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/moderation/models/report_target.dart';
 import 'package:upfler_mobile/features/moderation/widgets/moderation_menu_button.dart';
 import 'package:upfler_mobile/features/social/models/post_comment.dart';
 import 'package:upfler_mobile/features/social/providers/post_comments_provider.dart';
-import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/features/social/widgets/mention_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -18,6 +18,7 @@ import 'package:upfler_mobile/shared/utils/relative_time.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
 class CommentRow extends ConsumerWidget {
   const CommentRow({super.key, required this.comment});
@@ -103,9 +104,6 @@ class CommentRow extends ConsumerWidget {
               reportTarget: CommentReportTarget(comment.id),
               reportLabel: 'Report comment',
               blockLabel: 'Block @${author.username}',
-              onBlocked: () => ref
-                  .read(postCommentsProvider(comment.postId).notifier)
-                  .removeAuthor(author.username),
             ),
         ],
       ),
@@ -120,12 +118,13 @@ class CommentRow extends ConsumerWidget {
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
-    await runSocialAction(
-      context,
-      () => ref
-          .read(postCommentsProvider(comment.postId).notifier)
-          .remove(comment.id),
-      failure: 'Could not delete comment',
-    );
+    final toast = UiToast.of(context);
+    final notifier = ref.read(postCommentsProvider(comment.postId).notifier);
+    try {
+      await notifier.remove(comment.id);
+    } catch (error) {
+      if (isCancelled(error)) return;
+      toast.push(text: apiErrorMessage(error, 'Could not delete comment'));
+    }
   }
 }

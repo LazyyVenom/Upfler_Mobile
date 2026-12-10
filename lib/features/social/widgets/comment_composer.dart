@@ -83,7 +83,7 @@ class _CommentComposerState extends ConsumerState<CommentComposer> {
                   builder: (context, value, _) => UiIconButton(
                     key: const ValueKey('comment-send'),
                     icon: const FaIcon(
-                      FontAwesomeIcons.solidPaperPlane,
+                      FontAwesomeIcons.arrowUp,
                       size: UiIconSize.sm,
                     ),
                     semanticLabel: 'Post comment',

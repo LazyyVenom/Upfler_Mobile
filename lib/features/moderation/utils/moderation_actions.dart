@@ -12,6 +12,7 @@ import 'package:upfler_mobile/features/notifications/providers/unread_count_prov
 import 'package:upfler_mobile/features/profile/providers/follow_list_provider.dart';
 import 'package:upfler_mobile/features/profile/providers/profile_post_count_provider.dart';
 import 'package:upfler_mobile/features/profile/providers/public_profile_provider.dart';
+import 'package:upfler_mobile/features/social/providers/post_comments_provider.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/providers/suggested_people_provider.dart';
 import 'package:upfler_mobile/features/social/providers/user_search_provider.dart';
@@ -70,6 +71,7 @@ void forgetBlockedUser(ProviderContainer container, String username) {
     ..invalidate(suggestedPeopleProvider)
     ..invalidate(userSearchProvider)
     ..invalidate(learningDetailProvider)
+    ..invalidate(postCommentsProvider)
     ..invalidate(blockedUsersProvider);
   unawaited(container.read(notificationsProvider.notifier).reload());
   unawaited(container.read(unreadCountProvider.notifier).refresh());
