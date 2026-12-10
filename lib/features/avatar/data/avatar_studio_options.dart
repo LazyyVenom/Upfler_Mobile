@@ -63,6 +63,12 @@ const hairStyleOptions = <AvatarOption<HairStyle>>[
   AvatarOption(HairStyle.sidePart, 'Side Part'),
   AvatarOption(HairStyle.messy, 'Tousled'),
   AvatarOption(HairStyle.buzz, 'Buzz'),
+  AvatarOption(HairStyle.long, 'Long'),
+  AvatarOption(HairStyle.wavy, 'Waves'),
+  AvatarOption(HairStyle.ponytail, 'Ponytail'),
+  AvatarOption(HairStyle.bun, 'Top Bun'),
+  AvatarOption(HairStyle.bob, 'Bob'),
+  AvatarOption(HairStyle.braids, 'Braids'),
 ];
 
 const hairColorOptions = <AvatarOption<HairColor>>[
@@ -80,6 +86,8 @@ const headwearOptions = <AvatarOption<Headwear>>[
   AvatarOption(Headwear.headphones, 'Headset'),
   AvatarOption(Headwear.beanie, 'Beanie'),
   AvatarOption(Headwear.bandana, 'Bandana'),
+  AvatarOption(Headwear.bow, 'Bow'),
+  AvatarOption(Headwear.flowerClip, 'Flower'),
 ];
 
 const headwearColorOptions = <AvatarOption<HeadwearColor>>[
@@ -146,7 +154,7 @@ final class AvatarExpressionOption {
   final MouthExpression mouth;
 }
 
-const avatarExpressionOptions = <AvatarExpressionOption>[
+const curatedExpressionOptions = <AvatarExpressionOption>[
   AvatarExpressionOption(
     id: 'confident',
     label: 'Confident',
@@ -182,4 +190,60 @@ const avatarExpressionOptions = <AvatarExpressionOption>[
     eyebrows: EyebrowStyle.soft,
     mouth: MouthExpression.smirk,
   ),
+];
+
+const lashExpressionOptions = <AvatarExpressionOption>[
+  AvatarExpressionOption(
+    id: 'sweet',
+    label: 'Sweet',
+    eyes: EyeExpression.lashes,
+    eyebrows: EyebrowStyle.soft,
+    mouth: MouthExpression.smile,
+  ),
+  AvatarExpressionOption(
+    id: 'glam',
+    label: 'Glam',
+    eyes: EyeExpression.lashes,
+    eyebrows: EyebrowStyle.neutral,
+    mouth: MouthExpression.lipstick,
+  ),
+  AvatarExpressionOption(
+    id: 'radiant',
+    label: 'Radiant',
+    eyes: EyeExpression.happy,
+    eyebrows: EyebrowStyle.soft,
+    mouth: MouthExpression.lipstick,
+  ),
+];
+
+const avatarExpressionOptions = <AvatarExpressionOption>[
+  ...curatedExpressionOptions,
+  ...lashExpressionOptions,
+];
+
+final feminineExpressionOptions = <AvatarExpressionOption>[
+  ...lashExpressionOptions,
+  ...lashExpressionOptions,
+  for (final option in curatedExpressionOptions)
+    if (const {'confident', 'joyful', 'chill'}.contains(option.id)) option,
+];
+
+const feminineHeadwears = <Headwear>[
+  Headwear.none,
+  Headwear.none,
+  Headwear.none,
+  Headwear.bow,
+  Headwear.flowerClip,
+  Headwear.headphones,
+  Headwear.beanie,
+];
+
+const feminineGlasses = <Glasses>[
+  Glasses.none,
+  Glasses.none,
+  Glasses.none,
+  Glasses.none,
+  Glasses.none,
+  Glasses.retroRound,
+  Glasses.pixelShades,
 ];

@@ -46,12 +46,18 @@ Map<String, dynamic> _item(String slug, String slot, String name) {
   return {'slug': slug, 'slot': slot, 'name': name, 'color_channel': null};
 }
 
-FakeResponderAdapter _adapter({(int, Object?) Function(String method)? onPut}) {
+FakeResponderAdapter _adapter({
+  (int, Object?) Function(String method)? onPut,
+  Map<String, Object?> manifest = const {},
+  Map<String, Object?> loadout = _savedLoadout,
+}) {
   return FakeResponderAdapter((options) {
     final path = options.path;
-    if (path == '/avatars/manifest') return (200, _manifestBody);
+    if (path == '/avatars/manifest') {
+      return (200, manifest.isEmpty ? _manifestBody : manifest);
+    }
     if (path == '/avatars/me' && options.method == 'GET') {
-      return (200, {'loadout': _savedLoadout, 'svg_data': '', 'version': 1});
+      return (200, {'loadout': loadout, 'svg_data': '', 'version': 1});
     }
     if (path == '/avatars/me' && options.method == 'PUT') {
       return onPut?.call(options.method) ??
@@ -205,6 +211,100 @@ void main() {
       expect(body['loadout'], expected.toJson());
       expect(body['svg_data'], avatarDataUri(expected));
       expect(find.text('Save'), findsNothing);
+    });
+
+    testWidgets('shows the feminine options with the website labels', (
+      tester,
+    ) async {
+      final adapter = _adapter(manifest: {'items_by_slot': <String, Object>{}});
+      await _pumpStudio(tester, adapter);
+
+      await tester.tap(find.text('Hair'));
+      await tester.pumpAndSettle();
+      for (final label in [
+        'Long',
+        'Waves',
+        'Ponytail',
+        'Top Bun',
+        'Bob',
+        'Braids',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+
+      await tester.tap(find.text('Hats'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bow'), findsOneWidget);
+      expect(find.text('Flower'), findsOneWidget);
+
+      await tester.tap(find.text('Expression'));
+      await tester.pumpAndSettle();
+      for (final label in ['Sweet', 'Glam', 'Radiant']) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+    });
+
+    testWidgets('the glam preset saves lashes and lipstick', (tester) async {
+      final adapter = _adapter(manifest: {'items_by_slot': <String, Object>{}});
+      await _pumpStudio(tester, adapter);
+      await tester.tap(find.text('Expression'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Glam'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final loadout = _putBody(adapter)['loadout'] as Map<String, dynamic>;
+      expect(loadout['eyes'], 'lashes');
+      expect(loadout['eyebrows'], 'neutral');
+      expect(loadout['mouth'], 'lipstick');
+    });
+
+    testWidgets('choosing a feminine hairstyle clears facial hair', (
+      tester,
+    ) async {
+      final adapter = _adapter(
+        manifest: {'items_by_slot': <String, Object>{}},
+        loadout: {..._savedLoadout, 'facialHair': 'beard'},
+      );
+      await _pumpStudio(tester, adapter);
+      await tester.tap(find.text('Hair'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Ponytail'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final loadout = _putBody(adapter)['loadout'] as Map<String, dynamic>;
+      expect(loadout['hairStyle'], 'ponytail');
+      expect(loadout['facialHair'], 'none');
+    });
+
+    testWidgets('switching between feminine hairstyles keeps facial hair', (
+      tester,
+    ) async {
+      final adapter = _adapter(
+        manifest: {'items_by_slot': <String, Object>{}},
+        loadout: {
+          ..._savedLoadout,
+          'hairStyle': 'bob',
+          'facialHair': 'mustache',
+        },
+      );
+      await _pumpStudio(tester, adapter);
+      await tester.tap(find.text('Hair'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Braids'));
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final loadout = _putBody(adapter)['loadout'] as Map<String, dynamic>;
+      expect(loadout['hairStyle'], 'braids');
+      expect(loadout['facialHair'], 'mustache');
     });
 
     testWidgets('cancel dismisses the sheet without saving', (tester) async {

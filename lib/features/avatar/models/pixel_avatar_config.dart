@@ -7,21 +7,34 @@ enum SkinTone { peach, light, tan, warmBrown, deepBronze }
 
 enum HeadShape { classic, round, square }
 
-enum HairStyle { trainer, spiky, messy, sidePart, curly, buzz }
+enum HairStyle {
+  trainer,
+  spiky,
+  messy,
+  sidePart,
+  curly,
+  buzz,
+  long,
+  wavy,
+  ponytail,
+  bun,
+  bob,
+  braids,
+}
 
 enum HairColor { brown, black, golden, fireRed, emerald, silver }
 
-enum EyeExpression { trainer, focused, happy, cool, wink }
+enum EyeExpression { trainer, focused, happy, cool, wink, lashes }
 
 enum EyeColor { dark, darkBrown, oceanBlue, amber, emerald, crimson }
 
 enum EyebrowStyle { neutral, intense, raised, soft }
 
-enum MouthExpression { smile, smirk, grin, neutral }
+enum MouthExpression { smile, smirk, grin, neutral, lipstick }
 
 enum FacialHair { none, shaved, mustache, beard, stubble, lightBeard }
 
-enum Headwear { none, trainerCap, beanie, headphones, bandana }
+enum Headwear { none, trainerCap, beanie, headphones, bandana, bow, flowerClip }
 
 enum HeadwearColor { red, blue, black, white, gold }
 

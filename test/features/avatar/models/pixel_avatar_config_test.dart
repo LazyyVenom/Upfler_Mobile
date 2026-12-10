@@ -60,6 +60,36 @@ void main() {
     expect(PixelAvatarConfig.fromJson(json), config);
   });
 
+  test('feminine slugs round trip through json', () {
+    final config = PixelAvatarConfig.fromJson({
+      'hairStyle': 'braids',
+      'eyes': 'lashes',
+      'mouth': 'lipstick',
+      'headwear': 'flowerClip',
+      'headwearColor': 'gold',
+    });
+    expect(config.hairStyle, HairStyle.braids);
+    expect(config.eyes, EyeExpression.lashes);
+    expect(config.mouth, MouthExpression.lipstick);
+    expect(config.headwear, Headwear.flowerClip);
+    final json = config.toJson();
+    expect(json['hairStyle'], 'braids');
+    expect(json['eyes'], 'lashes');
+    expect(json['mouth'], 'lipstick');
+    expect(json['headwear'], 'flowerClip');
+    for (final style in ['long', 'wavy', 'ponytail', 'bun', 'bob', 'braids']) {
+      expect(
+        PixelAvatarConfig.fromJson({'hairStyle': style}).toJson()['hairStyle'],
+        style,
+      );
+    }
+    expect(
+      PixelAvatarConfig.fromJson({'headwear': 'bow'}).headwear,
+      Headwear.bow,
+    );
+    expect(PixelAvatarConfig.fromJson(json), config);
+  });
+
   test('missing and null values fall back to the website defaults', () {
     final config = PixelAvatarConfig.fromJson({
       'skinTone': null,

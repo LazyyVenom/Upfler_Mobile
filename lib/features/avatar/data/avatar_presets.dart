@@ -1,15 +1,5 @@
 import 'package:flutter/material.dart';
 
-const avatarOutline = Color(0xFF0c0805);
-const avatarWhite = Color(0xFFffffff);
-const avatarBlush = Color(0xFFf43f5e);
-const avatarEarringGold = Color(0xFFf59e0b);
-const avatarEarringShine = Color(0xFFfef08a);
-const avatarRed = Color(0xFFdc2626);
-const avatarVisorDark = Color(0xFF0f172a);
-const avatarVisorBlue = Color(0xFF38bdf8);
-const avatarVisorGlare = Color(0xFFe0f2fe);
-
 final class AvatarTonePalette {
   const AvatarTonePalette({
     required this.base,

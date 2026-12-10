@@ -1,37 +1,10 @@
 import 'dart:math';
 
 import 'package:upfler_mobile/features/avatar/data/avatar_presets.dart';
+import 'package:upfler_mobile/features/avatar/data/avatar_studio_options.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
-import 'package:upfler_mobile/features/avatar/utils/avatar_svg.dart';
-
-const _curatedExpressions =
-    <({EyeExpression eyes, EyebrowStyle eyebrows, MouthExpression mouth})>[
-      (
-        eyes: EyeExpression.trainer,
-        eyebrows: EyebrowStyle.neutral,
-        mouth: MouthExpression.smile,
-      ),
-      (
-        eyes: EyeExpression.happy,
-        eyebrows: EyebrowStyle.soft,
-        mouth: MouthExpression.grin,
-      ),
-      (
-        eyes: EyeExpression.cool,
-        eyebrows: EyebrowStyle.soft,
-        mouth: MouthExpression.smile,
-      ),
-      (
-        eyes: EyeExpression.focused,
-        eyebrows: EyebrowStyle.intense,
-        mouth: MouthExpression.neutral,
-      ),
-      (
-        eyes: EyeExpression.wink,
-        eyebrows: EyebrowStyle.soft,
-        mouth: MouthExpression.smirk,
-      ),
-    ];
+import 'package:upfler_mobile/features/avatar/utils/avatar_color.dart';
+import 'package:upfler_mobile/features/avatar/utils/avatar_shapes.dart';
 
 PixelAvatarConfig randomPixelAvatar({Random? random}) {
   final rng = random ?? Random();
@@ -44,7 +17,10 @@ PixelAvatarConfig randomPixelAvatar({Random? random}) {
     BackgroundPattern.sunset,
     BackgroundPattern.dark,
   ]);
-  final expression = pick(_curatedExpressions);
+  final feminine = rng.nextBool();
+  final expression = pick(
+    feminine ? feminineExpressionOptions : curatedExpressionOptions,
+  );
   final backgroundPalette =
       backgroundPalettes[background.name] ?? backgroundPalettes['emerald']!;
 
@@ -60,12 +36,16 @@ PixelAvatarConfig randomPixelAvatar({Random? random}) {
       HeadShape.classic,
       HeadShape.round,
     ]),
-    hairStyle: pick(const [
-      HairStyle.trainer,
-      HairStyle.spiky,
-      HairStyle.curly,
-      HairStyle.sidePart,
-    ]),
+    hairStyle: pick(
+      feminine
+          ? feminineHairStyles
+          : const [
+              HairStyle.trainer,
+              HairStyle.spiky,
+              HairStyle.curly,
+              HairStyle.sidePart,
+            ],
+    ),
     hairColor: pick(const [
       HairColor.black,
       HairColor.brown,
@@ -82,21 +62,27 @@ PixelAvatarConfig randomPixelAvatar({Random? random}) {
     ]),
     eyebrows: expression.eyebrows,
     mouth: expression.mouth,
-    facialHair: pick(const [
-      FacialHair.none,
-      FacialHair.none,
-      FacialHair.shaved,
-      FacialHair.mustache,
-      FacialHair.lightBeard,
-      FacialHair.beard,
-    ]),
-    headwear: pick(const [
-      Headwear.none,
-      Headwear.none,
-      Headwear.trainerCap,
-      Headwear.headphones,
-      Headwear.beanie,
-    ]),
+    facialHair: feminine
+        ? FacialHair.none
+        : pick(const [
+            FacialHair.none,
+            FacialHair.none,
+            FacialHair.shaved,
+            FacialHair.mustache,
+            FacialHair.lightBeard,
+            FacialHair.beard,
+          ]),
+    headwear: pick(
+      feminine
+          ? feminineHeadwears
+          : const [
+              Headwear.none,
+              Headwear.none,
+              Headwear.trainerCap,
+              Headwear.headphones,
+              Headwear.beanie,
+            ],
+    ),
     headwearColor: pick(const [
       HeadwearColor.red,
       HeadwearColor.blue,
@@ -104,12 +90,16 @@ PixelAvatarConfig randomPixelAvatar({Random? random}) {
       HeadwearColor.white,
       HeadwearColor.gold,
     ]),
-    glasses: pick(const [
-      Glasses.none,
-      Glasses.none,
-      Glasses.pixelShades,
-      Glasses.vrVisor,
-    ]),
+    glasses: pick(
+      feminine
+          ? feminineGlasses
+          : const [
+              Glasses.none,
+              Glasses.none,
+              Glasses.pixelShades,
+              Glasses.vrVisor,
+            ],
+    ),
     glassesColor: pick(const [
       GlassesColor.black,
       GlassesColor.neon,

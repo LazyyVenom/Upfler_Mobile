@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/avatar/data/avatar_presets.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
+import 'package:upfler_mobile/features/avatar/utils/avatar_shapes.dart';
 import 'package:upfler_mobile/features/avatar/widgets/pixel_avatar_painter.dart';
 
 Future<ByteData> _renderBytes(
@@ -30,8 +31,59 @@ String _hexAt(ByteData bytes, int x, int y) {
   ].join();
 }
 
+String _hex(Color color) =>
+    (color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
+
 int _alphaAt(ByteData bytes, int x, int y) =>
     bytes.getUint8((y * 32 + x) * 4 + 3);
+
+bool _insidePolygon(String points, double px, double py) {
+  final xy = [
+    for (final pair in points.split(' '))
+      [for (final n in pair.split(',')) double.parse(n)],
+  ];
+  var inside = false;
+  for (var i = 0, j = xy.length - 1; i < xy.length; j = i++) {
+    final (xi, yi, xj, yj) = (xy[i][0], xy[i][1], xy[j][0], xy[j][1]);
+    if ((yi > py) != (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+List<String?> _expectedOpaqueCells(PixelAvatarConfig config) {
+  final cells = List<String?>.filled(32 * 32, null);
+  void paintCells(int x, int y, int w, int h, String? fill) {
+    for (var cy = y; cy < y + h; cy++) {
+      for (var cx = x; cx < x + w; cx++) {
+        if (cx >= 0 && cx < 32 && cy >= 0 && cy < 32) {
+          cells[cy * 32 + cx] = fill;
+        }
+      }
+    }
+  }
+
+  for (final shape in buildAvatarShapes(config)) {
+    switch (shape) {
+      case AvatarRect(:final x, :final y, :final w, :final h, :final fill):
+        paintCells(x, y, w, h, shape.opacity == null ? fill.substring(1) : '?');
+      case AvatarGroup(:final rects):
+        for (final (x, y, w, h) in rects) {
+          paintCells(x, y, w, h, '?');
+        }
+      case AvatarPolygon(:final points, :final fill):
+        for (var cy = 0; cy < 32; cy++) {
+          for (var cx = 0; cx < 32; cx++) {
+            if (_insidePolygon(points, cx + 0.5, cy + 0.5)) {
+              cells[cy * 32 + cx] = fill.substring(1);
+            }
+          }
+        }
+    }
+  }
+  return cells;
+}
 
 const _referenceRenders = [
   (
@@ -419,6 +471,100 @@ void main() {
         expect(_hexAt(bytes, x, y), hex, reason: 'cell $x,$y');
       }
     }
+  });
+
+  testWidgets('feminine looks paint every shape cell in its final color', (
+    tester,
+  ) async {
+    var checked = 0;
+    for (final hairStyle in feminineHairStyles) {
+      for (final headwear in Headwear.values) {
+        final config = PixelAvatarConfig(
+          hairStyle: hairStyle,
+          headwear: headwear,
+          hairColor: HairColor.golden,
+          headwearColor: HeadwearColor.blue,
+          eyes: EyeExpression.lashes,
+          mouth: MouthExpression.lipstick,
+          background: BackgroundPattern.ocean,
+        );
+        final bytes = await _renderBytes(tester, config);
+        final expected = _expectedOpaqueCells(config);
+        for (var i = 0; i < expected.length; i++) {
+          final hex = expected[i];
+          if (hex == null || hex == '?') continue;
+          final (x, y) = (i % 32, i ~/ 32);
+          expect(
+            _hexAt(bytes, x, y),
+            hex,
+            reason: '$hairStyle + $headwear cell $x,$y',
+          );
+          checked++;
+        }
+      }
+    }
+    expect(checked, greaterThan(feminineHairStyles.length * 7 * 900));
+  });
+
+  testWidgets('feminine details land on the website coordinates', (
+    tester,
+  ) async {
+    final ponytail = await _renderBytes(
+      tester,
+      const PixelAvatarConfig(
+        hairStyle: HairStyle.ponytail,
+        mouth: MouthExpression.lipstick,
+        eyes: EyeExpression.lashes,
+      ),
+    );
+    expect(_hexAt(ponytail, 28, 8), 'c25b6e');
+    expect(_hexAt(ponytail, 14, 21), 'c25b6e');
+    expect(_hexAt(ponytail, 14, 22), '8e3446');
+    expect(_hexAt(ponytail, 23, 13), '0c0805');
+
+    final long = await _renderBytes(
+      tester,
+      const PixelAvatarConfig(hairStyle: HairStyle.long),
+    );
+    expect(_hexAt(long, 8, 25), _hex(hairPalettes['brown']!.shadow));
+
+    final bun = await _renderBytes(
+      tester,
+      const PixelAvatarConfig(hairStyle: HairStyle.bun),
+    );
+    expect(_hexAt(bun, 13, 1), _hex(hairPalettes['brown']!.highlight));
+    expect(_hexAt(bun, 12, 0), '0c0805');
+    final bunUnderBeanie = await _renderBytes(
+      tester,
+      const PixelAvatarConfig(
+        hairStyle: HairStyle.bun,
+        headwear: Headwear.beanie,
+      ),
+    );
+    expect(_alphaAt(bunUnderBeanie, 12, 0), 0);
+
+    final flower = await _renderBytes(
+      tester,
+      const PixelAvatarConfig(
+        headwear: Headwear.flowerClip,
+        headwearColor: HeadwearColor.gold,
+      ),
+    );
+    expect(_hexAt(flower, 6, 7), 'facc15');
+    expect(_hexAt(flower, 4, 6), _hex(headwearPalettes['gold']!.base));
+  });
+
+  testWidgets('overlapping sparkles blend once like the website group', (
+    tester,
+  ) async {
+    final bytes = await _renderBytes(
+      tester,
+      const PixelAvatarConfig(
+        background: BackgroundPattern.dark,
+        aura: AuraEffect.sparkles,
+      ),
+    );
+    expect(_hexAt(bytes, 3, 7), _hexAt(bytes, 3, 6));
   });
 
   testWidgets(

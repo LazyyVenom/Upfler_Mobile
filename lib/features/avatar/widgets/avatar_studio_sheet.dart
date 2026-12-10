@@ -12,6 +12,8 @@ import 'package:upfler_mobile/features/avatar/utils/avatar_loadout.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_options.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_random.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_seed.dart';
+import 'package:upfler_mobile/features/avatar/utils/avatar_color.dart';
+import 'package:upfler_mobile/features/avatar/utils/avatar_shapes.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_svg.dart';
 import 'package:upfler_mobile/features/avatar/widgets/avatar_option_tile.dart';
 import 'package:upfler_mobile/features/avatar/widgets/avatar_swatch.dart';
@@ -437,10 +439,14 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
               slot: 'hairStyle',
               options: hairStyleOptions,
               current: config.hairStyle,
-              apply: (c, value) => c.copyWith(hairStyle: value),
+              apply: (c, value) => c.copyWith(
+                hairStyle: value,
+                facialHair: _facialHairFor(c, value),
+              ),
               childOf: (value) => _preview(
                 config.copyWith(
                   hairStyle: value,
+                  facialHair: _facialHairFor(config, value),
                   headwear: Headwear.none,
                   aura: AuraEffect.none,
                 ),
@@ -763,3 +769,9 @@ String _expressionId(PixelAvatarConfig config) {
   }
   return 'confident';
 }
+
+FacialHair _facialHairFor(PixelAvatarConfig config, HairStyle hairStyle) =>
+    feminineHairStyles.contains(hairStyle) &&
+        !feminineHairStyles.contains(config.hairStyle)
+    ? FacialHair.none
+    : config.facialHair;

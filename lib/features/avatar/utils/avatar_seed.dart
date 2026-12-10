@@ -1,44 +1,14 @@
 import 'package:upfler_mobile/features/avatar/data/avatar_presets.dart';
+import 'package:upfler_mobile/features/avatar/data/avatar_studio_options.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
-import 'package:upfler_mobile/features/avatar/utils/avatar_svg.dart';
-
-typedef _CuratedExpression = ({
-  EyeExpression eyes,
-  EyebrowStyle eyebrows,
-  MouthExpression mouth,
-});
-
-const _curatedExpressions = <_CuratedExpression>[
-  (
-    eyes: EyeExpression.trainer,
-    eyebrows: EyebrowStyle.neutral,
-    mouth: MouthExpression.smile,
-  ),
-  (
-    eyes: EyeExpression.happy,
-    eyebrows: EyebrowStyle.soft,
-    mouth: MouthExpression.grin,
-  ),
-  (
-    eyes: EyeExpression.cool,
-    eyebrows: EyebrowStyle.soft,
-    mouth: MouthExpression.smile,
-  ),
-  (
-    eyes: EyeExpression.focused,
-    eyebrows: EyebrowStyle.intense,
-    mouth: MouthExpression.neutral,
-  ),
-  (
-    eyes: EyeExpression.wink,
-    eyebrows: EyebrowStyle.soft,
-    mouth: MouthExpression.smirk,
-  ),
-];
+import 'package:upfler_mobile/features/avatar/utils/avatar_color.dart';
+import 'package:upfler_mobile/features/avatar/utils/avatar_shapes.dart';
 
 PixelAvatarConfig deterministicAvatarConfig(String seed) {
-  final normalized = seed.toLowerCase().trim();
-  final hash = _hashSeed(normalized.isEmpty ? 'upfler' : normalized);
+  final trimmed = seed.toLowerCase().trim();
+  final normalized = trimmed.isEmpty ? 'upfler' : trimmed;
+  final hash = _hashSeed(normalized);
+  final feminine = ((_hashSeed('feminine:$normalized') >> 6) & 1) == 1;
 
   T pick<T>(List<T> options, int shift) =>
       options[(hash >> shift) % options.length];
@@ -52,7 +22,10 @@ PixelAvatarConfig deterministicAvatarConfig(String seed) {
   ], 24);
   final backgroundPalette =
       backgroundPalettes[background.name] ?? backgroundPalettes['emerald']!;
-  final expression = pick(_curatedExpressions, 7);
+  final expression = pick(
+    feminine ? feminineExpressionOptions : curatedExpressionOptions,
+    7,
+  );
 
   return PixelAvatarConfig(
     skinTone: pick([
@@ -63,12 +36,17 @@ PixelAvatarConfig deterministicAvatarConfig(String seed) {
       SkinTone.deepBronze,
     ], 0),
     headShape: pick([HeadShape.classic, HeadShape.classic, HeadShape.round], 1),
-    hairStyle: pick([
-      HairStyle.trainer,
-      HairStyle.spiky,
-      HairStyle.curly,
-      HairStyle.sidePart,
-    ], 3),
+    hairStyle: pick(
+      feminine
+          ? feminineHairStyles
+          : [
+              HairStyle.trainer,
+              HairStyle.spiky,
+              HairStyle.curly,
+              HairStyle.sidePart,
+            ],
+      3,
+    ),
     hairColor: pick([
       HairColor.black,
       HairColor.brown,
@@ -86,22 +64,29 @@ PixelAvatarConfig deterministicAvatarConfig(String seed) {
     ], 9),
     eyebrows: expression.eyebrows,
     mouth: expression.mouth,
-    facialHair: pick([
-      FacialHair.none,
-      FacialHair.none,
-      FacialHair.shaved,
-      FacialHair.stubble,
-      FacialHair.mustache,
-      FacialHair.lightBeard,
-      FacialHair.beard,
-    ], 12),
-    headwear: pick([
-      Headwear.none,
-      Headwear.none,
-      Headwear.trainerCap,
-      Headwear.headphones,
-      Headwear.beanie,
-    ], 14),
+    facialHair: feminine
+        ? FacialHair.none
+        : pick([
+            FacialHair.none,
+            FacialHair.none,
+            FacialHair.shaved,
+            FacialHair.stubble,
+            FacialHair.mustache,
+            FacialHair.lightBeard,
+            FacialHair.beard,
+          ], 12),
+    headwear: pick(
+      feminine
+          ? feminineHeadwears
+          : [
+              Headwear.none,
+              Headwear.none,
+              Headwear.trainerCap,
+              Headwear.headphones,
+              Headwear.beanie,
+            ],
+      14,
+    ),
     headwearColor: pick([
       HeadwearColor.red,
       HeadwearColor.blue,
@@ -109,12 +94,12 @@ PixelAvatarConfig deterministicAvatarConfig(String seed) {
       HeadwearColor.white,
       HeadwearColor.gold,
     ], 16),
-    glasses: pick([
-      Glasses.none,
-      Glasses.none,
-      Glasses.pixelShades,
-      Glasses.vrVisor,
-    ], 18),
+    glasses: pick(
+      feminine
+          ? feminineGlasses
+          : [Glasses.none, Glasses.none, Glasses.pixelShades, Glasses.vrVisor],
+      18,
+    ),
     glassesColor: pick([
       GlassesColor.black,
       GlassesColor.neon,

@@ -19,3 +19,8 @@ Color? parseAvatarHex(String value) {
     parsed & 0xFF,
   );
 }
+
+String avatarHex(Color color) {
+  if (color.a == 0) return 'transparent';
+  return '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+}
