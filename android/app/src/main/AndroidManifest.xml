@@ -3,7 +3,11 @@
     <application
         android:label="Upfler"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true">
         <meta-data
             android:name="com.posthog.posthog.AUTO_INIT"
             android:value="false" />
@@ -33,7 +37,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="upfler" />
+                <data android:scheme="upfler" android:host="auth" />
             </intent-filter>
         </activity>
         <meta-data
