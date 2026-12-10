@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
-import 'package:upfler_mobile/core/watch/watch_bridge.dart';
-import 'package:upfler_mobile/core/watch/watch_link.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 import 'package:upfler_mobile/features/you/providers/profile_appearance_provider.dart';
 import 'package:upfler_mobile/features/you/providers/you_actions_provider.dart';
@@ -14,8 +12,6 @@ import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/fake_session.dart';
-import '../../../support/fake_watch_bridge.dart';
-import '../../../support/in_memory_watch_token_store.dart';
 
 import '../../../support/test_app.dart';
 import '../you_test_support.dart';
@@ -23,16 +19,10 @@ import '../you_test_support.dart';
 Future<ProviderContainer> _container(
   FakeResponderAdapter adapter, {
   UserMe? user,
-  WatchBridge? bridge,
-  WatchTokenStore? watchTokens,
 }) async {
   final container = ProviderContainer(
     overrides: [
-      ...await testOverrides(
-        adapter: adapter,
-        watchBridge: bridge,
-        watchTokens: watchTokens,
-      ),
+      ...await testOverrides(adapter: adapter),
       sessionProvider.overrideWith(
         () => FakeSession(SessionState.signedIn(user ?? testUser())),
       ),
@@ -192,52 +182,6 @@ void main() {
       final patch = adapter.requests.singleWhere((r) => r.method == 'PATCH');
       expect(patch.data, {'first_name': 'Ada', 'last_name': null, 'bio': null});
       expect(adapter.requests.any((r) => r.method == 'PUT'), isTrue);
-    },
-  );
-
-  test(
-    'changePassword keeps the session and re-mints the watch session',
-    () async {
-      final bridge = RecordingWatchBridge()..available = true;
-      final watchTokens = InMemoryWatchTokenStore('old-watch-r');
-      final adapter = FakeResponderAdapter((options) {
-        return switch (requestPath(options.path)) {
-          '/users/me/password' => (204, null),
-          '/auth/device-token' => (
-            200,
-            {'access_token': 'watch-a', 'refresh_token': 'watch-r'},
-          ),
-          '/auth/logout' => (204, null),
-          _ => (200, meJson),
-        };
-      });
-      final container = await _container(
-        adapter,
-        bridge: bridge,
-        watchTokens: watchTokens,
-      );
-
-      await container
-          .read(youActionsProvider)
-          .changePassword(
-            hasPassword: true,
-            currentPassword: 'old-password',
-            newPassword: 'new-password',
-          );
-      for (var i = 0; i < 20; i++) {
-        await Future<void>.delayed(Duration.zero);
-      }
-
-      final request = adapter.requests.firstWhere(
-        (r) => requestPath(r.path) == '/users/me/password',
-      );
-      expect(request.data, {
-        'current_password': 'old-password',
-        'new_password': 'new-password',
-      });
-      expect(container.read(sessionProvider).isSignedIn, isTrue);
-      expect(bridge.sessions.single.refresh, 'watch-r');
-      expect(watchTokens.value, 'watch-r');
     },
   );
 

@@ -15,10 +15,3 @@ String? validateLastName(String value) {
   }
   return null;
 }
-
-String? validateNewPassword(String value) {
-  if (value.length < 8) {
-    return 'New password must be at least 8 characters';
-  }
-  return null;
-}

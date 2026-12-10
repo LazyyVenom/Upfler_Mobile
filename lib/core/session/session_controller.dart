@@ -168,8 +168,6 @@ class SessionController extends Notifier<SessionState> {
 
   Future<void> refreshUser() => _loadUser();
 
-  void relinkWatch() => _linkWatch();
-
   void updateUser(UserMe user) {
     if (state.isSignedIn) {
       state = SessionState.signedIn(user);
