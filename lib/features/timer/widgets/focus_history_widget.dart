@@ -4,7 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_clock.dart';
@@ -40,7 +40,7 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
     final error = ref.watch(
       focusSessionsProvider.select((s) => s.sessionsError),
     );
-    final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
+    final habits = ref.watch(myHabitsProvider).value ?? const <UserHabit>[];
     final timeZone = ref.watch(profileTimeZoneProvider);
     final now = utcFromMs(ref.read(focusNowMsProvider)());
     final records = sessions.where((s) => s.mode == FocusMode.focus).toList();

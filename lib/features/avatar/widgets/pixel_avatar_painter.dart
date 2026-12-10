@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:upfler_mobile/features/avatar/models/pixel_avatar_config.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_color.dart';
 import 'package:upfler_mobile/features/avatar/utils/avatar_shapes.dart';
+import 'package:upfler_mobile/shared/utils/lru_cache.dart';
 
 const _gridSize = 32.0;
 final _colors = <String, Color?>{};
+final _shapes = LruCache<PixelAvatarConfig, List<AvatarShape>>(128);
 
 final class PixelAvatarPainter extends CustomPainter {
   const PixelAvatarPainter({required this.config});
@@ -16,7 +18,8 @@ final class PixelAvatarPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / _gridSize, size.height / _gridSize);
     final paint = Paint()..isAntiAlias = false;
-    for (final shape in buildAvatarShapes(config)) {
+    final shapes = _shapes.putIfAbsent(config, () => buildAvatarShapes(config));
+    for (final shape in shapes) {
       final color = _colors.putIfAbsent(
         shape.fill,
         () => parseAvatarHex(shape.fill),

@@ -283,7 +283,7 @@ class _TabShellHostState extends ConsumerState<TabShellHost> {
   void didUpdateWidget(TabShellHost oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.location != widget.location) {
-      ref.read(unreadCountProvider.notifier).refresh();
+      ref.read(unreadCountProvider.notifier).refreshIfStale();
     }
     final index = widget.navigationShell.currentIndex;
     if (oldWidget.navigationShell.currentIndex == index) return;

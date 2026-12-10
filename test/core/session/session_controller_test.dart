@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -7,10 +8,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/config/env.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/core/session/session_user_cache.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 import 'package:upfler_mobile/core/watch/watch_link.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
+import 'package:upfler_mobile/features/profile/models/user_me.dart';
 
 import '../../support/fake_analytics.dart';
 import '../../support/fake_responder_adapter.dart';
@@ -533,5 +536,110 @@ void main() {
 
     await container.read(sessionProvider.notifier).logout();
     expect(container.read(sessionProvider).expired, isFalse);
+  });
+
+  group('fast boot', () {
+    const home = ['/social/feed', '/habits/me', '/notifications/unread-count'];
+
+    test('Google login loads the user and home data in parallel', () async {
+      final meGate = Completer<void>();
+      final adapter = FakeResponderAdapter((options) async {
+        switch (options.path) {
+          case '/auth/google/exchange':
+            return (200, _token);
+          case '/users/me':
+            await meGate.future;
+            return (200, _me);
+          default:
+            return (200, <String, dynamic>{});
+        }
+      });
+      final container = await _container(
+        adapter,
+        InMemoryTokenStorage(),
+        null,
+        (url, scheme) async => 'upfler://auth?code=one-time',
+      );
+      await _settled(container);
+
+      final login = container.read(sessionProvider.notifier).loginWithGoogle();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      final paths = [for (final r in adapter.requests) r.path];
+      expect(paths.first, '/auth/google/exchange');
+      expect(paths.skip(1), containsAll(['/users/me', ...home]));
+      expect(container.read(sessionProvider).isSignedIn, isFalse);
+
+      meGate.complete();
+      await login;
+      expect(container.read(sessionProvider).user?.username, 'demo');
+    });
+
+    test('restore with a cached user signs in before /users/me', () async {
+      final meGate = Completer<void>();
+      final adapter = FakeResponderAdapter((options) async {
+        if (options.path == '/users/me') {
+          await meGate.future;
+          return (200, {..._me, 'first_name': 'Fresh'});
+        }
+        return (200, <String, dynamic>{});
+      });
+      final container = await _container(
+        adapter,
+        InMemoryTokenStorage(access: 'a', refresh: 'r'),
+      );
+      await container
+          .read(sessionUserCacheProvider)
+          .write(UserMe.fromJson(_me));
+
+      final state = await _settled(container);
+      expect(state.isSignedIn, isTrue);
+      expect(state.user?.firstName, 'Demo');
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(meGate.isCompleted, isFalse);
+      expect([
+        for (final r in adapter.requests) r.path,
+      ], containsAll(['/users/me', ...home]));
+
+      meGate.complete();
+      await _drain();
+      expect(container.read(sessionProvider).user?.firstName, 'Fresh');
+      expect(
+        container.read(sessionUserCacheProvider).read()?.firstName,
+        'Fresh',
+      );
+    });
+
+    test('logout forgets the cached user', () async {
+      final adapter = FakeResponderAdapter((options) => (200, _me));
+      final container = await _container(
+        adapter,
+        InMemoryTokenStorage(access: 'a', refresh: 'r'),
+      );
+      await _settled(container);
+      await _drain();
+      expect(container.read(sessionUserCacheProvider).read(), isNotNull);
+
+      await container.read(sessionProvider.notifier).logout();
+      await _drain();
+      expect(container.read(sessionUserCacheProvider).read(), isNull);
+    });
+
+    test('a rejected restore drops a stale cached user', () async {
+      final adapter = FakeResponderAdapter(
+        (options) => (401, {'detail': 'nope'}),
+      );
+      final container = await _container(
+        adapter,
+        InMemoryTokenStorage(access: 'a', refresh: 'r'),
+      );
+      await container
+          .read(sessionUserCacheProvider)
+          .write(UserMe.fromJson(_me));
+      await _settled(container);
+      await _drain();
+
+      expect(container.read(sessionProvider).isSignedIn, isFalse);
+      expect(container.read(sessionUserCacheProvider).read(), isNull);
+    });
   });
 }

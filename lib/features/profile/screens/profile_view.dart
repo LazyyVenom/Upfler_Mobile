@@ -275,7 +275,11 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           ?header,
-          ProfileHeader(profile: data, mine: mine),
+          ProfileHeader(
+            profile: data,
+            mine: mine,
+            postsListed: _tab == ProfileTab.posts,
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: UiSpace.s4),
             child: UiUnderlineTabs<ProfileTab>(

@@ -7,6 +7,7 @@ import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/analytics/user_id.dart';
 import 'package:upfler_mobile/core/api/api_client_provider.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/core/session/session_user_cache.dart';
 import 'package:upfler_mobile/core/session/user_scope.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_link.dart';
@@ -14,6 +15,7 @@ import 'package:upfler_mobile/features/auth/data/apple_auth.dart';
 import 'package:upfler_mobile/features/auth/data/auth_repository.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
 import 'package:upfler_mobile/features/auth/models/token.dart';
+import 'package:upfler_mobile/features/feed/home_prefetch.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 
@@ -60,15 +62,40 @@ class SessionController extends Notifier<SessionState> {
   TokenStorage get _storage => ref.read(tokenStorageProvider);
 
   Future<void> _restore() async {
-    final access = await _storage.readAccess();
+    final access = await _readAccess();
+    if (!ref.mounted) return;
     if (access == null || access.isEmpty) {
-      await _clearSession();
-      if (!ref.mounted) return;
       state = const SessionState.signedOut();
+      _cleanup = _clearSession().then((_) {}, onError: (Object _) {});
       return;
+    }
+    _primeHome();
+    final cached = _cachedUser();
+    if (cached != null) {
+      state = SessionState.signedIn(cached);
     }
     await _loadUser();
     _linkWatch();
+  }
+
+  Future<String?> _readAccess() async {
+    try {
+      return await _storage.readAccess();
+    } on Object {
+      return null;
+    }
+  }
+
+  UserMe? _cachedUser() {
+    try {
+      return ref.read(sessionUserCacheProvider).read();
+    } on Object {
+      return null;
+    }
+  }
+
+  void _primeHome() {
+    ref.read(apiClientProvider).prefetch(homePrefetchRequests());
   }
 
   void _linkWatch() {
@@ -81,6 +108,7 @@ class SessionController extends Notifier<SessionState> {
       final me = await ref.read(profileRepositoryProvider).fetchMe();
       if (!ref.mounted) return;
       state = SessionState.signedIn(me);
+      unawaited(_cacheUser(me));
       unawaited(_identify(me));
     } on Object catch (error) {
       if (!ref.mounted) return;
@@ -112,16 +140,36 @@ class SessionController extends Notifier<SessionState> {
         .identify(userId, properties: {AnalyticsProps.username: ?username});
   }
 
+  Future<void> _cacheUser(UserMe user) async {
+    try {
+      await ref.read(sessionUserCacheProvider).write(user);
+    } on Object {
+      return;
+    }
+  }
+
   void _resetAnalytics() => ref.read(analyticsProvider).reset();
 
+  Future<void>? _cleanup;
+
   Future<void> _clearSession() async {
-    await _storage.clear();
-    await ref.read(watchLinkProvider).unlink();
-    await resetUserScopedState();
+    await Future.wait([
+      _storage.clear(),
+      ref.read(watchLinkProvider).unlink(),
+      resetUserScopedState(),
+    ]);
+  }
+
+  Future<void> _awaitCleanup() async {
+    final cleanup = _cleanup;
+    _cleanup = null;
+    if (cleanup != null) await cleanup;
   }
 
   Future<void> _signIn(Token token) async {
+    await _awaitCleanup();
     await _storage.save(token.accessToken, token.refreshToken);
+    _primeHome();
     await _loadUser();
     _linkWatch();
   }
@@ -171,6 +219,7 @@ class SessionController extends Notifier<SessionState> {
   void updateUser(UserMe user) {
     if (state.isSignedIn) {
       state = SessionState.signedIn(user);
+      unawaited(_cacheUser(user));
     }
   }
 

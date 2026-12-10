@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_stopwatch_provider.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_companion.dart';
@@ -23,7 +23,7 @@ class StopwatchStage extends ConsumerWidget {
     final ui = context.ui;
     final watch = ref.watch(focusStopwatchProvider);
     final notifier = ref.read(focusStopwatchProvider.notifier);
-    final habits = ref.watch(focusHabitsProvider).value ?? const <UserHabit>[];
+    final habits = ref.watch(myHabitsProvider).value ?? const <UserHabit>[];
     final pet = ref.watch(petsProvider.select((s) => s.primary));
     final selectedId = watch.selectedHabitId;
     final attached = habits

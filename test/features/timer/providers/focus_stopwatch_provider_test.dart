@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_stopwatch_provider.dart';
 
 import '../../../support/settle.dart';
@@ -106,7 +106,7 @@ void main() {
       final clock = FakeClock(t0);
       final adapter = focusAdapter(habits: [habitJson()]);
       final c = await focusContainer(adapter: adapter, clock: clock);
-      await c.read(focusHabitsProvider.future);
+      await c.read(myHabitsProvider.future);
       final stopwatch = c.read(focusStopwatchProvider.notifier);
 
       stopwatch.selectHabit(habitTemplateId);

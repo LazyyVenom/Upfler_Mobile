@@ -70,7 +70,7 @@ final class UserAvatar extends StatelessWidget {
   Widget _content(BuildContext context) {
     final source = _nonEmpty(src?.trim());
     if (source != null) {
-      return _fromSource(source) ?? _initials(context);
+      return _fromSource(context, source) ?? _initials(context);
     }
     final avatarConfig = config;
     if (avatarConfig != null) {
@@ -83,27 +83,26 @@ final class UserAvatar extends StatelessWidget {
     return _initials(context);
   }
 
-  Widget? _fromSource(String source) {
-    final markup = svgMarkupFromSrc(source);
-    if (markup != null) {
-      final parsed = parseAvatarMarkup(markup);
-      if (parsed == null) return null;
-      return CustomPaint(
-        size: Size.square(size),
-        painter: MarkupAvatarPainter(markup: parsed),
-      );
-    }
+  Widget? _fromSource(BuildContext context, String source) {
     if (source.startsWith('http://') || source.startsWith('https://')) {
+      final pixels = (size * MediaQuery.devicePixelRatioOf(context)).ceil();
       return Image.network(
         source,
         width: size,
         height: size,
+        cacheWidth: pixels,
+        cacheHeight: pixels,
         fit: BoxFit.cover,
         gaplessPlayback: true,
         errorBuilder: (context, error, stackTrace) => _initials(context),
       );
     }
-    return null;
+    final parsed = avatarMarkupFromSrc(source);
+    if (parsed == null) return null;
+    return CustomPaint(
+      size: Size.square(size),
+      painter: MarkupAvatarPainter(markup: parsed),
+    );
   }
 
   Widget _initials(BuildContext context) {

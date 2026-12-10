@@ -169,7 +169,7 @@ void main() {
     tester,
   ) async {
     initTimeZones();
-    const storage = SecureTokenStorage();
+    final storage = SecureTokenStorage();
     await storage.clear();
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();

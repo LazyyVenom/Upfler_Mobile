@@ -43,4 +43,12 @@ void main() {
   test('returns null when there is no svg root', () {
     expect(parseAvatarMarkup('<div></div>'), isNull);
   });
+
+  test('parsed avatars are reused across builds', () {
+    final encoded = 'data:image/svg+xml;utf8,${Uri.encodeComponent(_markup)}';
+    final first = avatarMarkupFromSrc(encoded);
+    expect(first, isNotNull);
+    expect(identical(avatarMarkupFromSrc(encoded), first), isTrue);
+    expect(avatarMarkupFromSrc('https://example.com/a.png'), isNull);
+  });
 }

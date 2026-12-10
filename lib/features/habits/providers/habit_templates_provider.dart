@@ -18,6 +18,9 @@ typedef HabitTemplateQuery = ({String? categoryId, String? searchQuery});
 final habitTemplateSearchProvider = FutureProvider.autoDispose
     .family<List<HabitTemplate>, HabitTemplateQuery>((ref, query) async {
       ref.watch(currentUsernameProvider);
+      if (query.categoryId == null && query.searchQuery == null) {
+        ref.keepAlive();
+      }
       final page = await ref
           .watch(habitTemplatesRepositoryProvider)
           .fetch(

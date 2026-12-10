@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,13 @@ String _jwt(Map<String, Object> claims) {
 class _RecordingPosthog implements Posthog {
   final calls = <String>[];
   final registered = <String, Object>{};
+  final setupDone = Completer<void>();
+
+  @override
+  Future<void> setup(PostHogConfig config) {
+    calls.add('setup');
+    return setupDone.future;
+  }
 
   @override
   Future<void> register(String key, Object value) async {
@@ -32,8 +40,8 @@ class _RecordingPosthog implements Posthog {
 }
 
 void main() {
-  test('setupAnalytics returns a no-op when the key is empty', () async {
-    final analytics = await setupAnalytics(
+  test('startAnalytics returns a no-op when the key is empty', () async {
+    final analytics = startAnalytics(
       const AnalyticsConfig(
         apiKey: '',
         host: defaultPosthogHost,
@@ -150,5 +158,29 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(client.registered.keys, ['environment', 'platform']);
+  });
+
+  test('startAnalytics does not wait for setup or the app version', () async {
+    final client = _RecordingPosthog();
+    final version = Completer<String?>();
+    final analytics = startAnalytics(
+      const AnalyticsConfig(
+        apiKey: 'k',
+        host: defaultPosthogHost,
+        environment: 'test',
+      ),
+      client: client,
+      version: () => version.future,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(analytics, isA<PosthogAnalytics>());
+    expect(client.setupDone.isCompleted, isFalse);
+    expect(client.calls.first, 'setup');
+    expect(client.registered.keys, ['environment', 'platform']);
+
+    version.complete('3.0.0');
+    await Future<void>.delayed(Duration.zero);
+    expect(client.registered['app_version'], '3.0.0');
   });
 }

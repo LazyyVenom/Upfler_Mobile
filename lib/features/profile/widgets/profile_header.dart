@@ -10,6 +10,7 @@ import 'package:upfler_mobile/features/avatar/widgets/avatar_studio_sheet.dart';
 import 'package:upfler_mobile/features/avatar/widgets/user_avatar.dart';
 import 'package:upfler_mobile/features/profile/models/public_profile.dart';
 import 'package:upfler_mobile/features/profile/providers/profile_post_count_provider.dart';
+import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/profile/providers/public_profile_provider.dart';
 import 'package:upfler_mobile/features/profile/widgets/profile_social_links.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
@@ -27,10 +28,16 @@ int bestStreak(PublicProfile profile) {
 }
 
 class ProfileHeader extends ConsumerWidget {
-  const ProfileHeader({super.key, required this.profile, required this.mine});
+  const ProfileHeader({
+    super.key,
+    required this.profile,
+    required this.mine,
+    this.postsListed = false,
+  });
 
   final PublicProfile profile;
   final bool mine;
+  final bool postsListed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,7 +45,17 @@ class ProfileHeader extends ConsumerWidget {
     final username = profile.username;
     final name = profile.name.trim();
     final bio = profile.bio?.trim() ?? '';
-    final posts = ref.watch(profilePostCountProvider(username)).value;
+    final notifier = ref.read(socialFeedProvider.notifier);
+    final listed = ref.watch(
+      socialFeedProvider.select(
+        (s) => notifier.fullUserPostsTotal(s, username),
+      ),
+    );
+    final posts =
+        listed ??
+        (postsListed
+            ? null
+            : ref.watch(profilePostCountProvider(username)).value);
 
     final socials = profile.socialProfiles;
     return Padding(

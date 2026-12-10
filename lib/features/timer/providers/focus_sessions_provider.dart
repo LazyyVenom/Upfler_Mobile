@@ -15,7 +15,7 @@ import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/models/focus_settings.dart';
 import 'package:upfler_mobile/features/timer/models/focus_sessions_state.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
@@ -194,7 +194,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
       );
       unawaited(fetchStats());
       if (res.habitLogId != null) {
-        ref.invalidate(focusHabitsProvider);
+        unawaited(ref.read(myHabitsProvider.notifier).refresh());
       }
       _announceRewards(res.rewards);
       return res;
@@ -261,7 +261,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
         sessions: state.sessions.where((s) => s.id != id).toList(),
       );
       unawaited(fetchStats());
-      ref.invalidate(focusHabitsProvider);
+      unawaited(ref.read(myHabitsProvider.notifier).refresh());
     } on Object {
       if (!_stale(startEpoch)) {
         _notify('Failed to delete session');
@@ -292,7 +292,7 @@ class FocusSessionsController extends Notifier<FocusSessionsState> {
   }
 
   String? _habitStillOwned(String? id) {
-    return ownedHabitId(id, ref.read(focusHabitsProvider).value);
+    return ownedHabitId(id, ref.read(myHabitsProvider).value);
   }
 
   FocusSessionCreate _withoutStaleHabit(FocusSessionCreate input) {

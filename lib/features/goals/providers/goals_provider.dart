@@ -13,11 +13,13 @@ class GoalsController extends Notifier<GoalsState> {
   Object _token = Object();
   int _fetchSeq = 0;
   int _mutationSeq = 0;
+  bool _loaded = false;
 
   @override
   GoalsState build() {
     ref.watch(currentUsernameProvider);
     _token = Object();
+    _loaded = false;
     ref.onDispose(() {
       _token = Object();
     });
@@ -27,6 +29,11 @@ class GoalsController extends Notifier<GoalsState> {
   GoalsRepository get _repo => ref.read(goalsRepositoryProvider);
 
   bool _alive(Object token) => identical(token, _token);
+
+  Future<void> ensureLoaded() async {
+    if (_loaded || state.loading) return;
+    await fetch();
+  }
 
   Future<void> fetch() async {
     final token = _token;
@@ -40,6 +47,7 @@ class GoalsController extends Notifier<GoalsState> {
         unawaited(fetch());
         return;
       }
+      _loaded = true;
       state = state.copyWith(goals: goals, loading: false);
     } catch (error) {
       if (!_alive(token) || seq != _fetchSeq) return;

@@ -10,7 +10,7 @@ import 'package:upfler_mobile/features/timer/data/focus_local_store.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/models/focus_stopwatch_state.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/utils/celebration.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_clock.dart';
@@ -28,7 +28,7 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
     ref.watch(currentUsernameProvider);
     _epoch++;
     ref.onDispose(_stopTicker);
-    ref.listen(focusHabitsProvider, (_, next) {
+    ref.listen(myHabitsProvider, (_, next) {
       final habits = next.value;
       final selected = state.selectedHabitId;
       if (habits != null &&
@@ -49,8 +49,7 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
     return initial.copyWith(elapsedSeconds: _elapsedSecondsOf(initial, _now));
   }
 
-  List<UserHabit> get _habits =>
-      ref.read(focusHabitsProvider).value ?? const [];
+  List<UserHabit> get _habits => ref.read(myHabitsProvider).value ?? const [];
 
   int get _now => ref.read(focusNowMsProvider)();
 

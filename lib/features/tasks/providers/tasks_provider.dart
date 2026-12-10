@@ -20,11 +20,15 @@ class TasksController extends Notifier<TasksState> {
   int _fetchSeq = 0;
   int _totalSeq = 0;
   final Map<String, int> _toggleSeq = {};
+  bool _loaded = false;
+  bool _statsLoaded = false;
 
   @override
   TasksState build() {
     ref.watch(currentUsernameProvider);
     _token = Object();
+    _loaded = false;
+    _statsLoaded = false;
     ref.onDispose(() {
       _token = Object();
     });
@@ -35,6 +39,11 @@ class TasksController extends Notifier<TasksState> {
 
   bool _alive(Object token) => identical(token, _token);
 
+  Future<void> ensureLoaded() => Future.wait([
+    if (!_loaded && !state.loading) fetch(),
+    if (!_statsLoaded) fetchStats(),
+  ]);
+
   Future<void> fetch() async {
     final token = _token;
     final seq = ++_fetchSeq;
@@ -42,6 +51,7 @@ class TasksController extends Notifier<TasksState> {
     try {
       final tasks = await _repo.fetchMine();
       if (!_alive(token) || seq != _fetchSeq) return;
+      _loaded = true;
       state = state.copyWith(tasks: tasks, loading: false);
     } catch (error) {
       if (!_alive(token) || seq != _fetchSeq) return;
@@ -58,6 +68,7 @@ class TasksController extends Notifier<TasksState> {
     try {
       final stats = await _repo.fetchStats();
       if (!_alive(token) || seq != _totalSeq) return;
+      _statsLoaded = true;
       state = state.copyWith(
         completedTotal: stats.completedTotal,
         openTotal: stats.openTotal,

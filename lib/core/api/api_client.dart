@@ -3,15 +3,24 @@ import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/api/auth_interceptor.dart';
 import 'package:upfler_mobile/core/api/error_reporting_interceptor.dart';
 import 'package:upfler_mobile/core/api/network_status.dart';
+import 'package:upfler_mobile/core/api/prefetch.dart';
+import 'package:upfler_mobile/core/api/retry_interceptor.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 
 class ApiClient {
-  ApiClient._(this.dio, this._auth);
+  ApiClient._(this.dio, this._auth, this._prefetch);
 
   final Dio dio;
   final AuthInterceptor _auth;
+  final ApiPrefetch _prefetch;
 
-  void resetAuthState() => _auth.resetAuthState();
+  void prefetch(Iterable<PrefetchRequest> requests) =>
+      _prefetch.prime(dio, requests);
+
+  void resetAuthState() {
+    _prefetch.clear();
+    _auth.resetAuthState();
+  }
 }
 
 ApiClient createApiClient({
@@ -43,7 +52,10 @@ ApiClient createApiClient({
     onAuthFailure: onAuthFailure,
     onTokensRefreshed: onTokensRefreshed,
   );
+  final prefetch = ApiPrefetch();
   dio.interceptors
+    ..add(PrefetchInterceptor(prefetch))
+    ..add(RetryInterceptor(dio))
     ..add(
       NetworkStatusInterceptor(
         onOnline: onOnline ?? () {},
@@ -52,5 +64,5 @@ ApiClient createApiClient({
     )
     ..add(auth)
     ..add(ErrorReportingInterceptor(analytics));
-  return ApiClient._(dio, auth);
+  return ApiClient._(dio, auth, prefetch);
 }

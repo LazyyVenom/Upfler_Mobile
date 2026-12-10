@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
-import 'package:upfler_mobile/features/timer/providers/focus_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_sessions_provider.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_history_widget.dart';
@@ -55,9 +55,12 @@ class _TimerScreenState extends ConsumerState<TimerScreen> {
   }
 
   Future<void> _refresh() {
-    ref.invalidate(focusHabitsProvider);
     final sessions = ref.read(focusSessionsProvider.notifier);
-    return Future.wait<void>([sessions.fetchSessions(), sessions.fetchStats()]);
+    return Future.wait<void>([
+      ref.read(myHabitsProvider.notifier).refresh(),
+      sessions.fetchSessions(),
+      sessions.fetchStats(),
+    ]);
   }
 
   @override

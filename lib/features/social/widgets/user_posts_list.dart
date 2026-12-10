@@ -27,7 +27,11 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _fetch();
+      if (mounted) {
+        ref
+            .read(socialFeedProvider.notifier)
+            .ensureUserPosts(widget.username, size: _userPostsPageSize);
+      }
     });
   }
 
@@ -49,7 +53,16 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(socialFeedProvider);
+    final state = ref.watch(
+      socialFeedProvider.select(
+        (s) => (
+          userPostsKey: s.userPostsKey,
+          userPosts: s.userPosts,
+          userPostsLoading: s.userPostsLoading,
+          userPostsError: s.userPostsError,
+        ),
+      ),
+    );
     final notifier = ref.read(socialFeedProvider.notifier);
     final matches = state.userPostsKey == widget.username;
     final List<FeedPost> visible = matches ? state.userPosts : const [];
