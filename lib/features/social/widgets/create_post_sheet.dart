@@ -8,6 +8,7 @@ import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/models/post_text.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_attachment_pickers.dart';
+import 'package:upfler_mobile/features/social/widgets/mention_text_field.dart';
 import 'package:upfler_mobile/features/social/widgets/post_markdown_body.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -204,9 +205,9 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
             ),
           ],
         ),
-        UiInput(
+        MentionTextField(
           controller: _content,
-          hint: 'What did you learn or achieve today? Use Markdown lists, checklists (- [x]), code blocks, quotes...',
+          hint: 'What did you learn or achieve today? Use Markdown lists, checklists (- [x]), code blocks, quotes, @mentions...',
           minLines: 5,
           maxLines: 10,
         ),
