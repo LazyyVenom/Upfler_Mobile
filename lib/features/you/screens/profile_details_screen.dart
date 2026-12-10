@@ -13,7 +13,6 @@ import 'package:upfler_mobile/features/you/providers/you_actions_provider.dart';
 import 'package:upfler_mobile/features/you/utils/account_validation.dart';
 import 'package:upfler_mobile/features/you/utils/social_links.dart';
 import 'package:upfler_mobile/features/you/widgets/interests_section.dart';
-import 'package:upfler_mobile/features/you/widgets/password_section.dart';
 import 'package:upfler_mobile/features/you/widgets/profile_details_section.dart';
 import 'package:upfler_mobile/features/you/widgets/social_profiles_section.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -252,10 +251,6 @@ class _ProfileDetailsContentState
             linkedinController: _linkedin,
             websiteController: _website,
           ),
-          if (user.hasPassword) ...[
-            const SizedBox(height: UiSpace.s4),
-            const PasswordSection(),
-          ],
         ],
       ),
     );

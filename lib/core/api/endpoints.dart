@@ -26,7 +26,6 @@ abstract final class Endpoints {
   static const avatarsMe = '/avatars/me';
   static const habitsOverview = '/habits/me/stats/overview';
   static const socialProfilesMe = '/users/me/social-profiles';
-  static const passwordMe = '/users/me/password';
   static const categories = '/categories';
   static const userInterests = '/users/interests';
   static const userInterestsMe = '/users/interests/me';

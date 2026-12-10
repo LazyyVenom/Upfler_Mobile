@@ -5,7 +5,6 @@ import 'package:upfler_mobile/core/api/endpoints.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/features/profile/models/notification_preferences.dart';
 import 'package:upfler_mobile/features/profile/models/notification_preferences_update.dart';
-import 'package:upfler_mobile/features/profile/models/password_change.dart';
 import 'package:upfler_mobile/features/profile/models/public_profile.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile_item.dart';
@@ -45,10 +44,6 @@ class ProfileRepository {
       Endpoints.me,
       data: {'current_password': ?password},
     );
-  }
-
-  Future<void> changePassword(PasswordChange change) async {
-    await _dio.post<void>(Endpoints.passwordMe, data: change.toJson());
   }
 
   Future<PublicProfile> fetchPublicProfile(String username) async {

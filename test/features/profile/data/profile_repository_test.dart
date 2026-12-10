@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
 import 'package:upfler_mobile/features/profile/models/account_enums.dart';
 import 'package:upfler_mobile/features/profile/models/notification_preferences_update.dart';
-import 'package:upfler_mobile/features/profile/models/password_change.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile_item.dart';
 import 'package:upfler_mobile/features/profile/models/user_patch.dart';
 
@@ -154,42 +153,6 @@ void main() {
       expect(adapter.last.method, 'DELETE');
       expect(adapter.last.data, <String, dynamic>{});
     });
-
-    test(
-      'changePassword posts both passwords and accepts an empty 204',
-      () async {
-        final adapter = FakeResponderAdapter.json(null, status: 204);
-        final repo = ProfileRepository(buildFakeDio(adapter));
-
-        await repo.changePassword(
-          const PasswordChange(
-            currentPassword: 'old-password',
-            newPassword: 'new-password',
-          ),
-        );
-
-        expect(adapter.last.method, 'POST');
-        expect(adapter.last.uri.path, '/users/me/password');
-        expect(adapter.last.data, {
-          'current_password': 'old-password',
-          'new_password': 'new-password',
-        });
-      },
-    );
-
-    test(
-      'changePassword omits current_password for Google-only users',
-      () async {
-        final adapter = FakeResponderAdapter.json(null, status: 204);
-        final repo = ProfileRepository(buildFakeDio(adapter));
-
-        await repo.changePassword(
-          const PasswordChange(newPassword: 'new-password'),
-        );
-
-        expect(adapter.last.data, {'new_password': 'new-password'});
-      },
-    );
 
     test('fetchPublicProfile gets the profile path and parses it', () async {
       final adapter = FakeResponderAdapter.json(_publicProfileJson);

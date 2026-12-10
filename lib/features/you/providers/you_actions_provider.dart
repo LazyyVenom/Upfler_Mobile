@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/profile/data/profile_repository.dart';
 import 'package:upfler_mobile/features/profile/models/account_enums.dart';
-import 'package:upfler_mobile/features/profile/models/password_change.dart';
 import 'package:upfler_mobile/features/profile/models/social_profile_item.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 import 'package:upfler_mobile/features/profile/models/user_patch.dart';
@@ -140,22 +139,6 @@ class YouActions {
       controller.setAccent(previous);
       rethrow;
     }
-  }
-
-  Future<void> changePassword({
-    required bool hasPassword,
-    String? currentPassword,
-    required String newPassword,
-  }) async {
-    await _profile.changePassword(
-      PasswordChange(
-        currentPassword: hasPassword ? currentPassword : null,
-        newPassword: newPassword,
-      ),
-    );
-    final session = _ref.read(sessionProvider.notifier);
-    session.relinkWatch();
-    await session.refreshUser();
   }
 
   Future<void> deleteAccount({String? password}) {

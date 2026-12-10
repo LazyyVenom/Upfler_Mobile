@@ -14,12 +14,4 @@ void main() {
       'Last name must be 50 characters or fewer',
     );
   });
-
-  test('validateNewPassword requires eight characters', () {
-    expect(
-      validateNewPassword('1234567'),
-      'New password must be at least 8 characters',
-    );
-    expect(validateNewPassword('12345678'), isNull);
-  });
 }

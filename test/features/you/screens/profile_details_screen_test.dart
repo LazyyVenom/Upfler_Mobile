@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/you/screens/profile_details_screen.dart';
-import 'package:upfler_mobile/features/you/widgets/password_section.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -56,11 +55,7 @@ FakeResponderAdapter _adapter({int patchStatus = 200}) {
   });
 }
 
-Future<void> _pump(
-  WidgetTester tester,
-  FakeResponderAdapter adapter, {
-  Map<String, dynamic> user = const {},
-}) async {
+Future<void> _pump(WidgetTester tester, FakeResponderAdapter adapter) async {
   await tester.binding.setSurfaceSize(const Size(800, 6000));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   final overrides = await testOverrides(adapter: adapter);
@@ -69,7 +64,7 @@ Future<void> _pump(
       overrides: [
         ...overrides,
         sessionProvider.overrideWith(
-          () => FakeSession(SessionState.signedIn(testUser(user))),
+          () => FakeSession(SessionState.signedIn(testUser())),
         ),
       ],
       child: MaterialApp(
@@ -84,7 +79,7 @@ Future<void> _pump(
 }
 
 void main() {
-  testWidgets('shows the profile, interests, social and password sections', (
+  testWidgets('shows the profile, interests and social sections', (
     tester,
   ) async {
     await _pump(tester, _adapter());
@@ -93,17 +88,7 @@ void main() {
     expect(find.text('Public Profile Details'), findsOneWidget);
     expect(find.text('Interests & Focus Areas'), findsOneWidget);
     expect(find.text('Social Profiles & Links'), findsOneWidget);
-    expect(find.byType(PasswordSection), findsOneWidget);
     expect(find.text('Fitness'), findsOneWidget);
-  });
-
-  testWidgets('hides the password section when the user has no password', (
-    tester,
-  ) async {
-    await _pump(tester, _adapter(), user: {'has_password': false});
-
-    expect(find.text('Public Profile Details'), findsOneWidget);
-    expect(find.byType(PasswordSection), findsNothing);
   });
 
   testWidgets('saving sends the profile patch with the edited name', (
