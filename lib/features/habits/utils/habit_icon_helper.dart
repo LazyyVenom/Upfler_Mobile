@@ -1,7 +1,5 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-const _placeholderIconHost = 'placehold.co';
-
 FaIconData habitIconFor(String name, [String category = '']) {
   final text = '$name $category'.toLowerCase();
 
@@ -24,13 +22,6 @@ FaIconData habitIconFor(String name, [String category = '']) {
     return FontAwesomeIcons.moon;
   }
   return FontAwesomeIcons.leaf;
-}
-
-String? templateIconUrl(String? url) {
-  if (url == null || url.isEmpty || url.contains(_placeholderIconHost)) {
-    return null;
-  }
-  return url;
 }
 
 bool _hasAny(String text, List<String> needles) {

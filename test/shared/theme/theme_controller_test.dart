@@ -15,19 +15,16 @@ ProviderContainer _container(SharedPreferences prefs) {
 }
 
 void main() {
-  test(
-    'defaults to dark mode and indigo accent without stored values',
-    () async {
-      SharedPreferences.setMockInitialValues({});
-      final prefs = await SharedPreferences.getInstance();
-      final container = _container(prefs);
+  test('defaults to dark mode and zinc accent without stored values', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = _container(prefs);
 
-      expect(
-        container.read(themeControllerProvider),
-        const ThemeSettings(mode: ThemeMode.dark, accent: AccentId.indigo),
-      );
-    },
-  );
+    expect(
+      container.read(themeControllerProvider),
+      const ThemeSettings(mode: ThemeMode.dark, accent: AccentId.zinc),
+    );
+  });
 
   test('changes persist and reload from shared preferences', () async {
     SharedPreferences.setMockInitialValues({});
@@ -72,7 +69,7 @@ void main() {
 
     expect(
       container.read(themeControllerProvider),
-      const ThemeSettings(mode: ThemeMode.dark, accent: AccentId.indigo),
+      const ThemeSettings(mode: ThemeMode.dark, accent: AccentId.zinc),
     );
   });
 

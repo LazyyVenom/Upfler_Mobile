@@ -31,8 +31,8 @@ void main() {
     expect(AccentId.blue.shade(Brightness.dark).value, const Color(0xFF3B82F6));
   });
 
-  test('default accent is indigo', () {
-    expect(defaultAccent, AccentId.indigo);
+  test('default accent is zinc', () {
+    expect(defaultAccent, AccentId.zinc);
   });
 
   test('accentFromName resolves known names and rejects others', () {

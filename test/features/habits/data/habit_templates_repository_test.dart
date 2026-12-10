@@ -51,7 +51,6 @@ void main() {
       expect(page.total, 1);
       expect(page.items.single.categoryName, 'Health');
       expect(page.items.single.habitType, HabitType.positive);
-      expect(page.items.single.iconUrl, isNull);
       expect(page.items.single.unitAbbreviation, 'gl');
     });
 

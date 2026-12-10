@@ -92,7 +92,7 @@ void main() {
     );
     expect(
       failingContainer.read(themeControllerProvider).accent,
-      AccentId.indigo,
+      defaultAccent,
     );
   });
 

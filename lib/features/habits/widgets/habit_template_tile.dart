@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/features/habits/utils/habit_icon_helper.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_icon.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -11,23 +10,15 @@ class HabitTemplateTile extends StatelessWidget {
     required this.name,
     required this.category,
     required this.onTap,
-    this.iconUrl,
   });
 
   final String name;
   final String category;
-  final String? iconUrl;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final url = templateIconUrl(iconUrl);
-    final fallback = FaIcon(
-      FontAwesomeIcons.leaf,
-      size: UiIconSize.sm,
-      color: ui.accent,
-    );
     return UiCard(
       size: UiCardSize.sm,
       onTap: onTap,
@@ -38,22 +29,17 @@ class HabitTemplateTile extends StatelessWidget {
             width: 26,
             height: 26,
             alignment: Alignment.center,
-            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: ui.surfaceRaised,
               borderRadius: UiRadius.brLg,
               border: Border.all(color: ui.border),
             ),
-            child: url == null
-                ? fallback
-                : Image.network(
-                    url,
-                    width: 14,
-                    height: 14,
-                    fit: BoxFit.contain,
-                    semanticLabel: name,
-                    errorBuilder: (context, error, stackTrace) => fallback,
-                  ),
+            child: HabitIcon(
+              name: name,
+              category: category,
+              size: UiIconSize.sm,
+              color: ui.textMuted,
+            ),
           ),
           Expanded(
             child: Column(

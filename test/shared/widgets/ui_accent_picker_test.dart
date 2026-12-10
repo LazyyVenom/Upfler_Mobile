@@ -65,7 +65,7 @@ void main() {
         .map((w) => w.scale)
         .toList();
     expect(scales.length, AccentId.values.length);
-    final selectedIndex = AccentId.values.indexOf(AccentId.indigo);
+    final selectedIndex = AccentId.values.indexOf(defaultAccent);
     for (var i = 0; i < scales.length; i++) {
       expect(scales[i], i == selectedIndex ? 1.1 : 1);
     }

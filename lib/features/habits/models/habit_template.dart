@@ -10,7 +10,6 @@ abstract class HabitTemplate with _$HabitTemplate {
     required String id,
     @JsonKey(name: 'category_name') required String categoryName,
     required String name,
-    @JsonKey(name: 'icon_url') String? iconUrl,
     @JsonKey(name: 'habit_type') required HabitType habitType,
     @JsonKey(name: 'unit_name') required String unitName,
     @JsonKey(name: 'unit_abbreviation') String? unitAbbreviation,
