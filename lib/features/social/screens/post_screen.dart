@@ -68,9 +68,8 @@ class _PostScreenState extends ConsumerState<PostScreen> {
     final ui = context.ui;
     final isSignedIn = ref.watch(sessionProvider.select((s) => s.isSignedIn));
     final state = ref.watch(socialFeedProvider);
-    final post = state.currentPost?.id == widget.postId
-        ? state.currentPost
-        : null;
+    final post = state.detailPosts[widget.postId];
+    final postError = state.detailErrors[widget.postId];
 
     return Scaffold(
       backgroundColor: ui.base,
@@ -149,16 +148,13 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       username: post.author.username,
                       postId: post.id,
                     ),
-                  ] else if (_unavailable(state.currentPostError))
+                  ] else if (_unavailable(postError))
                     _UnavailablePost(
                       isSignedIn: isSignedIn,
                       onAction: () => _goBack(isSignedIn),
                     )
-                  else if (state.currentPostError != null)
-                    UiFailureInline(
-                      error: state.currentPostError,
-                      onRetry: _fetch,
-                    )
+                  else if (postError != null)
+                    UiFailureInline(error: postError, onRetry: _fetch)
                   else
                     const UiSkeletonPost(),
                 ],

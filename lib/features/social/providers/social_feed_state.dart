@@ -12,8 +12,8 @@ class SocialFeedState {
     this.total = 0,
     this.loading = false,
     this.error,
-    this.currentPost,
-    this.currentPostError,
+    this.detailPosts = const {},
+    this.detailErrors = const {},
     this.userPostsKey,
     this.userPosts = const [],
     this.userPostsTotal = 0,
@@ -26,8 +26,8 @@ class SocialFeedState {
   final int total;
   final bool loading;
   final Object? error;
-  final FeedPost? currentPost;
-  final Object? currentPostError;
+  final Map<String, FeedPost> detailPosts;
+  final Map<String, Object> detailErrors;
   final String? userPostsKey;
   final List<FeedPost> userPosts;
   final int userPostsTotal;
@@ -40,8 +40,8 @@ class SocialFeedState {
     int? total,
     bool? loading,
     Object? error = _unset,
-    Object? currentPost = _unset,
-    Object? currentPostError = _unset,
+    Map<String, FeedPost>? detailPosts,
+    Map<String, Object>? detailErrors,
     Object? userPostsKey = _unset,
     List<FeedPost>? userPosts,
     int? userPostsTotal,
@@ -54,12 +54,8 @@ class SocialFeedState {
       total: total ?? this.total,
       loading: loading ?? this.loading,
       error: identical(error, _unset) ? this.error : error,
-      currentPost: identical(currentPost, _unset)
-          ? this.currentPost
-          : currentPost as FeedPost?,
-      currentPostError: identical(currentPostError, _unset)
-          ? this.currentPostError
-          : currentPostError,
+      detailPosts: detailPosts ?? this.detailPosts,
+      detailErrors: detailErrors ?? this.detailErrors,
       userPostsKey: identical(userPostsKey, _unset)
           ? this.userPostsKey
           : userPostsKey as String?,

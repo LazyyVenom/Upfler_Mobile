@@ -19,7 +19,7 @@ const socialFeedPageSize = 20;
 
 class SocialFeedNotifier extends Notifier<SocialFeedState> {
   int _requestId = 0;
-  int _postRequestId = 0;
+  final Map<String, int> _postRequestIds = {};
   int _userPostsRequestId = 0;
   int _userPostsSize = 0;
   String? _userPostsExclude;
@@ -35,7 +35,7 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   SocialFeedState build() {
     ref.watch(currentUsernameProvider);
     _requestId++;
-    _postRequestId++;
+    _postRequestIds.clear();
     _userPostsRequestId++;
     _reacting.clear();
     _bookmarking.clear();
@@ -102,18 +102,29 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
   }
 
   Future<void> fetchPost(String postId) async {
-    final id = ++_postRequestId;
+    final id = (_postRequestIds[postId] ?? 0) + 1;
+    _postRequestIds[postId] = id;
+    bool stale() => _postRequestIds[postId] != id;
     final cached = _findPost(postId);
-    state = state.copyWith(currentPost: cached, currentPostError: null);
+    state = state.copyWith(
+      detailPosts: _withEntry(state.detailPosts, postId, cached),
+      detailErrors: _withEntry(state.detailErrors, postId, null),
+    );
     try {
       final post = await _social.fetchPost(postId);
-      if (id != _postRequestId) return;
-      state = state.copyWith(currentPost: post);
-    } catch (error) {
-      if (id != _postRequestId) return;
+      if (stale()) return;
       state = state.copyWith(
-        currentPost: null,
-        currentPostError: isCancelled(error) ? null : error,
+        detailPosts: _withEntry(state.detailPosts, postId, post),
+      );
+    } catch (error) {
+      if (stale()) return;
+      state = state.copyWith(
+        detailPosts: _withEntry(state.detailPosts, postId, null),
+        detailErrors: _withEntry(
+          state.detailErrors,
+          postId,
+          isCancelled(error) ? null : error,
+        ),
       );
     }
   }
@@ -264,9 +275,8 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     try {
       await _social.deletePost(postId);
       if (!_stillSignedInAs(username)) return;
-      final current = state.currentPost;
       state = state.copyWith(
-        currentPost: current?.id == postId ? null : current,
+        detailPosts: _withEntry(state.detailPosts, postId, null),
         userPosts: state.userPosts.where((post) => post.id != postId).toList(),
       );
       if (state.loading) unawaited(fetchFeed());
@@ -319,7 +329,6 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     bool byAuthor(FeedPost post) =>
         post.author.username.toLowerCase() == username.toLowerCase();
     final removed = state.posts.where(byAuthor).length;
-    final current = state.currentPost;
     final userPosts = state.userPosts.where((post) => !byAuthor(post)).toList();
     state = state.copyWith(
       posts: state.posts.where((post) => !byAuthor(post)).toList(),
@@ -327,13 +336,16 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
       userPosts: userPosts,
       userPostsTotal:
           state.userPostsTotal - (state.userPosts.length - userPosts.length),
-      currentPost: current != null && byAuthor(current) ? null : current,
+      detailPosts: {
+        for (final entry in state.detailPosts.entries)
+          if (!byAuthor(entry.value)) entry.key: entry.value,
+      },
     );
   }
 
   FeedPost? _findPost(String postId) {
-    final current = state.currentPost;
-    if (current?.id == postId) return current;
+    final detail = state.detailPosts[postId];
+    if (detail != null) return detail;
     for (final post in state.posts) {
       if (post.id == postId) return post;
     }
@@ -348,13 +360,29 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     FeedPost Function(FeedPost post) update,
   ) {
     FeedPost apply(FeedPost post) => post.id == postId ? update(post) : post;
-    final current = state.currentPost;
+    final detail = state.detailPosts[postId];
     return state.copyWith(
       posts: [for (final post in state.posts) apply(post)],
       userPosts: [for (final post in state.userPosts) apply(post)],
-      currentPost: current == null ? null : apply(current),
+      detailPosts: detail == null
+          ? null
+          : _withEntry(state.detailPosts, postId, update(detail)),
     );
   }
+}
+
+Map<String, T> _withEntry<T extends Object>(
+  Map<String, T> map,
+  String key,
+  T? value,
+) {
+  final next = {...map};
+  if (value == null) {
+    next.remove(key);
+  } else {
+    next[key] = value;
+  }
+  return next;
 }
 
 FeedPost _applyReaction(FeedPost post, ReactionType reaction) {
