@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/app/not_found_screen.dart';
 import 'package:upfler_mobile/app/splash_screen.dart';
+import 'package:upfler_mobile/app/stale_refresh.dart';
 import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/analytics/screen_name.dart';
 import 'package:upfler_mobile/dev/ui_kit_screen.dart';
@@ -22,7 +23,6 @@ import 'package:upfler_mobile/features/habits/screens/habit_templates_screen.dar
 import 'package:upfler_mobile/features/tasks/screens/task_jar_screen.dart';
 import 'package:upfler_mobile/features/today/screens/today_screen.dart';
 import 'package:upfler_mobile/features/you/you_routes.dart';
-import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/shared/layout/app_shell.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/layout/native_route.dart';
@@ -272,21 +272,38 @@ class TabShellHost extends ConsumerStatefulWidget {
 
 class _TabShellHostState extends ConsumerState<TabShellHost> {
   final _visited = <int>{};
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     _visited.add(widget.navigationShell.currentIndex);
+    _lifecycle = AppLifecycleListener(
+      onResume: () => refreshStaleUserData(ref),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(TabShellHost oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.location != widget.location) {
-      ref.read(unreadCountProvider.notifier).refreshIfStale();
-    }
     final index = widget.navigationShell.currentIndex;
-    if (oldWidget.navigationShell.currentIndex == index) return;
+    final tabChanged = oldWidget.navigationShell.currentIndex != index;
+    if (oldWidget.location != widget.location || tabChanged) {
+      final stale = {
+        StaleData.unread,
+        if (tabChanged) ...?staleDataByTab[index],
+      };
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) refreshStaleUserData(ref, stale);
+      });
+    }
+    if (!tabChanged) return;
     if (_visited.add(index)) return;
     final name = screenNameFor(widget.location.path);
     if (name != null) ref.read(analyticsProvider).screen(name);

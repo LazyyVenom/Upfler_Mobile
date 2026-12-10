@@ -109,4 +109,21 @@ void main() {
     await dio.get<dynamic>('/b');
     expect(adapter.countFor('/b'), 2);
   });
+
+  test('priming again replaces an expired entry', () async {
+    var now = DateTime(2026);
+    var version = 0;
+    final prefetch = ApiPrefetch(now: () => now);
+    final adapter = FakeResponderAdapter((_) => (200, {'v': ++version}));
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.test'))
+      ..httpClientAdapter = adapter
+      ..interceptors.add(PrefetchInterceptor(prefetch));
+
+    prefetch.prime(dio, [(path: '/a', query: const {})]);
+    now = now.add(prefetchLifetime + const Duration(seconds: 1));
+    prefetch.prime(dio, [(path: '/a', query: const {})]);
+    final res = await dio.get<Map<String, dynamic>>('/a');
+    expect(res.data, {'v': 2});
+    expect(adapter.countFor('/a'), 2);
+  });
 }

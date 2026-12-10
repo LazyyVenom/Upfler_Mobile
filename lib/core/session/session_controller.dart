@@ -153,6 +153,7 @@ class SessionController extends Notifier<SessionState> {
   Future<void>? _cleanup;
 
   Future<void> _clearSession() async {
+    ref.read(apiClientProvider).clearPrefetch();
     await Future.wait([
       _storage.clear(),
       ref.read(watchLinkProvider).unlink(),
@@ -251,6 +252,7 @@ class SessionController extends Notifier<SessionState> {
   }
 
   void handleAuthFailure() {
+    ref.read(apiClientProvider).clearPrefetch();
     if (state.status == SessionStatus.signedOut) {
       return;
     }

@@ -28,10 +28,12 @@ class ApiPrefetch {
   final Map<String, _Entry> _entries = {};
 
   void prime(Dio dio, Iterable<PrefetchRequest> requests) {
-    final expiresAt = _now().add(prefetchLifetime);
+    final now = _now();
+    final expiresAt = now.add(prefetchLifetime);
     for (final request in requests) {
       final key = prefetchKeyFor(request.path, request.query);
-      if (_entries.containsKey(key)) continue;
+      final existing = _entries[key];
+      if (existing != null && !now.isAfter(existing.expiresAt)) continue;
       final response = dio
           .get<dynamic>(
             request.path,

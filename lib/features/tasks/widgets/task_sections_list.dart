@@ -109,7 +109,7 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        ref.read(tasksProvider.notifier).ensureLoaded();
+        ref.read(tasksProvider.notifier).refreshIfStale();
       }
     });
   }

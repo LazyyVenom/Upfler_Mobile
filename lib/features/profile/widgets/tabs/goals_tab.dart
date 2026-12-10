@@ -48,7 +48,7 @@ class _MyGoalsState extends ConsumerState<_MyGoals> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(goalsProvider.notifier).ensureLoaded();
+      if (mounted) ref.read(goalsProvider.notifier).refreshIfStale();
     });
   }
 

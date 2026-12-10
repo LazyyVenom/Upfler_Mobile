@@ -13,6 +13,8 @@ import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 import 'package:upfler_mobile/core/watch/watch_link.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
+import 'package:upfler_mobile/features/auth/models/token.dart';
+import 'package:upfler_mobile/features/habits/data/habits_repository.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 
 import '../../support/fake_analytics.dart';
@@ -641,5 +643,53 @@ void main() {
       expect(container.read(sessionProvider).isSignedIn, isFalse);
       expect(container.read(sessionUserCacheProvider).read(), isNull);
     });
+
+    test(
+      'an expired session never serves its prefetch to the next user',
+      () async {
+        Map<String, dynamic> habit(String name) => {
+          'template_id': name,
+          'name': name,
+          'value': 0,
+          'streak': 0,
+          'target_value': 1,
+          'unit_name': null,
+          'unit_abbreviation': null,
+          'min_value': 0,
+          'target_type': 'DAILY',
+          'publishing_type': 'PRIVATE',
+        };
+        final adapter = FakeResponderAdapter((options) {
+          final user = options.headers['Authorization'] == 'Bearer b-access'
+              ? 'b'
+              : 'a';
+          return switch (options.path) {
+            '/users/me' => (200, {..._me, 'username': user}),
+            '/habits/me' => (200, [habit('habit-$user')]),
+            _ => (200, <String, dynamic>{}),
+          };
+        });
+        final container = await _container(
+          adapter,
+          InMemoryTokenStorage(access: 'a-access', refresh: 'a-refresh'),
+        );
+        await _settled(container);
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        expect(adapter.countFor('/habits/me'), 1);
+
+        container.read(sessionProvider.notifier).handleAuthFailure();
+        await container
+            .read(sessionProvider.notifier)
+            .applyTokens(
+              const Token(accessToken: 'b-access', refreshToken: 'b-refresh'),
+            );
+        expect(container.read(currentUsernameProvider), 'b');
+
+        final habits = await container
+            .read(habitsRepositoryProvider)
+            .fetchMine();
+        expect(habits.single.name, 'habit-b');
+      },
+    );
   });
 }

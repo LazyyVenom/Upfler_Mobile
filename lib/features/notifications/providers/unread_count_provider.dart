@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/core/session/freshness.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/notifications/data/notifications_repository.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
-
-const unreadCountFreshFor = Duration(seconds: 60);
 
 class UnreadCountController extends AsyncNotifier<int> {
   DateTime? _fetchedAt;
@@ -30,11 +29,7 @@ class UnreadCountController extends AsyncNotifier<int> {
       ref.mounted && ref.read(currentUsernameProvider) == username;
 
   Future<void> refreshIfStale() async {
-    final fetchedAt = _fetchedAt;
-    if (state.isLoading ||
-        _inFlight != null ||
-        fetchedAt != null &&
-            _now().difference(fetchedAt) < unreadCountFreshFor) {
+    if (state.isLoading || _inFlight != null || !isStale(_fetchedAt, _now())) {
       return;
     }
     await refresh();

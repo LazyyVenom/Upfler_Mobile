@@ -17,6 +17,8 @@ class ApiClient {
   void prefetch(Iterable<PrefetchRequest> requests) =>
       _prefetch.prime(dio, requests);
 
+  void clearPrefetch() => _prefetch.clear();
+
   void resetAuthState() {
     _prefetch.clear();
     _auth.resetAuthState();

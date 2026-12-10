@@ -320,9 +320,13 @@ class SocialFeedNotifier extends Notifier<SocialFeedState> {
     try {
       await _social.deletePost(postId);
       if (!_stillSignedInAs(username)) return;
+      final listed = state.userPosts.any((post) => post.id == postId);
       state = state.copyWith(
         detailPosts: _withEntry(state.detailPosts, postId, null),
         userPosts: state.userPosts.where((post) => post.id != postId).toList(),
+        userPostsTotal: listed && state.userPostsTotal > 0
+            ? state.userPostsTotal - 1
+            : null,
       );
       if (state.loading) unawaited(fetchFeed());
     } catch (_) {

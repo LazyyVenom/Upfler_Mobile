@@ -11,6 +11,7 @@ import 'package:upfler_mobile/app/splash_screen.dart';
 import 'package:upfler_mobile/core/session/session_user_cache.dart';
 import 'package:upfler_mobile/features/feed/screens/feed_screen.dart';
 import 'package:upfler_mobile/shared/layout/bottom_nav_item.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
 import '../features/social/support/social_test_support.dart';
@@ -94,6 +95,7 @@ Future<void> _boot(
   WidgetTester tester,
   _Backend backend, {
   bool cachedUser = false,
+  DateTime Function()? clock,
 }) async {
   tester.view.physicalSize = const Size(400, 900);
   tester.view.devicePixelRatio = 1;
@@ -108,7 +110,13 @@ Future<void> _boot(
     await prefs.setString(sessionUserKey, jsonEncode(_me));
   }
   await tester.pumpWidget(
-    ProviderScope(overrides: overrides, child: const UpflerApp()),
+    ProviderScope(
+      overrides: [
+        ...overrides,
+        if (clock != null) clockProvider.overrideWithValue(clock),
+      ],
+      child: const UpflerApp(),
+    ),
   );
 }
 
@@ -199,5 +207,50 @@ void main() {
     expect(backend.count('/users/me'), 1);
     expect(backend.count('/users/profile/demo'), 1);
     expect(backend.count('/social/users/demo/posts'), 1);
+  });
+
+  testWidgets('stale data refreshes on tab entry and on resume', (
+    tester,
+  ) async {
+    var now = DateTime.utc(2026, 12, 10, 9);
+    final backend = _Backend();
+    await _boot(tester, backend, cachedUser: true, clock: () => now);
+    await settleWidgets(tester);
+    await _tapTab(tester, 'Today');
+    await tester.tap(find.text('Tasks').first);
+    await settleWidgets(tester);
+    await _tapTab(tester, 'Feed');
+    expect(backend.count('/tasks/me'), 1);
+    expect(backend.count('/habits/me'), 1);
+
+    now = now.add(const Duration(seconds: 30));
+    await _tapTab(tester, 'Today');
+    expect(backend.count('/tasks/me'), 1);
+    expect(backend.count('/habits/me'), 1);
+
+    now = now.add(const Duration(seconds: 61));
+    await _tapTab(tester, 'Feed');
+    expect(backend.count('/habits/me'), 2);
+    expect(backend.count('/notifications/unread-count'), 2);
+    expect(backend.count('/tasks/me'), 1);
+    await _tapTab(tester, 'Today');
+    expect(backend.count('/tasks/me'), 2);
+    expect(backend.count('/tasks/me/stats'), 2);
+    expect(backend.count('/habits/me'), 2);
+
+    now = now.add(const Duration(minutes: 5));
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settleWidgets(tester);
+    expect(backend.count('/tasks/me'), 3);
+    expect(backend.count('/tasks/me/stats'), 3);
+    expect(backend.count('/habits/me'), 3);
+    expect(backend.count('/notifications/unread-count'), 3);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settleWidgets(tester);
+    expect(backend.count('/tasks/me'), 3);
+    expect(backend.count('/habits/me'), 3);
   });
 }

@@ -223,6 +223,38 @@ void main() {
     expect(container.read(socialFeedProvider).posts.map((p) => p.id), ['b']);
   });
 
+  test('deleting an own post lowers the profile post count', () async {
+    final adapter = FakeResponderAdapter((options) {
+      if (options.method == 'GET') {
+        return (
+          200,
+          pageJson([
+            postJson(id: 'a', username: demoUsername),
+            postJson(id: 'b', username: demoUsername),
+          ], total: 7),
+        );
+      }
+      return (204, null);
+    });
+    final container = _container(adapter);
+    final notifier = container.read(socialFeedProvider.notifier);
+    await notifier.fetchUserPosts(demoUsername, size: 10);
+    int? count() => notifier.fullUserPostsTotal(
+      container.read(socialFeedProvider),
+      demoUsername,
+    );
+    expect(count(), 7);
+
+    await notifier.deletePost('a');
+    expect(count(), 6);
+    expect(container.read(socialFeedProvider).userPosts.map((p) => p.id), [
+      'b',
+    ]);
+
+    await notifier.deletePost('missing');
+    expect(count(), 6);
+  });
+
   test('addPost prepends the created post', () async {
     final adapter = FakeResponderAdapter((options) {
       if (options.method == 'GET') {

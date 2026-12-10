@@ -5,6 +5,7 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/goals/data/goals_repository.dart';
 import 'package:upfler_mobile/features/goals/models/goal.dart';
 import 'package:upfler_mobile/features/goals/providers/goals_provider.dart';
+import 'package:upfler_mobile/shared/utils/clock.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 
@@ -94,5 +95,43 @@ void main() {
 
     await controller.delete('a');
     expect(container.read(goalsProvider).goals.map((g) => g.id), ['new']);
+  });
+
+  test('refreshIfStale refetches only after the freshness window', () async {
+    var now = DateTime.utc(2026, 12, 10);
+    final adapter = FakeResponderAdapter(
+      (_) => (
+        200,
+        {
+          'items': [_goalJson('g1')],
+          'total': 1,
+          'page': 1,
+          'size': 100,
+          'pages': 1,
+        },
+      ),
+    );
+    final container = ProviderContainer.test(
+      overrides: [
+        currentUsernameProvider.overrideWithValue('anubhav'),
+        goalsRepositoryProvider.overrideWithValue(
+          GoalsRepository(buildFakeDio(adapter)),
+        ),
+        clockProvider.overrideWithValue(() => now),
+      ],
+    );
+    final goals = container.read(goalsProvider.notifier);
+
+    await goals.refreshIfStale();
+    await goals.refreshIfStale();
+    expect(adapter.requests, hasLength(1));
+
+    now = now.add(const Duration(seconds: 59));
+    await goals.refreshIfStale();
+    expect(adapter.requests, hasLength(1));
+
+    now = now.add(const Duration(seconds: 2));
+    await goals.refreshIfStale();
+    expect(adapter.requests, hasLength(2));
   });
 }
