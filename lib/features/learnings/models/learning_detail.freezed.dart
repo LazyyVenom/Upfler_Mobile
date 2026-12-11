@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LearningDetail {
 
- String get id; String get title; String get takeaway; String? get category;@JsonKey(name: 'publishing_type') PublishingType? get publishingType;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt; PostAuthor get author;@JsonKey(name: 'is_owner') bool get isOwner;
+ String get id; String get title; String? get takeaway; String? get category;@JsonKey(name: 'publishing_type') PublishingType? get publishingType;@JsonKey(name: 'created_at') DateTime get createdAt;@JsonKey(name: 'updated_at') DateTime get updatedAt; PostAuthor get author;@JsonKey(name: 'is_owner') bool get isOwner;
 /// Create a copy of LearningDetail
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $LearningDetailCopyWith<$Res>  {
   factory $LearningDetailCopyWith(LearningDetail value, $Res Function(LearningDetail) _then) = _$LearningDetailCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, PostAuthor author,@JsonKey(name: 'is_owner') bool isOwner
+ String id, String title, String? takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, PostAuthor author,@JsonKey(name: 'is_owner') bool isOwner
 });
 
 
@@ -71,12 +71,12 @@ class _$LearningDetailCopyWithImpl<$Res>
 
 /// Create a copy of LearningDetail
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? takeaway = null,Object? category = freezed,Object? publishingType = freezed,Object? createdAt = null,Object? updatedAt = null,Object? author = null,Object? isOwner = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? takeaway = freezed,Object? category = freezed,Object? publishingType = freezed,Object? createdAt = null,Object? updatedAt = null,Object? author = null,Object? isOwner = null,}) {
   return _then(LearningDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,takeaway: null == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
-as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String,takeaway: freezed == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
+as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
 as PublishingType?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
@@ -176,7 +176,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  PostAuthor author, @JsonKey(name: 'is_owner')  bool isOwner)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String? takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  PostAuthor author, @JsonKey(name: 'is_owner')  bool isOwner)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LearningDetail() when $default != null:
 return $default(_that.id,_that.title,_that.takeaway,_that.category,_that.publishingType,_that.createdAt,_that.updatedAt,_that.author,_that.isOwner);case _:
@@ -197,7 +197,7 @@ return $default(_that.id,_that.title,_that.takeaway,_that.category,_that.publish
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  PostAuthor author, @JsonKey(name: 'is_owner')  bool isOwner)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String? takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  PostAuthor author, @JsonKey(name: 'is_owner')  bool isOwner)  $default,) {final _that = this;
 switch (_that) {
 case _LearningDetail():
 return $default(_that.id,_that.title,_that.takeaway,_that.category,_that.publishingType,_that.createdAt,_that.updatedAt,_that.author,_that.isOwner);case _:
@@ -217,7 +217,7 @@ return $default(_that.id,_that.title,_that.takeaway,_that.category,_that.publish
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  PostAuthor author, @JsonKey(name: 'is_owner')  bool isOwner)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String? takeaway,  String? category, @JsonKey(name: 'publishing_type')  PublishingType? publishingType, @JsonKey(name: 'created_at')  DateTime createdAt, @JsonKey(name: 'updated_at')  DateTime updatedAt,  PostAuthor author, @JsonKey(name: 'is_owner')  bool isOwner)?  $default,) {final _that = this;
 switch (_that) {
 case _LearningDetail() when $default != null:
 return $default(_that.id,_that.title,_that.takeaway,_that.category,_that.publishingType,_that.createdAt,_that.updatedAt,_that.author,_that.isOwner);case _:
@@ -232,12 +232,12 @@ return $default(_that.id,_that.title,_that.takeaway,_that.category,_that.publish
 @JsonSerializable()
 
 class _LearningDetail extends LearningDetail {
-  const _LearningDetail({required this.id, required this.title, required this.takeaway, this.category, @JsonKey(name: 'publishing_type') this.publishingType, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, required this.author, @JsonKey(name: 'is_owner') this.isOwner = false}): super._();
+  const _LearningDetail({required this.id, required this.title, this.takeaway, this.category, @JsonKey(name: 'publishing_type') this.publishingType, @JsonKey(name: 'created_at') required this.createdAt, @JsonKey(name: 'updated_at') required this.updatedAt, required this.author, @JsonKey(name: 'is_owner') this.isOwner = false}): super._();
   factory _LearningDetail.fromJson(Map<String, dynamic> json) => _$LearningDetailFromJson(json);
 
 @override final  String id;
 @override final  String title;
-@override final  String takeaway;
+@override final  String? takeaway;
 @override final  String? category;
 @override@JsonKey(name: 'publishing_type') final  PublishingType? publishingType;
 @override@JsonKey(name: 'created_at') final  DateTime createdAt;
@@ -280,7 +280,7 @@ abstract mixin class _$LearningDetailCopyWith<$Res> implements $LearningDetailCo
   factory _$LearningDetailCopyWith(_LearningDetail value, $Res Function(_LearningDetail) _then) = __$LearningDetailCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, PostAuthor author,@JsonKey(name: 'is_owner') bool isOwner
+ String id, String title, String? takeaway, String? category,@JsonKey(name: 'publishing_type') PublishingType? publishingType,@JsonKey(name: 'created_at') DateTime createdAt,@JsonKey(name: 'updated_at') DateTime updatedAt, PostAuthor author,@JsonKey(name: 'is_owner') bool isOwner
 });
 
 
@@ -297,12 +297,12 @@ class __$LearningDetailCopyWithImpl<$Res>
 
 /// Create a copy of LearningDetail
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? takeaway = null,Object? category = freezed,Object? publishingType = freezed,Object? createdAt = null,Object? updatedAt = null,Object? author = null,Object? isOwner = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? takeaway = freezed,Object? category = freezed,Object? publishingType = freezed,Object? createdAt = null,Object? updatedAt = null,Object? author = null,Object? isOwner = null,}) {
   return _then(_LearningDetail(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,takeaway: null == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
-as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String,takeaway: freezed == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
+as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as String?,publishingType: freezed == publishingType ? _self.publishingType : publishingType // ignore: cast_nullable_to_non_nullable
 as PublishingType?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable

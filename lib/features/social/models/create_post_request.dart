@@ -39,7 +39,7 @@ abstract class CreateAttachmentRequest with _$CreateAttachmentRequest {
 abstract class NewLearningRequest with _$NewLearningRequest {
   const factory NewLearningRequest({
     required String title,
-    required String takeaway,
+    String? takeaway,
     String? category,
   }) = _NewLearningRequest;
 

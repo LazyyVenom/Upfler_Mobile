@@ -15,6 +15,7 @@ import 'package:upfler_mobile/features/social/utils/social_actions.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
+import 'package:upfler_mobile/shared/utils/text.dart';
 
 class LearningDetailScreen extends ConsumerWidget {
   const LearningDetailScreen({super.key, required this.learningId});
@@ -158,7 +159,8 @@ class _LearningDetailCard extends ConsumerWidget {
     final timeZone = ref.watch(profileTimeZoneProvider);
     final author = item.author;
     final authorPath = tabPath(context, 'users/${author.username}');
-    final category = item.category;
+    final category = nonEmptyText(item.category);
+    final takeaway = nonEmptyText(item.takeaway);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(UiSpace.s4),
@@ -219,7 +221,7 @@ class _LearningDetailCard extends ConsumerWidget {
                 size: UiIconSize.sm,
                 color: ui.accent,
               ),
-              if (category != null && category.isNotEmpty)
+              if (category != null)
                 UiBadge(label: '#$category', size: UiBadgeSize.xs),
             ],
           ),
@@ -229,23 +231,24 @@ class _LearningDetailCard extends ConsumerWidget {
             weight: UiWeight.semibold,
             color: ui.textHeading,
           ),
-          Container(
-            padding: const EdgeInsets.only(left: UiSpace.s3),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
+          if (takeaway != null)
+            Container(
+              padding: const EdgeInsets.only(left: UiSpace.s3),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
+                ),
+              ),
+              child: ReplayMask(
+                child: UiText(
+                  '"$takeaway"',
+                  size: UiTextSize.sm,
+                  leading: UiLeading.normal,
+                  italic: true,
+                  color: ui.textSecondary,
+                ),
               ),
             ),
-            child: ReplayMask(
-              child: UiText(
-                '"${item.takeaway}"',
-                size: UiTextSize.sm,
-                leading: UiLeading.normal,
-                italic: true,
-                color: ui.textSecondary,
-              ),
-            ),
-          ),
           UiText(
             'Saved ${DateFormat('MMM d, y').format(inTimeZone(item.createdAt, timeZone))}',
             size: UiTextSize.s11,

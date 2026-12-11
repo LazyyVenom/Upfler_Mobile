@@ -109,4 +109,46 @@ void main() {
     expect(body['title'], 'Week 3');
     expect(body['content'], '');
   });
+
+  testWidgets('attaches a new learning with only a title', (tester) async {
+    final adapter = FakeResponderAdapter((options) {
+      if (options.path == '/learnings/me/categories') {
+        return (
+          200,
+          {
+            'items': ['Mindset'],
+          },
+        );
+      }
+      if (options.method == 'POST') {
+        return (201, postJson(title: 'Week 3', content: ''));
+      }
+      return (200, pageJson(<Object>[]));
+    });
+    await _pumpForm(tester, adapter);
+
+    await tester.tap(find.text('+ Learning'));
+    await tester.pumpAndSettle();
+    final attach = find.widgetWithText(UiButton, 'Attach Learning');
+    expect(tester.widget<UiButton>(attach).onPressed, isNull);
+    expect(find.text('Key takeaway or principle (optional)'), findsOneWidget);
+    expect(find.text('Mindset'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(2), ' Plan tonight ');
+    await tester.pumpAndSettle();
+    expect(tester.widget<UiButton>(attach).onPressed, isNotNull);
+    await tester.tap(attach);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(UiButton, 'Publish Post'));
+    await tester.pumpAndSettle();
+
+    final post = adapter.requests.singleWhere((r) => r.method == 'POST');
+    final body = post.json! as Map<String, dynamic>;
+    final attachment = (body['attachments'] as List).single as Map;
+    expect(attachment['new_learning'], {
+      'title': 'Plan tonight',
+      'takeaway': null,
+      'category': null,
+    });
+  });
 }

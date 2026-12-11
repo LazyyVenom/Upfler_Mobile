@@ -53,6 +53,7 @@ class UiChip extends StatelessWidget {
               ),
               maxLines: 1,
               softWrap: false,
+              overflow: TextOverflow.ellipsis,
             );
             final icon = leadingIcon;
             return AnimatedContainer(
@@ -80,7 +81,7 @@ class UiChip extends StatelessWidget {
                       data: IconThemeData(color: foreground),
                       child: icon,
                     ),
-                  text,
+                  Flexible(child: text),
                   if (onRemove != null)
                     Semantics(
                       button: true,

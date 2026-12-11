@@ -10,7 +10,7 @@ _LearningDetail _$LearningDetailFromJson(Map<String, dynamic> json) =>
     _LearningDetail(
       id: json['id'] as String,
       title: json['title'] as String,
-      takeaway: json['takeaway'] as String,
+      takeaway: json['takeaway'] as String?,
       category: json['category'] as String?,
       publishingType: $enumDecodeNullable(
         _$PublishingTypeEnumMap,

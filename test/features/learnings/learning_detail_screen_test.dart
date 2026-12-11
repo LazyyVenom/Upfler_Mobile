@@ -12,11 +12,13 @@ import '../social/support/social_test_support.dart';
 Map<String, dynamic> learningJson({
   bool isOwner = false,
   String publishingType = 'PUBLIC',
+  String? takeaway = 'Consistency beats intensity.',
+  String? category = 'Mindset',
 }) => {
   'id': 'l1',
   'title': 'Small steps',
-  'takeaway': 'Consistency beats intensity.',
-  'category': 'Mindset',
+  'takeaway': takeaway,
+  'category': category,
   'publishing_type': publishingType,
   'created_at': '2026-10-14T09:00:00Z',
   'updated_at': '2026-10-14T09:00:00Z',
@@ -64,6 +66,18 @@ void main() {
     pending.complete((200, learningJson()));
     await tester.pumpAndSettle();
     expect(find.text('Small steps'), findsOneWidget);
+  });
+
+  testWidgets('shows a learning with only a title', (tester) async {
+    await _pump(
+      tester,
+      _adapter((_) => (200, learningJson(takeaway: null, category: null))),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Small steps'), findsOneWidget);
+    expect(find.textContaining('"'), findsNothing);
+    expect(find.textContaining('#'), findsNothing);
   });
 
   testWidgets('shows someone else\'s learning without owner actions', (

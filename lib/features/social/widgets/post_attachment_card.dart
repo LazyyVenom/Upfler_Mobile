@@ -13,6 +13,7 @@ import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
+import 'package:upfler_mobile/shared/utils/text.dart';
 
 class PostAttachmentCard extends StatelessWidget {
   const PostAttachmentCard({
@@ -101,7 +102,7 @@ class _HabitLogCard extends StatelessWidget {
     final value = snapshot?.loggedValue ?? snapshot?.value ?? 0;
     final target = snapshot?.targetValue ?? 0;
     final isComplete = target > 0 ? value >= target : value > 0;
-    final name = _nonEmpty(snapshot?.habitName) ?? 'Habit Log';
+    final name = nonEmptyText(snapshot?.habitName) ?? 'Habit Log';
     final unit = snapshot?.unit ?? '';
     final streak = snapshot?.streakDays ?? 0;
 
@@ -187,7 +188,8 @@ class _LearningCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final category = _nonEmpty(snapshot?.category);
+    final category = nonEmptyText(snapshot?.category);
+    final takeaway = nonEmptyText(snapshot?.takeaway);
     return UiCard(
       size: UiCardSize.sm,
       onTap: onTap,
@@ -205,7 +207,7 @@ class _LearningCard extends StatelessWidget {
               ),
               Expanded(
                 child: UiText(
-                  _nonEmpty(snapshot?.title) ?? 'Key Principle',
+                  nonEmptyText(snapshot?.title) ?? 'Key Principle',
                   size: UiTextSize.xs,
                   weight: UiWeight.semibold,
                   color: ui.text,
@@ -220,23 +222,24 @@ class _LearningCard extends StatelessWidget {
                 ),
             ],
           ),
-          Container(
-            padding: const EdgeInsets.only(left: UiSpace.s2_5),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
+          if (takeaway != null)
+            Container(
+              padding: const EdgeInsets.only(left: UiSpace.s2_5),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
+                ),
+              ),
+              child: ReplayMask(
+                child: UiText(
+                  '"$takeaway"',
+                  size: UiTextSize.xs,
+                  leading: UiLeading.normal,
+                  italic: true,
+                  color: ui.textSecondary,
+                ),
               ),
             ),
-            child: ReplayMask(
-              child: UiText(
-                '"${snapshot?.takeaway ?? ''}"',
-                size: UiTextSize.xs,
-                leading: UiLeading.normal,
-                italic: true,
-                color: ui.textSecondary,
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -265,7 +268,7 @@ class _GoalCard extends StatelessWidget {
           ),
           Expanded(
             child: UiText(
-              _nonEmpty(snapshot?.title) ?? 'Goal Milestone',
+              nonEmptyText(snapshot?.title) ?? 'Goal Milestone',
               size: UiTextSize.xs,
               weight: UiWeight.semibold,
               color: ui.text,
@@ -305,7 +308,7 @@ class _TaskCard extends StatelessWidget {
           ),
           Expanded(
             child: UiText(
-              _nonEmpty(snapshot?.title) ?? 'Completed Task',
+              nonEmptyText(snapshot?.title) ?? 'Completed Task',
               size: UiTextSize.xs,
               weight: UiWeight.semibold,
               color: ui.text,
@@ -317,6 +320,3 @@ class _TaskCard extends StatelessWidget {
     );
   }
 }
-
-String? _nonEmpty(String? value) =>
-    value == null || value.isEmpty ? null : value;

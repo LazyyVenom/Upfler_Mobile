@@ -610,7 +610,7 @@ $NewLearningRequestCopyWith<$Res>? get newLearning {
 /// @nodoc
 mixin _$NewLearningRequest {
 
- String get title; String get takeaway; String? get category;
+ String get title; String? get takeaway; String? get category;
 /// Create a copy of NewLearningRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -648,7 +648,7 @@ abstract mixin class $NewLearningRequestCopyWith<$Res>  {
   factory $NewLearningRequestCopyWith(NewLearningRequest value, $Res Function(NewLearningRequest) _then) = _$NewLearningRequestCopyWithImpl;
 @useResult
 $Res call({
- String title, String takeaway, String? category
+ String title, String? takeaway, String? category
 });
 
 
@@ -665,11 +665,11 @@ class _$NewLearningRequestCopyWithImpl<$Res>
 
 /// Create a copy of NewLearningRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? takeaway = null,Object? category = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? takeaway = freezed,Object? category = freezed,}) {
   return _then(NewLearningRequest(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,takeaway: null == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
-as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String,takeaway: freezed == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
+as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -755,7 +755,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  String takeaway,  String? category)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String title,  String? takeaway,  String? category)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _NewLearningRequest() when $default != null:
 return $default(_that.title,_that.takeaway,_that.category);case _:
@@ -776,7 +776,7 @@ return $default(_that.title,_that.takeaway,_that.category);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  String takeaway,  String? category)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String title,  String? takeaway,  String? category)  $default,) {final _that = this;
 switch (_that) {
 case _NewLearningRequest():
 return $default(_that.title,_that.takeaway,_that.category);case _:
@@ -796,7 +796,7 @@ return $default(_that.title,_that.takeaway,_that.category);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  String takeaway,  String? category)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String title,  String? takeaway,  String? category)?  $default,) {final _that = this;
 switch (_that) {
 case _NewLearningRequest() when $default != null:
 return $default(_that.title,_that.takeaway,_that.category);case _:
@@ -811,11 +811,11 @@ return $default(_that.title,_that.takeaway,_that.category);case _:
 @JsonSerializable()
 
 class _NewLearningRequest implements NewLearningRequest {
-  const _NewLearningRequest({required this.title, required this.takeaway, this.category});
+  const _NewLearningRequest({required this.title, this.takeaway, this.category});
   factory _NewLearningRequest.fromJson(Map<String, dynamic> json) => _$NewLearningRequestFromJson(json);
 
 @override final  String title;
-@override final  String takeaway;
+@override final  String? takeaway;
 @override final  String? category;
 
 /// Create a copy of NewLearningRequest
@@ -853,7 +853,7 @@ abstract mixin class _$NewLearningRequestCopyWith<$Res> implements $NewLearningR
   factory _$NewLearningRequestCopyWith(_NewLearningRequest value, $Res Function(_NewLearningRequest) _then) = __$NewLearningRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String title, String takeaway, String? category
+ String title, String? takeaway, String? category
 });
 
 
@@ -870,11 +870,11 @@ class __$NewLearningRequestCopyWithImpl<$Res>
 
 /// Create a copy of NewLearningRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? takeaway = null,Object? category = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = null,Object? takeaway = freezed,Object? category = freezed,}) {
   return _then(_NewLearningRequest(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String,takeaway: null == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
-as String,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
+as String,takeaway: freezed == takeaway ? _self.takeaway : takeaway // ignore: cast_nullable_to_non_nullable
+as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
