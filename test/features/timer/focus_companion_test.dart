@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/models/reward_summary.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
+import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
@@ -13,6 +14,7 @@ import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart
 import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart';
 import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_pet.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
 
@@ -58,10 +60,13 @@ Future<ProviderContainer> _pump(
   return container;
 }
 
+Finder _anim(PetAnim anim) =>
+    find.byWidgetPredicate((w) => w is PixelPet && w.anim == anim);
+
+final _laptop = find.byKey(const Key('focus-pet-laptop'));
+
 void main() {
-  testWidgets('the primary pet rests under the timer while it runs', (
-    tester,
-  ) async {
+  testWidgets('the pet works at a laptop while the timer runs', (tester) async {
     final clock = FakeClock(t0);
     await _pump(
       tester,
@@ -75,14 +80,41 @@ void main() {
 
     await tester.tap(find.text('Start'));
     await tester.pump();
-    expect(_pet(PetMood.sleepy), findsOneWidget);
-    expect(_pet(PetMood.content), findsNothing);
-    expect(find.text('Ember is resting while you focus'), findsOneWidget);
+    expect(_pet(PetMood.sleepy), findsNothing);
+    expect(_anim(PetAnim.idle), findsOneWidget);
+    expect(_laptop, findsOneWidget);
+    expect(find.text('Ember is working alongside you'), findsOneWidget);
 
     clock.now = t0 + 5 * 1000;
     await tester.tap(find.text('Pause'));
     await tester.pump();
-    expect(_pet(PetMood.content), findsOneWidget);
+    expect(_anim(PetAnim.sleeping), findsOneWidget);
+    expect(_pet(PetMood.sleepy), findsOneWidget);
+    expect(_laptop, findsNothing);
+    expect(find.text('Ember is napping until you resume'), findsOneWidget);
+  });
+
+  testWidgets('the pet celebrates a completed session', (tester) async {
+    final clock = FakeClock(t0);
+    final container = await _pump(
+      tester,
+      focusAdapter(petsMe: petsMeJson()),
+      child: const TimerScreen(),
+      clock: clock,
+    );
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    clock.now = t0 + 25 * 60 * 1000;
+    container.read(focusTimerProvider.notifier).tick();
+    await settleWidgets(tester);
+
+    expect(_anim(PetAnim.happy), findsOneWidget);
+    expect(find.text('Ember is celebrating with you'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    expect(_anim(PetAnim.happy), findsNothing);
+    expect(_anim(PetAnim.idle), findsOneWidget);
   });
 
   testWidgets('the pet stays content while a break runs', (tester) async {
@@ -126,12 +158,90 @@ void main() {
 
     await tester.tap(find.text('Start'));
     await tester.pump();
-    expect(_pet(PetMood.sleepy), findsOneWidget);
+    expect(_pet(PetMood.sleepy), findsNothing);
+    expect(_laptop, findsOneWidget);
 
     clock.now = t0 + 5 * 1000;
     await tester.tap(find.text('Pause'));
     await tester.pump();
-    expect(_pet(PetMood.content), findsOneWidget);
+    expect(_anim(PetAnim.sleeping), findsOneWidget);
+  });
+
+  testWidgets('the laptop sits beside the shifted pet, not over it', (
+    tester,
+  ) async {
+    final pet = Pet.fromJson(petJson());
+    Future<void> show(FocusPetStatus status) => tester.pumpWidget(
+      MaterialApp(
+        theme: themeFor(Brightness.light, AccentId.indigo),
+        home: Center(
+          child: FocusPet(pet: pet, status: status, size: 100),
+        ),
+      ),
+    );
+
+    await show(FocusPetStatus.running);
+    final box = tester.getRect(find.byType(FocusPet));
+    final laptop = tester.getRect(_laptop);
+    expect(laptop.width, closeTo(40, 0.01));
+    expect(laptop.right, closeTo(box.right, 0.01));
+    expect(laptop.bottom, closeTo(box.bottom - 4, 0.01));
+    final body = tester.widget<Transform>(
+      find.byKey(const Key('focus-pet-body')),
+    );
+    expect(body.transform.getTranslation().x, closeTo(-20, 0.01));
+    final petCenter = tester.getCenter(find.byType(PixelPet));
+    expect(petCenter.dx, lessThan(laptop.left));
+
+    await show(FocusPetStatus.paused);
+    expect(_laptop, findsNothing);
+    expect(
+      tester
+          .widget<Transform>(find.byKey(const Key('focus-pet-body')))
+          .transform
+          .getTranslation()
+          .x,
+      0,
+    );
+
+    await show(FocusPetStatus.idle);
+    expect(_laptop, findsOneWidget);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the working pet bobs unless animations are disabled', (
+    tester,
+  ) async {
+    final pet = Pet.fromJson(petJson());
+    double bob() => tester
+        .widget<Transform>(find.byKey(const Key('focus-pet-body')))
+        .transform
+        .getTranslation()
+        .y;
+
+    Future<List<double>> sample({required bool reduce}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: themeFor(Brightness.light, AccentId.indigo),
+          home: MediaQuery(
+            data: MediaQueryData(disableAnimations: reduce),
+            child: Center(
+              child: FocusPet(pet: pet, status: FocusPetStatus.running),
+            ),
+          ),
+        ),
+      );
+      final offsets = <double>[];
+      for (var i = 0; i < 4; i++) {
+        offsets.add(bob());
+        await tester.pump(const Duration(milliseconds: 400));
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+      return offsets;
+    }
+
+    expect((await sample(reduce: false)).toSet().length, greaterThan(1));
+    expect((await sample(reduce: true)).toSet(), {0.0});
   });
 
   testWidgets('no pet is shown when none are loaded', (tester) async {

@@ -12,6 +12,8 @@ const defaultFocusSettings = FocusSettings(
 
 const focusPresetMinutes = [15, 25, 60];
 
+const focusMinRecordSeconds = 10;
+
 FocusMode nextBreakMode(int sessionsCompleted, int longBreakInterval) {
   return sessionsCompleted % longBreakInterval == 0
       ? FocusMode.longBreak

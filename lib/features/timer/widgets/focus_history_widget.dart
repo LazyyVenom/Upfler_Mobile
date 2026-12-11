@@ -193,12 +193,15 @@ class _HistoryRow extends StatelessWidget {
                   color: ui.text,
                 ),
                 UiText(
-                  formatRelativeTime(
-                    session.endedAt,
-                    now: now,
-                    timeZone: timeZone,
-                    style: RelativeTimeStyle.focusHistory,
-                  ),
+                  [
+                    formatRelativeTime(
+                      session.endedAt,
+                      now: now,
+                      timeZone: timeZone,
+                      style: RelativeTimeStyle.focusHistory,
+                    ),
+                    if (isTimer && !session.completed) 'Ended early',
+                  ].join(' · '),
                   size: UiTextSize.s10,
                   weight: UiWeight.medium,
                   color: ui.textMuted,

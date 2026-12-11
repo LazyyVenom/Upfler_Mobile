@@ -60,57 +60,199 @@ void main() {
     timer.pause();
   });
 
-  test('end saves the elapsed time as a session', () async {
+  test('pause records pausedAt and resume clears it', () async {
     final clock = FakeClock(t0);
-    final adapter = focusAdapter();
-    final c = await focusContainer(adapter: adapter, clock: clock);
+    final c = await focusContainer(adapter: focusAdapter(), clock: clock);
     final timer = c.read(focusTimerProvider.notifier);
 
     timer.start();
-    clock.now = t0 + 10 * _minute;
-    timer.end();
-    await settleAsync();
-
-    final posts = requestsTo(adapter, 'POST', '/focus/sessions');
-    expect(posts, hasLength(1));
-    final body = posts.single.data as Map;
-    expect(body['duration_seconds'], 600);
-    expect(body['planned_seconds'], 1500);
-    expect(c.read(focusTimerProvider).isRunning, isFalse);
-    expect(c.read(focusTimerProvider).sessionStartedAt, isNull);
-    expect(c.read(focusTimerProvider).timeLeftSeconds, 1500);
-  });
-
-  test('end after a pause saves the elapsed time', () async {
-    final clock = FakeClock(t0);
-    final adapter = focusAdapter();
-    final c = await focusContainer(adapter: adapter, clock: clock);
-    final timer = c.read(focusTimerProvider.notifier);
-
-    timer.start();
-    clock.now = t0 + 5 * _minute;
+    expect(c.read(focusTimerProvider).pausedAt, isNull);
+    clock.now = t0 + 3 * _minute;
     timer.pause();
-    timer.end();
-    await settleAsync();
+    expect(c.read(focusTimerProvider).pausedAt, t0 + 3 * _minute);
 
-    final posts = requestsTo(adapter, 'POST', '/focus/sessions');
-    expect((posts.single.data as Map)['duration_seconds'], 300);
+    final stored = c.read(focusLocalStoreProvider).readTimer();
+    expect(stored?.pausedAt, t0 + 3 * _minute);
+
+    clock.now = t0 + 4 * _minute;
+    timer.start();
+    expect(c.read(focusTimerProvider).pausedAt, isNull);
+    timer.pause();
   });
 
-  test('end under a minute discards without a session', () async {
+  test(
+    'end after a pause saves a partial session ending at the pause',
+    () async {
+      final clock = FakeClock(t0);
+      final adapter = focusAdapter(habits: [habitJson()]);
+      final c = await focusContainer(adapter: adapter, clock: clock);
+      await c.read(myHabitsProvider.future);
+      final timer = c.read(focusTimerProvider.notifier);
+      timer.selectHabit(habitTemplateId);
+
+      timer.start();
+      final clientSessionId = c.read(focusTimerProvider).clientSessionId!;
+      clock.now = t0 + 4 * _minute;
+      timer.pause();
+      clock.now = t0 + 6 * _minute;
+      timer.start();
+      clock.now = t0 + 7 * _minute + 30 * 1000;
+      timer.pause();
+      clock.now = t0 + 20 * _minute;
+      timer.end();
+      await settleAsync();
+
+      final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+      expect(posts, hasLength(1));
+      expect(posts.single.data, {
+        'kind': 'TIMER',
+        'mode': 'FOCUS',
+        'template_id': habitTemplateId,
+        'planned_seconds': 1500,
+        'duration_seconds': 330,
+        'started_at': DateTime.fromMillisecondsSinceEpoch(
+          t0,
+          isUtc: true,
+        ).toIso8601String(),
+        'ended_at': DateTime.fromMillisecondsSinceEpoch(
+          t0 + 7 * _minute + 30 * 1000,
+          isUtc: true,
+        ).toIso8601String(),
+        'completed': false,
+        'log_to_habit': true,
+        'client_session_id': clientSessionId,
+      });
+
+      final state = c.read(focusTimerProvider);
+      expect(state.mode, FocusMode.focus);
+      expect(state.isRunning, isFalse);
+      expect(state.sessionStartedAt, isNull);
+      expect(state.clientSessionId, isNull);
+      expect(state.pausedAt, isNull);
+      expect(state.timeLeftSeconds, 1500);
+      expect(state.sessionsCompleted, 0);
+    },
+  );
+
+  test(
+    'a partial session does not log to the habit when auto log is off',
+    () async {
+      final clock = FakeClock(t0);
+      final adapter = focusAdapter(habits: [habitJson()]);
+      final c = await focusContainer(
+        adapter: adapter,
+        clock: clock,
+        storedValues: {
+          focusTimerStorageKey: encodeJson({
+            'mode': 'FOCUS',
+            'durationMinutes': 25,
+            'timeLeftSeconds': 1200,
+            'isRunning': false,
+            'targetEndTime': null,
+            'pausedAt': t0 + 5 * _minute,
+            'sessionsCompleted': 2,
+            'sessionStartedAt': DateTime.fromMillisecondsSinceEpoch(
+              t0,
+              isUtc: true,
+            ).toIso8601String(),
+            'clientSessionId': 'cid-paused',
+            'selectedHabitId': habitTemplateId,
+            'autoLogOnComplete': false,
+          }),
+        },
+      );
+      await c.read(myHabitsProvider.future);
+      clock.now = t0 + 30 * _minute;
+      c.read(focusTimerProvider.notifier).end();
+      await settleAsync();
+
+      final body =
+          requestsTo(adapter, 'POST', '/focus/sessions').single.data as Map;
+      expect(body['duration_seconds'], 300);
+      expect(body['completed'], isFalse);
+      expect(body['log_to_habit'], isFalse);
+      expect(body['template_id'], habitTemplateId);
+      expect(
+        body['ended_at'],
+        DateTime.fromMillisecondsSinceEpoch(
+          t0 + 5 * _minute,
+          isUtc: true,
+        ).toIso8601String(),
+      );
+      expect(c.read(focusTimerProvider).sessionsCompleted, 2);
+    },
+  );
+
+  test('end under ten seconds discards without a session', () async {
     final clock = FakeClock(t0);
     final adapter = focusAdapter();
     final c = await focusContainer(adapter: adapter, clock: clock);
     final timer = c.read(focusTimerProvider.notifier);
 
     timer.start();
-    clock.now = t0 + 30 * 1000;
+    clock.now = t0 + 9 * 1000;
+    timer.pause();
     timer.end();
     await settleAsync();
 
     expect(requestsTo(adapter, 'POST', '/focus/sessions'), isEmpty);
     expect(c.read(focusTimerProvider).sessionStartedAt, isNull);
     expect(c.read(focusTimerProvider).timeLeftSeconds, 1500);
+    expect(await focusStoredValues(), isEmpty);
+  });
+
+  test('end at ten seconds saves a partial session', () async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    clock.now = t0 + 10 * 1000;
+    timer.pause();
+    timer.end();
+    await settleAsync();
+
+    final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+    expect((posts.single.data as Map)['duration_seconds'], 10);
+    expect((posts.single.data as Map)['completed'], isFalse);
+  });
+
+  test('end during a break does nothing', () async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    final c = await focusContainer(adapter: adapter, clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    clock.now = t0 + 1500 * 1000;
+    timer.tick();
+    await settleAsync();
+    timer.start();
+    clock.now = t0 + 1560 * 1000;
+    timer.pause();
+    timer.end();
+    await settleAsync();
+
+    expect(requestsTo(adapter, 'POST', '/focus/sessions'), hasLength(1));
+    expect(c.read(focusTimerProvider).mode, FocusMode.shortBreak);
+    expect(c.read(focusTimerProvider).sessionStartedAt, isNotNull);
+  });
+
+  test('completion marks lastCompletedAt until the next start', () async {
+    final clock = FakeClock(t0);
+    final c = await focusContainer(adapter: focusAdapter(), clock: clock);
+    final timer = c.read(focusTimerProvider.notifier);
+
+    timer.start();
+    clock.now = t0 + 1500 * 1000;
+    timer.tick();
+    await settleAsync();
+    expect(c.read(focusTimerProvider).lastCompletedAt, t0 + 1500 * 1000);
+
+    timer.start();
+    expect(c.read(focusTimerProvider).lastCompletedAt, isNull);
+    timer.pause();
   });
 
   test('end after the target time completes the full session', () async {

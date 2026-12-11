@@ -13,6 +13,7 @@ abstract class FocusTimerState with _$FocusTimerState {
     required int timeLeftSeconds,
     @Default(false) bool isRunning,
     int? targetEndTime,
+    int? pausedAt,
     @Default(0) int sessionsCompleted,
     DateTime? sessionStartedAt,
     String? clientSessionId,
@@ -20,6 +21,7 @@ abstract class FocusTimerState with _$FocusTimerState {
     @Default(true) bool autoLogOnComplete,
     @JsonKey(includeFromJson: false, includeToJson: false)
     SessionCelebration? lastCelebration,
+    @JsonKey(includeFromJson: false, includeToJson: false) int? lastCompletedAt,
   }) = _FocusTimerState;
 
   factory FocusTimerState.fromJson(Map<String, dynamic> json) =>

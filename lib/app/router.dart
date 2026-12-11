@@ -19,6 +19,7 @@ import 'package:upfler_mobile/features/profile/profile_routes.dart';
 import 'package:upfler_mobile/features/profile/screens/profile_view.dart';
 import 'package:upfler_mobile/features/social/social_routes.dart';
 import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
+import 'package:upfler_mobile/features/timer/timer_routes.dart';
 import 'package:upfler_mobile/features/habits/screens/habit_templates_screen.dart';
 import 'package:upfler_mobile/features/tasks/screens/task_jar_screen.dart';
 import 'package:upfler_mobile/features/today/screens/today_screen.dart';
@@ -231,6 +232,7 @@ List<RouteBase> appRoutes({ObserverFactory? observer}) => [
   tabShellRoute(observer: observer),
   ...socialRoutes,
   ...learningsRoutes,
+  ...focusRoutes,
 ];
 
 final routerProvider = Provider<GoRouter>((ref) {

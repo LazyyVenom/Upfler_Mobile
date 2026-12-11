@@ -7,6 +7,7 @@ import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_clock_provider.dart';
 import 'package:upfler_mobile/features/timer/providers/focus_notice_provider.dart';
 import 'package:upfler_mobile/features/timer/screens/timer_screen.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_fullscreen_shell.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_widgets.dart';
 
@@ -127,7 +128,7 @@ void main() {
     expect(find.text('Pause'), findsNothing);
   });
 
-  testWidgets('End appears while running and saves the session', (
+  testWidgets('End appears only after pausing and confirms a partial save', (
     tester,
   ) async {
     final clock = FakeClock(t0);
@@ -137,15 +138,75 @@ void main() {
     expect(find.text('End'), findsNothing);
     await tester.tap(find.text('Start'));
     await tester.pump();
-    expect(find.text('End'), findsOneWidget);
+    expect(find.text('End'), findsNothing);
 
-    clock.now = t0 + 5 * 60 * 1000;
+    clock.now = t0 + (5 * 60 + 12) * 1000;
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    expect(find.text('Resume'), findsOneWidget);
     await tester.tap(find.text('End'));
+    await tester.pump();
+
+    expect(find.text('Save 5m 12s as a partial session?'), findsOneWidget);
+    expect(find.text('Resume'), findsNothing);
+    await tester.tap(find.text('Cancel'));
+    await tester.pump();
+    expect(find.text('Resume'), findsOneWidget);
+    expect(requestsTo(adapter, 'POST', '/focus/sessions'), isEmpty);
+
+    await tester.tap(find.text('End'));
+    await tester.pump();
+    await tester.tap(find.text('End session'));
     await settleWidgets(tester);
 
-    expect(requestsTo(adapter, 'POST', '/focus/sessions'), hasLength(1));
+    final posts = requestsTo(adapter, 'POST', '/focus/sessions');
+    expect(posts, hasLength(1));
+    expect((posts.single.data as Map)['completed'], isFalse);
+    expect((posts.single.data as Map)['duration_seconds'], 312);
     expect(find.text('End'), findsNothing);
     expect(find.text('Start'), findsOneWidget);
+    expect(find.textContaining('Ended early'), findsOneWidget);
+  });
+
+  testWidgets('End under ten seconds offers to end without saving', (
+    tester,
+  ) async {
+    final clock = FakeClock(t0);
+    final adapter = focusAdapter();
+    await _pumpScreen(tester, adapter, clock: clock);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    clock.now = t0 + 4 * 1000;
+    await tester.tap(find.text('Pause'));
+    await tester.pump();
+    await tester.tap(find.text('End'));
+    await tester.pump();
+
+    expect(find.text('End without saving?'), findsOneWidget);
+    await tester.tap(find.text('End session'));
+    await settleWidgets(tester);
+
+    expect(requestsTo(adapter, 'POST', '/focus/sessions'), isEmpty);
+    expect(find.text('Start'), findsOneWidget);
+  });
+
+  testWidgets('history marks incomplete timer sessions as ended early', (
+    tester,
+  ) async {
+    final partial = {
+      ..._savedSession(),
+      'id': 'sess-partial',
+      'client_session_id': 'c-partial',
+      'duration_seconds': 600,
+      'completed': false,
+    };
+    await _pumpScreen(
+      tester,
+      focusAdapter(sessions: [_savedSession(), partial]),
+    );
+
+    expect(find.textContaining('Ended early'), findsOneWidget);
   });
 
   testWidgets('stopwatch Finish lives in the card next to the controls', (
@@ -168,10 +229,10 @@ void main() {
     expect(find.text('Resume'), findsOneWidget);
     final card = find.ancestor(
       of: find.text('Finish'),
-      matching: find.byType(Container),
+      matching: find.byType(FocusClockCard),
     );
     expect(
-      find.descendant(of: card.last, matching: find.text('Resume')),
+      find.descendant(of: card, matching: find.text('Resume')),
       findsOneWidget,
     );
   });
