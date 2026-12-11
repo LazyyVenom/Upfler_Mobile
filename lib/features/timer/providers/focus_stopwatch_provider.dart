@@ -17,7 +17,6 @@ import 'package:upfler_mobile/features/timer/utils/focus_clock.dart';
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 
 const _tickInterval = Duration(milliseconds: 500);
-const _minRecordSeconds = 10;
 
 class FocusStopwatchController extends Notifier<FocusStopwatchState> {
   Timer? _ticker;
@@ -95,7 +94,7 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
     final session = _takeSession();
     state = _cleared();
     _persist();
-    if (session.seconds >= _minRecordSeconds &&
+    if (session.seconds >= focusMinRecordSeconds &&
         session.clientSessionId != null) {
       unawaited(_record(session, logToHabit: false));
     }
@@ -105,7 +104,7 @@ class FocusStopwatchController extends Notifier<FocusStopwatchState> {
     final session = _takeSession();
     state = _cleared();
     _persist();
-    if (session.seconds < _minRecordSeconds ||
+    if (session.seconds < focusMinRecordSeconds ||
         session.clientSessionId == null) {
       return;
     }

@@ -15,6 +15,7 @@ _FocusTimerState _$FocusTimerStateFromJson(Map<String, dynamic> json) =>
       timeLeftSeconds: (json['timeLeftSeconds'] as num).toInt(),
       isRunning: json['isRunning'] as bool? ?? false,
       targetEndTime: (json['targetEndTime'] as num?)?.toInt(),
+      pausedAt: (json['pausedAt'] as num?)?.toInt(),
       sessionsCompleted: (json['sessionsCompleted'] as num?)?.toInt() ?? 0,
       sessionStartedAt: json['sessionStartedAt'] == null
           ? null
@@ -31,6 +32,7 @@ Map<String, dynamic> _$FocusTimerStateToJson(_FocusTimerState instance) =>
       'timeLeftSeconds': instance.timeLeftSeconds,
       'isRunning': instance.isRunning,
       'targetEndTime': instance.targetEndTime,
+      'pausedAt': instance.pausedAt,
       'sessionsCompleted': instance.sessionsCompleted,
       'sessionStartedAt': instance.sessionStartedAt?.toIso8601String(),
       'clientSessionId': instance.clientSessionId,

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/pets/providers/pets_provider.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
@@ -9,11 +9,14 @@ import 'package:upfler_mobile/features/timer/providers/focus_timer_provider.dart
 import 'package:upfler_mobile/features/timer/utils/focus_rules.dart';
 import 'package:upfler_mobile/features/timer/widgets/custom_duration_sheet.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_celebration_card.dart';
+import 'package:upfler_mobile/features/timer/timer_routes.dart';
 import 'package:upfler_mobile/features/timer/widgets/focus_companion.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_fullscreen_shell.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_mode_controls.dart';
+import 'package:upfler_mobile/features/timer/widgets/focus_pet.dart';
 import 'package:upfler_mobile/features/timer/widgets/habit_attach_control.dart';
 import 'package:upfler_mobile/features/timer/widgets/odometer_clock.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 
@@ -32,48 +35,15 @@ class FocusStage extends ConsumerWidget {
     final isBreak = timer.mode != FocusMode.focus;
     final totalSeconds = timer.durationMinutes * 60;
     final durationLocked = timer.isRunning || timer.sessionStartedAt != null;
-    final progress = totalSeconds > 0
-        ? ((totalSeconds - timer.timeLeftSeconds) / totalSeconds).clamp(
-            0.0,
-            1.0,
-          )
-        : 0.0;
+    final progress = timerProgress(timer);
     final presetIndex = focusPresetMinutes.indexOf(timer.durationMinutes);
-
-    final String primaryLabel;
-    final UiButtonVariant primaryVariant;
-    final FaIconData primaryIcon;
-    if (timer.isRunning) {
-      primaryLabel = 'Pause';
-      primaryVariant = UiButtonVariant.outline;
-      primaryIcon = FontAwesomeIcons.pause;
-    } else {
-      primaryLabel = isBreak
-          ? 'Start Break'
-          : timer.sessionStartedAt != null
-          ? 'Resume'
-          : 'Start';
-      primaryVariant = isBreak
-          ? UiButtonVariant.success
-          : UiButtonVariant.accent;
-      primaryIcon = FontAwesomeIcons.play;
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s4,
       children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(
-            horizontal: UiSpace.s5,
-            vertical: UiSpace.s8,
-          ),
-          decoration: BoxDecoration(
-            color: ui.surfaceRaised,
-            borderRadius: UiRadius.brXl3,
-            border: Border.all(color: ui.border),
-          ),
+        FocusClockCard(
+          onExpand: () => context.push(focusModeLocation(FocusKind.timer)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
@@ -142,55 +112,12 @@ class FocusStage extends ConsumerWidget {
                     ),
                   ),
                 ),
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: UiSpace.s3,
-                runSpacing: UiSpace.s3,
-                children: [
-                  UiButton(
-                    label: primaryLabel,
-                    variant: primaryVariant,
-                    shape: UiButtonShape.pill,
-                    minWidth: durationLocked && !isBreak ? 140 : 170,
-                    leftIcon: FaIcon(primaryIcon, size: UiIconSize.md),
-                    onPressed: timer.isRunning
-                        ? notifier.pause
-                        : notifier.start,
-                  ),
-                  if (timer.sessionStartedAt != null && !isBreak)
-                    UiButton(
-                      label: 'End',
-                      variant: UiButtonVariant.outline,
-                      shape: UiButtonShape.pill,
-                      minWidth: 110,
-                      leftIcon: const FaIcon(
-                        FontAwesomeIcons.stop,
-                        size: UiIconSize.md,
-                      ),
-                      onPressed: notifier.end,
-                    ),
-                  if (isBreak && !timer.isRunning)
-                    UiButton(
-                      label: 'Skip Break',
-                      variant: UiButtonVariant.outline,
-                      shape: UiButtonShape.pill,
-                      size: UiButtonSize.sm,
-                      textSize: UiTextSize.sm,
-                      leftIcon: FaIcon(
-                        FontAwesomeIcons.forward,
-                        size: UiIconSize.sm,
-                        color: ui.textMuted,
-                      ),
-                      onPressed: notifier.skipBreak,
-                    ),
-                ],
-              ),
+              const TimerControls(),
             ],
           ),
         ),
         if (pet != null)
-          FocusCompanion(pet: pet, running: timer.isRunning && !isBreak),
+          FocusCompanion(pet: pet, status: focusPetStatusForTimer(timer)),
         HabitAttachControl(
           habits: habits,
           selectedHabitId: timer.selectedHabitId,
