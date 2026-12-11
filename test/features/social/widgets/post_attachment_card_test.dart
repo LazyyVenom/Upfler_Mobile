@@ -108,6 +108,29 @@ void main() {
     expect(find.text('Small steps'), findsOneWidget);
   });
 
+  testWidgets('learning with only a title has no quote or badge', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      PostAttachment.fromJson(
+        attachmentJson(
+          type: 'LEARNING',
+          learningId: 'l1',
+          snapshot: {
+            'title': 'Small steps',
+            'takeaway': null,
+            'category': null,
+          },
+        ),
+      ),
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Small steps'), findsOneWidget);
+    expect(find.textContaining('"'), findsNothing);
+    expect(find.textContaining('#'), findsNothing);
+  });
+
   testWidgets('learning without an id opens the author learnings tab', (
     tester,
   ) async {

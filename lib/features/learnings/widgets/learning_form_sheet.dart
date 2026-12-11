@@ -5,11 +5,13 @@ import 'package:upfler_mobile/core/models/publishing_type.dart';
 
 import 'package:upfler_mobile/features/gamification/providers/reward_announcer.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
+import 'package:upfler_mobile/features/learnings/providers/learning_categories_provider.dart';
 import 'package:upfler_mobile/features/learnings/providers/learnings_provider.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
+import 'package:upfler_mobile/shared/widgets/ui_suggestion_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 
@@ -54,7 +56,7 @@ class _LearningFormState extends ConsumerState<LearningForm> {
   Future<void> _submit() async {
     final title = _title.text.trim();
     final takeaway = _takeaway.text.trim();
-    if (_submitting || title.isEmpty || takeaway.isEmpty) return;
+    if (_submitting || title.isEmpty) return;
     final category = _category.text.trim();
     setState(() {
       _submitting = true;
@@ -67,7 +69,7 @@ class _LearningFormState extends ConsumerState<LearningForm> {
         final created = await notifier.add(
           LearningCreate(
             title: title,
-            takeaway: takeaway,
+            takeaway: takeaway.isEmpty ? null : takeaway,
             category: category.isEmpty ? null : category,
             publishingType: _publishing,
           ),
@@ -80,8 +82,9 @@ class _LearningFormState extends ConsumerState<LearningForm> {
           editItem.id,
           LearningUpdate(
             title: title,
-            takeaway: takeaway,
+            takeaway: takeaway.isEmpty ? null : takeaway,
             category: category.isEmpty ? null : category,
+            clearTakeaway: takeaway.isEmpty,
             clearCategory: category.isEmpty,
             publishingType: _publishing,
           ),
@@ -108,22 +111,26 @@ class _LearningFormState extends ConsumerState<LearningForm> {
           label: 'Topic / Title',
           controller: _title,
           hint: 'e.g. Distributed Consensus',
+          maxLength: 200,
           onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: UiSpace.s3),
-        UiInput(
-          label: 'Category tag',
+        UiSuggestionInput(
+          label: 'Category',
           controller: _category,
-          hint: 'e.g. System Design, Health',
+          hint: '(optional)',
+          maxLength: 100,
+          suggestions:
+              ref.watch(learningCategoriesProvider).value ?? const <String>[],
         ),
         const SizedBox(height: UiSpace.s3),
         UiInput(
           label: 'Takeaway',
           controller: _takeaway,
-          hint: 'What is the core insight, takeaway, or lesson you learned?',
+          hint: '(optional)',
+          maxLength: 5000,
           minLines: 3,
           maxLines: 6,
-          onChanged: (_) => setState(() {}),
         ),
         const SizedBox(height: UiSpace.s3),
         Row(
@@ -159,10 +166,7 @@ class _LearningFormState extends ConsumerState<LearningForm> {
               child: UiButton(
                 label: 'Save Learning',
                 loading: _submitting,
-                onPressed:
-                    _title.text.trim().isEmpty || _takeaway.text.trim().isEmpty
-                    ? null
-                    : _submit,
+                onPressed: _title.text.trim().isEmpty ? null : _submit,
               ),
             ),
           ],

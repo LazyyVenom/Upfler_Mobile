@@ -76,7 +76,7 @@ const _$AttachmentTypeEnumMap = {
 _NewLearningRequest _$NewLearningRequestFromJson(Map<String, dynamic> json) =>
     _NewLearningRequest(
       title: json['title'] as String,
-      takeaway: json['takeaway'] as String,
+      takeaway: json['takeaway'] as String?,
       category: json['category'] as String?,
     );
 

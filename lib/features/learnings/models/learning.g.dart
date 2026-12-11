@@ -10,7 +10,7 @@ _Learning _$LearningFromJson(Map<String, dynamic> json) => _Learning(
   id: json['id'] as String,
   userId: json['user_id'] as String,
   title: json['title'] as String,
-  takeaway: json['takeaway'] as String,
+  takeaway: json['takeaway'] as String?,
   category: json['category'] as String?,
   publishingType: $enumDecodeNullable(
     _$PublishingTypeEnumMap,
@@ -44,7 +44,7 @@ const _$PublishingTypeEnumMap = {
 _LearningCreate _$LearningCreateFromJson(Map<String, dynamic> json) =>
     _LearningCreate(
       title: json['title'] as String,
-      takeaway: json['takeaway'] as String,
+      takeaway: json['takeaway'] as String?,
       category: json['category'] as String?,
       publishingType: $enumDecodeNullable(
         _$PublishingTypeEnumMap,

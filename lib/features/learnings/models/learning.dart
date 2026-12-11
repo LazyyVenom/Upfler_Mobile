@@ -11,7 +11,7 @@ abstract class Learning with _$Learning {
     required String id,
     @JsonKey(name: 'user_id') required String userId,
     required String title,
-    required String takeaway,
+    String? takeaway,
     String? category,
     @JsonKey(name: 'publishing_type') PublishingType? publishingType,
     @JsonKey(name: 'created_at') required DateTime createdAt,
@@ -27,7 +27,7 @@ abstract class Learning with _$Learning {
 abstract class LearningCreate with _$LearningCreate {
   const factory LearningCreate({
     required String title,
-    required String takeaway,
+    String? takeaway,
     String? category,
     @JsonKey(name: 'publishing_type') PublishingType? publishingType,
   }) = _LearningCreate;
@@ -47,6 +47,9 @@ abstract class LearningUpdate with _$LearningUpdate {
     @JsonKey(name: 'publishing_type') PublishingType? publishingType,
     @JsonKey(includeToJson: false, includeFromJson: false)
     @Default(false)
+    bool clearTakeaway,
+    @JsonKey(includeToJson: false, includeFromJson: false)
+    @Default(false)
     bool clearCategory,
   }) = _LearningUpdate;
 
@@ -55,6 +58,7 @@ abstract class LearningUpdate with _$LearningUpdate {
 
   Map<String, dynamic> toPatchJson() {
     final json = toJson()..removeWhere((_, value) => value == null);
+    if (clearTakeaway) json['takeaway'] = null;
     if (clearCategory) json['category'] = null;
     return json;
   }

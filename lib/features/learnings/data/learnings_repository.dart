@@ -29,6 +29,16 @@ class LearningsRepository {
     return learnings;
   }
 
+  Future<List<String>> categories() async {
+    final res = await _dio.get<Map<String, dynamic>>(
+      '${Endpoints.learnings}/me/categories',
+    );
+    return [
+      for (final item in res.data?['items'] as List<dynamic>? ?? const [])
+        item as String,
+    ];
+  }
+
   Future<LearningDetail> detail(String learningId) async {
     final res = await _dio.get<Map<String, dynamic>>(
       '${Endpoints.learnings}/$learningId',

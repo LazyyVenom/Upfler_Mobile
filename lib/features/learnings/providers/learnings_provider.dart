@@ -4,6 +4,7 @@ import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/learnings/data/learnings_repository.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
+import 'package:upfler_mobile/features/learnings/providers/learning_categories_provider.dart';
 import 'package:upfler_mobile/features/learnings/providers/learning_detail_provider.dart';
 
 class LearningsController extends AsyncNotifier<List<Learning>> {
@@ -24,6 +25,7 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
       AnalyticsProps.source: LearningSource.form.name,
     });
     if (!_stillSignedInAs(username)) return created;
+    ref.invalidate(learningCategoriesProvider);
     final current = state.value ?? const <Learning>[];
     state = AsyncData([created, ...current]);
     return created;
@@ -34,7 +36,10 @@ class LearningsController extends AsyncNotifier<List<Learning>> {
     final updated = await ref
         .read(learningsRepositoryProvider)
         .update(id, body);
-    if (ref.mounted) ref.invalidate(learningDetailProvider(id));
+    if (ref.mounted) {
+      ref.invalidate(learningDetailProvider(id));
+      ref.invalidate(learningCategoriesProvider);
+    }
     if (!_stillSignedInAs(username)) return updated;
     final current = state.value;
     if (current == null) return updated;

@@ -112,6 +112,60 @@ void main() {
     expect(adapter.requests.single.data, {'category': null});
   });
 
+  test(
+    'create sends a title-only learning and parses a null takeaway',
+    () async {
+      final adapter = FakeResponderAdapter.json({
+        ..._learningJson(),
+        'takeaway': null,
+      });
+      final repo = LearningsRepository(buildFakeDio(adapter));
+
+      final learning = await repo.create(
+        const LearningCreate(title: 'Just this'),
+      );
+
+      expect(adapter.requests.single.json, {
+        'title': 'Just this',
+        'takeaway': null,
+        'category': null,
+        'publishing_type': null,
+      });
+      expect(learning.takeaway, isNull);
+    },
+  );
+
+  test('update clears takeaway and category when requested', () async {
+    final adapter = FakeResponderAdapter.json(_learningJson());
+    final repo = LearningsRepository(buildFakeDio(adapter));
+
+    await repo.update(
+      _learningId,
+      const LearningUpdate(
+        title: 'Renamed',
+        clearTakeaway: true,
+        clearCategory: true,
+      ),
+    );
+
+    expect(adapter.requests.single.data, {
+      'title': 'Renamed',
+      'takeaway': null,
+      'category': null,
+    });
+  });
+
+  test('categories reads the current user category list', () async {
+    final adapter = FakeResponderAdapter.json({
+      'items': ['Focus', 'Health'],
+    });
+    final repo = LearningsRepository(buildFakeDio(adapter));
+
+    expect(await repo.categories(), ['Focus', 'Health']);
+    expect(adapter.requests.single.method, 'GET');
+    expect(adapter.requests.single.path, '/learnings/me/categories');
+  });
+
   test('delete calls the learning endpoint', () async {
     final adapter = FakeResponderAdapter.json(null, status: 204);
     final repo = LearningsRepository(buildFakeDio(adapter));

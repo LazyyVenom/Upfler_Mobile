@@ -11,6 +11,7 @@ import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_publishing_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
+import 'package:upfler_mobile/shared/utils/text.dart';
 
 class LearningCard extends ConsumerWidget {
   const LearningCard({
@@ -33,6 +34,7 @@ class LearningCard extends ConsumerWidget {
     final ui = context.ui;
     final timeZone = ref.watch(profileTimeZoneProvider);
     final category = item.category;
+    final takeaway = nonEmptyText(item.takeaway);
     final card = Container(
       width: double.infinity,
       padding: const EdgeInsets.all(UiSpace.s4),
@@ -92,23 +94,25 @@ class LearningCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: UiSpace.s2),
-          Container(
-            padding: const EdgeInsets.only(left: UiSpace.s3),
-            decoration: BoxDecoration(
-              border: Border(
-                left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
+          if (takeaway != null) ...[
+            Container(
+              padding: const EdgeInsets.only(left: UiSpace.s3),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(color: ui.borderBold, width: UiBorder.thick),
+                ),
+              ),
+              child: ReplayMask(
+                child: UiText(
+                  '"$takeaway"',
+                  size: UiTextSize.xs,
+                  italic: true,
+                  color: ui.textSecondary,
+                ),
               ),
             ),
-            child: ReplayMask(
-              child: UiText(
-                '"${item.takeaway}"',
-                size: UiTextSize.xs,
-                italic: true,
-                color: ui.textSecondary,
-              ),
-            ),
-          ),
-          const SizedBox(height: UiSpace.s2),
+            const SizedBox(height: UiSpace.s2),
+          ],
           UiText(
             'Saved ${DateFormat('MMM d, y').format(inTimeZone(item.createdAt, timeZone))}',
             size: UiTextSize.s11,

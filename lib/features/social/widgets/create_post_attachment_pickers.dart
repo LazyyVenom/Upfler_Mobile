@@ -4,6 +4,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/features/goals/models/goal.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
+import 'package:upfler_mobile/features/learnings/providers/learning_categories_provider.dart';
 import 'package:upfler_mobile/features/social/models/attachment_type.dart';
 import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/providers/composer_sources_provider.dart';
@@ -13,6 +14,7 @@ import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
+import 'package:upfler_mobile/shared/widgets/ui_suggestion_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -145,7 +147,7 @@ class _LearningAttachmentPickerState
 
   bool get _canAttach {
     if (_mode == 0) {
-      return _title.text.trim().isNotEmpty && _takeaway.text.trim().isNotEmpty;
+      return _title.text.trim().isNotEmpty;
     }
     return _libraryId != null;
   }
@@ -193,18 +195,20 @@ class _LearningAttachmentPickerState
                   maxLength: 200,
                   onChanged: (_) => setState(() {}),
                 ),
-                UiInput(
+                UiSuggestionInput(
                   controller: _category,
-                  hint: 'Category (e.g. System Design, Fitness)',
+                  hint: 'Category (optional)',
                   maxLength: 100,
+                  suggestions:
+                      ref.watch(learningCategoriesProvider).value ??
+                      const <String>[],
                 ),
                 UiInput(
                   controller: _takeaway,
-                  hint: 'Key Takeaway or Principle...',
+                  hint: 'Key takeaway or principle (optional)',
                   maxLength: 5000,
                   minLines: 2,
                   maxLines: 4,
-                  onChanged: (_) => setState(() {}),
                 ),
               ],
             )
@@ -214,8 +218,7 @@ class _LearningAttachmentPickerState
                   for (final learning in learnings.value ?? const <Learning>[])
                     UiDropdownOption(
                       value: learning.id,
-                      label:
-                          '${learning.title}: ${_preview(learning.takeaway)}...',
+                      label: _libraryLabel(learning),
                     ),
                 ],
                 value: _libraryId,
@@ -241,7 +244,7 @@ class _LearningAttachmentPickerState
             attachmentType: AttachmentType.learning,
             newLearning: NewLearningRequest(
               title: title,
-              takeaway: takeaway,
+              takeaway: takeaway.isEmpty ? null : takeaway,
               category: category.isEmpty ? null : category,
             ),
           ),
@@ -270,8 +273,14 @@ class _LearningAttachmentPickerState
   }
 }
 
-String _preview(String takeaway) =>
-    takeaway.length <= 50 ? takeaway : takeaway.substring(0, 50);
+String _libraryLabel(Learning learning) {
+  final takeaway = learning.takeaway?.trim() ?? '';
+  if (takeaway.isEmpty) return learning.title;
+  final preview = takeaway.length <= 50
+      ? takeaway
+      : '${takeaway.substring(0, 50).trimRight()}\u2026';
+  return '${learning.title}: $preview';
+}
 
 class GoalAttachmentPicker extends ConsumerStatefulWidget {
   const GoalAttachmentPicker({

@@ -13,7 +13,7 @@ abstract class LearningDetail with _$LearningDetail {
   const factory LearningDetail({
     required String id,
     required String title,
-    required String takeaway,
+    String? takeaway,
     String? category,
     @JsonKey(name: 'publishing_type') PublishingType? publishingType,
     @JsonKey(name: 'created_at') required DateTime createdAt,
