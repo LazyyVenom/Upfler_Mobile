@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template_create.dart';
@@ -47,7 +48,7 @@ class HabitTemplatesRepository {
 
   Future<HabitTemplate> fetchOne(String templateId) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '${Endpoints.habitsTemplates}/$templateId',
+      '${Endpoints.habitsTemplates}/${pathSegment(templateId)}',
     );
     return HabitTemplate.fromJson(res.data!);
   }

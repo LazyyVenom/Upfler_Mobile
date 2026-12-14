@@ -1,18 +1,12 @@
+import 'package:flutter/foundation.dart';
+
 const defaultPosthogKey = 'phc_v7Z9LqjgmfqeSzQrqzFoU2nW8aa2Rdaf958hHvGqzmxj';
 const defaultPosthogHost = 'https://us.i.posthog.com';
 
-const _testHosts = {'upfler.totest.fyi'};
-const _productionDomain = 'upfler.com';
-
-String environmentFor(String apiBaseUrl) {
-  final uri = Uri.tryParse(apiBaseUrl);
-  final host = uri?.host.toLowerCase() ?? '';
-  if (_testHosts.contains(host)) return 'test';
-  if (uri?.scheme == 'https' &&
-      (host == _productionDomain || host.endsWith('.$_productionDomain'))) {
-    return 'production';
-  }
-  return 'development';
+String environmentFor(String appEnv, {required bool release}) {
+  final explicit = appEnv.trim().toLowerCase();
+  if (explicit.isNotEmpty) return explicit;
+  return release ? 'production' : 'development';
 }
 
 class AnalyticsConfig {
@@ -22,7 +16,8 @@ class AnalyticsConfig {
     required this.environment,
   });
 
-  factory AnalyticsConfig.fromEnvironment(String apiBaseUrl) {
+  factory AnalyticsConfig.fromEnvironment() {
+    const appEnv = String.fromEnvironment('APP_ENV');
     const key = String.fromEnvironment(
       'POSTHOG_KEY',
       defaultValue: defaultPosthogKey,
@@ -34,7 +29,7 @@ class AnalyticsConfig {
     return AnalyticsConfig(
       apiKey: key.trim(),
       host: host.trim().isEmpty ? defaultPosthogHost : host.trim(),
-      environment: environmentFor(apiBaseUrl),
+      environment: environmentFor(appEnv, release: kReleaseMode),
     );
   }
 

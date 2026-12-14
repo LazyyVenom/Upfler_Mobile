@@ -14,7 +14,7 @@ void main() {
       throwsStateError,
     );
     expect(
-      () => checkApiBaseUrl('upfler.totest.fyi', release: true),
+      () => checkApiBaseUrl('api.example.test', release: true),
       throwsStateError,
     );
   });

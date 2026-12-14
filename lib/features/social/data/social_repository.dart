@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/features/social/models/comment_page.dart';
 import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/models/feed_filter.dart';
@@ -35,7 +36,7 @@ class SocialRepository {
     String? excludePostId,
   }) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '${Endpoints.socialUsers}/${Uri.encodeComponent(username)}/posts',
+      '${Endpoints.socialUsers}/${pathSegment(username)}/posts',
       queryParameters: {
         'page': page,
         'size': size,
@@ -47,7 +48,7 @@ class SocialRepository {
 
   Future<FeedPost> fetchPost(String postId) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '${Endpoints.socialPosts}/$postId',
+      '${Endpoints.socialPosts}/${pathSegment(postId)}',
     );
     return FeedPost.fromJson(res.data!);
   }
@@ -61,7 +62,7 @@ class SocialRepository {
   }
 
   Future<void> deletePost(String postId) async {
-    await _dio.delete<void>('${Endpoints.socialPosts}/$postId');
+    await _dio.delete<void>('${Endpoints.socialPosts}/${pathSegment(postId)}');
   }
 
   Future<ReactionToggleResponse> toggleReaction(
@@ -69,7 +70,7 @@ class SocialRepository {
     ReactionType reaction,
   ) async {
     final res = await _dio.post<Map<String, dynamic>>(
-      '${Endpoints.socialPosts}/$postId/react',
+      '${Endpoints.socialPosts}/${pathSegment(postId)}/react',
       data: ReactionToggleRequest(reactionType: reaction).toJson(),
     );
     return ReactionToggleResponse.fromJson(res.data!);
@@ -81,7 +82,7 @@ class SocialRepository {
     int size = 50,
   }) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '${Endpoints.socialPosts}/$postId/comments',
+      '${Endpoints.socialPosts}/${pathSegment(postId)}/comments',
       queryParameters: {'page': page, 'size': size},
     );
     return CommentPage.fromJson(res.data!);
@@ -89,14 +90,16 @@ class SocialRepository {
 
   Future<PostComment> createComment(String postId, String content) async {
     final res = await _dio.post<Map<String, dynamic>>(
-      '${Endpoints.socialPosts}/$postId/comments',
+      '${Endpoints.socialPosts}/${pathSegment(postId)}/comments',
       data: {'content': content},
     );
     return PostComment.fromJson(res.data!);
   }
 
   Future<void> deleteComment(String commentId) async {
-    await _dio.delete<void>('${Endpoints.socialComments}/$commentId');
+    await _dio.delete<void>(
+      '${Endpoints.socialComments}/${pathSegment(commentId)}',
+    );
   }
 }
 

@@ -31,11 +31,18 @@ import 'package:upfler_mobile/shared/widgets/ui_theme_toggle.dart';
 import 'package:upfler_mobile/shared/widgets/ui_spinner.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 
-const _username = String.fromEnvironment('TOUR_USER', defaultValue: 'demo');
-const _password = String.fromEnvironment(
-  'TOUR_PASSWORD',
-  defaultValue: 'demo12345',
-);
+const _username = String.fromEnvironment('TOUR_USER');
+const _password = String.fromEnvironment('TOUR_PASSWORD');
+
+void _requireCredentials() {
+  if (_username.isEmpty || _password.isEmpty) {
+    throw StateError(
+      'The app tour needs an account. Pass '
+      '--dart-define=TOUR_USER=<username> '
+      '--dart-define=TOUR_PASSWORD=<password>.',
+    );
+  }
+}
 
 const _pages = [
   '/feed',
@@ -163,6 +170,7 @@ Future<void> _cleanUp(
 }
 
 void main() {
+  _requireCredentials();
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('signs in and renders every screen against the live API', (

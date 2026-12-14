@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/core/api/pagination.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 
@@ -41,14 +42,14 @@ class TasksRepository {
 
   Future<Task> update(String taskId, TaskUpdate body) async {
     final res = await _dio.patch<Map<String, dynamic>>(
-      '${Endpoints.tasks}/$taskId',
+      '${Endpoints.tasks}/${pathSegment(taskId)}',
       data: body.toPatchJson(),
     );
     return Task.fromJson(res.data!);
   }
 
   Future<void> delete(String taskId) async {
-    await _dio.delete<void>('${Endpoints.tasks}/$taskId');
+    await _dio.delete<void>('${Endpoints.tasks}/${pathSegment(taskId)}');
   }
 }
 

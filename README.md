@@ -56,6 +56,7 @@ All options are passed with `--dart-define`:
 | `API_BASE_URL` | `https://api.upfler.com` | Base URL of the API |
 | `POSTHOG_KEY` | Upfler's PostHog project key | PostHog project key. Pass an empty value (`--dart-define=POSTHOG_KEY=`) to turn analytics off. |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | PostHog host |
+| `APP_ENV` | `production` in release builds, `development` otherwise | Environment name attached to analytics events, for example `test` |
 
 ### Running on a real device
 
@@ -90,10 +91,11 @@ Watch logic tests run on macOS:
 swift test --package-path ios/UpflerWatchKit
 ```
 
-The integration tour in `integration_test/` needs a running simulator or device:
+The integration tour in `integration_test/` needs a running simulator or device and an account to sign in with:
 
 ```sh
-flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_tour_test.dart
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_tour_test.dart \
+  --dart-define=TOUR_USER=<username> --dart-define=TOUR_PASSWORD=<password>
 ```
 
 ## Project structure

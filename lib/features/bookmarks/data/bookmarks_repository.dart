@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/features/bookmarks/models/bookmark_item.dart';
 import 'package:upfler_mobile/features/bookmarks/models/bookmark_target.dart';
@@ -27,11 +28,15 @@ class BookmarksRepository {
   }
 
   Future<void> addBookmark(BookmarkTarget type, String targetId) async {
-    await _dio.put<void>('${Endpoints.bookmarks}/${type.wire}/$targetId');
+    await _dio.put<void>(
+      '${Endpoints.bookmarks}/${type.wire}/${pathSegment(targetId)}',
+    );
   }
 
   Future<void> removeBookmark(BookmarkTarget type, String targetId) async {
-    await _dio.delete<void>('${Endpoints.bookmarks}/${type.wire}/$targetId');
+    await _dio.delete<void>(
+      '${Endpoints.bookmarks}/${type.wire}/${pathSegment(targetId)}',
+    );
   }
 }
 

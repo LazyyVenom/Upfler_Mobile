@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/features/moderation/models/blocked_user.dart';
 import 'package:upfler_mobile/features/moderation/models/report_reason.dart';
@@ -13,7 +14,7 @@ class ModerationRepository {
   final Dio _dio;
 
   String _user(String username) =>
-      '${Endpoints.users}/${Uri.encodeComponent(username)}';
+      '${Endpoints.users}/${pathSegment(username)}';
 
   Future<void> report(
     ReportTarget target,
@@ -22,9 +23,9 @@ class ModerationRepository {
   }) async {
     final path = switch (target) {
       PostReportTarget(:final postId) =>
-        '${Endpoints.socialPosts}/$postId/report',
+        '${Endpoints.socialPosts}/${pathSegment(postId)}/report',
       CommentReportTarget(:final commentId) =>
-        '${Endpoints.socialComments}/$commentId/report',
+        '${Endpoints.socialComments}/${pathSegment(commentId)}/report',
       UserReportTarget(:final username) => '${_user(username)}/report',
     };
     final trimmed = details?.trim();

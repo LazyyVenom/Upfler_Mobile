@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/features/habits/models/habit_overview.dart';
 import 'package:upfler_mobile/features/habits/models/habit_stats.dart';
 import 'package:upfler_mobile/features/habits/models/habit_unit.dart';
@@ -25,12 +26,12 @@ class HabitsRepository {
   }
 
   Future<void> remove(String templateId) async {
-    await _dio.delete<void>('${Endpoints.habits}/$templateId');
+    await _dio.delete<void>('${Endpoints.habits}/${pathSegment(templateId)}');
   }
 
   Future<HabitStats> fetchStats(String habitId, {int? year, int? month}) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '${Endpoints.habitsMe}/$habitId/stats',
+      '${Endpoints.habitsMe}/${pathSegment(habitId)}/stats',
       queryParameters: {'year': ?year, 'month': ?month},
     );
     return HabitStats.fromJson(res.data!);
@@ -43,7 +44,7 @@ class HabitsRepository {
     int? month,
   }) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '/habits/users/${Uri.encodeComponent(username)}/$habitId/stats/processed',
+      '/habits/users/${pathSegment(username)}/${pathSegment(habitId)}/stats/processed',
       queryParameters: {'year': ?year, 'month': ?month},
     );
     return HabitStats.fromJson(res.data!);

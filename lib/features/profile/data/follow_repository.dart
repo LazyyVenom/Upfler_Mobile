@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/features/profile/models/follow_list_item.dart';
 
@@ -12,13 +13,13 @@ class FollowRepository {
 
   Future<void> follow(String username) async {
     await _dio.put<void>(
-      '${Endpoints.followUnfollow}/${Uri.encodeComponent(username)}',
+      '${Endpoints.followUnfollow}/${pathSegment(username)}',
     );
   }
 
   Future<void> unfollow(String username) async {
     await _dio.delete<void>(
-      '${Endpoints.followUnfollow}/${Uri.encodeComponent(username)}',
+      '${Endpoints.followUnfollow}/${pathSegment(username)}',
     );
   }
 
@@ -41,7 +42,7 @@ class FollowRepository {
     int size,
   ) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '${Endpoints.users}/${Uri.encodeComponent(username)}/$mode',
+      '${Endpoints.users}/${pathSegment(username)}/${pathSegment(mode)}',
       queryParameters: {'page': page, 'size': size},
     );
     return Page.fromJson(res.data!, FollowListItem.fromJson);
