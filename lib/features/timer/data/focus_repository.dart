@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/features/timer/models/focus_session.dart';
 import 'package:upfler_mobile/features/timer/models/focus_settings.dart';
 import 'package:upfler_mobile/features/timer/models/focus_stats.dart';
@@ -47,7 +48,7 @@ class FocusRepository {
 
   Future<void> deleteSession(String sessionId, {bool revertLog = true}) async {
     await _dio.delete<void>(
-      '${Endpoints.focusSessions}/$sessionId',
+      '${Endpoints.focusSessions}/${pathSegment(sessionId)}',
       queryParameters: {'revert_log': revertLog},
     );
   }

@@ -9,16 +9,16 @@ import 'package:upfler_mobile/core/analytics/analytics_config.dart';
 import 'package:upfler_mobile/core/analytics/posthog_analytics.dart';
 import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/core/config/env.dart';
+import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
 Future<void> main() async {
   Env.ensureSecureApiBaseUrl();
   WidgetsFlutterBinding.ensureInitialized();
   installFailureErrorWidget();
-  final analytics = startAnalytics(
-    AnalyticsConfig.fromEnvironment(Env.apiBaseUrl),
-  );
+  final analytics = startAnalytics(AnalyticsConfig.fromEnvironment());
   final prefs = await SharedPreferences.getInstance();
+  await clearSecureStorageOnFreshInstall(prefs);
   final app = ProviderScope(
     overrides: [
       ...appOverrides(prefs),

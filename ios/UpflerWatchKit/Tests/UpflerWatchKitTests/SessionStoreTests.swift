@@ -78,16 +78,13 @@ final class SessionStoreTests: XCTestCase {
         XCTAssertEqual(s.credentials?.access, "a3")
     }
 
-    func testTokensLiveOutsideDefaultsAndLegacyMigrates() {
+    func testTokensLiveOutsideDefaults() {
         let d = UserDefaults(suiteName: UUID().uuidString)!
         let secrets = MemorySecretStorage()
-        let legacy = Credentials(access: "la", refresh: "lr", baseURL: URL(string: "https://x.test")!)
-        d.set(try! JSONEncoder().encode(legacy), forKey: SessionStore.legacyKey)
         let s = SessionStore(defaults: d, secrets: secrets)
-        XCTAssertEqual(s.credentials, legacy)
-        XCTAssertNil(d.data(forKey: SessionStore.legacyKey))
-        XCTAssertNotNil(secrets.read())
+        XCTAssertNil(s.credentials)
         s.apply(ctx("a", "r"))
+        XCTAssertNotNil(secrets.read())
         for (_, v) in d.dictionaryRepresentation() {
             XCTAssertFalse("\(v)".contains("\"r\"") && "\(v)".contains("access"))
         }

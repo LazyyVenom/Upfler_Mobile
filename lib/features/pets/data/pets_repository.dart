@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/features/pets/models/adopt_pet_request.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_action.dart';
@@ -41,7 +42,7 @@ class PetsRepository {
 
   Future<Pet> rename(String petId, String nickname) async {
     final res = await _dio.patch<Map<String, dynamic>>(
-      '${Endpoints.pets}/$petId',
+      '${Endpoints.pets}/${pathSegment(petId)}',
       data: RenamePetRequest(nickname: nickname).toJson(),
     );
     return Pet.fromJson(res.data!);
@@ -49,21 +50,21 @@ class PetsRepository {
 
   Future<Pet> makePrimary(String petId) async {
     final res = await _dio.post<Map<String, dynamic>>(
-      '${Endpoints.pets}/$petId/primary',
+      '${Endpoints.pets}/${pathSegment(petId)}/primary',
     );
     return Pet.fromJson(res.data!);
   }
 
   Future<PetAction> feed(String petId) async {
     final res = await _dio.post<Map<String, dynamic>>(
-      '${Endpoints.pets}/$petId/feed',
+      '${Endpoints.pets}/${pathSegment(petId)}/feed',
     );
     return PetAction.fromJson(res.data!);
   }
 
   Future<PetAction> interact(String petId) async {
     final res = await _dio.post<Map<String, dynamic>>(
-      '${Endpoints.pets}/$petId/interact',
+      '${Endpoints.pets}/${pathSegment(petId)}/interact',
     );
     return PetAction.fromJson(res.data!);
   }

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 
 class HabitLogsRepository {
@@ -37,7 +38,7 @@ class HabitLogsRepository {
   }
 
   Future<void> remove(String logId) async {
-    await _dio.delete<void>('${Endpoints.habitsLogs}/$logId');
+    await _dio.delete<void>('${Endpoints.habitsLogs}/${pathSegment(logId)}');
   }
 }
 

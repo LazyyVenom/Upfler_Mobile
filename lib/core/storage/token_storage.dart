@@ -1,11 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const deviceOnlySecureStorage = FlutterSecureStorage(
   iOptions: IOSOptions(
     accessibility: KeychainAccessibility.first_unlock_this_device,
   ),
 );
+
+const installMarkerKey = 'secure_storage_install_marker';
+
+Future<void> clearSecureStorageOnFreshInstall(
+  SharedPreferences prefs, [
+  FlutterSecureStorage storage = deviceOnlySecureStorage,
+]) async {
+  if (prefs.getBool(installMarkerKey) ?? false) return;
+  try {
+    await storage.deleteAll();
+  } on Object {
+    return;
+  }
+  await prefs.setBool(installMarkerKey, true);
+}
 
 abstract interface class TokenStorage {
   Future<String?> readAccess();

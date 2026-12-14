@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
 import 'package:upfler_mobile/features/learnings/models/learning_detail.dart';
 
@@ -41,7 +42,7 @@ class LearningsRepository {
 
   Future<LearningDetail> detail(String learningId) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '${Endpoints.learnings}/$learningId',
+      '${Endpoints.learnings}/${pathSegment(learningId)}',
     );
     return LearningDetail.fromJson(res.data!);
   }
@@ -56,14 +57,16 @@ class LearningsRepository {
 
   Future<Learning> update(String learningId, LearningUpdate body) async {
     final res = await _dio.patch<Map<String, dynamic>>(
-      '${Endpoints.learnings}/$learningId',
+      '${Endpoints.learnings}/${pathSegment(learningId)}',
       data: body.toPatchJson(),
     );
     return Learning.fromJson(res.data!);
   }
 
   Future<void> delete(String learningId) async {
-    await _dio.delete<void>('${Endpoints.learnings}/$learningId');
+    await _dio.delete<void>(
+      '${Endpoints.learnings}/${pathSegment(learningId)}',
+    );
   }
 }
 

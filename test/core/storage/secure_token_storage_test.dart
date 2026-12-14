@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 
 class _Keychain implements FlutterSecureStorage {
@@ -53,6 +54,23 @@ class _Keychain implements FlutterSecureStorage {
   }
 
   @override
+  Future<void> deleteAll({
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    deleteAllCalls++;
+    if (failDeleteAll) throw StateError('keychain unavailable');
+    values.clear();
+  }
+
+  int deleteAllCalls = 0;
+  bool failDeleteAll = false;
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -93,5 +111,59 @@ void main() {
     await storage.clear();
     expect(await storage.readAccess(), isNull);
     expect(await storage.readRefresh(), isNull);
+  });
+
+  group('clearSecureStorageOnFreshInstall', () {
+    test('wipes tokens left from a previous install', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final keychain = _Keychain()
+        ..values['access_token'] = 'old'
+        ..values['refresh_token'] = 'old';
+
+      await clearSecureStorageOnFreshInstall(prefs, keychain);
+
+      expect(keychain.values, isEmpty);
+      expect(prefs.getBool(installMarkerKey), isTrue);
+      expect(await SecureTokenStorage(keychain).readAccess(), isNull);
+    });
+
+    test('keeps the session on later launches', () async {
+      SharedPreferences.setMockInitialValues({installMarkerKey: true});
+      final prefs = await SharedPreferences.getInstance();
+      final keychain = _Keychain()..values['access_token'] = 'a';
+
+      await clearSecureStorageOnFreshInstall(prefs, keychain);
+
+      expect(keychain.deleteAllCalls, 0);
+      expect(keychain.values, {'access_token': 'a'});
+    });
+
+    test('runs only once across launches', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final keychain = _Keychain();
+
+      await clearSecureStorageOnFreshInstall(prefs, keychain);
+      keychain.values['access_token'] = 'new';
+      await clearSecureStorageOnFreshInstall(prefs, keychain);
+
+      expect(keychain.deleteAllCalls, 1);
+      expect(keychain.values, {'access_token': 'new'});
+    });
+
+    test('retries on the next launch when the wipe fails', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final keychain = _Keychain()..failDeleteAll = true;
+
+      await clearSecureStorageOnFreshInstall(prefs, keychain);
+      expect(prefs.getBool(installMarkerKey), isNull);
+
+      keychain.failDeleteAll = false;
+      await clearSecureStorageOnFreshInstall(prefs, keychain);
+      expect(keychain.deleteAllCalls, 2);
+      expect(prefs.getBool(installMarkerKey), isTrue);
+    });
   });
 }

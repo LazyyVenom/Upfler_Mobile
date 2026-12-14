@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_category.dart';
 import 'package:upfler_mobile/features/notifications/models/notification_response.dart';
@@ -41,13 +42,13 @@ class NotificationsRepository {
 
   Future<void> setRead(String id, {required bool read}) async {
     await _dio.patch<void>(
-      '${Endpoints.notifications}/$id',
+      '${Endpoints.notifications}/${pathSegment(id)}',
       data: {'read': read},
     );
   }
 
   Future<void> deleteNotification(String id) async {
-    await _dio.delete<void>('${Endpoints.notifications}/$id');
+    await _dio.delete<void>('${Endpoints.notifications}/${pathSegment(id)}');
   }
 }
 

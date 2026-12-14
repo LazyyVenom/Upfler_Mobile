@@ -14,7 +14,6 @@ public struct Credentials: Codable, Equatable, Sendable {
 }
 
 public final class SessionStore: @unchecked Sendable {
-    static let legacyKey = "upfler.watch.credentials"
     static let baseURLKey = "upfler.watch.baseURL"
     static let fingerprintKey = "upfler.watch.contextFingerprint"
 
@@ -128,14 +127,9 @@ public final class SessionStore: @unchecked Sendable {
     private func clear() {
         secrets.delete()
         defaults.removeObject(forKey: Self.baseURLKey)
-        defaults.removeObject(forKey: Self.legacyKey)
     }
 
     private func load() -> Credentials? {
-        if secrets.read() == nil, let legacy = defaults.data(forKey: Self.legacyKey) {
-            if let c = try? JSONDecoder().decode(Credentials.self, from: legacy) { save(c) }
-            defaults.removeObject(forKey: Self.legacyKey)
-        }
         guard let data = secrets.read(),
             let tokens = try? JSONDecoder().decode(Tokens.self, from: data),
             let base = defaults.string(forKey: Self.baseURLKey), let url = URL(string: base)

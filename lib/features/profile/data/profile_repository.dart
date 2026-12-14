@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/api/dio_provider.dart';
 import 'package:upfler_mobile/core/api/endpoints.dart';
+import 'package:upfler_mobile/core/api/path_segment.dart';
 import 'package:upfler_mobile/core/api/page.dart';
 import 'package:upfler_mobile/features/profile/models/notification_preferences.dart';
 import 'package:upfler_mobile/features/profile/models/notification_preferences_update.dart';
@@ -48,7 +49,7 @@ class ProfileRepository {
 
   Future<PublicProfile> fetchPublicProfile(String username) async {
     final res = await _dio.get<Map<String, dynamic>>(
-      '${Endpoints.userProfile}/${Uri.encodeComponent(username)}',
+      '${Endpoints.userProfile}/${pathSegment(username)}',
     );
     return PublicProfile.fromJson(res.data!);
   }

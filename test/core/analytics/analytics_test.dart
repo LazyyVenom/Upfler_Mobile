@@ -65,13 +65,16 @@ void main() {
     expect(container.read(analyticsProvider), isA<NoopAnalytics>());
   });
 
-  test('environment follows the API base URL', () {
-    expect(environmentFor('https://upfler.totest.fyi'), 'test');
-    expect(environmentFor('https://api.upfler.com'), 'production');
-    expect(environmentFor('https://upfler.com'), 'production');
-    expect(environmentFor('http://localhost:8000'), 'development');
-    expect(environmentFor('http://10.0.2.2:8000'), 'development');
-    expect(environmentFor('http://192.168.1.4:8000'), 'development');
+  test('environment defaults to the build mode', () {
+    expect(environmentFor('', release: true), 'production');
+    expect(environmentFor('', release: false), 'development');
+    expect(environmentFor('  ', release: true), 'production');
+  });
+
+  test('APP_ENV overrides the build mode default', () {
+    expect(environmentFor('test', release: true), 'test');
+    expect(environmentFor(' Staging ', release: false), 'staging');
+    expect(environmentFor('production', release: false), 'production');
   });
 
   test('config enabled only with a key', () {
