@@ -38,7 +38,7 @@ void main() {
 
     for (final value in [
       'HEALTH & FITNESS',
-      'Positive Habit',
+      'Build habit',
       'Running',
       'Measured in Kilometer (km)',
     ]) {

@@ -136,13 +136,9 @@ class PetPrimaryCard extends StatelessWidget {
                   ],
                 ],
               ),
-              if (species != null &&
-                  ((species!.title ?? '').isNotEmpty ||
-                      (species!.description ?? '').isNotEmpty))
+              if ((species?.description ?? '').isNotEmpty)
                 UiText(
-                  [species!.title, species!.description]
-                      .where((part) => part != null && part.isNotEmpty)
-                      .join(' • '),
+                  species!.description!,
                   size: UiTextSize.xs,
                   leading: UiLeading.relaxed,
                   color: ui.textMuted,

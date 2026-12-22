@@ -254,7 +254,10 @@ class FeedPostCard extends ConsumerWidget {
                       ),
                     UiButton(
                       key: const ValueKey('post-comments-button'),
-                      label: '${post.commentsCount}',
+                      label: post.commentsCount > 0
+                          ? '${post.commentsCount}'
+                          : null,
+                      iconOnly: post.commentsCount == 0,
                       semanticLabel: '${post.commentsCount} comments',
                       variant: UiButtonVariant.outline,
                       size: UiButtonSize.sm,
@@ -413,7 +416,9 @@ class _ReactionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     return UiButton(
-      label: '$count',
+      label: count > 0 ? '$count' : null,
+      iconOnly: count == 0,
+      semanticLabel: count > 0 ? '${style.type.name}, $count' : style.type.name,
       variant: UiButtonVariant.outline,
       size: UiButtonSize.sm,
       foregroundColor: active ? null : ui.textMuted,

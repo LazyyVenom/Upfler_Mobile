@@ -109,7 +109,7 @@ void main() {
           expect(rect.bottom, lessThanOrEqualTo(card.bottom));
         }
         final hint = tester.getRect(find.text('Tap a day for details'));
-        final legend = tester.getRect(find.text('Empty'));
+        final legend = tester.getRect(find.text('Partial'));
         expect(legend.top, greaterThanOrEqualTo(hint.bottom));
       });
     }

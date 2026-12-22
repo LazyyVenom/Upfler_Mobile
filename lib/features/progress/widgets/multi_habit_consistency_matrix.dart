@@ -434,7 +434,6 @@ class _Legend extends StatelessWidget {
       spacing: UiSpace.s3_5,
       runSpacing: UiSpace.s1_5,
       children: [
-        _LegendItem(label: 'Empty', background: ui.surfaceOverlay),
         _LegendItem(label: 'Partial', background: ui.accentMuted),
         _LegendItem(
           label: 'Completed',

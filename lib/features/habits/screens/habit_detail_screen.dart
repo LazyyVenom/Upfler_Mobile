@@ -288,7 +288,7 @@ class _AdoptButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return _spaced(
       UiButton(
-        label: 'Adopt habit',
+        label: 'Add habit',
         leftIcon: const FaIcon(FontAwesomeIcons.plus),
         fullWidth: true,
         onPressed: () => showHabitTakeSheet(context, template),

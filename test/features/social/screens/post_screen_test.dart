@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('This post is not available'), findsOneWidget);
-    expect(find.text('Go to UpFler'), findsOneWidget);
+    expect(find.text('Go home'), findsOneWidget);
   });
 
   testWidgets('a missing post offers home when signed in', (tester) async {

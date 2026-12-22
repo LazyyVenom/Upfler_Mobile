@@ -1,8 +1,8 @@
-# Upfler Mobile
+# UpFler Mobile
 
-The iPhone and Android apps for [Upfler](https://upfler.com), a social habit tracker, plus the Apple Watch companion. It covers habits with streaks and heatmaps, tasks, the focus timer and stopwatch with full-screen pet mode, learnings, the social feed, pets and progress analytics.
+The iPhone and Android apps for [UpFler](https://upfler.com), a social habit tracker, plus the Apple Watch companion. It covers habits with streaks and heatmaps, tasks, the focus timer and stopwatch with full-screen pet mode, learnings, the social feed, pets and progress analytics.
 
-For the big picture (what Upfler is, how the repos fit together, and a quickstart for the whole stack) see the project index: [LazyyVenom/Upfler](https://github.com/LazyyVenom/Upfler).
+For the big picture (what UpFler is, how the repos fit together, and a quickstart for the whole stack) see the project index: [LazyyVenom/Upfler](https://github.com/LazyyVenom/Upfler).
 
 ## Tech stack
 
@@ -19,7 +19,7 @@ For the big picture (what Upfler is, how the repos fit together, and a quickstar
 - [Flutter](https://docs.flutter.dev/get-started/install) on the stable channel, 3.47 or newer (Dart SDK `^3.13.5`, see `pubspec.yaml`)
 - For iOS and the watch app: macOS with Xcode. The iOS project uses Swift Package Manager for plugins, so CocoaPods is not needed.
 - For Android: Android Studio with the Android SDK, and JDK 17
-- A running Upfler API. Run the [backend](https://github.com/LazyyVenom/Upfler_Backend) locally, see its README. Without `API_BASE_URL` the app talks to the production API at `https://api.upfler.com`.
+- A running UpFler API. Run the [backend](https://github.com/LazyyVenom/Upfler_Backend) locally, see its README. Without `API_BASE_URL` the app talks to the production API at `https://api.upfler.com`.
 
 ## Local setup
 
@@ -54,7 +54,7 @@ All options are passed with `--dart-define`:
 | Name | Default | What it does |
 |---|---|---|
 | `API_BASE_URL` | `https://api.upfler.com` | Base URL of the API |
-| `POSTHOG_KEY` | Upfler's PostHog project key | PostHog project key. Pass an empty value (`--dart-define=POSTHOG_KEY=`) to turn analytics off. |
+| `POSTHOG_KEY` | UpFler's PostHog project key | PostHog project key. Pass an empty value (`--dart-define=POSTHOG_KEY=`) to turn analytics off. |
 | `POSTHOG_HOST` | `https://us.i.posthog.com` | PostHog host |
 | `APP_ENV` | `production` in release builds, `development` otherwise | Environment name attached to analytics events, for example `test` |
 
@@ -127,4 +127,4 @@ assets/               fonts
 
 ## License
 
-Upfler Mobile is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`).
+UpFler Mobile is licensed under the [GNU Affero General Public License v3.0](LICENSE) (`AGPL-3.0-only`).

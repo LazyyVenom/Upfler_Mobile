@@ -180,7 +180,7 @@ class _UnavailablePost extends StatelessWidget {
       message: 'This post is not available',
       description: 'It may have been deleted or made private.',
       icon: FontAwesomeIcons.eyeSlash,
-      actionLabel: isSignedIn ? 'Go home' : 'Go to UpFler',
+      actionLabel: 'Go home',
       onAction: onAction,
     );
   }

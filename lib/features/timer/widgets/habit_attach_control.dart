@@ -59,7 +59,7 @@ class HabitAttachControl extends StatelessWidget {
             ),
             Expanded(
               child: UiText(
-                hasHabit ? attached.name : 'Attach Habit',
+                hasHabit ? attached.name : 'Attach habit',
                 size: UiTextSize.sm,
                 weight: UiWeight.semibold,
                 color: ui.text,

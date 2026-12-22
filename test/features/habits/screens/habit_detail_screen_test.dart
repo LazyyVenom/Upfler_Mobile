@@ -238,7 +238,7 @@ void main() {
     expect(find.text('Activity'), findsOneWidget);
     expect(find.textContaining('Today: ', findRichText: true), findsNothing);
     expect(find.text('Recent Logs'), findsNothing);
-    expect(find.text('Adopt habit'), findsOneWidget);
+    expect(find.text('Add habit'), findsOneWidget);
     expect(
       adapter.requests.any((r) => r.path.startsWith('/habits/me/')),
       isFalse,
@@ -269,7 +269,7 @@ void main() {
     );
 
     expect(find.text('You track this habit'), findsOneWidget);
-    expect(find.text('Adopt habit'), findsNothing);
+    expect(find.text('Add habit'), findsNothing);
     await tester.tap(find.text('Open yours'));
     await settleWidgets(tester);
     expect(find.textContaining('Today: ', findRichText: true), findsOneWidget);
@@ -316,9 +316,9 @@ void main() {
       location: '/today/habits/$_templateId',
     );
 
-    await tester.tap(find.text('Adopt habit'));
+    await tester.tap(find.text('Add habit'));
     await settleWidgets(tester);
-    expect(find.text('Add habit'), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
     expect(find.text('Recent Logs'), findsNothing);
     expect(find.text('Longest Streak'), findsNothing);
     expect(adapter.requests.any((r) => r.path.endsWith('/stats')), isFalse);

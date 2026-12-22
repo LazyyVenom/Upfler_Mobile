@@ -145,7 +145,7 @@ class HabitItem extends ConsumerWidget {
     final ui = context.ui;
     final percent = habitPercent(habit);
     final isComplete = percent >= 100;
-    final unit = habit.unitAbbreviation ?? '';
+    final unit = unitFor(habit.targetValue, habit.unitAbbreviation);
     final streak = habit.streak;
 
     return UiCard(
