@@ -4,11 +4,9 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/screens/habits_screen.dart';
-import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
 import 'package:upfler_mobile/features/pets/providers/pet_quote_provider.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sections_list.dart';
-import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
@@ -96,14 +94,6 @@ class _TodayScreenState extends ConsumerState<TodayScreen> {
                     semanticLabel: 'Task Jar',
                     onTap: () => context.push(taskJarPath),
                   ),
-                UiIconAction(
-                  key: const Key('today-add'),
-                  icon: FontAwesomeIcons.plus,
-                  semanticLabel: onTasks ? 'New task' : 'New habit',
-                  onTap: () => onTasks
-                      ? showTaskSheet(context)
-                      : context.push(habitTemplatesPath),
-                ),
               ],
             ),
             const PetQuoteCard(

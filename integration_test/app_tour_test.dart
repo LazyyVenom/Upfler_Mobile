@@ -294,7 +294,11 @@ void main() {
         matching: find.widgetWithText(UiButton, 'Log'),
       ),
     );
-    await _pumpUntilFound(tester, find.text('Submit Progress'));
+    final submitLog = find.descendant(
+      of: find.byType(HabitLogForm),
+      matching: find.widgetWithText(UiButton, 'Log'),
+    );
+    await _pumpUntilFound(tester, submitLog);
     await tester.enterText(
       find
           .descendant(
@@ -306,9 +310,9 @@ void main() {
     );
     await tester.pump();
     await binding.takeScreenshot('m01_habit_log_sheet');
-    await _tap(tester, find.widgetWithText(UiButton, 'Submit Progress'));
-    await _pumpUntilGone(tester, find.text('Submit Progress'));
-    expect(find.text('Submit Progress'), findsNothing);
+    await _tap(tester, submitLog);
+    await _pumpUntilGone(tester, submitLog);
+    expect(submitLog, findsNothing);
     await binding.takeScreenshot('m02_habit_logged');
     createdHabitLogIds.addAll(
       (await dayLogIds()).where((id) => !logIdsBefore.contains(id)),
@@ -317,7 +321,9 @@ void main() {
     final taskTitle = 'Tour task ${DateTime.now().millisecondsSinceEpoch}';
     createdTaskTitle = taskTitle;
     await _visit(tester, router, '/today?tab=tasks');
-    await _tap(tester, find.byKey(const Key('today-add')));
+    await _tap(tester, find.byKey(const Key('tab-create')));
+    await _pumpUntilFound(tester, find.text('New task'));
+    await _tap(tester, find.text('New task'));
     final taskInput = find.descendant(
       of: find.byType(TaskForm),
       matching: find.byType(EditableText),
@@ -325,7 +331,7 @@ void main() {
     await _pumpUntilFound(tester, taskInput);
     await tester.enterText(taskInput.first, taskTitle);
     await tester.pump();
-    await _tap(tester, find.widgetWithText(UiButton, 'Add Task'));
+    await _tap(tester, find.widgetWithText(UiButton, 'Add'));
     await _pumpUntilFound(tester, find.text(taskTitle));
     await binding.takeScreenshot('m03_task_created');
     await _tap(

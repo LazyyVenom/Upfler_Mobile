@@ -269,6 +269,6 @@ void main() {
     await tester.pump();
 
     expect(_pet(PetMood.ecstatic), findsOneWidget);
-    expect(find.text('Session Completed'), findsOneWidget);
+    expect(find.text('Session complete'), findsOneWidget);
   });
 }

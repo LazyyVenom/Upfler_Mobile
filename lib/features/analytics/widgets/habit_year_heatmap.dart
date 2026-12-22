@@ -6,7 +6,6 @@ import 'package:upfler_mobile/features/habits/models/habit_stats.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _cellSize = 13.0;
@@ -51,60 +50,39 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
       0,
       (max, day) => day.value > max ? day.value : max,
     );
-    final completionRate = days.isEmpty
-        ? 0
-        : (logged.length / days.length * 100).round();
     final activeAverage = logged.isEmpty ? 0.0 : totalSum / logged.length;
-    final overallAverage = days.isEmpty ? 0.0 : totalSum / days.length;
     final startYear = parseDateKey(stats.startDate).year;
     final endYear = parseDateKey(stats.endDate).year;
-    final yearLabel = startYear == endYear
-        ? 'Year $startYear'
-        : '$startYear – $endYear';
     final selected = _findDay(days, _selectedDate);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: UiSpace.s2_5,
       children: [
-        Wrap(
-          spacing: UiSpace.s2,
-          runSpacing: UiSpace.s1_5,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            UiText(
-              yearLabel,
-              size: UiTextSize.sm,
-              weight: UiWeight.bold,
-              color: ui.text,
-            ),
-            UiBadge(
-              label:
-                  '${logged.length} / ${days.length} Days Logged ($completionRate%)',
-              variant: UiBadgeVariant.accentSubtle,
-              size: UiBadgeSize.xs,
-              pill: true,
-            ),
-          ],
-        ),
-        Wrap(
-          spacing: UiSpace.s3,
-          runSpacing: UiSpace.s1,
-          children: [
-            if (totalSum > 0)
+        if (startYear != endYear)
+          UiText(
+            '$startYear – $endYear',
+            size: UiTextSize.sm,
+            weight: UiWeight.bold,
+            color: ui.text,
+          ),
+        if (totalSum > 0)
+          Wrap(
+            spacing: UiSpace.s3,
+            runSpacing: UiSpace.s1,
+            children: [
               _Metric(
                 icon: FontAwesomeIcons.chartLine,
                 label: 'Total:',
                 value: '${formatAmount(totalSum)} $unit',
               ),
-            if (peak > 0)
               _Metric(
                 icon: FontAwesomeIcons.trophy,
                 label: 'Peak day:',
                 value: '${formatAmount(peak)} $unit',
               ),
-          ],
-        ),
+            ],
+          ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -200,23 +178,12 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
             runSpacing: UiSpace.s2,
             children: [
               const HeatmapLegend(),
-              Text.rich(
-                TextSpan(
-                  style: context.text(UiTextSize.s11, color: ui.textMuted),
-                  children: [
-                    if (activeAverage > 0)
-                      TextSpan(
-                        text:
-                            'Avg on active days: ${formatAmount(activeAverage)} $unit',
-                      ),
-                    if (overallAverage > 0)
-                      TextSpan(
-                        text:
-                            ' (Daily avg: ${formatAmount(overallAverage)} $unit)',
-                      ),
-                  ],
+              if (activeAverage > 0)
+                UiText(
+                  'Avg on active days: ${formatAmount(activeAverage)} $unit',
+                  size: UiTextSize.s11,
+                  color: ui.textMuted,
                 ),
-              ),
             ],
           ),
         ),

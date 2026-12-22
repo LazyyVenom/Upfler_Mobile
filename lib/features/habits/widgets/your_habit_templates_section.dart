@@ -24,7 +24,7 @@ class YourHabitTemplatesSection extends ConsumerWidget {
       spacing: UiSpace.s2_5,
       children: [
         UiButton(
-          label: 'Create New Template',
+          label: 'New template',
           variant: UiButtonVariant.secondary,
           size: UiButtonSize.sm,
           fullWidth: true,
@@ -46,7 +46,6 @@ class YourHabitTemplatesSection extends ConsumerWidget {
           const UiEmptyState(
             icon: FontAwesomeIcons.leaf,
             message: 'No custom templates yet',
-            description: 'Create a template to reuse your own routine.',
           )
         else
           Column(

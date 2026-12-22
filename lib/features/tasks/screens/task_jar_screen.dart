@@ -32,7 +32,7 @@ class _TaskJarScreenState extends ConsumerState<TaskJarScreen> {
       body: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(UiSpace.s4),
-        children: const [TaskJar(heading: 'Current jar')],
+        children: const [TaskJar()],
       ),
     );
   }

@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/progress/models/multi_habit_analytics.dart';
 import 'package:upfler_mobile/features/progress/widgets/series_colors.dart';
+import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
+import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
@@ -12,6 +17,7 @@ const _maxCell = 28.0;
 const _gap = 3.0;
 const _nameGap = UiSpace.s2;
 const _minName = 64.0;
+final _dayFormat = DateFormat('MMM d');
 
 class _Metrics {
   const _Metrics({required this.name, required this.cell});
@@ -54,7 +60,7 @@ class _MultiHabitConsistencyMatrixState
     final data = widget.data;
     final selected = _selected;
     return UiSectionCard(
-      heading: 'Consistency Matrix',
+      heading: 'Consistency',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -89,7 +95,7 @@ class _MultiHabitConsistencyMatrixState
           const SizedBox(height: UiSpace.s2_5),
           if (selected != null)
             UiText(
-              '${selected.row.name} · ${selected.day.date} · '
+              '${selected.row.name} · ${_dayFormat.format(parseDateKey(selected.day.date))} · '
               '${formatAmount(selected.day.value)}/'
               '${formatAmount(selected.day.target)} '
               '${selected.row.unit} (${selected.day.percentage}%)',
@@ -99,7 +105,7 @@ class _MultiHabitConsistencyMatrixState
             )
           else
             UiText(
-              'Tap a cell to see the day details.',
+              'Tap a day for details',
               size: UiTextSize.s11,
               color: ui.textMuted,
             ),
@@ -228,33 +234,40 @@ class _HabitRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final color = habitSeriesColor(ui, row.colorIndex);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: UiSpace.s1_5),
-      child: Row(
-        children: [
-          SizedBox(
-            width: m.nameColumn,
-            child: UiText(
-              row.name,
-              size: UiTextSize.xs,
-              weight: UiWeight.semibold,
-              color: ui.text,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+    return Row(
+      children: [
+        Semantics(
+          button: true,
+          child: UiPressable(
+            onTap: () =>
+                context.push(tabPath(context, 'habits/${row.templateId}')),
+            builder: (context, pressed) => Container(
+              width: m.nameColumn,
+              constraints: const BoxConstraints(minHeight: UiSpace.s10),
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.only(right: _nameGap),
+              child: UiText(
+                row.name,
+                size: UiTextSize.xs,
+                weight: UiWeight.semibold,
+                color: pressed ? ui.accent : ui.text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          for (var i = 0; i < row.days.length; i++) ...[
-            if (i > 0) const SizedBox(width: _gap),
-            _DayCell(
-              m: m,
-              day: row.days[i],
-              color: color,
-              selected: row.days[i].date == selectedDate,
-              onTap: () => onSelect(row.days[i]),
-            ),
-          ],
+        ),
+        for (var i = 0; i < row.days.length; i++) ...[
+          if (i > 0) const SizedBox(width: _gap),
+          _DayCell(
+            m: m,
+            day: row.days[i],
+            color: color,
+            selected: row.days[i].date == selectedDate,
+            onTap: () => onSelect(row.days[i]),
+          ),
         ],
-      ),
+      ],
     );
   }
 }
@@ -334,24 +347,16 @@ class _SynergyRow extends StatelessWidget {
       children: [
         SizedBox(
           width: m.nameColumn,
-          child: Row(
-            children: [
-              FaIcon(
-                FontAwesomeIcons.fire,
-                size: UiIconSize.sm,
-                color: ui.textMuted,
-              ),
-              const SizedBox(width: UiSpace.s1_5),
-              Flexible(
-                child: UiText(
-                  'Routine Synergy',
-                  size: UiTextSize.xs,
-                  weight: UiWeight.bold,
-                  color: ui.text,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.only(right: _nameGap),
+            child: UiText(
+              'All habits',
+              size: UiTextSize.xs,
+              weight: UiWeight.bold,
+              color: ui.text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
         for (var i = 0; i < data.dailySynergy.length; i++) ...[
@@ -441,7 +446,7 @@ class _Legend extends StatelessWidget {
           ),
         ),
         _LegendItem(
-          label: '100% Synergy',
+          label: 'All done',
           background: ui.accent,
           icon: FaIcon(
             FontAwesomeIcons.fire,

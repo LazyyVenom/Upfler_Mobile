@@ -64,7 +64,7 @@ class FocusCelebrationCard extends ConsumerWidget {
               spacing: UiSpace.s0_5,
               children: [
                 UiText(
-                  'Session Completed',
+                  'Session complete',
                   size: UiTextSize.sm,
                   weight: UiWeight.bold,
                   color: ui.textHeading,

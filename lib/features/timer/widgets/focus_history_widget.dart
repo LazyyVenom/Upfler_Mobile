@@ -17,24 +17,13 @@ import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
-import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
-enum _HistoryFilter { all, timer, stopwatch }
-
-class FocusHistoryWidget extends ConsumerStatefulWidget {
+class FocusHistoryWidget extends ConsumerWidget {
   const FocusHistoryWidget({super.key});
 
   @override
-  ConsumerState<FocusHistoryWidget> createState() => _FocusHistoryWidgetState();
-}
-
-class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
-  _HistoryFilter _filter = _HistoryFilter.all;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
+  Widget build(BuildContext context, WidgetRef ref) {
     final sessions = ref.watch(focusSessionsProvider.select((s) => s.sessions));
     final loading = ref.watch(focusSessionsProvider.select((s) => s.loading));
     final error = ref.watch(
@@ -44,13 +33,6 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
     final timeZone = ref.watch(profileTimeZoneProvider);
     final now = utcFromMs(ref.read(focusNowMsProvider)());
     final records = sessions.where((s) => s.mode == FocusMode.focus).toList();
-    final filtered = switch (_filter) {
-      _HistoryFilter.all => records,
-      _HistoryFilter.timer =>
-        records.where((r) => r.kind == FocusKind.timer).toList(),
-      _HistoryFilter.stopwatch =>
-        records.where((r) => r.kind == FocusKind.stopwatch).toList(),
-    };
     final names = {for (final habit in habits) habit.templateId: habit.name};
 
     final Widget body;
@@ -63,22 +45,17 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
         onAction: () =>
             ref.read(focusSessionsProvider.notifier).fetchSessions(),
       );
-    } else if (filtered.isEmpty) {
-      body = UiEmptyState(
+    } else if (records.isEmpty) {
+      body = const UiEmptyState(
         icon: FontAwesomeIcons.clockRotateLeft,
-        message: records.isEmpty
-            ? 'No saved sessions yet.'
-            : 'No ${_filterLabel(_filter).toLowerCase()} runs found.',
-        detail: records.isEmpty
-            ? 'Completed timer runs and stopwatch sessions will be saved here.'
-            : 'Try selecting another filter.',
+        message: 'No saved sessions yet.',
       );
     } else {
       body = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: UiSpace.s2_5,
         children: [
-          for (final session in filtered)
+          for (final session in records)
             _HistoryRow(
               session: session,
               habitName: session.templateId == null
@@ -95,49 +72,10 @@ class _FocusHistoryWidgetState extends ConsumerState<FocusHistoryWidget> {
     }
 
     return UiSectionCard(
-      heading: 'Session History',
+      heading: 'History',
       count: records.isEmpty ? null : '${records.length}',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: UiSpace.s2_5,
-        children: [
-          if (records.isNotEmpty)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: ui.border.withValues(alpha: 0.6)),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: UiSpace.s2),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: UiTabs(
-                    variant: UiTabsVariant.pill,
-                    compact: true,
-                    tabs: [
-                      for (final filter in _HistoryFilter.values)
-                        UiTab(label: _filterLabel(filter)),
-                    ],
-                    selectedIndex: _filter.index,
-                    onChanged: (index) =>
-                        setState(() => _filter = _HistoryFilter.values[index]),
-                  ),
-                ),
-              ),
-            ),
-          body,
-        ],
-      ),
+      child: body,
     );
-  }
-
-  String _filterLabel(_HistoryFilter filter) {
-    return switch (filter) {
-      _HistoryFilter.all => 'All',
-      _HistoryFilter.timer => 'Timer',
-      _HistoryFilter.stopwatch => 'Stopwatch',
-    };
   }
 }
 

@@ -13,7 +13,7 @@ import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 Future<void> showFocusSettingsSheet(BuildContext context) {
   return showUiSheet<void>(
     context,
-    title: 'Timer Settings',
+    title: 'Timer settings',
     builder: (_) => const FocusSettingsForm(),
   );
 }

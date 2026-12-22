@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/progress/models/multi_habit_analytics.dart';
 import 'package:upfler_mobile/features/progress/widgets/multi_habit_consistency_matrix.dart';
 
@@ -30,10 +29,6 @@ MultiHabitAnalyticsData _data() {
           templateId: 't$index',
           name: name,
           unit: 'mins',
-          targetType: TargetType.values.first,
-          targetValue: 3,
-          periodValue: 0,
-          streak: 0,
           days: [for (var i = 0; i < 10; i++) log(i)],
           colorIndex: index,
         ),
@@ -53,7 +48,6 @@ MultiHabitAnalyticsData _data() {
     overallTodayRate: 0,
     todayCompletedCount: 0,
     totalHabitsCount: 4,
-    pendingCount: 4,
   );
 }
 
@@ -102,21 +96,19 @@ void main() {
           ),
         );
         final cells = [
-          for (final i in [0, 4, 9]) tester.getCenter(firstRowCells.at(i)).dx,
+          for (final i in [1, 5, 10]) tester.getCenter(firstRowCells.at(i)).dx,
         ];
         for (var i = 0; i < headers.length; i++) {
           expect(headers[i], moreOrLessEquals(cells[i], epsilon: 0.5));
         }
 
         final card = tester.getRect(find.byType(MultiHabitConsistencyMatrix));
-        for (final text in ['30', '100% Synergy', 'Completed']) {
+        for (final text in ['30', 'All done', 'Completed']) {
           final rect = tester.getRect(find.text(text));
           expect(rect.right, lessThanOrEqualTo(card.right));
           expect(rect.bottom, lessThanOrEqualTo(card.bottom));
         }
-        final hint = tester.getRect(
-          find.text('Tap a cell to see the day details.'),
-        );
+        final hint = tester.getRect(find.text('Tap a day for details'));
         final legend = tester.getRect(find.text('Empty'));
         expect(legend.top, greaterThanOrEqualTo(hint.bottom));
       });

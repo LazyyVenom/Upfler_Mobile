@@ -135,37 +135,9 @@ void main() {
       expect(sections.upcoming.map((t) => t.id), ['soon', 'later']);
       expect(sections.done.map((t) => t.id), ['done-new', 'done-old']);
     });
-
-    test('stats line counts today and this week', () {
-      final tasks = [
-        _task('open'),
-        _task(
-          'done-today',
-          completed: true,
-          completedAt: DateTime.utc(2026, 10, 21, 8),
-        ),
-        _task(
-          'done-monday',
-          completed: true,
-          completedAt: DateTime.utc(2026, 10, 19, 8),
-        ),
-        _task(
-          'done-last-week',
-          completed: true,
-          completedAt: DateTime.utc(2026, 10, 18, 8),
-        ),
-      ];
-      final line = taskStatsLine(
-        tasks,
-        sectionTasks(tasks, 'UTC', _now),
-        'UTC',
-        _now,
-      );
-      expect(line, '1 of 2 done today · 2 this week');
-    });
   });
 
-  testWidgets('renders Today, Upcoming and Done with one stats line', (
+  testWidgets('renders Today, Upcoming and Done with their counts', (
     tester,
   ) async {
     await _pump(
@@ -182,7 +154,8 @@ void main() {
       ]),
     );
 
-    expect(find.text('1 of 2 done today · 1 this week'), findsOneWidget);
+    expect(find.text('1'), findsNWidgets(3));
+    expect(find.textContaining('this week'), findsNothing);
     for (final label in ['Today', 'Upcoming', 'Done']) {
       expect(find.text(label), findsOneWidget);
     }
@@ -227,7 +200,9 @@ void main() {
     expect(patch.path, '/tasks/a');
     expect(patch.data, {'completed': true});
     expect(find.text('File taxes'), findsNothing);
-    expect(find.text('1 of 1 done today · 1 this week'), findsOneWidget);
+    expect(find.text('Today'), findsNothing);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
   });
 
   testWidgets('swipe-complete still syncs XP after the row moves to Done', (
@@ -397,7 +372,7 @@ void main() {
     await tester.tap(find.text('File taxes'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Edit Task'), findsOneWidget);
+    expect(find.text('Edit task'), findsOneWidget);
   });
 
   testWidgets('no tasks shows the empty state without sections', (

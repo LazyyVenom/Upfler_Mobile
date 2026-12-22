@@ -15,7 +15,7 @@ class HeatmapLegend extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        UiText('Intensity: Less', size: UiTextSize.s11, color: ui.textMuted),
+        UiText('Less', size: UiTextSize.s11, color: ui.textMuted),
         const SizedBox(width: UiSpace.s1_5),
         for (var level = 0; level <= 4; level++)
           Padding(

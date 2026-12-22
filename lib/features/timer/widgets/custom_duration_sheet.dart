@@ -17,7 +17,7 @@ Future<void> showCustomDurationSheet(
 }) {
   return showUiSheet<void>(
     context,
-    title: 'Set Duration',
+    title: 'Set duration',
     builder: (sheetContext) => _CustomDurationForm(
       initialMinutes: initialMinutes,
       onSet: (minutes) {
@@ -137,7 +137,7 @@ class _CustomDurationFormState extends State<_CustomDurationForm> {
           ],
         ),
         UiButton(
-          label: 'Set to ${value ?? '--'} minutes',
+          label: 'Set',
           fullWidth: true,
           onPressed: value == null ? null : () => widget.onSet(value),
         ),

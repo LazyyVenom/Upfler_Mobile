@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
@@ -16,7 +15,7 @@ Future<void> showTaskJarCollection(
 }) {
   return showUiSheet<void>(
     context,
-    title: 'Jar Collection',
+    title: 'Jar collection',
     builder: (sheetContext) => _JarCollection(
       completedJars: completedJars,
       totalCompleted: totalCompleted,
@@ -51,7 +50,7 @@ class _JarCollection extends StatelessWidget {
             Expanded(
               child: UiStatTile(
                 label: 'Sealed Jars',
-                value: '$completedJars ${completedJars == 1 ? 'Jar' : 'Jars'}',
+                value: '$completedJars',
                 valueColor: ui.accent,
                 valueSize: UiTextSize.lg,
               ),
@@ -59,20 +58,12 @@ class _JarCollection extends StatelessWidget {
             Expanded(
               child: UiStatTile(
                 label: 'Total Tasks',
-                value:
-                    '${formatAmount(totalCompleted, maxFractionDigits: 0)} Tasks',
+                value: formatAmount(totalCompleted, maxFractionDigits: 0),
                 valueColor: ui.text,
                 valueSize: UiTextSize.lg,
               ),
             ),
           ],
-        ),
-        UiText(
-          'COLLECTED JARS',
-          size: UiTextSize.s11,
-          weight: UiWeight.semibold,
-          tracking: UiTracking.wider,
-          color: ui.textMuted,
         ),
         if (completedJars == 0)
           DecoratedBox(
@@ -92,7 +83,7 @@ class _JarCollection extends StatelessWidget {
                     color: ui.textMuted,
                   ),
                   UiText(
-                    'Your collection is waiting for its first sealed jar! Complete $_jarCapacity tasks to seal Jar #1.',
+                    'No sealed jars yet',
                     size: UiTextSize.xs,
                     color: ui.textMuted,
                     align: TextAlign.center,
@@ -110,25 +101,6 @@ class _JarCollection extends StatelessWidget {
                 _CollectedJar(number: jar),
             ],
           ),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: ui.border)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.only(top: UiSpace.s2),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: UiButton(
-                label: 'Close',
-                variant: UiButtonVariant.outline,
-                size: UiButtonSize.md,
-                textSize: UiTextSize.xs,
-                radius: UiRadius.xl,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -170,11 +142,7 @@ class _CollectedJar extends StatelessWidget {
                   weight: UiWeight.semibold,
                 ),
               ),
-              UiText(
-                'Jar #$number',
-                size: UiTextSize.xs,
-                weight: UiWeight.bold,
-              ),
+              UiText('Jar $number', size: UiTextSize.xs, weight: UiWeight.bold),
             ],
           ),
         ),

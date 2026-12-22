@@ -7,7 +7,6 @@ import 'package:upfler_mobile/features/pets/data/pets_repository.dart';
 import 'package:upfler_mobile/features/pets/models/adopt_pet_request.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
 import 'package:upfler_mobile/features/pets/models/pet_action.dart';
-import 'package:upfler_mobile/features/pets/models/pet_quote.dart';
 import 'package:upfler_mobile/features/pets/models/pet_species.dart';
 
 final class PetsState {
@@ -16,7 +15,6 @@ final class PetsState {
     this.species = const [],
     this.treats = 0,
     this.visitedToday = false,
-    this.quote,
     this.loading = false,
     this.error,
     this.loadError,
@@ -26,7 +24,6 @@ final class PetsState {
   final List<PetSpecies> species;
   final int treats;
   final bool visitedToday;
-  final Quote? quote;
   final bool loading;
   final String? error;
   final Object? loadError;
@@ -45,8 +42,6 @@ final class PetsState {
     List<PetSpecies>? species,
     int? treats,
     bool? visitedToday,
-    Quote? quote,
-    bool clearQuote = false,
     bool? loading,
     String? error,
     bool clearError = false,
@@ -58,7 +53,6 @@ final class PetsState {
       species: species ?? this.species,
       treats: treats ?? this.treats,
       visitedToday: visitedToday ?? this.visitedToday,
-      quote: clearQuote ? null : (quote ?? this.quote),
       loading: loading ?? this.loading,
       error: clearError ? null : (error ?? this.error),
       loadError: clearLoadError ? null : (loadError ?? this.loadError),
@@ -106,8 +100,6 @@ final class PetsController extends Notifier<PetsState> {
         pets: data.pets,
         treats: data.treats,
         visitedToday: data.visitedToday,
-        quote: data.quote,
-        clearQuote: data.quote == null,
         loading: false,
         clearError: true,
         clearLoadError: true,

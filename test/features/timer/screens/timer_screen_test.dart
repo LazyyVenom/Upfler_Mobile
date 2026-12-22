@@ -94,7 +94,7 @@ void main() {
   ) async {
     await _pumpScreen(tester, focusAdapter());
 
-    expect(find.text('Session History'), findsOneWidget);
+    expect(find.text('History'), findsOneWidget);
     expect(find.text('No saved sessions yet.'), findsOneWidget);
     expect(find.text('Focus Routines'), findsNothing);
     expect(find.text('Sessions'), findsOneWidget);
@@ -103,6 +103,33 @@ void main() {
     expect(find.text('Attach Habit'), findsOneWidget);
     expect(find.text('25m'), findsOneWidget);
     expect(find.text('Start'), findsOneWidget);
+  });
+
+  testWidgets('history lists every session kind without a filter', (
+    tester,
+  ) async {
+    await _pumpScreen(
+      tester,
+      focusAdapter(
+        getSessions: (_) => (
+          200,
+          [
+            _savedSession(),
+            {
+              ..._savedSession(),
+              'id': 'sess-watch',
+              'kind': 'STOPWATCH',
+              'planned_seconds': null,
+              'client_session_id': 'c-watch',
+            },
+          ],
+        ),
+      ),
+    );
+
+    expect(find.text('Focus Session'), findsOneWidget);
+    expect(find.text('Stopwatch Run'), findsOneWidget);
+    expect(find.text('All'), findsNothing);
   });
 
   testWidgets('shows the load error in the history panel', (tester) async {

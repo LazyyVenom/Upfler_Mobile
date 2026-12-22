@@ -9,7 +9,7 @@ import 'package:upfler_mobile/features/tasks/widgets/task_jar_collection.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
-import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
+import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _jarCapacity = 50;
@@ -28,9 +28,7 @@ const _dropStops = [0.0, 0.5, 0.75, 1.0];
 const _jiggleStops = [0.0, 0.25, 0.5, 0.75, 1.0];
 
 class TaskJar extends ConsumerStatefulWidget {
-  const TaskJar({super.key, this.heading = 'Task Jar'});
-
-  final String heading;
+  const TaskJar({super.key});
 
   @override
   ConsumerState<TaskJar> createState() => _TaskJarState();
@@ -147,8 +145,8 @@ class _TaskJarState extends ConsumerState<TaskJar>
     final fillPercent = (tasksInJar / _jarCapacity * 100).round();
     final collectionCount = _sealingPause ? completedJars - 1 : completedJars;
 
-    return UiSectionCard(
-      heading: widget.heading,
+    return UiCard(
+      size: UiCardSize.lg,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
@@ -156,7 +154,7 @@ class _TaskJarState extends ConsumerState<TaskJar>
           Row(
             children: [
               UiBadge(
-                label: 'Jar #$currentJarNumber Active',
+                label: 'Jar $currentJarNumber',
                 variant: UiBadgeVariant.accentSubtle,
                 size: UiBadgeSize.md,
               ),
@@ -287,30 +285,19 @@ class _JarBody extends StatelessWidget {
                   ),
                 ),
                 Center(
-                  child: Column(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          UiText(
-                            '$tasksInJar',
-                            size: UiTextSize.base,
-                            weight: UiWeight.bold,
-                          ),
-                          UiText(
-                            '/$_jarCapacity',
-                            size: UiTextSize.s11,
-                            weight: UiWeight.semibold,
-                            color: ui.textMuted,
-                          ),
-                        ],
+                      UiText(
+                        '$tasksInJar',
+                        size: UiTextSize.base,
+                        weight: UiWeight.bold,
                       ),
                       UiText(
-                        '$fillPercent%',
-                        size: UiTextSize.s9,
+                        '/$_jarCapacity',
+                        size: UiTextSize.s11,
                         weight: UiWeight.semibold,
                         color: ui.textMuted,
                       ),

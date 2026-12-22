@@ -29,7 +29,7 @@ Future<void> showLogCustomProgressSheet(
 ) {
   return showUiSheet<void>(
     context,
-    title: 'Log Progress',
+    title: 'Log progress',
     builder: (_) => LogCustomProgressForm(trackerId: trackerId),
   );
 }
@@ -238,10 +238,9 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
                 children: [
                   Expanded(
                     child: UiText(
-                      item.title,
+                      display.valueDisplay,
                       size: UiTextSize.xs,
-                      weight: UiWeight.semibold,
-                      color: ui.text,
+                      color: ui.textMuted,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -260,12 +259,6 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
                 size: UiProgressCapsuleSize.sm,
                 color: themeColor,
               ),
-              const SizedBox(height: UiSpace.s1_5),
-              UiText(
-                display.valueDisplay,
-                size: UiTextSize.s11,
-                color: ui.textMuted,
-              ),
             ],
           ),
         ),
@@ -278,54 +271,39 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
           ),
         ],
         const SizedBox(height: UiSpace.s4),
-        UiText(
-          'Quick Add Progress',
-          size: UiTextSize.xs,
-          weight: UiWeight.semibold,
-          color: ui.text,
-        ),
-        const SizedBox(height: UiSpace.s2),
-        Row(
+        Wrap(
+          spacing: UiSpace.s2,
+          runSpacing: UiSpace.s2,
           children: [
-            for (var i = 0; i < chips.length; i++) ...[
-              if (i > 0) const SizedBox(width: UiSpace.s2),
-              Expanded(
-                child: UiButton(
-                  label: '${formatAmount(chips[i])} $unit'.trimRight(),
-                  variant: UiButtonVariant.outline,
-                  size: UiButtonSize.sm,
-                  leftIcon: const FaIcon(
-                    FontAwesomeIcons.plus,
-                    size: UiIconSize.xs,
-                  ),
-                  onPressed: () => _quickAdd(chips[i]),
+            for (final amount in chips)
+              UiButton(
+                label: '${formatAmount(amount)} $unit'.trimRight(),
+                variant: UiButtonVariant.outline,
+                size: UiButtonSize.sm,
+                leftIcon: const FaIcon(
+                  FontAwesomeIcons.plus,
+                  size: UiIconSize.xs,
                 ),
+                onPressed: () => _quickAdd(amount),
               ),
-            ],
           ],
         ),
         const SizedBox(height: UiSpace.s4),
         Row(
           children: [
             UiChip(
-              label: 'Add Increment (+)',
+              label: 'Add',
               selected: !_setMode,
               onTap: () => setState(() => _setMode = false),
             ),
             const SizedBox(width: UiSpace.s1_5),
             UiChip(
-              label: 'Set Total (=)',
+              label: 'Set total',
               selected: _setMode,
               onTap: () => setState(() {
                 _setMode = true;
                 _exact.text = formatAmount(item.currentValue);
               }),
-            ),
-            const Spacer(),
-            UiText(
-              'Unit: ${unit.isEmpty ? 'units' : unit}',
-              size: UiTextSize.s11,
-              color: ui.textMuted,
             ),
           ],
         ),
@@ -338,10 +316,10 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         const SizedBox(height: UiSpace.s2),
-        UiInput(controller: _note, hint: 'Optional reflection or note...'),
+        UiInput(controller: _note, hint: 'Note (optional)'),
         const SizedBox(height: UiSpace.s2_5),
         UiButton(
-          label: _setMode ? 'Update Total' : 'Log Progress Update',
+          label: 'Save',
           loading: _submitting,
           fullWidth: true,
           onPressed: _submitting ? null : _submit,
@@ -356,7 +334,7 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
             ),
             const SizedBox(width: UiSpace.s1_5),
             UiText(
-              'Progress History',
+              'History',
               size: UiTextSize.xs,
               weight: UiWeight.semibold,
               color: ui.text,
@@ -369,7 +347,6 @@ class _LogCustomProgressFormState extends ConsumerState<LogCustomProgressForm> {
         else if (history.isEmpty)
           const UiEmptyState(
             message: 'No progress logs yet',
-            description: 'Your updates will show up here.',
             icon: FontAwesomeIcons.clockRotateLeft,
           )
         else

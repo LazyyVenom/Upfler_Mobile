@@ -37,7 +37,7 @@ void main() {
     await _pump(tester, adapter);
 
     await tester.enterText(find.byType(TextField).first, 'Books');
-    await tester.tap(find.text('Create Tracker'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.lastWhere((r) => r.method == 'POST');
@@ -51,10 +51,26 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Books');
     await tester.tap(find.text('Friends'));
     await tester.pump();
-    await tester.tap(find.text('Create Tracker'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.lastWhere((r) => r.method == 'POST');
     expect((post.json as Map)['publishing_type'], 'FRIENDS');
+  });
+
+  testWidgets('the unit field keeps an accessible name', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, _adapter());
+
+    final field = find.byWidgetPredicate(
+      (w) => w is TextField && w.controller?.text == 'Chapters',
+    );
+    expect(tester.getSemantics(field).label, contains('Unit'));
+
+    await tester.enterText(field, 'Pages');
+    await tester.enterText(find.byType(TextField).first, 'Books');
+    await tester.pump();
+    expect(find.text('Pages'), findsOneWidget);
+    handle.dispose();
   });
 }

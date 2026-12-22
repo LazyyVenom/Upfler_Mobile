@@ -171,7 +171,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Edit learning'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Edit Learning'), findsOneWidget);
+    expect(find.text('Edit learning'), findsOneWidget);
     expect(find.text('Save'), findsOneWidget);
   });
 

@@ -168,14 +168,16 @@ Future<void> _tapText(WidgetTester tester, String text) async {
 }
 
 void main() {
-  testWidgets('shows loading then habits with the count', (tester) async {
+  testWidgets('shows loading then habits without a repeated heading', (
+    tester,
+  ) async {
     final adapter = _adapter(habits: [_water, _reading]);
     await _pump(tester, adapter);
 
     expect(find.text('Water'), findsOneWidget);
     expect(find.text('Reading'), findsOneWidget);
-    expect(find.text('Habits'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Habits'), findsNothing);
+    expect(find.text('2'), findsNothing);
     expect(find.text('2/8 gl'), findsOneWidget);
   });
 
@@ -201,7 +203,7 @@ void main() {
     await _pump(tester, adapter);
 
     await _tapText(tester, 'Log');
-    expect(find.text('Log: Water'), findsOneWidget);
+    expect(find.text('Water'), findsNWidgets(2));
 
     await tester.enterText(
       find
@@ -213,7 +215,12 @@ void main() {
       '5',
     );
     await tester.pump();
-    await tester.tap(find.text('Submit Progress'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HabitLogForm),
+        matching: find.text('Log'),
+      ),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -239,7 +246,7 @@ void main() {
 
     await tester.tap(find.text('Log').last);
     await tester.pumpAndSettle();
-    expect(find.text('Log: Reading'), findsOneWidget);
+    expect(find.text('Reading'), findsNWidgets(2));
     expect(find.text('Add (pg)'), findsOneWidget);
 
     await tester.enterText(
@@ -252,7 +259,12 @@ void main() {
       '1',
     );
     await tester.pump();
-    await tester.tap(find.text('Submit Progress'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(HabitLogForm),
+        matching: find.text('Log'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     final post = adapter.requests.firstWhere(
@@ -294,21 +306,15 @@ void main() {
     await _pump(tester, adapter);
 
     await _tapText(tester, 'Meditation');
-    expect(find.text('Add to My Habits'), findsOneWidget);
+    expect(find.text('Add habit'), findsOneWidget);
 
-    final cancel = find.widgetWithText(UiButton, 'Cancel');
-    final add = find.widgetWithText(UiButton, 'Add to My Habits');
-    expect(tester.getSize(cancel).width, tester.getSize(add).width);
+    expect(find.text('Cancel'), findsNothing);
     expect(
-      (tester.getSize(cancel).height - tester.getSize(add).height).abs(),
-      lessThanOrEqualTo(2),
-    );
-    expect(
-      tester.getTopLeft(add).dx - tester.getTopRight(cancel).dx,
-      UiSpace.s3,
+      tester.getSize(find.widgetWithText(UiButton, 'Add habit')).width,
+      tester.getSize(find.byType(HabitTargetForm)).width,
     );
     final labelStyles = {
-      for (final label in ['Target', 'Cadence', 'Visibility'])
+      for (final label in ['Target', 'Repeats', 'Visibility'])
         tester.widget<Text>(find.textContaining(label).first).style?.fontSize,
     };
     expect(labelStyles, hasLength(1));
@@ -324,7 +330,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.text('Add to My Habits'));
+    await tester.tap(find.text('Add habit'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.firstWhere(
@@ -358,21 +364,17 @@ void main() {
     );
 
     await _tapText(tester, 'open');
-    expect(find.text('Create Habit Template'), findsOneWidget);
+    expect(find.text('New template'), findsOneWidget);
     expect(find.text('Name'), findsOneWidget);
     expect(find.text('Category'), findsOneWidget);
-    expect(find.text('Habit Type'), findsOneWidget);
+    expect(find.text('Type'), findsOneWidget);
     expect(find.text('Unit'), findsOneWidget);
     expect(find.text('Name:'), findsNothing);
-    final cancel = find.ancestor(
-      of: find.text('Cancel'),
-      matching: find.byType(UiButton),
+    expect(find.text('Cancel'), findsNothing);
+    expect(
+      tester.getSize(find.widgetWithText(UiButton, 'Create')).width,
+      tester.getSize(find.byType(HabitTemplateCreateForm)).width,
     );
-    final create = find.ancestor(
-      of: find.text('Create'),
-      matching: find.byType(UiButton),
-    );
-    expect(tester.getSize(cancel), tester.getSize(create));
 
     await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
@@ -387,9 +389,7 @@ void main() {
     await _pump(
       tester,
       adapter,
-      home: const Scaffold(
-        body: HabitTemplateCreateForm(onCreated: _noop, onCancel: _noop),
-      ),
+      home: const Scaffold(body: HabitTemplateCreateForm(onCreated: _noop)),
     );
 
     await tester.enterText(

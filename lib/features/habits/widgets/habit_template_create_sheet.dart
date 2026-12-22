@@ -19,10 +19,9 @@ import 'package:upfler_mobile/shared/widgets/ui_sheet.dart';
 Future<void> showHabitTemplateCreateSheet(BuildContext context) {
   return showUiSheet<void>(
     context,
-    title: 'Create Habit Template',
+    title: 'New template',
     builder: (sheetContext) => HabitTemplateCreateForm(
       onCreated: () => Navigator.of(sheetContext).pop(),
-      onCancel: () => Navigator.of(sheetContext).pop(),
     ),
   );
 }
@@ -34,14 +33,9 @@ const _habitTypeOptions = [
 ];
 
 class HabitTemplateCreateForm extends ConsumerStatefulWidget {
-  const HabitTemplateCreateForm({
-    super.key,
-    required this.onCreated,
-    required this.onCancel,
-  });
+  const HabitTemplateCreateForm({super.key, required this.onCreated});
 
   final VoidCallback onCreated;
-  final VoidCallback onCancel;
 
   @override
   ConsumerState<HabitTemplateCreateForm> createState() =>
@@ -145,7 +139,7 @@ class _HabitTemplateCreateFormState
           ),
         ),
         HabitFieldLabel(
-          label: 'Habit Type',
+          label: 'Type',
           child: UiDropdown<HabitType>(
             options: _habitTypeOptions,
             value: _habitType,
@@ -177,26 +171,11 @@ class _HabitTemplateCreateFormState
             messageColor: ui.danger,
             variant: UiEmptyStateVariant.compact,
           ),
-        Row(
-          spacing: UiSpace.s3,
-          children: [
-            Expanded(
-              child: UiButton(
-                label: 'Cancel',
-                variant: UiButtonVariant.outline,
-                fullWidth: true,
-                onPressed: widget.onCancel,
-              ),
-            ),
-            Expanded(
-              child: UiButton(
-                label: 'Create',
-                loading: _submitting,
-                fullWidth: true,
-                onPressed: optionsReady && !_submitting ? _submit : null,
-              ),
-            ),
-          ],
+        UiButton(
+          label: 'Create',
+          loading: _submitting,
+          fullWidth: true,
+          onPressed: optionsReady && !_submitting ? _submit : null,
         ),
       ],
     );

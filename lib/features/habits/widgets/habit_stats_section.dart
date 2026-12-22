@@ -55,7 +55,7 @@ class HabitStatsSection extends ConsumerWidget {
               spacing: UiSpace.s3,
               children: [
                 UiText(
-                  'Activity Calendar',
+                  'Activity',
                   size: UiTextSize.sm,
                   weight: UiWeight.bold,
                   color: ui.text,
@@ -77,8 +77,8 @@ class HabitStatsSection extends ConsumerWidget {
                 children: [
                   UiText(
                     unitAbbreviation == null || unitAbbreviation!.isEmpty
-                        ? 'Value Over Time'
-                        : 'Value Over Time ($unitAbbreviation)',
+                        ? 'Trend'
+                        : 'Trend ($unitAbbreviation)',
                     size: UiTextSize.sm,
                     weight: UiWeight.bold,
                     color: ui.text,

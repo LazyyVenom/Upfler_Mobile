@@ -101,7 +101,7 @@ class PetRosterCard extends StatelessWidget {
                     color: ui.accent,
                   ),
                   UiText(
-                    'Active Companion',
+                    'Active',
                     size: UiTextSize.xs,
                     weight: UiWeight.bold,
                     color: ui.accent,
@@ -111,7 +111,7 @@ class PetRosterCard extends StatelessWidget {
             )
           else
             UiButton(
-              label: 'Make Primary',
+              label: 'Make active',
               variant: UiButtonVariant.secondary,
               size: UiButtonSize.sm,
               fullWidth: true,

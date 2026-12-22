@@ -58,25 +58,12 @@ class HabitAttachControl extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  UiText(
-                    hasHabit ? attached.name : 'Attach Habit',
-                    size: UiTextSize.sm,
-                    weight: UiWeight.semibold,
-                    color: ui.text,
-                    maxLines: 1,
-                  ),
-                  if (hasHabit)
-                    UiText(
-                      'Attached habit',
-                      size: UiTextSize.s11,
-                      color: ui.textMuted,
-                      maxLines: 1,
-                    ),
-                ],
+              child: UiText(
+                hasHabit ? attached.name : 'Attach Habit',
+                size: UiTextSize.sm,
+                weight: UiWeight.semibold,
+                color: ui.text,
+                maxLines: 1,
               ),
             ),
             if (hasHabit)
@@ -107,7 +94,7 @@ class HabitAttachControl extends StatelessWidget {
   void _open(BuildContext context) {
     showUiSheet<void>(
       context,
-      title: 'Attach Time-Based Habit',
+      title: 'Attach habit',
       builder: (sheetContext) {
         final timeHabits = habits.where(isTimeBasedHabit).toList();
         return _HabitPickerBody(
@@ -142,17 +129,11 @@ class _HabitPickerBody extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s2,
       children: [
-        UiText(
-          '${habits.length} available',
-          size: UiTextSize.s11,
-          weight: UiWeight.semibold,
-          color: ui.textMuted,
-        ),
         if (habits.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: UiSpace.s4),
             child: UiText(
-              'No time-based habits found.',
+              'No habits measured in time',
               size: UiTextSize.xs,
               weight: UiWeight.medium,
               color: ui.textMuted,
@@ -168,14 +149,6 @@ class _HabitPickerBody extends StatelessWidget {
                 habit.templateId == selectedHabitId ? null : habit.templateId,
               ),
             ),
-        if (selectedHabitId != null)
-          UiButton(
-            label: 'Detach Habit',
-            variant: UiButtonVariant.danger,
-            size: UiButtonSize.sm,
-            fullWidth: true,
-            onPressed: () => onSelect(null),
-          ),
       ],
     );
   }

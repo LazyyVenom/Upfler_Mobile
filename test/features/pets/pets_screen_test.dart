@@ -6,7 +6,6 @@ import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/screens/pets_screen.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_primary_card.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
-import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -24,19 +23,13 @@ FakeResponderAdapter _adapter({
   bool feedFails = false,
   bool visitedToday = true,
   bool interactRewarded = true,
-  Map<String, dynamic>? quote,
 }) {
   return FakeResponderAdapter((options) {
     switch ('${options.method} ${options.path}') {
       case 'GET /pets/me':
         return (
           200,
-          petsMeJson(
-            pets: pets,
-            treats: treats,
-            visitedToday: visitedToday,
-            quote: quote,
-          ),
+          petsMeJson(pets: pets, treats: treats, visitedToday: visitedToday),
         );
       case 'GET /pets/species':
         return (
@@ -138,30 +131,24 @@ void main() {
     expect(find.byType(UiSkeletonBlock), findsNothing);
   });
 
-  testWidgets('the primary card shows the pet quote when present', (
-    tester,
-  ) async {
-    await _mount(tester, _adapter(quote: quoteJson()));
-    expect(find.text('Well begun is half done.'), findsOneWidget);
-    expect(find.text('— Aristotle'), findsOneWidget);
-  });
-
   testWidgets('renders the primary companion, roster and treats', (
     tester,
   ) async {
     await _mount(tester, _adapter());
 
-    expect(find.text('Companions'), findsOneWidget);
-    expect(find.byType(PetQuoteBubble), findsNothing);
+    expect(find.text('Pets'), findsOneWidget);
+    expect(find.text('All pets 1/3'), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('EVOLUTION STAGES'), findsNothing);
     expect(find.text('5 Treats Available'), findsOneWidget);
     expect(find.text('Ember'), findsNWidgets(2));
     expect(find.text('Level 3'), findsNWidgets(2));
-    expect(find.text('Make Primary'), findsNothing);
+    expect(find.text('Make active'), findsNothing);
     expect(find.text('Owl'), findsOneWidget);
     expect(find.text('Dragon'), findsOneWidget);
-    expect(find.text('Adopt (5 Treats)'), findsOneWidget);
-    expect(find.text('Adopt (10 Treats)'), findsOneWidget);
-    expect(find.text('TREATS & FOOD STASH'), findsOneWidget);
+    expect(find.text('Adopt · 5 treats'), findsOneWidget);
+    expect(find.text('Adopt · 10 treats'), findsOneWidget);
+    expect(find.text('EARN TREATS'), findsOneWidget);
   });
 
   testWidgets('a species is adopted when treats cover its cost', (
@@ -170,7 +157,7 @@ void main() {
     final adapter = _adapter();
     await _mount(tester, adapter);
 
-    await _tap(tester, find.text('Adopt (5 Treats)'));
+    await _tap(tester, find.text('Adopt · 5 treats'));
 
     final adopt = adapter.requests.where(
       (r) => r.method == 'POST' && r.path == '/pets',
@@ -185,8 +172,8 @@ void main() {
     final adapter = _adapter(treats: 4);
     await _mount(tester, adapter);
 
-    await _tap(tester, find.text('Adopt (5 Treats)'));
-    await _tap(tester, find.text('Adopt (10 Treats)'));
+    await _tap(tester, find.text('Adopt · 5 treats'));
+    await _tap(tester, find.text('Adopt · 10 treats'));
 
     expect(
       adapter.requests.where((r) => r.method == 'POST' && r.path == '/pets'),
@@ -198,7 +185,7 @@ void main() {
     final adapter = _adapter();
     await _mount(tester, adapter);
 
-    await _tap(tester, find.text('Adopt (10 Treats)'));
+    await _tap(tester, find.text('Adopt · 10 treats'));
 
     expect(
       adapter.requests.where((r) => r.method == 'POST' && r.path == '/pets'),
@@ -212,7 +199,7 @@ void main() {
     final adapter = _adapter();
     await _mount(tester, adapter);
 
-    await _tap(tester, find.text('Feed Treat (5 available)'));
+    await _tap(tester, find.text('Feed (1 treat)'));
 
     final post = adapter.requests.where((r) => r.method == 'POST');
     expect(post.map((r) => r.path), contains('/pets/pet-ember/feed'));
@@ -272,7 +259,7 @@ void main() {
   testWidgets('a failed feed shows the API error as a toast', (tester) async {
     await _mount(tester, _adapter(feedFails: true));
 
-    await _tap(tester, find.text('Feed Treat (5 available)'));
+    await _tap(tester, find.text('Feed (1 treat)'));
 
     expect(find.text('No treats left'), findsOneWidget);
   });
@@ -305,7 +292,7 @@ void main() {
     await tester.runAsync(loadAuthFonts);
     await _mount(tester, _adapter(), width: 390);
 
-    final title = find.text('Companions');
+    final title = find.text('Pets');
     final treats = find.text('5 Treats Available');
     expect(title, findsOneWidget);
     expect(treats, findsOneWidget);

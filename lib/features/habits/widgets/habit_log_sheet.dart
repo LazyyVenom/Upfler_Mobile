@@ -34,7 +34,7 @@ Future<void> showHabitLogSheet(
 }) {
   return showUiSheet<void>(
     context,
-    title: quick ? habit.name : 'Log: ${habit.name}',
+    title: habit.name,
     builder: (_) => HabitLogForm(habit: habit, quick: quick, source: source),
   );
 }
@@ -161,11 +161,7 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
         ),
         if (!widget.quick) ...[
-          UiInput(
-            controller: _note,
-            label: 'Note (optional)',
-            hint: 'Add a reflection note...',
-          ),
+          UiInput(controller: _note, label: 'Note (optional)'),
           _DateField(
             date: _date,
             isToday: _date == _today,
@@ -185,7 +181,7 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
             date: _date,
           ),
         UiButton(
-          label: widget.quick ? 'Done' : 'Submit Progress',
+          label: widget.quick ? 'Done' : 'Log',
           fullWidth: true,
           loading: _submitting,
           onPressed: _submitting ? null : _submit,

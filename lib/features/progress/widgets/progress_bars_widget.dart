@@ -62,7 +62,7 @@ class _ProgressBarsWidgetState extends ConsumerState<ProgressBarsWidget> {
     final items = state.items;
 
     return UiSectionCard(
-      heading: 'Progress',
+      heading: 'Trackers',
       actions: [
         UiButton(
           label: 'New',
