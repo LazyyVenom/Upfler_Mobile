@@ -18,7 +18,7 @@ import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 Future<void> showLearningFormSheet(BuildContext context, {Learning? editItem}) {
   return showUiSheet<void>(
     context,
-    title: editItem == null ? 'New learning' : 'Edit Learning',
+    title: editItem == null ? 'New learning' : 'Edit learning',
     builder: (_) => LearningForm(editItem: editItem),
   );
 }

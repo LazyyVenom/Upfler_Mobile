@@ -17,7 +17,7 @@ Future<void> showCustomDurationSheet(
 }) {
   return showUiSheet<void>(
     context,
-    title: 'Set Duration',
+    title: 'Set duration',
     builder: (sheetContext) => _CustomDurationForm(
       initialMinutes: initialMinutes,
       onSet: (minutes) {

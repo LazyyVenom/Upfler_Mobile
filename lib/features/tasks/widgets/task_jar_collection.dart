@@ -15,7 +15,7 @@ Future<void> showTaskJarCollection(
 }) {
   return showUiSheet<void>(
     context,
-    title: 'Jar Collection',
+    title: 'Jar collection',
     builder: (sheetContext) => _JarCollection(
       completedJars: completedJars,
       totalCompleted: totalCompleted,

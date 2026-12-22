@@ -29,7 +29,7 @@ Future<void> showLogCustomProgressSheet(
 ) {
   return showUiSheet<void>(
     context,
-    title: 'Log Progress',
+    title: 'Log progress',
     builder: (_) => LogCustomProgressForm(trackerId: trackerId),
   );
 }

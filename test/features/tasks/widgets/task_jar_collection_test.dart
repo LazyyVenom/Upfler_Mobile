@@ -35,7 +35,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Close dialog'));
     await tester.pumpAndSettle();
-    expect(find.text('Jar Collection'), findsNothing);
+    expect(find.text('Jar collection'), findsNothing);
   });
 
   testWidgets('sealed jars show plain counts', (tester) async {

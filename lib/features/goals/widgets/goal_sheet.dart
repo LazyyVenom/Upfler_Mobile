@@ -16,7 +16,7 @@ import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 Future<void> showGoalSheet(BuildContext context, {Goal? goal}) {
   return showUiSheet<void>(
     context,
-    title: goal == null ? 'New goal' : 'Edit Goal',
+    title: goal == null ? 'New goal' : 'Edit goal',
     builder: (_) => GoalForm(goal: goal),
   );
 }
