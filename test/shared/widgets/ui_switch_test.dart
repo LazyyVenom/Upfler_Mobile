@@ -9,22 +9,21 @@ import 'widget_test_host.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
-    testWidgets('renders both sizes on and off in $brightness', (tester) async {
+    testWidgets('renders on and off in $brightness', (tester) async {
       await tester.pumpWidget(
         themedHost(
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              for (final size in UiSwitchSize.values)
-                for (final value in [true, false])
-                  UiSwitch(value: value, size: size, onChanged: (_) {}),
+              for (final value in [true, false])
+                UiSwitch(value: value, onChanged: (_) {}),
             ],
           ),
           brightness,
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.byType(UiSwitch), findsNWidgets(4));
+      expect(find.byType(UiSwitch), findsNWidgets(2));
     });
   }
 
@@ -45,19 +44,12 @@ void main() {
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.5);
   });
 
-  for (final entry in {
-    UiSwitchSize.md: const Size(36, 20),
-    UiSwitchSize.sm: const Size(32, 18),
-  }.entries) {
-    testWidgets('${entry.key.name} track is ${entry.value}', (tester) async {
-      await tester.pumpWidget(
-        widgetTestHost(
-          UiSwitch(value: true, size: entry.key, onChanged: (_) {}),
-        ),
-      );
-      expect(tester.getSize(find.byType(AnimatedContainer)), entry.value);
-    });
-  }
+  testWidgets('track is 36 by 20', (tester) async {
+    await tester.pumpWidget(
+      widgetTestHost(UiSwitch(value: true, onChanged: (_) {})),
+    );
+    expect(tester.getSize(find.byType(AnimatedContainer)), const Size(36, 20));
+  });
 
   testWidgets('on state uses the accent track and a right-aligned knob', (
     tester,

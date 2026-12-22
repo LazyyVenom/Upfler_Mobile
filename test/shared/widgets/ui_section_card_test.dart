@@ -89,43 +89,17 @@ void main() {
     expect(find.text('Plain'), findsOneWidget);
   });
 
-  for (final brightness in Brightness.values) {
-    testWidgets(
-      'danger tone uses the danger border, tint and heading in $brightness',
-      (tester) async {
-        await tester.pumpWidget(
-          themedWidgetTestHost(
-            const UiSectionCard(
-              tone: UiSectionTone.danger,
-              heading: 'Danger Zone',
-              icon: FontAwesomeIcons.triangleExclamation,
-              child: Text('Body'),
-            ),
-            brightness: brightness,
-          ),
-        );
-        final ui = brightness == Brightness.dark
-            ? UiColors.dark()
-            : UiColors.light();
-        final decoration = tester
-            .widgetList<Container>(find.byType(Container))
-            .map((c) => c.decoration)
-            .whereType<BoxDecoration>()
-            .first;
-        expect(decoration.color, ui.danger.withValues(alpha: 0.05));
-        expect(
-          decoration.border,
-          Border.all(
-            color: ui.danger.withValues(alpha: 0.3),
-            width: UiBorder.width,
-          ),
-        );
-        final heading = tester.widget<Text>(find.text('Danger Zone'));
-        expect(heading.style?.color, ui.danger);
-        expect(heading.style?.fontSize, UiTextSize.base.fontSize);
-      },
+  testWidgets('without a heading the body sits at the top padding', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      themedWidgetTestHost(const UiSectionCard(child: Text('Body'))),
     );
-  }
+    final card = tester.getRect(find.byType(UiSectionCard));
+    final body = tester.getRect(find.text('Body'));
+    expect(body.top - card.top, UiSpace.s3_5 + UiBorder.width);
+    expect(find.byType(FaIcon), findsNothing);
+  });
 
   for (final brightness in Brightness.values) {
     testWidgets(

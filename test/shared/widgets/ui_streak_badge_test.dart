@@ -1,37 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
 
 import 'widget_test_host.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
-    testWidgets('renders every size and variant in $brightness', (
-      tester,
-    ) async {
+    testWidgets('renders every size in $brightness', (tester) async {
       await tester.pumpWidget(
         themedWidgetTestHost(
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final size in UiStreakBadgeSize.values)
-                for (final variant in UiStreakBadgeVariant.values)
-                  UiStreakBadge(
-                    streak: 7,
-                    size: size,
-                    variant: variant,
-                    suffix: 'd',
-                  ),
+                UiStreakBadge(streak: 7, size: size, suffix: 'd'),
             ],
           ),
           brightness: brightness,
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.text('7d'), findsNWidgets(8));
-      expect(find.byType(FaIcon), findsNWidgets(8));
+      expect(find.text('7d'), findsNWidgets(4));
+      expect(find.byType(FaIcon), findsNWidgets(4));
     });
   }
 
@@ -76,28 +67,5 @@ void main() {
       final icon = tester.widget<FaIcon>(find.byType(FaIcon));
       expect(icon.size, entry.value.$2);
     }
-  });
-
-  testWidgets('pill variant is bordered with the warning tint', (tester) async {
-    await tester.pumpWidget(
-      themedWidgetTestHost(
-        const UiStreakBadge(streak: 5, variant: UiStreakBadgeVariant.pill),
-      ),
-    );
-    final padded = tester
-        .widgetList<Container>(
-          find.descendant(
-            of: find.byType(UiStreakBadge),
-            matching: find.byType(Container),
-          ),
-        )
-        .first;
-    final decoration = padded.decoration! as BoxDecoration;
-    expect(decoration.borderRadius, UiRadius.brMd);
-    expect(decoration.border, isNotNull);
-    expect(
-      padded.padding,
-      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-    );
   });
 }
