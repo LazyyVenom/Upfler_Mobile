@@ -57,14 +57,12 @@ class ProfileTabEmpty extends StatelessWidget {
     super.key,
     required this.message,
     this.icon,
-    this.description,
     this.actionLabel,
     this.onAction,
   });
 
   final String message;
   final FaIconData? icon;
-  final String? description;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -72,7 +70,6 @@ class ProfileTabEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     return UiEmptyState(
       message: message,
-      description: description,
       icon: icon,
       actionLabel: actionLabel,
       actionIcon: onAction == null ? null : FontAwesomeIcons.plus,

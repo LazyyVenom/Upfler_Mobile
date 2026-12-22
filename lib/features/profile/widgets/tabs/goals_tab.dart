@@ -22,7 +22,6 @@ class GoalsTab extends StatelessWidget {
         if (goals.isEmpty)
           const ProfileTabEmpty(
             message: 'No goals yet',
-            description: 'Goals they set will show up here.',
             icon: FontAwesomeIcons.bullseye,
           ),
         for (final goal in goals)
@@ -76,7 +75,6 @@ class _MyGoalsState extends ConsumerState<_MyGoals> {
         else if (goals.isEmpty)
           ProfileTabEmpty(
             message: 'No goals yet',
-            description: 'Set a goal to give your habits a direction.',
             icon: FontAwesomeIcons.bullseye,
             actionLabel: 'Add goal',
             onAction: () => showGoalSheet(context),

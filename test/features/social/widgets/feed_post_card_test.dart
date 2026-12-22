@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
 import 'package:upfler_mobile/features/social/widgets/post_markdown_body.dart';
-import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
 
 import '../../../support/fake_responder_adapter.dart';
@@ -93,10 +92,7 @@ void main() {
       tester,
       adapter: adapter,
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const Scaffold(body: UserFeed()),
-        ),
+        GoRoute(path: '/', builder: (context, state) => const FeedTestPage()),
       ],
     );
     await tester.pumpAndSettle();
@@ -202,10 +198,7 @@ void main() {
       tester,
       adapter: adapter,
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const Scaffold(body: UserFeed()),
-        ),
+        GoRoute(path: '/', builder: (context, state) => const FeedTestPage()),
       ],
     );
     await tester.pumpAndSettle();

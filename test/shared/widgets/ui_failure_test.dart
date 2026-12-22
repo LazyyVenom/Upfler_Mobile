@@ -195,7 +195,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byKey(const ValueKey('offline-banner')), findsOneWidget);
-    expect(find.text("You're offline · showing what we have"), findsOneWidget);
+    expect(find.text("You're offline"), findsOneWidget);
 
     container.read(networkStatusProvider.notifier).reportOnline();
     await tester.pump();

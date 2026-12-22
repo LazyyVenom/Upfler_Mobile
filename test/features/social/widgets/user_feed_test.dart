@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 
 import '../../../support/fake_responder_adapter.dart';
 import '../support/social_test_support.dart';
@@ -17,10 +16,7 @@ void main() {
       tester,
       adapter: adapter,
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const Scaffold(body: UserFeed()),
-        ),
+        GoRoute(path: '/', builder: (context, state) => const FeedTestPage()),
       ],
     );
     await tester.pump();
@@ -31,27 +27,22 @@ void main() {
     expect(adapter.requests.single.queryParameters['filter'], 'all');
   });
 
-  testWidgets('empty my logs filter shows the share empty state', (
-    tester,
-  ) async {
+  testWidgets('empty mine filter offers a new post', (tester) async {
     final adapter = FakeResponderAdapter((_) => (200, pageJson(<Object>[])));
     await pumpSocialApp(
       tester,
       adapter: adapter,
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const Scaffold(body: UserFeed()),
-        ),
+        GoRoute(path: '/', builder: (context, state) => const FeedTestPage()),
       ],
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('My Logs'));
+    await tester.tap(find.text('Mine'));
     await tester.pumpAndSettle();
 
     expect(adapter.requests.last.queryParameters['filter'], 'my_logs');
-    expect(find.text('Share your first win'), findsOneWidget);
+    expect(find.text('No posts yet'), findsOneWidget);
     expect(find.text('New post'), findsOneWidget);
   });
 
@@ -66,10 +57,7 @@ void main() {
       tester,
       adapter: adapter,
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const Scaffold(body: UserFeed()),
-        ),
+        GoRoute(path: '/', builder: (context, state) => const FeedTestPage()),
       ],
     );
     await tester.pumpAndSettle();

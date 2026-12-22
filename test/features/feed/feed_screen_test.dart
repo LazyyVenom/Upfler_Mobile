@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/feed/screens/feed_screen.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_habit_ring.dart';
 
 import '../../support/fake_responder_adapter.dart';
@@ -278,19 +279,21 @@ void main() {
     expect(tester.getTopLeft(search).dx, lessThan(tester.getTopLeft(saved).dx));
   });
 
-  testWidgets('new post button sits left of search and opens the composer', (
+  testWidgets('header leaves posting to the create button', (tester) async {
+    await _pump(tester, _Backend(feedItems: _posts(1)));
+    expect(find.bySemanticsLabel('Search'), findsOneWidget);
+    expect(find.bySemanticsLabel('New post'), findsNothing);
+  });
+
+  testWidgets('empty feed offers a new post that opens the composer', (
     tester,
   ) async {
     await _pump(tester, _Backend());
-    final create = find.bySemanticsLabel('New post');
-    final search = find.bySemanticsLabel('Search');
-    expect(
-      tester.getTopLeft(create).dx,
-      lessThan(tester.getTopLeft(search).dx),
-    );
-    await tester.tap(create);
+    expect(find.text('No posts yet'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(UiButton, 'New post'));
+    await tester.tap(find.widgetWithText(UiButton, 'New post'));
     await tester.pumpAndSettle();
-    expect(find.text('Headline / Title (optional)'), findsOneWidget);
+    expect(find.text('Title (optional)'), findsOneWidget);
   });
 
   testWidgets('bell shows the unread dot', (tester) async {
@@ -309,7 +312,7 @@ void main() {
       find.text('Share your progress, learnings, or milestone...'),
       findsNothing,
     );
-    expect(find.text('Upfler'), findsOneWidget);
+    expect(find.text('UpFler'), findsOneWidget);
   });
 
   testWidgets('loads the next feed page when scrolled to the end', (

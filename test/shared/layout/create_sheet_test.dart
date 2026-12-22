@@ -26,10 +26,6 @@ Future<GoRouter> _pump(WidgetTester tester) async {
         ),
       ),
       GoRoute(
-        path: '/focus',
-        builder: (context, state) => const Scaffold(body: Text('focus page')),
-      ),
-      GoRoute(
         path: '/today',
         builder: (context, state) =>
             Scaffold(body: Text('today ${state.uri.queryParameters['tab']}')),
@@ -58,7 +54,7 @@ Future<GoRouter> _pump(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('shows the six create rows', (tester) async {
+  testWidgets('shows the five create rows', (tester) async {
     await _pump(tester);
     for (final title in [
       'New task',
@@ -66,10 +62,10 @@ void main() {
       'New goal',
       'New post',
       'New learning',
-      'Start focus',
     ]) {
       expect(find.text(title), findsOneWidget);
     }
+    expect(find.text('Start focus'), findsNothing);
   });
 
   testWidgets('New task opens the task sheet', (tester) async {
@@ -77,14 +73,6 @@ void main() {
     await tester.tap(find.text('New task'));
     await tester.pumpAndSettle();
     expect(find.byType(TaskForm), findsOneWidget);
-  });
-
-  testWidgets('Start focus switches to /focus', (tester) async {
-    final router = await _pump(tester);
-    await tester.tap(find.text('Start focus'));
-    await tester.pumpAndSettle();
-    expect(router.routerDelegate.currentConfiguration.uri.path, '/focus');
-    expect(find.text('focus page'), findsOneWidget);
   });
 
   testWidgets('New habit pushes the templates page', (tester) async {

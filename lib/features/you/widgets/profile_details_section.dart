@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/you/data/country_names.dart';
 import 'package:upfler_mobile/features/you/widgets/searchable_picker_field.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -48,8 +47,6 @@ class ProfileDetailsSection extends StatelessWidget {
             ? 'Username is taken'
             : null);
     return UiSectionCard(
-      icon: FontAwesomeIcons.user,
-      heading: 'Public Profile Details',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: UiSpace.s4,
@@ -121,8 +118,7 @@ class ProfileDetailsSection extends StatelessWidget {
           ),
           UiInput(
             controller: bioController,
-            label: 'Bio & Headline',
-            hint: 'Tell the community about your core habits, interests, or what you are currently building...',
+            label: 'Bio',
             maxLength: 500,
             minLines: 3,
             maxLines: 5,

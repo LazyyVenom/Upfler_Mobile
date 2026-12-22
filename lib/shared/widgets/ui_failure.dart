@@ -19,46 +19,40 @@ export 'package:upfler_mobile/core/api/failure_kind.dart';
 
 export 'ui_failure_pet.dart';
 
-typedef FailureCopy = ({String eyebrow, String title, String body});
+typedef FailureCopy = ({String title, String body});
 
 FailureCopy failureCopyOf(FailureKind kind) => switch (kind) {
   FailureKind.notFound => (
-    eyebrow: '404',
     title: 'This page wandered off',
     body:
         'Our owl looked everywhere. It may have moved, or the link is a '
         'little off.',
   ),
   FailureKind.broken => (
-    eyebrow: 'Oops',
     title: "Something broke. We've been notified.",
     body:
         'Our dragon dozed off mid-task. Give it another go while we '
         'take a look.',
   ),
   FailureKind.offline => (
-    eyebrow: 'No signal',
     title: "You're offline",
     body:
         "Our pup is sniffing around for signal. We'll pick up right where "
         'you left off once you are back.',
   ),
   FailureKind.couldNotLoad => (
-    eyebrow: 'Hiccup',
     title: "Couldn't load this",
     body:
         'The server tripped over its own tail. Give it another try in a '
         'moment.',
   ),
   FailureKind.rateLimited => (
-    eyebrow: 'Easy now',
     title: 'Slow down a little',
     body:
         'Even our cat needs to catch its breath. Try again in a few '
         'seconds.',
   ),
   FailureKind.sessionExpired => (
-    eyebrow: 'Signed out',
     title: 'Your session took a nap',
     body:
         'For your safety we signed you out. Sign back in to pick up right '
@@ -198,16 +192,6 @@ class UiFailureView extends StatelessWidget {
                     child: UiFailurePet(kind: kind, size: UiSpace.s28),
                   ),
                   const SizedBox(height: UiSpace.s6),
-                  Text(
-                    copy.eyebrow.toUpperCase(),
-                    style: context.text(
-                      UiTextSize.xs,
-                      weight: UiWeight.semibold,
-                      tracking: UiTracking.wide,
-                      color: ui.textFaded,
-                    ),
-                  ),
-                  const SizedBox(height: UiSpace.s2),
                   Text(
                     copy.title,
                     textAlign: TextAlign.center,
@@ -447,7 +431,7 @@ class UiOfflineBanner extends ConsumerWidget {
                       ),
                       const SizedBox(width: UiSpace.s1_5),
                       Text(
-                        "You're offline · showing what we have",
+                        "You're offline",
                         style: context.text(
                           UiTextSize.xs,
                           weight: UiWeight.medium,

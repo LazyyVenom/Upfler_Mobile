@@ -107,7 +107,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Friends'));
     await tester.pump();
-    await tester.tap(find.text('Save Learning'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.lastWhere((r) => r.method == 'POST');

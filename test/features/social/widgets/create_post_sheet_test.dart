@@ -37,7 +37,7 @@ Future<void> _pumpForm(
 }
 
 UiButton _publishButton(WidgetTester tester) =>
-    tester.widget<UiButton>(find.widgetWithText(UiButton, 'Publish Post'));
+    tester.widget<UiButton>(find.widgetWithText(UiButton, 'Post'));
 
 Finder get _titleField => find.byType(TextField).at(0);
 Finder get _contentField => find.byType(TextField).at(1);
@@ -101,7 +101,7 @@ void main() {
     await tester.enterText(_titleField, '  Week 3  ');
     await tester.enterText(_contentField, '   ');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(UiButton, 'Publish Post'));
+    await tester.tap(find.widgetWithText(UiButton, 'Post'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.singleWhere((r) => r.method == 'POST');
@@ -129,9 +129,9 @@ void main() {
 
     await tester.tap(find.text('+ Learning'));
     await tester.pumpAndSettle();
-    final attach = find.widgetWithText(UiButton, 'Attach Learning');
+    final attach = find.widgetWithText(UiButton, 'Attach');
     expect(tester.widget<UiButton>(attach).onPressed, isNull);
-    expect(find.text('Key takeaway or principle (optional)'), findsOneWidget);
+    expect(find.text('Takeaway (optional)'), findsOneWidget);
     expect(find.text('Mindset'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(2), ' Plan tonight ');
@@ -139,7 +139,7 @@ void main() {
     expect(tester.widget<UiButton>(attach).onPressed, isNotNull);
     await tester.tap(attach);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(UiButton, 'Publish Post'));
+    await tester.tap(find.widgetWithText(UiButton, 'Post'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.singleWhere((r) => r.method == 'POST');
@@ -150,5 +150,33 @@ void main() {
       'takeaway': null,
       'category': null,
     });
+  });
+
+  testWidgets('attachment panel opens and closes from its chip', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final adapter = FakeResponderAdapter((_) => (200, pageJson(<Object>[])));
+    await _pumpForm(tester, adapter);
+
+    await tester.tap(find.text('+ Goal'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(UiButton, 'Attach'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Goal\\nChoose')), findsOneWidget);
+
+    await tester.tap(find.text('+ Goal'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(UiButton, 'Attach'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('the visibility toggle is announced as Audience', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final adapter = FakeResponderAdapter((_) => (200, pageJson(<Object>[])));
+    await _pumpForm(tester, adapter);
+
+    expect(find.bySemanticsLabel('Audience'), findsOneWidget);
+    expect(find.bySemanticsLabel('Public'), findsOneWidget);
+    semantics.dispose();
   });
 }

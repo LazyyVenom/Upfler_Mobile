@@ -31,8 +31,7 @@ class BlockedUsersScreen extends ConsumerWidget {
             ? const UiEmptyState(
                 message: "You haven't blocked anyone",
                 description:
-                    "When you block someone, they can't see your profile or "
-                    "posts, and you won't see theirs.",
+                    "People you block can't see you, and you can't see them.",
               )
             : ListView.separated(
                 padding: const EdgeInsets.symmetric(vertical: UiSpace.s3),

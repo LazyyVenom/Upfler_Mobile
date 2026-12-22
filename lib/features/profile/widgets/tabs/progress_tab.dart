@@ -46,7 +46,6 @@ class ProgressTab extends StatelessWidget {
         if (trackers.isEmpty && habits.isEmpty)
           const ProfileTabEmpty(
             message: 'No progress yet',
-            description: 'Trackers and habit stats will show up here.',
             icon: FontAwesomeIcons.chartLine,
           ),
         if (habits.isNotEmpty) _HabitStats(habits: habits, profile: profile),

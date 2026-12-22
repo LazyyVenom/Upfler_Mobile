@@ -213,7 +213,6 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   child: Center(
                     child: UiEmptyState(
                       message: _emptyTitle(state.filter),
-                      description: _emptyDescription(state.filter),
                       icon: _emptyIcon(state.filter),
                     ),
                   ),
@@ -245,19 +244,6 @@ String _emptyTitle(NotificationFilter filter) {
   };
 }
 
-String _emptyDescription(NotificationFilter filter) {
-  return switch (filter) {
-    NotificationFilter.all =>
-      'Follows, reactions and level-ups will show up here.',
-    NotificationFilter.unread => 'New activity will show up here.',
-    NotificationFilter.social =>
-      'When people follow you or react to your posts, you\'ll see it here.',
-    NotificationFilter.progress =>
-      'Level-ups and milestones will show up here.',
-    NotificationFilter.system => 'Updates from Upfler will show up here.',
-  };
-}
-
 FaIconData _emptyIcon(NotificationFilter filter) {
   return switch (filter) {
     NotificationFilter.unread => FontAwesomeIcons.checkDouble,
@@ -273,6 +259,6 @@ String _filterLabel(NotificationFilter filter) {
     NotificationFilter.unread => 'Unread',
     NotificationFilter.social => 'Social',
     NotificationFilter.progress => 'Progress',
-    NotificationFilter.system => 'System',
+    NotificationFilter.system => 'Updates',
   };
 }

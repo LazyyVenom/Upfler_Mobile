@@ -141,7 +141,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             children: [
               Expanded(
                 child: UiText(
-                  'Custom Pixel Avatar',
+                  'Avatar',
                   size: UiTextSize.base,
                   weight: UiWeight.semibold,
                   color: ui.textHeading,
@@ -295,24 +295,11 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: ui.border)),
       ),
-      child: Row(
-        spacing: UiSpace.s3,
-        children: [
-          Expanded(
-            child: UiButton(
-              label: 'Cancel',
-              variant: UiButtonVariant.outline,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-          ),
-          Expanded(
-            child: UiButton(
-              label: 'Save',
-              loading: _saving,
-              onPressed: _saving ? null : () => _save(view),
-            ),
-          ),
-        ],
+      child: UiButton(
+        label: 'Save',
+        fullWidth: true,
+        loading: _saving,
+        onPressed: _saving ? null : () => _save(view),
       ),
     );
   }
@@ -469,7 +456,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       case AvatarStudioTab.headwear:
         return [
           _section(
-            'Hats & Headwear',
+            'Hats',
             child: _tileGrid<Headwear>(
               view: view,
               slot: 'headwear',
@@ -495,7 +482,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
               ),
             ),
           _section(
-            'Glasses & Shades',
+            'Glasses',
             child: _tileGrid<Glasses>(
               view: view,
               slot: 'glasses',
@@ -542,7 +529,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
         ];
         return [
           _section(
-            'T-Shirt Color',
+            'Shirt',
             child: _grid([
               for (final option in shirtOptions)
                 AvatarOptionTile(
@@ -560,7 +547,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
       case AvatarStudioTab.backdrop:
         return [
           _section(
-            'Background Theme',
+            'Background',
             child: _tileGrid<BackgroundPattern>(
               view: view,
               slot: 'background',
@@ -582,7 +569,7 @@ class _AvatarStudioSheetState extends ConsumerState<AvatarStudioSheet> {
             ),
           ),
           _section(
-            'Aura Effects',
+            'Aura',
             child: _tileGrid<AuraEffect>(
               view: view,
               slot: 'aura',

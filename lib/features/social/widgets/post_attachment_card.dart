@@ -207,7 +207,7 @@ class _LearningCard extends StatelessWidget {
               ),
               Expanded(
                 child: UiText(
-                  nonEmptyText(snapshot?.title) ?? 'Key Principle',
+                  nonEmptyText(snapshot?.title) ?? 'Learning',
                   size: UiTextSize.xs,
                   weight: UiWeight.semibold,
                   color: ui.text,
@@ -268,17 +268,12 @@ class _GoalCard extends StatelessWidget {
           ),
           Expanded(
             child: UiText(
-              nonEmptyText(snapshot?.title) ?? 'Goal Milestone',
+              nonEmptyText(snapshot?.title) ?? 'Goal',
               size: UiTextSize.xs,
               weight: UiWeight.semibold,
               color: ui.text,
               maxLines: 1,
             ),
-          ),
-          const UiBadge(
-            label: 'Milestone',
-            variant: UiBadgeVariant.accentSubtle,
-            size: UiBadgeSize.xs,
           ),
         ],
       ),

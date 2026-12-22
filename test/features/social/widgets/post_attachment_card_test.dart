@@ -155,7 +155,7 @@ void main() {
     ], isOwnPost: false);
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Goal Milestone'));
+    await tester.tap(find.text('Goal'));
     await tester.pumpAndSettle();
     expect(find.text('PROFILE ada tab=goals'), findsOneWidget);
     GoRouter.of(tester.element(find.text('PROFILE ada tab=goals'))).pop();
@@ -186,8 +186,7 @@ void main() {
     ]);
     await tester.pumpAndSettle();
 
-    expect(find.text('Goal Milestone'), findsOneWidget);
-    expect(find.text('Milestone'), findsOneWidget);
+    expect(find.text('Goal'), findsOneWidget);
     expect(find.text('Completed Task'), findsOneWidget);
   });
 }

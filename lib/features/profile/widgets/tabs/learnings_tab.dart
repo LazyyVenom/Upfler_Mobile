@@ -36,7 +36,6 @@ class LearningsTab extends StatelessWidget {
         if (items.isEmpty)
           const ProfileTabEmpty(
             message: 'No learnings yet',
-            description: 'Lessons they share will show up here.',
             icon: FontAwesomeIcons.lightbulb,
           ),
         for (final item in items)
@@ -97,7 +96,6 @@ class _MyLearnings extends ConsumerWidget {
         else if (items.isEmpty)
           ProfileTabEmpty(
             message: 'No learnings yet',
-            description: 'Capture a lesson worth remembering.',
             icon: FontAwesomeIcons.lightbulb,
             actionLabel: 'Add learning',
             onAction: () => showLearningFormSheet(context),

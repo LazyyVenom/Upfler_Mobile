@@ -114,7 +114,7 @@ class LearningCard extends ConsumerWidget {
             const SizedBox(height: UiSpace.s2),
           ],
           UiText(
-            'Saved ${DateFormat('MMM d, y').format(inTimeZone(item.createdAt, timeZone))}',
+            DateFormat('MMM d, y').format(inTimeZone(item.createdAt, timeZone)),
             size: UiTextSize.s11,
             color: ui.textFaded,
           ),

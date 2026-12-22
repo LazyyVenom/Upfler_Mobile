@@ -391,10 +391,7 @@ void main() {
     await _tap(tester, find.byKey(const Key('tab-create')));
     await _pumpUntilFound(tester, find.text('New post'));
     await _tap(tester, find.text('New post'));
-    await _pumpUntilFound(
-      tester,
-      find.widgetWithText(UiButton, 'Publish Post'),
-    );
+    await _pumpUntilFound(tester, find.widgetWithText(UiButton, 'Post'));
     final postInput = find
         .descendant(
           of: find.byType(CreatePostForm),
@@ -404,8 +401,8 @@ void main() {
     await tester.enterText(postInput, postText);
     await tester.pump();
     await binding.takeScreenshot('m07_post_composer');
-    await _tap(tester, find.widgetWithText(UiButton, 'Publish Post'));
-    await _pumpUntilGone(tester, find.widgetWithText(UiButton, 'Publish Post'));
+    await _tap(tester, find.widgetWithText(UiButton, 'Post'));
+    await _pumpUntilGone(tester, find.widgetWithText(UiButton, 'Post'));
 
     await _visit(tester, router, '/feed/users/$_username');
     await _pumpUntilFound(tester, _textContaining(postText));
@@ -503,12 +500,12 @@ void main() {
 
     await _visit(tester, router, '/you');
     await _tap(tester, find.byKey(const ValueKey('avatar-edit-badge')));
-    await _pumpUntilFound(tester, find.text('Save Avatar'));
+    await _pumpUntilFound(tester, find.text('Avatar'));
     await _settleRoute(tester);
     await _pumpUntilLoaded(tester);
     await binding.takeScreenshot('m11_avatar_studio');
-    await _tap(tester, find.widgetWithText(UiButton, 'Cancel'));
-    await _pumpUntilGone(tester, find.text('Save Avatar'));
+    await _tap(tester, find.bySemanticsLabel('Close'));
+    await _pumpUntilGone(tester, find.text('Avatar'));
 
     await _visit(tester, router, '/today?tab=habits');
     final habitNameInList = find.descendant(

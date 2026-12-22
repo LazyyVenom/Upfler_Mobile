@@ -22,7 +22,7 @@ class SocialProfilesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return UiSectionCard(
       icon: FontAwesomeIcons.globe,
-      heading: 'Social Profiles & Links',
+      heading: 'Links',
       child: LayoutBuilder(
         builder: (context, constraints) {
           final wide = constraints.maxWidth >= 480;
@@ -37,7 +37,7 @@ class SocialProfilesSection extends StatelessWidget {
                 width: half,
                 child: UiInput(
                   controller: githubController,
-                  label: 'GitHub Username',
+                  label: 'GitHub',
                   hint: 'e.g. username',
                   prefix: const FaIcon(
                     FontAwesomeIcons.github,
@@ -49,7 +49,7 @@ class SocialProfilesSection extends StatelessWidget {
                 width: half,
                 child: UiInput(
                   controller: twitterController,
-                  label: 'Twitter / X Handle',
+                  label: 'X',
                   hint: 'e.g. @username',
                   prefix: const FaIcon(
                     FontAwesomeIcons.xTwitter,
@@ -73,7 +73,7 @@ class SocialProfilesSection extends StatelessWidget {
                 width: half,
                 child: UiInput(
                   controller: websiteController,
-                  label: 'Website / Portfolio',
+                  label: 'Website',
                   hint: 'https://yourwebsite.com',
                   prefix: const FaIcon(
                     FontAwesomeIcons.globe,

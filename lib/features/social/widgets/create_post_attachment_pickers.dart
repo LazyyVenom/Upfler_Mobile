@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:intl/intl.dart';
 import 'package:upfler_mobile/core/analytics/replay_mask.dart';
 import 'package:upfler_mobile/features/goals/models/goal.dart';
 import 'package:upfler_mobile/features/learnings/models/learning.dart';
@@ -10,13 +11,13 @@ import 'package:upfler_mobile/features/social/models/create_post_request.dart';
 import 'package:upfler_mobile/features/social/providers/composer_sources_provider.dart';
 import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
+import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_dropdown.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_suggestion_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class DraftAttachment {
   const DraftAttachment({
@@ -33,14 +34,9 @@ class DraftAttachment {
 }
 
 class HabitAttachmentPicker extends ConsumerStatefulWidget {
-  const HabitAttachmentPicker({
-    super.key,
-    required this.onAttach,
-    required this.onCancel,
-  });
+  const HabitAttachmentPicker({super.key, required this.onAttach});
 
   final ValueChanged<DraftAttachment> onAttach;
-  final VoidCallback onCancel;
 
   @override
   ConsumerState<HabitAttachmentPicker> createState() =>
@@ -52,43 +48,29 @@ class _HabitAttachmentPickerState extends ConsumerState<HabitAttachmentPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final options = ref.watch(composerHabitLogsProvider);
     final entries = options.value ?? const <HabitLogOption>[];
     return _PickerPanel(
-      title: 'Attach Habit Check-in',
-      icon: FontAwesomeIcons.fire,
-      iconColor: ui.warning,
-      actions: [
-        UiButton(
-          label: 'Cancel',
-          variant: UiButtonVariant.ghost,
-          size: UiButtonSize.xs,
-          onPressed: widget.onCancel,
+      onAttach: _logId == null ? null : _attach,
+      child: Semantics(
+        label: 'Habit log',
+        child: UiDropdown<String>(
+          options: [
+            for (final entry in entries)
+              UiDropdownOption(
+                value: entry.log.id,
+                label:
+                    '${entry.habit.name} · ${formatAmount(entry.log.value)} ${entry.habit.unitAbbreviation ?? ''} · ${DateFormat('MMM d').format(parseDateKey(entry.log.date))}',
+              ),
+          ],
+          value: _logId,
+          placeholder: options.hasError
+              ? 'Could not load logs'
+              : options.isLoading
+              ? 'Loading...'
+              : 'Choose',
+          onChanged: (value) => setState(() => _logId = value),
         ),
-        UiButton(
-          label: 'Attach Habit',
-          size: UiButtonSize.xs,
-          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
-          onPressed: _logId == null ? null : _attach,
-        ),
-      ],
-      child: UiDropdown<String>(
-        options: [
-          for (final entry in entries)
-            UiDropdownOption(
-              value: entry.log.id,
-              label:
-                  '${entry.habit.name} · ${formatAmount(entry.log.value)} ${entry.habit.unitAbbreviation ?? ''} · ${entry.log.date}',
-            ),
-        ],
-        value: _logId,
-        placeholder: options.hasError
-            ? 'Could not load logs'
-            : options.isLoading
-            ? 'Loading...'
-            : 'Select log...',
-        onChanged: (value) => setState(() => _logId = value),
       ),
     );
   }
@@ -115,14 +97,9 @@ class _HabitAttachmentPickerState extends ConsumerState<HabitAttachmentPicker> {
 }
 
 class LearningAttachmentPicker extends ConsumerStatefulWidget {
-  const LearningAttachmentPicker({
-    super.key,
-    required this.onAttach,
-    required this.onCancel,
-  });
+  const LearningAttachmentPicker({super.key, required this.onAttach});
 
   final ValueChanged<DraftAttachment> onAttach;
-  final VoidCallback onCancel;
 
   @override
   ConsumerState<LearningAttachmentPicker> createState() =>
@@ -154,36 +131,19 @@ class _LearningAttachmentPickerState
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final learnings = ref.watch(composerLearningsProvider);
     return _PickerPanel(
-      title: 'Attach Key Learning / Principle',
-      icon: FontAwesomeIcons.lightbulb,
-      iconColor: ui.accent,
       trailing: UiTabs(
         compact: true,
         expand: false,
         tabs: const [
-          UiTab(label: 'Create New'),
-          UiTab(label: 'From Library'),
+          UiTab(label: 'New'),
+          UiTab(label: 'Saved'),
         ],
         selectedIndex: _mode,
         onChanged: (index) => setState(() => _mode = index),
       ),
-      actions: [
-        UiButton(
-          label: 'Cancel',
-          variant: UiButtonVariant.ghost,
-          size: UiButtonSize.xs,
-          onPressed: widget.onCancel,
-        ),
-        UiButton(
-          label: 'Attach Learning',
-          size: UiButtonSize.xs,
-          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
-          onPressed: _canAttach ? _attach : null,
-        ),
-      ],
+      onAttach: _canAttach ? _attach : null,
       child: _mode == 0
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,7 +151,7 @@ class _LearningAttachmentPickerState
               children: [
                 UiInput(
                   controller: _title,
-                  hint: 'Learning Title / Topic',
+                  hint: 'Title',
                   maxLength: 200,
                   onChanged: (_) => setState(() {}),
                 ),
@@ -205,7 +165,7 @@ class _LearningAttachmentPickerState
                 ),
                 UiInput(
                   controller: _takeaway,
-                  hint: 'Key takeaway or principle (optional)',
+                  hint: 'Takeaway (optional)',
                   maxLength: 5000,
                   minLines: 2,
                   maxLines: 4,
@@ -213,20 +173,22 @@ class _LearningAttachmentPickerState
               ],
             )
           : ReplayMask(
-              child: UiDropdown<String>(
-                options: [
-                  for (final learning in learnings.value ?? const <Learning>[])
-                    UiDropdownOption(
-                      value: learning.id,
-                      label: _libraryLabel(learning),
-                    ),
-                ],
-                value: _libraryId,
-                placeholder: learnings.isLoading
-                    ? 'Loading...'
-                    : 'Select saved learning...',
-                onChanged: (value) => setState(() => _libraryId = value),
-                wrapMenu: (menu) => ReplayMask(child: menu),
+              child: Semantics(
+                label: 'Saved learning',
+                child: UiDropdown<String>(
+                  options: [
+                    for (final learning
+                        in learnings.value ?? const <Learning>[])
+                      UiDropdownOption(
+                        value: learning.id,
+                        label: _libraryLabel(learning),
+                      ),
+                  ],
+                  value: _libraryId,
+                  placeholder: learnings.isLoading ? 'Loading...' : 'Choose',
+                  onChanged: (value) => setState(() => _libraryId = value),
+                  wrapMenu: (menu) => ReplayMask(child: menu),
+                ),
               ),
             ),
     );
@@ -283,14 +245,9 @@ String _libraryLabel(Learning learning) {
 }
 
 class GoalAttachmentPicker extends ConsumerStatefulWidget {
-  const GoalAttachmentPicker({
-    super.key,
-    required this.onAttach,
-    required this.onCancel,
-  });
+  const GoalAttachmentPicker({super.key, required this.onAttach});
 
   final ValueChanged<DraftAttachment> onAttach;
-  final VoidCallback onCancel;
 
   @override
   ConsumerState<GoalAttachmentPicker> createState() =>
@@ -302,36 +259,20 @@ class _GoalAttachmentPickerState extends ConsumerState<GoalAttachmentPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final goals = ref.watch(composerGoalsProvider);
     return _PickerPanel(
-      title: 'Attach Goal Milestone',
-      icon: FontAwesomeIcons.bullseye,
-      iconColor: ui.accent,
-      actions: [
-        UiButton(
-          label: 'Cancel',
-          variant: UiButtonVariant.ghost,
-          size: UiButtonSize.xs,
-          onPressed: widget.onCancel,
+      onAttach: _goalId == null ? null : _attach,
+      child: Semantics(
+        label: 'Goal',
+        child: UiDropdown<String>(
+          options: [
+            for (final Goal goal in goals.value ?? const <Goal>[])
+              UiDropdownOption(value: goal.id, label: goal.title),
+          ],
+          value: _goalId,
+          placeholder: goals.isLoading ? 'Loading...' : 'Choose',
+          onChanged: (value) => setState(() => _goalId = value),
         ),
-        UiButton(
-          label: 'Attach Goal',
-          size: UiButtonSize.xs,
-          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
-          onPressed: _goalId == null ? null : _attach,
-        ),
-      ],
-      child: UiDropdown<String>(
-        options: [
-          for (final Goal goal in goals.value ?? const <Goal>[])
-            UiDropdownOption(value: goal.id, label: goal.title),
-        ],
-        value: _goalId,
-        placeholder: goals.isLoading
-            ? 'Loading...'
-            : 'Select from your goals...',
-        onChanged: (value) => setState(() => _goalId = value),
       ),
     );
   }
@@ -356,14 +297,9 @@ class _GoalAttachmentPickerState extends ConsumerState<GoalAttachmentPicker> {
 }
 
 class TaskAttachmentPicker extends ConsumerStatefulWidget {
-  const TaskAttachmentPicker({
-    super.key,
-    required this.onAttach,
-    required this.onCancel,
-  });
+  const TaskAttachmentPicker({super.key, required this.onAttach});
 
   final ValueChanged<DraftAttachment> onAttach;
-  final VoidCallback onCancel;
 
   @override
   ConsumerState<TaskAttachmentPicker> createState() =>
@@ -375,39 +311,23 @@ class _TaskAttachmentPickerState extends ConsumerState<TaskAttachmentPicker> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final tasks = ref.watch(composerTasksProvider);
     return _PickerPanel(
-      title: 'Attach Completed Task',
-      icon: FontAwesomeIcons.squareCheck,
-      iconColor: ui.accent,
-      actions: [
-        UiButton(
-          label: 'Cancel',
-          variant: UiButtonVariant.ghost,
-          size: UiButtonSize.xs,
-          onPressed: widget.onCancel,
+      onAttach: _taskId == null ? null : _attach,
+      child: Semantics(
+        label: 'Task',
+        child: UiDropdown<String>(
+          options: [
+            for (final Task task in tasks.value ?? const <Task>[])
+              UiDropdownOption(
+                value: task.id,
+                label: '${task.completed ? '[Done] ' : ''}${task.title}',
+              ),
+          ],
+          value: _taskId,
+          placeholder: tasks.isLoading ? 'Loading...' : 'Choose',
+          onChanged: (value) => setState(() => _taskId = value),
         ),
-        UiButton(
-          label: 'Attach Task',
-          size: UiButtonSize.xs,
-          leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.xs),
-          onPressed: _taskId == null ? null : _attach,
-        ),
-      ],
-      child: UiDropdown<String>(
-        options: [
-          for (final Task task in tasks.value ?? const <Task>[])
-            UiDropdownOption(
-              value: task.id,
-              label: '${task.completed ? '[Done] ' : ''}${task.title}',
-            ),
-        ],
-        value: _taskId,
-        placeholder: tasks.isLoading
-            ? 'Loading...'
-            : 'Select from your tasks...',
-        onChanged: (value) => setState(() => _taskId = value),
       ),
     );
   }
@@ -433,19 +353,13 @@ class _TaskAttachmentPickerState extends ConsumerState<TaskAttachmentPicker> {
 
 class _PickerPanel extends StatelessWidget {
   const _PickerPanel({
-    required this.title,
-    required this.icon,
-    required this.iconColor,
     required this.child,
-    required this.actions,
+    required this.onAttach,
     this.trailing,
   });
 
-  final String title;
-  final FaIconData icon;
-  final Color iconColor;
   final Widget child;
-  final List<Widget> actions;
+  final VoidCallback? onAttach;
   final Widget? trailing;
 
   @override
@@ -462,26 +376,19 @@ class _PickerPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: UiSpace.s2_5,
         children: [
-          Row(
-            spacing: UiSpace.s1_5,
-            children: [
-              FaIcon(icon, size: UiIconSize.sm, color: iconColor),
-              Expanded(
-                child: UiText(
-                  title,
-                  size: UiTextSize.sm,
-                  weight: UiWeight.semibold,
-                  color: ui.textHeading,
-                ),
-              ),
-            ],
-          ),
           ?trailing,
           child,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: UiSpace.s2,
-            children: actions,
+          Align(
+            alignment: Alignment.centerRight,
+            child: UiButton(
+              label: 'Attach',
+              size: UiButtonSize.xs,
+              leftIcon: const FaIcon(
+                FontAwesomeIcons.plus,
+                size: UiIconSize.xs,
+              ),
+              onPressed: onAttach,
+            ),
           ),
         ],
       ),

@@ -14,11 +14,9 @@ class InterestsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(interestsProvider);
     final state = async.value;
-    final selectedCount = state?.selected.length ?? 0;
     return UiSectionCard(
       icon: FontAwesomeIcons.tags,
-      heading: 'Interests & Focus Areas',
-      count: '$selectedCount selected',
+      heading: 'Interests',
       child: state == null && async.isLoading
           ? const Wrap(
               spacing: UiSpace.s2,

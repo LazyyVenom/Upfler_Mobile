@@ -13,54 +13,6 @@ import 'package:upfler_mobile/shared/widgets/ui_tabs.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 import 'package:upfler_mobile/shared/widgets/ui_swipe_tabs.dart';
 
-class UserFeed extends ConsumerStatefulWidget {
-  const UserFeed({super.key});
-
-  @override
-  ConsumerState<UserFeed> createState() => _UserFeedState();
-}
-
-class _UserFeedState extends ConsumerState<UserFeed> {
-  final _scroll = ScrollController();
-
-  @override
-  void initState() {
-    super.initState();
-    _scroll.addListener(_onScroll);
-  }
-
-  @override
-  void dispose() {
-    _scroll
-      ..removeListener(_onScroll)
-      ..dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    if (_scroll.hasClients && _scroll.position.extentAfter < 400) {
-      ref.read(socialFeedProvider.notifier).loadMore();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    final notifier = ref.read(socialFeedProvider.notifier);
-
-    return RefreshIndicator(
-      color: ui.accent,
-      onRefresh: () => notifier.fetchFeed(),
-      child: CustomScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        controller: _scroll,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: const [UserFeedSlivers()],
-      ),
-    );
-  }
-}
-
 class UserFeedSlivers extends ConsumerStatefulWidget {
   const UserFeedSlivers({super.key, this.drag});
 
@@ -105,7 +57,7 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
               UiTab(label: 'All'),
               UiTab(label: 'Interests'),
               UiTab(label: 'Following'),
-              UiTab(label: 'My Logs'),
+              UiTab(label: 'Mine'),
             ],
             selectedIndex: FeedFilter.values.indexOf(state.filter),
             drag: widget.drag,
@@ -150,9 +102,7 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
             },
           )
         else
-          SliverToBoxAdapter(
-            child: UiSwipeSlide(child: _EmptyFeed(filter: state.filter)),
-          ),
+          const SliverToBoxAdapter(child: UiSwipeSlide(child: _EmptyFeed())),
         const SliverToBoxAdapter(child: SizedBox(height: UiSpace.s6)),
       ],
     );
@@ -160,23 +110,12 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
 }
 
 class _EmptyFeed extends StatelessWidget {
-  const _EmptyFeed({required this.filter});
-
-  final FeedFilter filter;
+  const _EmptyFeed();
 
   @override
   Widget build(BuildContext context) {
-    final title = switch (filter) {
-      FeedFilter.myLogs => 'Share your first win',
-      FeedFilter.interests => 'No posts in your interests yet',
-      _ => 'Your feed is quiet',
-    };
-    final subtitle = filter == FeedFilter.myLogs
-        ? 'Post a habit streak, a lesson or a small win.'
-        : 'Follow people or share an update to get things going.';
     return UiEmptyState(
-      message: title,
-      description: subtitle,
+      message: 'No posts yet',
       icon: FontAwesomeIcons.compass,
       actionLabel: 'New post',
       actionIcon: FontAwesomeIcons.plus,

@@ -78,11 +78,7 @@ void main() {
       sheet: (url, scheme) async => 'upfler://auth?code=c',
     );
 
-    expect(find.text('Welcome to Upfler'), findsOneWidget);
-    expect(
-      find.text('Join the community and start building daily habits'),
-      findsOneWidget,
-    );
+    expect(find.text('Welcome to UpFler'), findsOneWidget);
     expect(find.byType(UpflerLogo), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
     expect(find.text('Continue with Apple'), findsNothing);

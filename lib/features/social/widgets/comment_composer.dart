@@ -9,7 +9,6 @@ import 'package:upfler_mobile/features/social/widgets/mention_text_field.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const commentMaxLength = 2000;
 
@@ -94,22 +93,11 @@ class _CommentComposerState extends ConsumerState<CommentComposer> {
                 ),
               ],
             )
-          : Row(
-              spacing: UiSpace.s2,
-              children: [
-                Expanded(
-                  child: UiText(
-                    'Sign in to join the conversation',
-                    size: UiTextSize.sm,
-                    color: ui.textMuted,
-                  ),
-                ),
-                UiButton(
-                  label: 'Sign in to comment',
-                  size: UiButtonSize.xs,
-                  onPressed: () => goToLogin(context),
-                ),
-              ],
+          : UiButton(
+              label: 'Sign in to comment',
+              size: UiButtonSize.sm,
+              fullWidth: true,
+              onPressed: () => goToLogin(context),
             ),
     );
   }
