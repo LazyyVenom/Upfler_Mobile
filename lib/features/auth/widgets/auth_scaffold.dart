@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/features/auth/widgets/auth_consent.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/utils/external_links.dart';
 import 'package:upfler_mobile/shared/widgets/apple_sign_in_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
@@ -101,7 +101,7 @@ class AuthScaffold extends StatelessWidget {
                                   onTap: onPassword!,
                                 ),
                               ),
-                            _LegalNotice(onOpen: onOpenLink),
+                            AuthConsent(onOpen: onOpenLink),
                           ],
                         ),
                       ),
@@ -119,30 +119,6 @@ class AuthScaffold extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LegalNotice extends StatelessWidget {
-  const _LegalNotice({required this.onOpen});
-
-  final ValueChanged<Uri> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = context.ui.textMuted;
-    return Wrap(
-      alignment: WrapAlignment.center,
-      children: [
-        UiText(
-          'By continuing you agree to our ',
-          size: UiTextSize.xs,
-          color: color,
-        ),
-        _TextLink(label: 'Terms', onTap: () => onOpen(termsUri)),
-        UiText(' and ', size: UiTextSize.xs, color: color),
-        _TextLink(label: 'Privacy Policy', onTap: () => onOpen(privacyUri)),
-      ],
     );
   }
 }

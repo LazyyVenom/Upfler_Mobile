@@ -297,8 +297,7 @@ void main() {
       },
     );
 
-    expect(find.text('By continuing you agree to our '), findsOneWidget);
-    await tester.tap(find.text('Terms'));
+    await tester.tap(find.text('Terms of Use'));
     await tester.tap(find.text('Privacy Policy'));
     await tester.pump();
 
@@ -311,7 +310,7 @@ void main() {
   testWidgets('a link that cannot open shows a toast', (tester) async {
     await _pump(tester, opener: (uri) async => false);
 
-    await tester.tap(find.text('Terms'));
+    await tester.tap(find.text('Terms of Use'));
     await tester.pumpAndSettle();
 
     expect(find.text('Could not open link'), findsOneWidget);
