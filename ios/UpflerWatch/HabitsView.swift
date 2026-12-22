@@ -19,7 +19,7 @@ struct HabitsView: View {
             if model.habits.isEmpty {
                 PetMessageView(
                     pet: model.pet, reaction: .happy, title: "No habits yet",
-                    message: "Create one in Upfler on your iPhone and it shows up here.")
+                    message: "Add one on your iPhone.")
             } else {
                 List {
                     Section {
@@ -44,9 +44,9 @@ struct HabitsView: View {
                             }
                         }
                     } header: {
-                        PageHeader(
-                            title: "Habits",
-                            trailing: "\(model.progress.done)/\(model.progress.total)")
+                        SectionCount(text: "\(model.progress.done)/\(model.progress.total)")
+                            .accessibilityLabel(
+                                "\(model.progress.done) of \(model.progress.total) done")
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)

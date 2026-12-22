@@ -27,12 +27,8 @@ struct TasksView: View {
                     VStack(spacing: 4) {
                         PixelPetView(pet: model.pet, reaction: .happy)
                             .frame(width: 48, height: 48)
-                        Text("Inbox zero")
+                        Text("No tasks today")
                             .font(.system(.headline, design: .rounded))
-                        Text("Nothing left to do today.")
-                            .font(.footnote)
-                            .foregroundStyle(Color.upflerMuted)
-                            .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
                     .listRowBackground(Color.clear)
@@ -46,7 +42,9 @@ struct TasksView: View {
                     }
                 }
             } header: {
-                PageHeader(title: "Tasks", trailing: model.tasks.isEmpty ? nil : "\(openCount) open")
+                if !model.tasks.isEmpty {
+                    SectionCount(text: "\(openCount) open")
+                }
             }
         }
         .scrollBounceBehavior(.basedOnSize)

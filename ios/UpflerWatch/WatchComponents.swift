@@ -6,7 +6,7 @@ struct PetMessageView<Accessory: View>: View {
     let pet: PetSummary?
     let reaction: PetReaction
     let title: String
-    let message: String
+    var message: String?
     @ViewBuilder var accessory: () -> Accessory
     @Environment(\.isLuminanceReduced) private var dimmed
 
@@ -32,11 +32,13 @@ struct PetMessageView<Accessory: View>: View {
                 .foregroundStyle(Color.upflerInk)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(message)
-                .font(.footnote)
-                .foregroundStyle(Color.upflerMuted)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+            if let message {
+                Text(message)
+                    .font(.footnote)
+                    .foregroundStyle(Color.upflerMuted)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             accessory()
                 .padding(.top, 4)
         }
@@ -186,22 +188,26 @@ struct UndoBanner: View {
 
 struct PageHeader: View {
     let title: String
-    var trailing: String?
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .font(.system(.footnote, design: .rounded).weight(.semibold))
-                .foregroundStyle(Color.upflerMuted)
-                .textCase(.uppercase)
-            Spacer()
-            if let trailing {
-                Text(trailing)
-                    .font(.system(.footnote, design: .rounded).weight(.semibold))
-                    .foregroundStyle(Color.upflerInk)
-                    .monospacedDigit()
-            }
-        }
+        Text(title)
+            .font(.system(.footnote, design: .rounded).weight(.semibold))
+            .foregroundStyle(Color.upflerMuted)
+            .textCase(.uppercase)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+struct SectionCount: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(.footnote, design: .rounded).weight(.semibold))
+            .foregroundStyle(Color.upflerInk)
+            .monospacedDigit()
+            .textCase(nil)
+            .frame(maxWidth: .infinity, alignment: .trailing)
     }
 }
 

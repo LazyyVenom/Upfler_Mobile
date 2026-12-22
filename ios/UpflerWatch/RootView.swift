@@ -50,8 +50,7 @@ struct SyncingView: View {
 
     var body: some View {
         PetMessageView(
-            pet: pet, reaction: .content, title: "Syncing",
-            message: "Fetching today from Upfler…"
+            pet: pet, reaction: .content, title: "Syncing"
         ) {
             ProgressView()
                 .tint(Color.upflerInk)
