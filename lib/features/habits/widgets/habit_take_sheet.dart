@@ -14,8 +14,7 @@ Future<void> showHabitTakeSheet(BuildContext context, HabitTemplate template) {
     builder: (sheetContext) => Consumer(
       builder: (context, ref, _) => HabitTargetForm(
         unitSuffix: unitSuffix(template.unitAbbreviation),
-        submitLabel: 'Add to My Habits',
-        onCancel: () => Navigator.of(sheetContext).pop(),
+        submitLabel: 'Add habit',
         onSubmit: (values) async {
           await ref
               .read(myHabitsProvider.notifier)

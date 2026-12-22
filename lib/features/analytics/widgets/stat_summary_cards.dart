@@ -15,22 +15,24 @@ class StatSummaryCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final ui = context.ui;
     final completionPct = (stats.completionRate * 100).round();
-    final periodLabel = switch (stats.targetType) {
-      TargetType.weekly => 'weeks',
-      TargetType.monthly => 'months',
-      TargetType.daily => 'days',
+    final period = switch (stats.targetType) {
+      TargetType.weekly => 'week',
+      TargetType.monthly => 'month',
+      TargetType.daily => 'day',
     };
+    String periods(int count) => count == 1 ? period : '${period}s';
     final cards = [
       UiStatTile(
         icon: FontAwesomeIcons.fire,
         iconColor: ui.warning,
         iconBox: true,
+        layout: UiStatTileLayout.iconAbove,
         label: 'Longest Streak',
         value: formatAmount(stats.longestStreak),
-        subLabel: periodLabel,
+        subLabel: periods(stats.longestStreak),
         subLabelSize: UiTextSize.xs,
         tone: UiStatTileTone.raised,
-        padding: const EdgeInsets.all(UiSpace.s4),
+        padding: const EdgeInsets.all(UiSpace.s3),
         spacing: UiSpace.s2,
         valueSize: UiTextSize.xl2,
         labelSize: UiTextSize.xs,
@@ -39,12 +41,13 @@ class StatSummaryCards extends StatelessWidget {
         icon: FontAwesomeIcons.circleCheck,
         iconColor: ui.success,
         iconBox: true,
-        label: 'Total Completions',
+        layout: UiStatTileLayout.iconAbove,
+        label: 'Completed',
         value: formatAmount(stats.totalCount),
-        subLabel: '$periodLabel logged',
+        subLabel: periods(stats.totalCount),
         subLabelSize: UiTextSize.xs,
         tone: UiStatTileTone.raised,
-        padding: const EdgeInsets.all(UiSpace.s4),
+        padding: const EdgeInsets.all(UiSpace.s3),
         spacing: UiSpace.s2,
         valueSize: UiTextSize.xl2,
         labelSize: UiTextSize.xs,
@@ -53,20 +56,22 @@ class StatSummaryCards extends StatelessWidget {
         icon: FontAwesomeIcons.chartPie,
         iconColor: ui.accent,
         iconBox: true,
+        layout: UiStatTileLayout.iconAbove,
         label: 'Consistency',
         value: '$completionPct%',
-        subLabel: 'of $periodLabel completed',
-        subLabelSize: UiTextSize.xs,
         tone: UiStatTileTone.raised,
-        padding: const EdgeInsets.all(UiSpace.s4),
+        padding: const EdgeInsets.all(UiSpace.s3),
         spacing: UiSpace.s2,
         valueSize: UiTextSize.xl2,
         labelSize: UiTextSize.xs,
       ),
     ];
-    return Row(
-      spacing: UiSpace.s2,
-      children: [for (final card in cards) Expanded(child: card)],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: UiSpace.s2,
+        children: [for (final card in cards) Expanded(child: card)],
+      ),
     );
   }
 }

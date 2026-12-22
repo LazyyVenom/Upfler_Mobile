@@ -144,50 +144,6 @@ class _PetQuoteCardState extends ConsumerState<PetQuoteCard>
   }
 }
 
-class PetQuoteBubble extends StatelessWidget {
-  const PetQuoteBubble({required this.quote, super.key});
-
-  final Quote quote;
-
-  @override
-  Widget build(BuildContext context) {
-    final ui = context.ui;
-    final author = quote.author;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: UiSpace.s3,
-        vertical: UiSpace.s2_5,
-      ),
-      decoration: BoxDecoration(
-        color: ui.surfaceInset,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(UiRadius.base),
-          topRight: Radius.circular(UiRadius.xl),
-          bottomLeft: Radius.circular(UiRadius.xl),
-          bottomRight: Radius.circular(UiRadius.xl),
-        ),
-        border: Border.all(color: ui.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: UiSpace.s1,
-        children: [
-          UiText(
-            quote.text,
-            size: UiTextSize.sm,
-            weight: UiWeight.medium,
-            leading: UiLeading.relaxed,
-            color: ui.text,
-          ),
-          if (author != null && author.isNotEmpty)
-            UiText('— $author', size: UiTextSize.xs, color: ui.textMuted),
-        ],
-      ),
-    );
-  }
-}
-
 class _QuoteRow extends StatelessWidget {
   const _QuoteRow({
     required this.quote,

@@ -30,12 +30,10 @@ Map<String, dynamic> petsMeJson({
   List<Map<String, dynamic>>? pets,
   int treats = 5,
   bool visitedToday = true,
-  Map<String, dynamic>? quote,
 }) => {
   'pets': pets ?? [petJson()],
   'treats': treats,
   'visited_today': visitedToday,
-  'quote': quote,
 };
 
 Map<String, dynamic> petSpeciesJson({

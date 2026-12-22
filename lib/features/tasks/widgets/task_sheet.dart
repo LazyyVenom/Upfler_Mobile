@@ -21,7 +21,7 @@ import 'package:upfler_mobile/shared/utils/clock.dart';
 Future<void> showTaskSheet(BuildContext context, {Task? task}) {
   return showUiSheet<void>(
     context,
-    title: task == null ? 'Add New Task' : 'Edit Task',
+    title: task == null ? 'New task' : 'Edit task',
     builder: (_) => TaskForm(task: task),
   );
 }
@@ -143,8 +143,7 @@ class _TaskFormState extends ConsumerState<TaskForm> {
       children: [
         UiInput(
           controller: _title,
-          label: 'Task Title',
-          hint: 'Task title...',
+          label: 'Title',
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),
@@ -224,23 +223,11 @@ class _TaskFormState extends ConsumerState<TaskForm> {
           UiText(_error!, size: UiTextSize.xs, color: ui.danger),
         ],
         const SizedBox(height: UiSpace.s4),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          spacing: UiSpace.s2,
-          children: [
-            UiButton(
-              label: 'Cancel',
-              variant: UiButtonVariant.outline,
-              size: UiButtonSize.sm,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            UiButton(
-              label: isEdit ? 'Save' : 'Add Task',
-              size: UiButtonSize.sm,
-              loading: _saving,
-              onPressed: _title.text.trim().isEmpty ? null : _submit,
-            ),
-          ],
+        UiButton(
+          label: isEdit ? 'Save' : 'Add',
+          fullWidth: true,
+          loading: _saving,
+          onPressed: _title.text.trim().isEmpty ? null : _submit,
         ),
       ],
     );

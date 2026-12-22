@@ -1,20 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:upfler_mobile/core/models/publishing_type.dart';
-import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/features/tasks/utils/task_dates.dart';
 
 final _now = DateTime.utc(2026, 10, 14, 12);
-
-Task _task({DateTime? endTime, bool completed = false, DateTime? createdAt}) {
-  return Task(
-    id: 't1',
-    title: 'Write report',
-    completed: completed,
-    publishingType: PublishingType.private,
-    endTime: endTime,
-    createdAt: createdAt ?? DateTime.utc(2026, 10, 10),
-  );
-}
 
 void main() {
   test('dueDayOffset counts calendar days in the profile time zone', () {
@@ -73,43 +60,6 @@ void main() {
     expect(done.label, 'Oct 11');
     expect(done.isOverdue, isFalse);
     expect(getDueDateStatus(null, false, 'UTC', now: _now), isNull);
-  });
-
-  test('isTodayTask uses the due date and falls back to creation date', () {
-    expect(
-      isTodayTask(
-        _task(endTime: DateTime.utc(2026, 10, 14, 20)),
-        'UTC',
-        now: _now,
-      ),
-      isTrue,
-    );
-    expect(
-      isTodayTask(
-        _task(endTime: DateTime.utc(2026, 10, 15, 20)),
-        'UTC',
-        now: _now,
-      ),
-      isFalse,
-    );
-    expect(
-      isTodayTask(
-        _task(createdAt: DateTime.utc(2026, 10, 14, 9)),
-        'UTC',
-        now: _now,
-      ),
-      isTrue,
-    );
-  });
-
-  test('isOverdueTask ignores completed and undated tasks', () {
-    final late = DateTime.utc(2026, 10, 11, 20);
-    expect(isOverdueTask(_task(endTime: late), 'UTC', now: _now), isTrue);
-    expect(
-      isOverdueTask(_task(endTime: late, completed: true), 'UTC', now: _now),
-      isFalse,
-    );
-    expect(isOverdueTask(_task(), 'UTC', now: _now), isFalse);
   });
 
   test('dueLabelForKey renders quick due keys', () {

@@ -97,14 +97,14 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
           Row(
             children: [
               UiText(
-                'Unit of Measure',
+                'Unit',
                 size: UiTextSize.xs,
                 weight: UiWeight.semibold,
                 color: ui.text,
               ),
               const Spacer(),
               UiChip(
-                label: 'Prefix',
+                label: 'Before',
                 selected: widget.selectedPosition == UnitPosition.prefix,
                 onTap: () => widget.onSelectUnit(
                   widget.selectedUnit,
@@ -113,7 +113,7 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
               ),
               const SizedBox(width: UiSpace.s1_5),
               UiChip(
-                label: 'Suffix',
+                label: 'After',
                 selected: widget.selectedPosition == UnitPosition.suffix,
                 onTap: () => widget.onSelectUnit(
                   widget.selectedUnit,
@@ -126,11 +126,16 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
           Row(
             children: [
               Expanded(
-                child: UiInput(
-                  controller: _unitController,
-                  hint: 'Type or pick a unit (e.g. Chapters, Pages, ₹)',
-                  onChanged: (value) =>
-                      widget.onSelectUnit(value, widget.selectedPosition),
+                child: MergeSemantics(
+                  child: Semantics(
+                    label: 'Unit',
+                    child: UiInput(
+                      controller: _unitController,
+                      hint: 'e.g. Pages',
+                      onChanged: (value) =>
+                          widget.onSelectUnit(value, widget.selectedPosition),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: UiSpace.s2),
@@ -172,7 +177,7 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
                 ),
                 const Spacer(),
                 UiButton(
-                  label: 'Save & Pick Unit',
+                  label: 'Add',
                   size: UiButtonSize.sm,
                   onPressed: _saveCustom,
                 ),
@@ -199,7 +204,7 @@ class _CustomUnitsPickerState extends ConsumerState<CustomUnitsPicker> {
                 ),
                 const SizedBox(width: UiSpace.s1_5),
                 UiChip(
-                  label: 'My Custom (${units.customUnits.length})',
+                  label: 'Mine',
                   selected: _tab == 'custom',
                   onTap: () => setState(() => _tab = 'custom'),
                 ),

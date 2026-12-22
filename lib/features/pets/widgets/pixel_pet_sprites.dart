@@ -1014,6 +1014,3 @@ final petSprites = <String, Map<PetStage, PixelSprite>>{
     PetStage.awakened: _tabbyAwakened,
   },
 };
-
-Color petPrimaryColor(String speciesId) =>
-    (petPalettes[speciesId] ?? petPalettes[petFallbackSpeciesId]!).primary;

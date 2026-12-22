@@ -5,7 +5,6 @@ import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/progress/providers/multi_habit_analytics_provider.dart';
 import 'package:upfler_mobile/features/progress/widgets/multi_habit_consistency_matrix.dart';
 import 'package:upfler_mobile/features/progress/widgets/multi_habit_kpi_bar.dart';
-import 'package:upfler_mobile/features/progress/widgets/multi_habit_routine_cards.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
@@ -36,8 +35,6 @@ class MultiHabitAnalyticsSection extends ConsumerWidget {
             MultiHabitKpiBar(data: data),
             const SizedBox(height: UiSpace.s5),
             MultiHabitConsistencyMatrix(data: data),
-            const SizedBox(height: UiSpace.s5),
-            MultiHabitRoutineCards(data: data),
           ],
         );
       },
@@ -53,9 +50,7 @@ class _Loading extends StatelessWidget {
     return const Column(
       children: [
         UiSkeleton(height: 64, radius: UiRadius.xl),
-        SizedBox(height: UiSpace.s3),
-        UiSkeleton(height: 64, radius: UiRadius.xl),
-        SizedBox(height: UiSpace.s3),
+        SizedBox(height: UiSpace.s5),
         UiSkeleton(height: 240, radius: UiRadius.xl2),
       ],
     );

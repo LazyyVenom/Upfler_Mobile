@@ -15,7 +15,7 @@ class PetsInfoPanels extends StatelessWidget {
       spacing: UiSpace.s4,
       children: [
         UiSectionCard.caption(
-          heading: 'Treats & Food Stash',
+          heading: 'Earn treats',
           children: [
             _InfoRow(
               icon: FontAwesomeIcons.circleCheck,
@@ -38,33 +38,7 @@ class PetsInfoPanels extends StatelessWidget {
           ],
         ),
         UiSectionCard.caption(
-          heading: 'Evolution Stages',
-          children: [
-            _InfoRow(
-              icon: FontAwesomeIcons.egg,
-              iconColor: ui.accent,
-              title: 'Baby Form',
-              subtitle: 'Cute hatchling/pup with basic bonding wiggles.',
-              trailing: 'Lvl 1 – 9',
-            ),
-            _InfoRow(
-              icon: FontAwesomeIcons.shieldHalved,
-              iconColor: ui.info,
-              title: 'Companion Form',
-              subtitle: 'Full-grown adult sprite.',
-              trailing: 'Lvl 10 – 24',
-            ),
-            _InfoRow(
-              icon: FontAwesomeIcons.crown,
-              iconColor: ui.accent,
-              title: 'Awakened Form',
-              subtitle: 'Celestial aura and particle halos.',
-              trailing: 'Lvl 25+',
-            ),
-          ],
-        ),
-        UiSectionCard.caption(
-          heading: 'Attribute Care System',
+          heading: 'What raises each stat',
           children: [
             _CareRow(
               icon: FontAwesomeIcons.heart,
@@ -103,14 +77,12 @@ class _InfoRow extends StatelessWidget {
     required this.iconColor,
     required this.title,
     required this.subtitle,
-    this.trailing,
   });
 
   final FaIconData icon;
   final Color iconColor;
   final String title;
   final String subtitle;
-  final String? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -124,24 +96,11 @@ class _InfoRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: UiText(
-                      title,
-                      size: UiTextSize.s11,
-                      weight: UiWeight.bold,
-                      color: ui.text,
-                    ),
-                  ),
-                  if (trailing != null)
-                    UiText(
-                      trailing!,
-                      size: UiTextSize.s9,
-                      weight: UiWeight.semibold,
-                      color: ui.textMuted,
-                    ),
-                ],
+              UiText(
+                title,
+                size: UiTextSize.s11,
+                weight: UiWeight.bold,
+                color: ui.text,
               ),
               UiText(subtitle, size: UiTextSize.s10, color: ui.textMuted),
             ],

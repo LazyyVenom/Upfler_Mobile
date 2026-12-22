@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:upfler_mobile/features/habits/models/habit_overview.dart';
-import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/progress/models/multi_habit_analytics.dart';
 import 'package:upfler_mobile/features/progress/models/tracker_display.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
@@ -20,23 +19,20 @@ Future<void> _until(bool Function() condition) async {
 
 void main() {
   group('computeMultiHabitAnalytics', () {
-    test('derives today, pending count, day logs and synergy', () {
+    test('derives today, day logs and synergy', () {
       final overview = HabitOverview.fromJson(overviewJson);
-      final habits = [
-        UserHabit.fromJson(userHabitsJson.first as Map<String, dynamic>),
-      ];
-      final data = computeMultiHabitAnalytics(overview, habits);
+      final data = computeMultiHabitAnalytics(overview);
 
       expect(data.rows, hasLength(1));
       final row = data.rows.single;
       expect(row.name, 'Read');
-      expect(row.periodValue, 4);
       expect(row.days.last.hasLog, isTrue);
       expect(row.days.last.isCompleted, isFalse);
       expect(row.days.last.percentage, 40);
       expect(row.days.first.percentage, 100);
       expect(data.overallTodayRate, 0);
-      expect(data.pendingCount, 1);
+      expect(data.todayCompletedCount, 0);
+      expect(data.totalHabitsCount, 1);
       expect(data.dailySynergy.last.dayNumber, '14');
       expect(data.dailySynergy.first.isPerfectDay, isTrue);
       expect(data.dailySynergy.last.isPerfectDay, isFalse);
@@ -50,7 +46,7 @@ void main() {
         'daily_summary': <Object?>[],
         'today': {'completed': 0, 'total': 0, 'rate': 0.0},
       });
-      final data = computeMultiHabitAnalytics(overview, const []);
+      final data = computeMultiHabitAnalytics(overview);
       expect(data.rows, isEmpty);
       expect(data.dailySynergy, isEmpty);
     });

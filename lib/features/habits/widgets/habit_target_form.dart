@@ -30,14 +30,12 @@ class HabitTargetForm extends StatefulWidget {
     required this.unitSuffix,
     required this.submitLabel,
     required this.onSubmit,
-    this.onCancel,
   });
 
   final HabitTargetValues? initial;
   final String unitSuffix;
   final String submitLabel;
   final Future<void> Function(HabitTargetValues values) onSubmit;
-  final VoidCallback? onCancel;
 
   @override
   State<HabitTargetForm> createState() => _HabitTargetFormState();
@@ -126,7 +124,7 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
             ),
             Expanded(
               child: HabitFieldLabel(
-                label: 'Cadence',
+                label: 'Repeats',
                 child: UiDropdown<TargetType>(
                   options: const [
                     UiDropdownOption(value: TargetType.daily, label: 'Daily'),
@@ -158,27 +156,11 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
             messageColor: ui.danger,
             variant: UiEmptyStateVariant.compact,
           ),
-        Row(
-          spacing: UiSpace.s3,
-          children: [
-            if (widget.onCancel != null)
-              Expanded(
-                child: UiButton(
-                  label: 'Cancel',
-                  variant: UiButtonVariant.outline,
-                  fullWidth: true,
-                  onPressed: widget.onCancel,
-                ),
-              ),
-            Expanded(
-              child: UiButton(
-                label: widget.submitLabel,
-                loading: _submitting,
-                fullWidth: true,
-                onPressed: _canSubmit ? _submit : null,
-              ),
-            ),
-          ],
+        UiButton(
+          label: widget.submitLabel,
+          loading: _submitting,
+          fullWidth: true,
+          onPressed: _canSubmit ? _submit : null,
         ),
       ],
     );

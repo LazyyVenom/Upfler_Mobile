@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:intl/intl.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_overview.dart';
-import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 
 class HabitDayLog {
   const HabitDayLog({
@@ -30,10 +29,6 @@ class MultiHabitRow {
     required this.templateId,
     required this.name,
     required this.unit,
-    required this.targetType,
-    required this.targetValue,
-    required this.periodValue,
-    required this.streak,
     required this.days,
     required this.colorIndex,
   });
@@ -41,10 +36,6 @@ class MultiHabitRow {
   final String templateId;
   final String name;
   final String unit;
-  final TargetType targetType;
-  final double targetValue;
-  final double periodValue;
-  final int streak;
   final List<HabitDayLog> days;
   final int colorIndex;
 }
@@ -76,7 +67,6 @@ class MultiHabitAnalyticsData {
     required this.overallTodayRate,
     required this.todayCompletedCount,
     required this.totalHabitsCount,
-    required this.pendingCount,
   });
 
   const MultiHabitAnalyticsData.empty()
@@ -84,28 +74,23 @@ class MultiHabitAnalyticsData {
       dailySynergy = const [],
       overallTodayRate = 0,
       todayCompletedCount = 0,
-      totalHabitsCount = 0,
-      pendingCount = 0;
+      totalHabitsCount = 0;
 
   final List<MultiHabitRow> rows;
   final List<DailySynergy> dailySynergy;
   final int overallTodayRate;
   final int todayCompletedCount;
   final int totalHabitsCount;
-  final int pendingCount;
 }
 
 const multiHabitOverviewDays = 10;
 
-MultiHabitAnalyticsData computeMultiHabitAnalytics(
-  HabitOverview overview,
-  List<UserHabit> userHabits,
-) {
+MultiHabitAnalyticsData computeMultiHabitAnalytics(HabitOverview overview) {
   if (overview.habits.isEmpty) return const MultiHabitAnalyticsData.empty();
 
   final rows = <MultiHabitRow>[
     for (var index = 0; index < overview.habits.length; index++)
-      _rowFor(overview, overview.habits[index], index, userHabits),
+      _rowFor(overview.habits[index], index),
   ];
 
   final dailySynergy = [
@@ -130,40 +115,18 @@ MultiHabitAnalyticsData computeMultiHabitAnalytics(
     overallTodayRate: (today.rate * 100).round(),
     todayCompletedCount: today.completed,
     totalHabitsCount: today.total,
-    pendingCount: max(0, today.total - today.completed),
   );
 }
 
-MultiHabitRow _rowFor(
-  HabitOverview overview,
-  OverviewHabit habit,
-  int index,
-  List<UserHabit> userHabits,
-) {
+MultiHabitRow _rowFor(OverviewHabit habit, int index) {
   final target = habit.targetValue == 0 ? 1.0 : habit.targetValue;
   final unit = habit.unitAbbreviation ?? '';
-  final periodStart = _periodStartKey(overview.endDate, habit.targetType);
-  final windowValue = habit.days
-      .where((d) => d.date.compareTo(periodStart) >= 0)
-      .fold<double>(0, (sum, d) => sum + d.value);
-  final progress = userHabits
-      .where((h) => h.templateId == habit.templateId)
-      .firstOrNull;
-  final periodValue =
-      progress != null && progress.targetType == habit.targetType
-      ? max(progress.value, windowValue)
-      : windowValue;
-
   final days = [for (final day in habit.days) _dayLog(day, target)];
 
   return MultiHabitRow(
     templateId: habit.templateId,
     name: habit.name,
     unit: unit,
-    targetType: habit.targetType,
-    targetValue: target,
-    periodValue: periodValue,
-    streak: habit.streak,
     days: days,
     colorIndex: index,
   );
@@ -183,16 +146,6 @@ HabitDayLog _dayLog(OverviewDay day, double target) {
     isCompleted: isCompleted,
     hasLog: hasLog,
   );
-}
-
-String _periodStartKey(String today, TargetType targetType) {
-  final date = _parseKey(today);
-  final DateTime start = switch (targetType) {
-    TargetType.weekly => date.subtract(Duration(days: date.weekday - 1)),
-    TargetType.monthly => DateTime(date.year, date.month),
-    TargetType.daily => date,
-  };
-  return DateFormat('yyyy-MM-dd').format(start);
 }
 
 DateTime _parseKey(String key) => DateTime.parse(key);

@@ -12,7 +12,6 @@ import 'package:upfler_mobile/features/tasks/widgets/task_item.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
-import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_pressable.dart';
@@ -55,36 +54,6 @@ TaskSections sectionTasks(List<Task> tasks, String timeZone, DateTime now) {
         (b.completedAt ?? b.createdAt).compareTo(a.completedAt ?? a.createdAt),
   );
   return (today: today, upcoming: upcoming, done: done);
-}
-
-String taskStatsLine(
-  List<Task> tasks,
-  TaskSections sections,
-  String timeZone,
-  DateTime now,
-) {
-  final todayKeyValue = todayKey(timeZone, now: now);
-  final weekStart = shiftDateKey(
-    todayKeyValue,
-    -(inTimeZone(now, timeZone).weekday - 1),
-  );
-  var doneToday = 0;
-  var doneThisWeek = 0;
-  for (final task in tasks) {
-    final completedAt = task.completedAt;
-    if (!task.completed || completedAt == null) continue;
-    final key = dateKeyInTimeZone(completedAt, timeZone);
-    if (key == todayKeyValue) doneToday++;
-    if (daysBetweenKeys(weekStart, key) >= 0 &&
-        daysBetweenKeys(key, todayKeyValue) >= 0) {
-      doneThisWeek++;
-    }
-  }
-  final todayTotal = sections.today.length + doneToday;
-  final todayPart = todayTotal == 0
-      ? 'Nothing due today'
-      : '$doneToday of $todayTotal done today';
-  return '$todayPart · $doneThisWeek this week';
 }
 
 Future<void> refreshTasks(WidgetRef ref) async {
@@ -193,7 +162,6 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final state = ref.watch(tasksProvider);
     final hidden = ref.watch(pendingTaskDeletesProvider);
     final timeZone = ref.watch(profileTimeZoneProvider);
@@ -220,12 +188,6 @@ class _TaskSectionsListState extends ConsumerState<TaskSectionsList> {
         ),
       if (empty) _EmptyTasks(onAdd: () => showTaskSheet(context)),
       if (tasks.isNotEmpty) ...[
-        UiText(
-          taskStatsLine(tasks, sections, timeZone, now),
-          size: UiTextSize.xs,
-          color: ui.textMuted,
-        ),
-        const SizedBox(height: UiSpace.s4),
         ..._section('Today', sections.today),
         ..._section('Upcoming', sections.upcoming),
         ..._section('Done', sections.done, collapsible: true),
@@ -268,22 +230,11 @@ class _EmptyTasks extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: UiSpace.s0_5,
-              children: [
-                UiText(
-                  'No tasks yet',
-                  size: UiTextSize.sm,
-                  weight: UiWeight.semibold,
-                  color: ui.textHeading,
-                ),
-                UiText(
-                  'Add a task to plan your day.',
-                  size: UiTextSize.xs,
-                  color: ui.textMuted,
-                ),
-              ],
+            child: UiText(
+              'No tasks yet',
+              size: UiTextSize.sm,
+              weight: UiWeight.semibold,
+              color: ui.textHeading,
             ),
           ),
           UiButton(

@@ -94,21 +94,25 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
                       ),
                       if (!isOwn && myHabits.hasValue)
                         ownHabit == null
-                            ? _AdoptCard(template: templateValue)
-                            : _TrackedCard(templateId: widget.habitId),
+                            ? _AdoptButton(template: templateValue)
+                            : _spaced(_TrackedCard(templateId: widget.habitId)),
                       if (_statsVisible(isOwn, myHabits, ownHabit)) ...[
-                        PeriodSelector(
-                          period: period,
-                          todayYear: int.parse(today.substring(0, 4)),
-                          todayMonth: int.parse(today.substring(5, 7)),
-                          onChanged: (next) => setState(() => _period = next),
+                        _spaced(
+                          PeriodSelector(
+                            period: period,
+                            todayYear: int.parse(today.substring(0, 4)),
+                            todayMonth: int.parse(today.substring(5, 7)),
+                            onChanged: (next) => setState(() => _period = next),
+                          ),
                         ),
-                        HabitStatsSection(
-                          habitId: widget.habitId,
-                          username: widget.username,
-                          period: period,
-                          today: today,
-                          unitAbbreviation: templateValue.unitAbbreviation,
+                        _spaced(
+                          HabitStatsSection(
+                            habitId: widget.habitId,
+                            username: widget.username,
+                            period: period,
+                            today: today,
+                            unitAbbreviation: templateValue.unitAbbreviation,
+                          ),
                         ),
                       ],
                     ],
@@ -129,9 +133,6 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     required UserHabit? ownHabit,
     required HabitTemplate template,
   }) {
-    final templateId = template.id;
-    final unitAbbreviation = template.unitAbbreviation;
-    final ui = context.ui;
     if (!isOwn) {
       return const [];
     }
@@ -140,47 +141,24 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
       final error = habits.error;
       if (error != null) {
         return [
-          UiFailureInline(
-            error: error,
-            onRetry: () => ref.invalidate(myHabitsProvider),
+          _spaced(
+            UiFailureInline(
+              error: error,
+              onRetry: () => ref.invalidate(myHabitsProvider),
+            ),
           ),
         ];
       }
-      return const [UiSkeleton(height: 120)];
+      return [_spaced(const UiSkeleton(height: 120))];
     }
     if (ownHabit == null) {
-      return [_AdoptCard(template: template)];
+      return [_AdoptButton(template: template)];
     }
     return [
-      HabitProgressCard(habit: ownHabit),
-      UiCard(
-        size: UiCardSize.md,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: UiSpace.s3,
-          children: [
-            Row(
-              spacing: UiSpace.s2,
-              children: [
-                FaIcon(
-                  FontAwesomeIcons.clockRotateLeft,
-                  size: UiIconSize.md,
-                  color: ui.accent,
-                ),
-                UiText(
-                  'Recent Logs',
-                  size: UiTextSize.base,
-                  weight: UiWeight.bold,
-                  color: ui.text,
-                ),
-              ],
-            ),
-            HabitHistoryLogList(
-              templateId: templateId,
-              unitAbbreviation: unitAbbreviation,
-            ),
-          ],
-        ),
+      _spaced(HabitProgressCard(habit: ownHabit)),
+      _RecentLogsCard(
+        templateId: template.id,
+        unitAbbreviation: template.unitAbbreviation,
       ),
     ];
   }
@@ -244,6 +222,11 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
   }
 }
 
+Widget _spaced(Widget child) => Padding(
+  padding: const EdgeInsets.only(top: UiSpace.s4),
+  child: child,
+);
+
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.title, required this.onBack, this.trailing});
 
@@ -296,48 +279,66 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-class _AdoptCard extends StatelessWidget {
-  const _AdoptCard({required this.template});
+class _AdoptButton extends StatelessWidget {
+  const _AdoptButton({required this.template});
 
   final HabitTemplate template;
 
   @override
   Widget build(BuildContext context) {
+    return _spaced(
+      UiButton(
+        label: 'Adopt habit',
+        leftIcon: const FaIcon(FontAwesomeIcons.plus),
+        fullWidth: true,
+        onPressed: () => showHabitTakeSheet(context, template),
+      ),
+    );
+  }
+}
+
+class _RecentLogsCard extends ConsumerWidget {
+  const _RecentLogsCard({required this.templateId, this.unitAbbreviation});
+
+  final String templateId;
+  final String? unitAbbreviation;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final ui = context.ui;
-    return UiCard(
-      size: UiCardSize.md,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: UiSpace.s3,
-        children: [
-          Row(
-            spacing: UiSpace.s2,
-            children: [
-              FaIcon(
-                FontAwesomeIcons.plus,
-                size: UiIconSize.md,
-                color: ui.accent,
-              ),
-              UiText(
-                'Adopt this habit',
-                size: UiTextSize.base,
-                weight: UiWeight.bold,
-                color: ui.text,
-              ),
-            ],
-          ),
-          UiText(
-            'Set your own target and start tracking it every day.',
-            size: UiTextSize.sm,
-            color: ui.textMuted,
-          ),
-          UiButton(
-            label: 'Adopt habit',
-            leftIcon: const FaIcon(FontAwesomeIcons.plus),
-            fullWidth: true,
-            onPressed: () => showHabitTakeSheet(context, template),
-          ),
-        ],
+    final logs = ref.watch(habitLogsProvider(templateId));
+    if (!logs.hasError && (logs.value?.isEmpty ?? false)) {
+      return const SizedBox.shrink();
+    }
+    return _spaced(
+      UiCard(
+        size: UiCardSize.md,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: UiSpace.s3,
+          children: [
+            Row(
+              spacing: UiSpace.s2,
+              children: [
+                FaIcon(
+                  FontAwesomeIcons.clockRotateLeft,
+                  size: UiIconSize.md,
+                  color: ui.accent,
+                ),
+                UiText(
+                  'Recent Logs',
+                  size: UiTextSize.base,
+                  weight: UiWeight.bold,
+                  color: ui.text,
+                ),
+              ],
+            ),
+            HabitHistoryLogList(
+              templateId: templateId,
+              unitAbbreviation: unitAbbreviation,
+            ),
+          ],
+        ),
       ),
     );
   }

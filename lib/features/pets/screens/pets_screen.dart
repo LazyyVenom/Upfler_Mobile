@@ -182,7 +182,7 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
     final primary = state.primary;
 
     return UiPage(
-      appBar: const UiAppBar(title: 'Companions'),
+      appBar: const UiAppBar(title: 'Pets'),
       onRefresh: _load,
       body: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -221,7 +221,6 @@ class _PetsScreenState extends ConsumerState<PetsScreen> {
               onBond: () => _bond(primary),
               onFeed: () => _feed(primary),
               onRename: (nickname) => _rename(primary, nickname),
-              quote: state.quote,
             ),
             const SizedBox(height: UiSpace.s6),
             _RosterSection(
@@ -281,23 +280,17 @@ class _RosterSection extends StatelessWidget {
           onAdopt: () => onAdopt(meta),
         ),
     ];
-    final heading = species.isEmpty ? pets.length : species.length;
+    final total = species.isEmpty ? pets.length : species.length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: UiSpace.s3,
       children: [
         UiText(
-          'YOUR SANCTUARY ROSTER (${pets.length}/$heading)',
-          size: UiTextSize.xs,
-          weight: UiWeight.extrabold,
-          tracking: UiTracking.wider,
+          'All pets ${pets.length}/$total',
+          size: UiTextSize.sm,
+          weight: UiWeight.bold,
           color: ui.textHeading,
-        ),
-        UiText(
-          'Switch your active companion or adopt new species',
-          size: UiTextSize.xs,
-          color: ui.textMuted,
         ),
         ...tiles,
       ],

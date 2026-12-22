@@ -20,18 +20,6 @@ class HabitTrendChart extends StatelessWidget {
     final ui = context.ui;
     final unit = unitAbbreviation ?? '';
     final labelStyle = context.text(UiTextSize.s10, color: ui.textMuted);
-    if (data.isEmpty) {
-      return SizedBox(
-        height: UiSpace.s48,
-        child: Center(
-          child: Text(
-            'No logged data for this period.',
-            style: context.text(UiTextSize.xs, color: ui.textMuted),
-          ),
-        ),
-      );
-    }
-
     final keys = data.keys.toList()..sort();
     final origin = parseDateKey(keys.first);
     final spots = [

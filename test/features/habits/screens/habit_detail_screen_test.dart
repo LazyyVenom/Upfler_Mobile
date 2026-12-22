@@ -192,13 +192,13 @@ void main() {
     );
 
     expect(find.text('Drink water'), findsNWidgets(2));
-    expect(find.text('Your Current Progress'), findsOneWidget);
+    expect(find.textContaining('Today: ', findRichText: true), findsOneWidget);
     expect(find.text('Recent Logs'), findsOneWidget);
     expect(find.text('Morning'), findsOneWidget);
     expect(find.text('Longest Streak'), findsOneWidget);
-    expect(find.text('Total Completions'), findsOneWidget);
-    expect(find.text('Activity Calendar'), findsOneWidget);
-    expect(find.text('Value Over Time (gl)'), findsOneWidget);
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Activity'), findsOneWidget);
+    expect(find.text('Trend (gl)'), findsOneWidget);
 
     final statsRequest = adapter.requests.firstWhere(
       (r) => r.path == '/habits/me/$_templateId/stats',
@@ -235,10 +235,10 @@ void main() {
     );
 
     expect(find.text('Longest Streak'), findsOneWidget);
-    expect(find.text('Activity Calendar'), findsOneWidget);
-    expect(find.text('Your Current Progress'), findsNothing);
+    expect(find.text('Activity'), findsOneWidget);
+    expect(find.textContaining('Today: ', findRichText: true), findsNothing);
     expect(find.text('Recent Logs'), findsNothing);
-    expect(find.text('Adopt this habit'), findsOneWidget);
+    expect(find.text('Adopt habit'), findsOneWidget);
     expect(
       adapter.requests.any((r) => r.path.startsWith('/habits/me/')),
       isFalse,
@@ -269,10 +269,10 @@ void main() {
     );
 
     expect(find.text('You track this habit'), findsOneWidget);
-    expect(find.text('Adopt this habit'), findsNothing);
+    expect(find.text('Adopt habit'), findsNothing);
     await tester.tap(find.text('Open yours'));
     await settleWidgets(tester);
-    expect(find.text('Your Current Progress'), findsOneWidget);
+    expect(find.textContaining('Today: ', findRichText: true), findsOneWidget);
   });
 
   testWidgets('switching the period refetches stats for the chosen month', (
@@ -316,16 +316,15 @@ void main() {
       location: '/today/habits/$_templateId',
     );
 
-    expect(find.text('Adopt this habit'), findsOneWidget);
     await tester.tap(find.text('Adopt habit'));
     await settleWidgets(tester);
-    expect(find.text('Add to My Habits'), findsOneWidget);
+    expect(find.text('Add habit'), findsOneWidget);
     expect(find.text('Recent Logs'), findsNothing);
     expect(find.text('Longest Streak'), findsNothing);
     expect(adapter.requests.any((r) => r.path.endsWith('/stats')), isFalse);
   });
 
-  testWidgets('stats without logged data hide the value over time card', (
+  testWidgets('stats without logged data hide the trend and logs cards', (
     tester,
   ) async {
     final adapter = FakeResponderAdapter((options) {
@@ -354,9 +353,9 @@ void main() {
       location: '/today/habits/$_templateId',
     );
 
-    expect(find.text('Activity Calendar'), findsOneWidget);
-    expect(find.text('Value Over Time (gl)'), findsNothing);
-    expect(find.text('Recent Logs'), findsOneWidget);
+    expect(find.text('Activity'), findsOneWidget);
+    expect(find.text('Trend (gl)'), findsNothing);
+    expect(find.text('Recent Logs'), findsNothing);
     expect(find.text('Morning'), findsNothing);
   });
 

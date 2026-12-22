@@ -7,24 +7,9 @@ import 'package:upfler_mobile/features/habits/models/habit_stats.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
-import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 const _weekdayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const _monthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
 
 class _CalendarDay {
   const _CalendarDay({
@@ -79,8 +64,6 @@ class _HabitMonthCalendarState extends State<HabitMonthCalendar> {
     final trailing = (7 - (firstWeekday + daysInMonth) % 7) % 7;
 
     final days = <_CalendarDay>[];
-    var completedCount = 0;
-    var elapsedCount = 0;
     var activeCount = 0;
     var totalSum = 0.0;
     for (var day = 1; day <= daysInMonth; day++) {
@@ -88,12 +71,6 @@ class _HabitMonthCalendarState extends State<HabitMonthCalendar> {
       final dayStat = stats.days[date];
       final value = dayValueOf(stats, date);
       final isCompleted = dayStat?.status == HabitLogStatus.complete;
-      if (isCompleted) {
-        completedCount++;
-      }
-      if (date.compareTo(widget.today) <= 0) {
-        elapsedCount++;
-      }
       if (value > 0) {
         activeCount++;
         totalSum += value;
@@ -110,9 +87,6 @@ class _HabitMonthCalendarState extends State<HabitMonthCalendar> {
         ),
       );
     }
-    final completionRate = elapsedCount == 0
-        ? 0
-        : (completedCount / elapsedCount * 100).round();
     final activeAverage = activeCount == 0 ? 0.0 : totalSum / activeCount;
 
     final slots = <Widget>[
@@ -146,44 +120,24 @@ class _HabitMonthCalendarState extends State<HabitMonthCalendar> {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: UiSpace.s2_5,
       children: [
-        Wrap(
-          spacing: UiSpace.s2,
-          runSpacing: UiSpace.s1_5,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            UiText(
-              '${_monthNames[month - 1]} $year',
-              size: UiTextSize.sm,
-              weight: UiWeight.bold,
-              color: ui.text,
-            ),
-            UiBadge(
-              label: '$completedCount / $elapsedCount Days ($completionRate%)',
-              variant: UiBadgeVariant.accentSubtle,
-              size: UiBadgeSize.xs,
-              pill: true,
-            ),
-            if (totalSum > 0)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: UiSpace.s1,
-                children: [
-                  FaIcon(
-                    FontAwesomeIcons.chartLine,
-                    size: UiIconSize.xs,
-                    color: ui.accent,
-                  ),
-                  UiText('Total:', size: UiTextSize.s11, color: ui.textMuted),
-                  UiText(
-                    '${formatAmount(totalSum)} $unit',
-                    size: UiTextSize.s11,
-                    weight: UiWeight.bold,
-                    color: ui.text,
-                  ),
-                ],
+        if (totalSum > 0)
+          Row(
+            spacing: UiSpace.s1,
+            children: [
+              FaIcon(
+                FontAwesomeIcons.chartLine,
+                size: UiIconSize.xs,
+                color: ui.accent,
               ),
-          ],
-        ),
+              UiText('Total:', size: UiTextSize.s11, color: ui.textMuted),
+              UiText(
+                '${formatAmount(totalSum)} $unit',
+                size: UiTextSize.s11,
+                weight: UiWeight.bold,
+                color: ui.text,
+              ),
+            ],
+          ),
         Row(
           spacing: UiSpace.s1_5,
           children: [

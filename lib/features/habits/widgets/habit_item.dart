@@ -30,7 +30,7 @@ import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 
-enum _HabitAction { share, edit, delete }
+enum _HabitAction { edit, delete }
 
 class HabitItem extends ConsumerWidget {
   const HabitItem({super.key, required this.habit});
@@ -58,18 +58,18 @@ class HabitItem extends ConsumerWidget {
                 copied ? FontAwesomeIcons.check : FontAwesomeIcons.shareNodes,
                 color: copied ? context.ui.success : null,
               ),
-              label: 'Share Habit',
+              label: 'Share',
               onTap: copied ? null : copy,
             ),
           ),
           UiMenuRow(
             icon: const FaIcon(FontAwesomeIcons.penToSquare),
-            label: 'Edit Habit',
+            label: 'Edit',
             onTap: () => Navigator.of(sheetContext).pop(_HabitAction.edit),
           ),
           UiMenuRow(
             icon: const FaIcon(FontAwesomeIcons.trashCan),
-            label: 'Delete Habit',
+            label: 'Delete',
             destructive: true,
             onTap: () => Navigator.of(sheetContext).pop(_HabitAction.delete),
           ),
@@ -80,8 +80,6 @@ class HabitItem extends ConsumerWidget {
       return;
     }
     switch (action) {
-      case _HabitAction.share:
-        return;
       case _HabitAction.edit:
         await _openEdit(context, ref);
       case _HabitAction.delete:
@@ -92,7 +90,7 @@ class HabitItem extends ConsumerWidget {
   Future<void> _openEdit(BuildContext context, WidgetRef ref) {
     return showUiSheet<void>(
       context,
-      title: 'Edit: ${habit.name}',
+      title: 'Edit habit',
       builder: (sheetContext) => HabitTargetForm(
         initial: HabitTargetValues(
           targetValue: habit.targetValue,
@@ -101,7 +99,6 @@ class HabitItem extends ConsumerWidget {
         ),
         unitSuffix: unitSuffix(habit.unitAbbreviation),
         submitLabel: 'Save',
-        onCancel: () => Navigator.of(sheetContext).pop(),
         onSubmit: (values) async {
           await ref
               .read(myHabitsProvider.notifier)
@@ -126,8 +123,8 @@ class HabitItem extends ConsumerWidget {
       context,
       title: 'Remove ${habit.name}?',
       message:
-          'Are you sure you want to remove ${habit.name} from your daily habits? Your streak and tracking for this habit will be removed.',
-      confirmLabel: 'Remove Habit',
+          'Its logs and streak will be deleted. You can add it again later.',
+      confirmLabel: 'Remove',
       destructive: true,
     );
     if (!confirmed || !context.mounted) {
@@ -220,12 +217,6 @@ class HabitItem extends ConsumerWidget {
                       weight: UiWeight.medium,
                       color: ui.textMuted,
                     ),
-                    if (isComplete)
-                      FaIcon(
-                        FontAwesomeIcons.check,
-                        size: UiIconSize.xs,
-                        color: ui.accent,
-                      ),
                   ],
                 ),
               ],

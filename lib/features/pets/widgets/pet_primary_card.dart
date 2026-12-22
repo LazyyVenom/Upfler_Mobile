@@ -3,13 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/pets/models/pet.dart';
-import 'package:upfler_mobile/features/pets/models/pet_quote.dart';
 import 'package:upfler_mobile/features/pets/models/pet_rules.dart';
 import 'package:upfler_mobile/features/pets/models/pet_species.dart';
 import 'package:upfler_mobile/features/pets/widgets/pet_nickname_field.dart';
-import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/features/pets/widgets/pixel_pet.dart';
-import 'package:upfler_mobile/features/pets/widgets/pixel_pet_sprites.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
@@ -29,7 +26,6 @@ class PetPrimaryCard extends StatelessWidget {
     required this.onFeed,
     required this.onRename,
     this.anim,
-    this.quote,
     super.key,
   });
 
@@ -41,7 +37,6 @@ class PetPrimaryCard extends StatelessWidget {
   final VoidCallback onFeed;
   final ValueChanged<String> onRename;
   final PetAnim? anim;
-  final Quote? quote;
 
   @override
   Widget build(BuildContext context) {
@@ -60,35 +55,14 @@ class PetPrimaryCard extends StatelessWidget {
         spacing: UiSpace.s4,
         children: [
           Row(
+            spacing: UiSpace.s1_5,
             children: [
-              Container(
-                width: UiSpace.s2_5,
-                height: UiSpace.s2_5,
-                decoration: BoxDecoration(
-                  color: petPrimaryColor(pet.speciesId),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: UiSpace.s2_5),
-              Expanded(
-                child: UiText(
-                  'ACTIVE PRIMARY COMPANION',
-                  size: UiTextSize.xs,
-                  weight: UiWeight.bold,
-                  tracking: UiTracking.wider,
-                  color: ui.textMuted,
-                ),
-              ),
               UiBadge(
                 label: mood.label,
                 variant: _moodVariant(mood),
                 pill: true,
               ),
-              const SizedBox(width: UiSpace.s1_5),
-              UiBadge(
-                label: '${stage.label} Form',
-                variant: UiBadgeVariant.accentSubtle,
-              ),
+              UiBadge(label: stage.label, variant: UiBadgeVariant.accentSubtle),
             ],
           ),
           Container(
@@ -128,18 +102,13 @@ class PetPrimaryCard extends StatelessWidget {
                     UiText(
                       cooldown > 0
                           ? 'Bond again in ${cooldown}m'
-                          : 'Tap to bond (+5 Bond)',
+                          : 'Tap to bond +5',
                       size: UiTextSize.xs,
                       weight: UiWeight.medium,
                       color: ui.textMuted,
                     ),
                   ],
                 ),
-                if (quote != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: UiSpace.s2),
-                    child: PetQuoteBubble(quote: quote!),
-                  ),
               ],
             ),
           ),
@@ -243,9 +212,7 @@ class PetPrimaryCard extends StatelessWidget {
             ],
           ),
           UiButton(
-            label: pet.vitality >= 100
-                ? 'Vitality full'
-                : 'Feed Treat ($treats available)',
+            label: pet.vitality >= 100 ? 'Vitality full' : 'Feed (1 treat)',
             variant: UiButtonVariant.dark,
             fullWidth: true,
             leftIcon: FaIcon(
@@ -308,7 +275,7 @@ class _XpBlock extends StatelessWidget {
                 ),
               ),
               UiText(
-                '${pet.xp} / $requiredXp XP ($xpPercent%)',
+                '${pet.xp} / $requiredXp XP',
                 size: UiTextSize.s11,
                 weight: UiWeight.medium,
                 color: ui.textMuted,

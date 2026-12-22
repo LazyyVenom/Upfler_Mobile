@@ -10,7 +10,6 @@ import 'package:upfler_mobile/features/habits/widgets/habit_template_create_shee
 import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
@@ -46,32 +45,12 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     final habits = ref.watch(myHabitsProvider);
     final all = habits.value ?? const <UserHabit>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          spacing: UiSpace.s2,
-          children: [
-            UiText(
-              'Habits',
-              size: UiTextSize.sm,
-              weight: UiWeight.semibold,
-              color: ui.text,
-            ),
-            if (all.isNotEmpty)
-              UiText(
-                '${all.length}',
-                size: UiTextSize.xs,
-                color: ui.textMuted,
-                tabular: true,
-              ),
-          ],
-        ),
-        const SizedBox(height: UiSpace.s2),
         _buildList(context, habits, all),
         const SizedBox(height: UiSpace.s6),
         const StartNewHabitRow(),

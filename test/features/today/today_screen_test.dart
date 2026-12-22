@@ -9,7 +9,6 @@ import 'package:upfler_mobile/features/pets/widgets/pet_quote_card.dart';
 import 'package:upfler_mobile/features/tasks/screens/task_jar_screen.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_jar.dart';
 import 'package:upfler_mobile/features/tasks/widgets/task_sections_list.dart';
-import 'package:upfler_mobile/features/tasks/widgets/task_sheet.dart';
 import 'package:upfler_mobile/features/today/screens/today_screen.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -206,7 +205,11 @@ void main() {
   ) async {
     final router = await _pump(tester, '/today');
 
-    await tester.fling(find.text('Habits').last, const Offset(-300, 0), 1200);
+    await tester.fling(
+      find.text('Start a new habit'),
+      const Offset(-300, 0),
+      1200,
+    );
     await tester.pumpAndSettle();
 
     expect(_location(router), '/today?tab=tasks');
@@ -224,16 +227,14 @@ void main() {
     await _pump(tester, '/today?tab=tasks');
 
     final title = tester.getCenter(find.text('Today'));
-    final add = tester.getCenter(find.byKey(const Key('today-add')));
     final jar = tester.getCenter(find.byKey(const Key('today-jar')));
-    expect((title.dy - add.dy).abs(), lessThan(2));
     expect((title.dy - jar.dy).abs(), lessThan(2));
     expect(tester.getTopLeft(find.text('Today')).dy, lessThan(52));
   });
 
   testWidgets('header, segments and content scroll together', (tester) async {
     await _pump(tester, '/today');
-    tester.view.physicalSize = const Size(402, 420);
+    tester.view.physicalSize = const Size(402, 360);
     await tester.pumpAndSettle();
     final toggle = find.byWidgetPredicate((w) => w is UiSegmentedToggle);
     final titleBefore = tester.getTopLeft(find.text('Today')).dy;
@@ -288,22 +289,18 @@ void main() {
     expect(find.byType(HabitsScreen), findsOneWidget);
   });
 
-  testWidgets('plus on Habits pushes the templates page', (tester) async {
-    final router = await _pump(tester, '/today');
+  testWidgets('the header repeats neither the add button nor the segment', (
+    tester,
+  ) async {
+    await _pump(tester, '/today');
 
-    await tester.tap(find.byKey(const Key('today-add')));
+    expect(find.byKey(const Key('today-add')), findsNothing);
+    expect(find.text('Habits'), findsOneWidget);
+
+    await tester.tap(find.text('Tasks'));
     await tester.pumpAndSettle();
-
-    expect(_location(router), '/today/templates');
-  });
-
-  testWidgets('plus on Tasks opens the task sheet', (tester) async {
-    await _pump(tester, '/today?tab=tasks');
-
-    await tester.tap(find.byKey(const Key('today-add')));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(TaskForm), findsOneWidget);
+    expect(find.byKey(const Key('today-add')), findsNothing);
+    expect(find.text('Add task'), findsOneWidget);
   });
 
   testWidgets('jar icon pushes the Task Jar page', (tester) async {
@@ -314,6 +311,8 @@ void main() {
 
     expect(_location(router), '/today/jar');
     expect(find.byType(TaskJar), findsOneWidget);
-    expect(find.text('Jar #1 Active'), findsOneWidget);
+    expect(find.text('Jar 1'), findsOneWidget);
+    expect(find.text('Current jar'), findsNothing);
+    expect(find.text('0%'), findsNothing);
   });
 }

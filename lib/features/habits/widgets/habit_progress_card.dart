@@ -8,7 +8,6 @@ import 'package:upfler_mobile/shared/utils/number_format.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
-import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitProgressCard extends StatelessWidget {
   const HabitProgressCard({super.key, required this.habit});
@@ -29,31 +28,47 @@ class HabitProgressCard extends StatelessWidget {
       size: UiCardSize.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: UiSpace.s3,
+        spacing: UiSpace.s2,
         children: [
           Row(
+            spacing: UiSpace.s2,
             children: [
+              FaIcon(
+                FontAwesomeIcons.calendarCheck,
+                size: UiIconSize.md,
+                color: ui.accent,
+              ),
               Expanded(
-                child: Row(
-                  spacing: UiSpace.s2,
-                  children: [
-                    FaIcon(
-                      FontAwesomeIcons.calendarCheck,
-                      size: UiIconSize.md,
-                      color: ui.accent,
+                child: Text.rich(
+                  TextSpan(
+                    style: context.text(
+                      UiTextSize.xs,
+                      weight: UiWeight.medium,
+                      color: ui.textMuted,
                     ),
-                    Flexible(
-                      child: UiText(
-                        'Your Current Progress',
-                        size: UiTextSize.base,
-                        weight: UiWeight.bold,
-                        color: ui.text,
-                        overflow: TextOverflow.ellipsis,
+                    children: [
+                      TextSpan(text: '$periodLabel: '),
+                      TextSpan(
+                        text: formatAmount(habit.value),
+                        style: context.text(
+                          UiTextSize.sm,
+                          weight: UiWeight.bold,
+                          color: ui.text,
+                        ),
                       ),
-                    ),
-                  ],
+                      TextSpan(
+                        text: ' / ${formatAmount(habit.targetValue)} $unit',
+                      ),
+                    ],
+                  ),
                 ),
               ),
+              if (reached)
+                FaIcon(
+                  FontAwesomeIcons.check,
+                  size: UiIconSize.sm,
+                  color: ui.accent,
+                ),
               if (habit.streak > 0)
                 UiStreakBadge(
                   streak: habit.streak,
@@ -62,51 +77,10 @@ class HabitProgressCard extends StatelessWidget {
                 ),
             ],
           ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: UiSpace.s1_5,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        style: context.text(
-                          UiTextSize.xs,
-                          weight: UiWeight.medium,
-                          color: ui.textMuted,
-                        ),
-                        children: [
-                          TextSpan(text: '$periodLabel: '),
-                          TextSpan(
-                            text: formatAmount(habit.value),
-                            style: context.text(
-                              UiTextSize.sm,
-                              weight: UiWeight.bold,
-                              color: ui.text,
-                            ),
-                          ),
-                          TextSpan(
-                            text: ' / ${formatAmount(habit.targetValue)} $unit',
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (reached)
-                    FaIcon(
-                      FontAwesomeIcons.check,
-                      size: UiIconSize.sm,
-                      color: ui.accent,
-                    ),
-                ],
-              ),
-              UiProgressCapsule(
-                value: habit.value,
-                max: habit.targetValue,
-                size: UiProgressCapsuleSize.sm,
-              ),
-            ],
+          UiProgressCapsule(
+            value: habit.value,
+            max: habit.targetValue,
+            size: UiProgressCapsuleSize.sm,
           ),
         ],
       ),

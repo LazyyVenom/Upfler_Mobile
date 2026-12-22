@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_icon.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_badge.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
-import 'package:upfler_mobile/shared/widgets/ui_stat_tile.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class HabitDetailHeader extends StatelessWidget {
@@ -27,105 +25,69 @@ class HabitDetailHeader extends StatelessWidget {
     };
     return UiCard(
       size: UiCardSize.lg,
-      child: Column(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: UiSpace.s4,
+        spacing: UiSpace.s3_5,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: UiSpace.s3_5,
-            children: [
-              Container(
-                width: 60,
-                height: 60,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: ui.surfaceRaised,
-                  borderRadius: UiRadius.brXl2,
-                  border: Border.all(color: ui.border, width: UiBorder.thick),
-                ),
-                child: HabitIcon(
-                  name: template.name,
-                  category: template.categoryName,
-                  size: UiIconSize.xl,
-                  color: ui.textMuted,
-                ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          Container(
+            width: 60,
+            height: 60,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: ui.surfaceRaised,
+              borderRadius: UiRadius.brXl2,
+              border: Border.all(color: ui.border, width: UiBorder.thick),
+            ),
+            child: HabitIcon(
+              name: template.name,
+              category: template.categoryName,
+              size: UiIconSize.xl,
+              color: ui.textMuted,
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: UiSpace.s1_5,
+              children: [
+                Wrap(
                   spacing: UiSpace.s1_5,
+                  runSpacing: UiSpace.s1_5,
                   children: [
-                    Wrap(
-                      spacing: UiSpace.s1_5,
-                      runSpacing: UiSpace.s1_5,
-                      children: [
-                        UiBadge(
-                          label: template.categoryName.toUpperCase(),
-                          variant: UiBadgeVariant.accentSubtle,
-                        ),
-                        UiBadge(
-                          label: '$typeLabel Habit',
-                          variant: UiBadgeVariant.neutral,
-                        ),
-                      ],
+                    UiBadge(
+                      label: template.categoryName.toUpperCase(),
+                      variant: UiBadgeVariant.accentSubtle,
                     ),
-                    UiText(
-                      template.name,
-                      size: UiTextSize.xl2,
-                      weight: UiWeight.bold,
-                      color: ui.text,
-                    ),
-                    Text.rich(
-                      TextSpan(
-                        text: 'Measured in ',
-                        style: context.text(UiTextSize.sm, color: ui.textMuted),
-                        children: [
-                          TextSpan(
-                            text: '${template.unitName}$unitSuffix',
-                            style: context.text(
-                              UiTextSize.sm,
-                              weight: UiWeight.semibold,
-                              color: ui.text,
-                            ),
-                          ),
-                        ],
-                      ),
+                    UiBadge(
+                      label: '$typeLabel Habit',
+                      variant: UiBadgeVariant.neutral,
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: UiSpace.s2,
-            children: [
-              UiStatTile(
-                tone: UiStatTileTone.raised,
-                iconColor: ui.accent,
-                valueSize: UiTextSize.sm,
-                icon: FontAwesomeIcons.layerGroup,
-                label: 'Category',
-                value: template.categoryName,
-              ),
-              UiStatTile(
-                tone: UiStatTileTone.raised,
-                iconColor: ui.accent,
-                valueSize: UiTextSize.sm,
-                icon: FontAwesomeIcons.ruler,
-                label: 'Unit of Measure',
-                value: '${template.unitName}$unitSuffix',
-              ),
-              UiStatTile(
-                tone: UiStatTileTone.raised,
-                iconColor: ui.accent,
-                valueSize: UiTextSize.sm,
-                icon: FontAwesomeIcons.shieldHalved,
-                label: 'Habit Type',
-                value: typeLabel,
-              ),
-            ],
+                UiText(
+                  template.name,
+                  size: UiTextSize.xl2,
+                  weight: UiWeight.bold,
+                  color: ui.text,
+                ),
+                Text.rich(
+                  TextSpan(
+                    text: 'Measured in ',
+                    style: context.text(UiTextSize.sm, color: ui.textMuted),
+                    children: [
+                      TextSpan(
+                        text: '${template.unitName}$unitSuffix',
+                        style: context.text(
+                          UiTextSize.sm,
+                          weight: UiWeight.semibold,
+                          color: ui.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

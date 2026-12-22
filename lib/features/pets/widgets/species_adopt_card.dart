@@ -77,7 +77,7 @@ class SpeciesAdoptCard extends StatelessWidget {
               color: ui.textMuted,
             ),
           UiButton(
-            label: 'Adopt (${species.adoptCost} Treats)',
+            label: 'Adopt · ${species.adoptCost} treats',
             variant: UiButtonVariant.dark,
             size: UiButtonSize.sm,
             fullWidth: true,

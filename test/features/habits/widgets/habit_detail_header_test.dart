@@ -18,7 +18,7 @@ const _template = HabitTemplate(
 );
 
 void main() {
-  testWidgets('info tiles show full values at 402dp without truncation', (
+  testWidgets('shows category, type and unit once each at 402dp', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(402, 874);
@@ -36,23 +36,17 @@ void main() {
       ),
     );
 
-    for (final value in ['Health & Fitness', 'Kilometer (km)', 'Positive']) {
-      final paragraph = tester.renderObject<RenderParagraph>(find.text(value));
+    for (final value in [
+      'HEALTH & FITNESS',
+      'Positive Habit',
+      'Running',
+      'Measured in Kilometer (km)',
+    ]) {
+      final text = find.text(value, findRichText: true);
+      expect(text, findsOneWidget, reason: value);
+      final paragraph = tester.renderObject<RenderParagraph>(text);
       expect(paragraph.didExceedMaxLines, isFalse, reason: value);
     }
-
-    expect(find.byType(UiStatTile), findsNWidgets(3));
-    final tileRects = [
-      for (final label in ['Category', 'Unit of Measure', 'Habit Type'])
-        tester.getRect(
-          find
-              .ancestor(of: find.text(label), matching: find.byType(Container))
-              .first,
-        ),
-    ];
-    for (final rect in tileRects.skip(1)) {
-      expect(rect.width, tileRects.first.width);
-      expect(rect.height, tileRects.first.height);
-    }
+    expect(find.byType(UiStatTile), findsNothing);
   });
 }

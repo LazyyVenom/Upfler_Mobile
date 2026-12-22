@@ -58,24 +58,19 @@ class _HabitHistoryLogListState extends ConsumerState<HabitHistoryLogList> {
         error: error,
         onRetry: () => ref.invalidate(provider),
       ),
-      data: (items) {
-        if (items.isEmpty) {
-          return const SizedBox.shrink();
-        }
-        return Column(
-          spacing: UiSpace.s1_5,
-          children: [
-            for (final log in items)
-              HabitLogRow(
-                log: log,
-                unit: unit,
-                deleting: _deletingId == log.id,
-                disabled: _deletingId != null,
-                onDelete: () => _delete(log.id),
-              ),
-          ],
-        );
-      },
+      data: (items) => Column(
+        spacing: UiSpace.s1_5,
+        children: [
+          for (final log in items)
+            HabitLogRow(
+              log: log,
+              unit: unit,
+              deleting: _deletingId == log.id,
+              disabled: _deletingId != null,
+              onDelete: () => _delete(log.id),
+            ),
+        ],
+      ),
     );
   }
 }

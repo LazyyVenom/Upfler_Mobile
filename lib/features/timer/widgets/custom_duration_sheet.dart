@@ -137,7 +137,7 @@ class _CustomDurationFormState extends State<_CustomDurationForm> {
           ],
         ),
         UiButton(
-          label: 'Set to ${value ?? '--'} minutes',
+          label: 'Set',
           fullWidth: true,
           onPressed: value == null ? null : () => widget.onSet(value),
         ),

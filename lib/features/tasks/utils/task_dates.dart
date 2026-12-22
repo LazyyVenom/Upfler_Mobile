@@ -1,6 +1,5 @@
 import 'package:intl/intl.dart';
 import 'package:timezone/timezone.dart' as tz;
-import 'package:upfler_mobile/features/tasks/models/task.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
 
 class DueDateStatus {
@@ -71,19 +70,6 @@ DueDateStatus? getDueDateStatus(
     isToday: isToday,
     isCompleted: false,
   );
-}
-
-bool isTodayTask(Task task, String timeZone, {DateTime? now}) {
-  final reference = task.endTime ?? task.createdAt;
-  return dueDayOffset(reference, timeZone, now: now) == 0;
-}
-
-bool isOverdueTask(Task task, String timeZone, {DateTime? now}) {
-  final endTime = task.endTime;
-  if (task.completed || endTime == null) {
-    return false;
-  }
-  return dueDayOffset(endTime, timeZone, now: now) < 0;
 }
 
 String dueLabelForKey(String key, String timeZone, {DateTime? now}) {
