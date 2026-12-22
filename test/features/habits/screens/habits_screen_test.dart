@@ -306,11 +306,11 @@ void main() {
     await _pump(tester, adapter);
 
     await _tapText(tester, 'Meditation');
-    expect(find.text('Add habit'), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
 
     expect(find.text('Cancel'), findsNothing);
     expect(
-      tester.getSize(find.widgetWithText(UiButton, 'Add habit')).width,
+      tester.getSize(find.widgetWithText(UiButton, 'Add')).width,
       tester.getSize(find.byType(HabitTargetForm)).width,
     );
     final labelStyles = {
@@ -330,7 +330,7 @@ void main() {
     );
     await tester.pump();
     await tester.pump();
-    await tester.tap(find.text('Add habit'));
+    await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.firstWhere(
