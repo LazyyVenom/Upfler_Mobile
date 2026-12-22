@@ -36,7 +36,7 @@ class PetsHeaderActions extends StatelessWidget {
                   color: ui.warning,
                 ),
                 UiText(
-                  '$treats Treats Available',
+                  treats == 1 ? '1 treat' : '$treats treats',
                   size: UiTextSize.xs,
                   weight: UiWeight.bold,
                   color: ui.text,

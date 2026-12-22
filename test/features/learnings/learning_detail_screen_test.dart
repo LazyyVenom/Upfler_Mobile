@@ -214,7 +214,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('This learning is not available'), findsOneWidget);
-    expect(find.text('Go to UpFler'), findsOneWidget);
+    expect(find.text('Go home'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
     expect(find.bySemanticsLabel('Copy link'), findsNothing);
   });

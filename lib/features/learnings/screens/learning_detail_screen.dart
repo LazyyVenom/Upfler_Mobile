@@ -125,7 +125,7 @@ class LearningDetailScreen extends ConsumerWidget {
                     message: 'This learning is not available',
                     description: 'It may have been deleted or made private.',
                     icon: FontAwesomeIcons.lightbulb,
-                    actionLabel: isSignedIn ? 'Go back' : 'Go to UpFler',
+                    actionLabel: isSignedIn ? 'Go back' : 'Go home',
                     onAction: () => _goBack(context, isSignedIn),
                   )
                 : UiFailureInline(

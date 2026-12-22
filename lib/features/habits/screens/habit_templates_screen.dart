@@ -28,10 +28,7 @@ class HabitTemplatesScreen extends ConsumerWidget {
           UiSpace.s8,
         ),
         children: const [
-          UiSectionCard(
-            heading: 'All templates',
-            child: StartNewHabitSection(),
-          ),
+          UiSectionCard(child: StartNewHabitSection()),
           SizedBox(height: UiSpace.s3),
           UiSectionCard(
             heading: 'Your templates',

@@ -86,8 +86,8 @@ void main() {
       expect(at(const Duration(days: 2), style), '2d ago');
     });
 
-    test('shows a numeric date after a week', () {
-      expect(at(const Duration(days: 10), style), '10/4/2026');
+    test('shows the month and day after a week', () {
+      expect(at(const Duration(days: 10), style), 'Oct 4');
     });
   });
 }

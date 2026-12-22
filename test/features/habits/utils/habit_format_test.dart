@@ -11,4 +11,18 @@ void main() {
       expect(streakPeriodFor(TargetType.monthly), UiStreakPeriod.monthly);
     });
   });
+
+  test('unitDisplay adds the abbreviation only when it says more', () {
+    expect(unitDisplay('Kilometers', 'km'), 'Kilometers (km)');
+    expect(unitDisplay('Sessions', 'sessions'), 'Sessions');
+    expect(unitDisplay('Times', null), 'Times');
+  });
+
+  test('unitFor uses the singular for one', () {
+    expect(unitFor(1, 'sessions'), 'session');
+    expect(unitFor(1, 'glasses'), 'glass');
+    expect(unitFor(2, 'sessions'), 'sessions');
+    expect(unitFor(1, 'km'), 'km');
+    expect(unitFor(1, null), '');
+  });
 }

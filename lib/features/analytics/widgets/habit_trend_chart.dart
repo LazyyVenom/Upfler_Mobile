@@ -56,6 +56,8 @@ class HabitTrendChart extends StatelessWidget {
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 40,
+                minIncluded: true,
+                maxIncluded: false,
                 getTitlesWidget: (value, meta) => SideTitleWidget(
                   meta: meta,
                   child: Text(formatAmount(value), style: labelStyle),
@@ -68,6 +70,7 @@ class HabitTrendChart extends StatelessWidget {
                 interval: xInterval,
                 getTitlesWidget: (value, meta) => SideTitleWidget(
                   meta: meta,
+                  fitInside: SideTitleFitInsideData.fromTitleMeta(meta),
                   child: Text(
                     dateFormat.format(
                       origin.add(Duration(days: value.round())),
@@ -99,12 +102,12 @@ class HabitTrendChart extends StatelessWidget {
               spots: spots,
               isCurved: true,
               preventCurveOverShooting: true,
-              color: ui.seriesIndigo,
+              color: ui.accent,
               barWidth: 2,
               dotData: const FlDotData(show: false),
               belowBarData: BarAreaData(
                 show: true,
-                color: ui.seriesIndigo.withValues(alpha: 0.12),
+                color: ui.accent.withValues(alpha: 0.12),
               ),
             ),
           ],

@@ -140,7 +140,7 @@ void main() {
     expect(find.text('All pets 1/3'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.text('EVOLUTION STAGES'), findsNothing);
-    expect(find.text('5 Treats Available'), findsOneWidget);
+    expect(find.text('5 treats'), findsOneWidget);
     expect(find.text('Ember'), findsNWidgets(2));
     expect(find.text('Level 3'), findsNWidgets(2));
     expect(find.text('Make active'), findsNothing);
@@ -293,7 +293,7 @@ void main() {
     await _mount(tester, _adapter(), width: 390);
 
     final title = find.text('Pets');
-    final treats = find.text('5 Treats Available');
+    final treats = find.text('5 treats');
     expect(title, findsOneWidget);
     expect(treats, findsOneWidget);
     expect(

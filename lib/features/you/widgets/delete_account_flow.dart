@@ -10,7 +10,7 @@ Future<void> startDeleteAccount(BuildContext context, WidgetRef ref) async {
   final hasPassword = ref.read(currentUserProvider)?.hasPassword ?? false;
   final deleted = await showUiSheet<bool>(
     context,
-    title: 'Delete UpFler account?',
+    title: 'Delete account?',
     builder: (_) => DeleteAccountSheet(
       hasPassword: hasPassword,
       onConfirm: (password) => actions.deleteAccount(password: password),

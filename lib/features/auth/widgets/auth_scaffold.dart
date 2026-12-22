@@ -105,12 +105,6 @@ class AuthScaffold extends StatelessWidget {
                           ],
                         ),
                       ),
-                      UiText(
-                        '© ${DateTime.now().year} UpFler',
-                        size: UiTextSize.xs,
-                        color: ui.textFaded,
-                        align: TextAlign.center,
-                      ),
                     ],
                   ),
                 ),

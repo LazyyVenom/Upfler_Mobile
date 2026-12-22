@@ -22,7 +22,7 @@ class HabitProgressCard extends StatelessWidget {
       TargetType.weekly => 'This week',
       TargetType.monthly => 'This month',
     };
-    final unit = habit.unitAbbreviation ?? '';
+    final unit = unitFor(habit.targetValue, habit.unitAbbreviation);
     final reached = habit.value >= habit.targetValue;
     return UiCard(
       size: UiCardSize.md,

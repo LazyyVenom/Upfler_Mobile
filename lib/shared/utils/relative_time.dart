@@ -31,7 +31,5 @@ String formatRelativeTime(
     return '${days}d ago';
   }
   final local = inTimeZone(instant, timeZone);
-  return isNotification
-      ? DateFormat.yMd().format(local)
-      : DateFormat.MMMd().format(local);
+  return DateFormat.MMMd().format(local);
 }

@@ -39,7 +39,7 @@ void main() {
 
   testWidgets('the picker explains when no habit fits', (tester) async {
     await _pump(tester, any: false);
-    await tester.tap(find.text('Attach Habit'));
+    await tester.tap(find.text('Attach habit'));
     await tester.pumpAndSettle();
     expect(find.text('No habits measured in time'), findsOneWidget);
   });

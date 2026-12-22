@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/habit_template.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_icon.dart';
@@ -15,13 +16,10 @@ class HabitDetailHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ui = context.ui;
-    final unitSuffix = template.unitAbbreviation == null
-        ? ''
-        : ' (${template.unitAbbreviation})';
     final typeLabel = switch (template.habitType) {
-      HabitType.positive => 'Positive',
-      HabitType.negative => 'Negative',
-      HabitType.neutral => 'Neutral',
+      HabitType.positive => 'Build',
+      HabitType.negative => 'Quit',
+      HabitType.neutral => 'Track',
     };
     return UiCard(
       size: UiCardSize.lg,
@@ -59,7 +57,7 @@ class HabitDetailHeader extends StatelessWidget {
                       variant: UiBadgeVariant.accentSubtle,
                     ),
                     UiBadge(
-                      label: '$typeLabel Habit',
+                      label: '$typeLabel habit',
                       variant: UiBadgeVariant.neutral,
                     ),
                   ],
@@ -76,7 +74,10 @@ class HabitDetailHeader extends StatelessWidget {
                     style: context.text(UiTextSize.sm, color: ui.textMuted),
                     children: [
                       TextSpan(
-                        text: '${template.unitName}$unitSuffix',
+                        text: unitDisplay(
+                          template.unitName,
+                          template.unitAbbreviation,
+                        ),
                         style: context.text(
                           UiTextSize.sm,
                           weight: UiWeight.semibold,

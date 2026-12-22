@@ -1,4 +1,4 @@
-# Contributing to Upfler Mobile
+# Contributing to UpFler Mobile
 
 Thanks for helping out. This repo holds the iPhone and Android apps and the Apple Watch companion. For how it fits with the API and the website, and where to open issues, see the [project index](https://github.com/LazyyVenom/Upfler).
 

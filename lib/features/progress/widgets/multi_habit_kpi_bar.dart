@@ -14,7 +14,7 @@ class MultiHabitKpiBar extends StatelessWidget {
     return UiStatTile(
       icon: FontAwesomeIcons.circleCheck,
       iconColor: context.ui.accent,
-      label: "Today's routine",
+      label: 'Today',
       value: '${data.todayCompletedCount}/${data.totalHabitsCount} done',
       valueSize: UiTextSize.sm,
       padding: const EdgeInsets.symmetric(

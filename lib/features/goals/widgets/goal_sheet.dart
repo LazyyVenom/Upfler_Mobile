@@ -195,7 +195,6 @@ class _GoalFormState extends ConsumerState<GoalForm> {
               UiButton(
                 label: 'Delete',
                 variant: UiButtonVariant.danger,
-                size: UiButtonSize.sm,
                 loading: _deleting,
                 leftIcon: const FaIcon(
                   FontAwesomeIcons.trash,
@@ -203,12 +202,13 @@ class _GoalFormState extends ConsumerState<GoalForm> {
                 ),
                 onPressed: _delete,
               ),
-            const Spacer(),
-            UiButton(
-              label: isEdit ? 'Save' : 'Add',
-              size: UiButtonSize.sm,
-              loading: _saving,
-              onPressed: _title.text.trim().isEmpty ? null : _submit,
+            Expanded(
+              child: UiButton(
+                label: isEdit ? 'Save' : 'Add',
+                fullWidth: true,
+                loading: _saving,
+                onPressed: _title.text.trim().isEmpty ? null : _submit,
+              ),
             ),
           ],
         ),

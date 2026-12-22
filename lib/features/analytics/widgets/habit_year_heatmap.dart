@@ -46,10 +46,6 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
     ];
     final logged = days.where((day) => day.value > 0).toList();
     final totalSum = logged.fold<double>(0, (sum, day) => sum + day.value);
-    final peak = days.fold<double>(
-      0,
-      (max, day) => day.value > max ? day.value : max,
-    );
     final activeAverage = logged.isEmpty ? 0.0 : totalSum / logged.length;
     final startYear = parseDateKey(stats.startDate).year;
     final endYear = parseDateKey(stats.endDate).year;
@@ -67,24 +63,14 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
             color: ui.text,
           ),
         if (totalSum > 0)
-          Wrap(
-            spacing: UiSpace.s3,
-            runSpacing: UiSpace.s1,
-            children: [
-              _Metric(
-                icon: FontAwesomeIcons.chartLine,
-                label: 'Total:',
-                value: '${formatAmount(totalSum)} $unit',
-              ),
-              _Metric(
-                icon: FontAwesomeIcons.trophy,
-                label: 'Peak day:',
-                value: '${formatAmount(peak)} $unit',
-              ),
-            ],
+          _Metric(
+            icon: FontAwesomeIcons.chartLine,
+            label: 'Total:',
+            value: '${formatAmount(totalSum)} $unit',
           ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
+          reverse: true,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -167,6 +153,7 @@ class _HabitYearHeatmapState extends State<HabitYearHeatmap> {
           ),
         ),
         Container(
+          width: double.infinity,
           padding: const EdgeInsets.only(top: UiSpace.s2),
           decoration: BoxDecoration(
             border: Border(top: BorderSide(color: ui.border)),

@@ -162,11 +162,7 @@ class _CustomProgressFormState extends ConsumerState<CustomProgressForm> {
           ),
           const SizedBox(height: UiSpace.s3),
         ],
-        UiInput(
-          label: 'Name',
-          controller: _title,
-          hint: 'e.g. Book Chapters: Designing Data Systems',
-        ),
+        UiInput(label: 'Name', controller: _title, hint: 'e.g. Read 12 books'),
         const SizedBox(height: UiSpace.s3),
         Row(
           children: [
