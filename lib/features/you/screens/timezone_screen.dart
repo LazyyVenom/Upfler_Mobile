@@ -11,7 +11,6 @@ import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
 import 'package:upfler_mobile/shared/widgets/ui_section_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class TimezoneScreen extends ConsumerStatefulWidget {
   const TimezoneScreen({super.key});
@@ -68,12 +67,11 @@ class _TimezoneScreenState extends ConsumerState<TimezoneScreen> {
         padding: const EdgeInsets.all(UiSpace.s4),
         children: [
           UiSectionCard(
-            icon: FontAwesomeIcons.globe,
-            heading: 'Time zone',
             child: IgnorePointer(
               ignoring: user == null || _saving,
               child: SearchablePickerField(
-                label: 'Your time zone',
+                label: 'Timezone',
+                showLabel: false,
                 options: [
                   for (final zone in timezoneOptionsFor(current))
                     PickerOption(value: zone.id, label: zone.label),

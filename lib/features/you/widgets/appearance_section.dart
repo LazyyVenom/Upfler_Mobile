@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/features/you/providers/you_actions_provider.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -17,15 +16,12 @@ class AppearanceSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(themeControllerProvider);
     return UiSectionCard(
-      icon: FontAwesomeIcons.palette,
-      heading: 'Appearance & Theme',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: UiSpace.s4,
         children: [
           _SettingRow(
             title: 'Color Mode',
-            subtitle: 'Toggle between light and dark UI themes',
             control: UiThemeToggle(
               onChanged: (mode) =>
                   _saveThemeMode(context, ref, mode, previous: settings.mode),
@@ -33,7 +29,6 @@ class AppearanceSection extends ConsumerWidget {
           ),
           _SettingRow(
             title: 'Accent Color',
-            subtitle: 'Choose your personal UI accent shade',
             control: UiAccentPicker(
               onChanged: (accent) =>
                   _saveAccent(context, ref, accent, previous: settings.accent),
@@ -80,14 +75,9 @@ class AppearanceSection extends ConsumerWidget {
 }
 
 class _SettingRow extends StatelessWidget {
-  const _SettingRow({
-    required this.title,
-    required this.subtitle,
-    required this.control,
-  });
+  const _SettingRow({required this.title, required this.control});
 
   final String title;
-  final String subtitle;
   final Widget control;
 
   @override
@@ -97,17 +87,11 @@ class _SettingRow extends StatelessWidget {
       spacing: UiSpace.s3,
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              UiText(
-                title,
-                size: UiTextSize.sm,
-                weight: UiWeight.semibold,
-                color: ui.text,
-              ),
-              UiText(subtitle, size: UiTextSize.xs, color: ui.textMuted),
-            ],
+          child: UiText(
+            title,
+            size: UiTextSize.sm,
+            weight: UiWeight.semibold,
+            color: ui.text,
           ),
         ),
         control,

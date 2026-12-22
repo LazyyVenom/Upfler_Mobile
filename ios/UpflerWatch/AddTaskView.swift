@@ -100,7 +100,7 @@ struct AddTaskView: View {
             message = "Give the task a title"
         case .checkOnIPhone:
             Haptics.play(.failure)
-            message = "It may have saved. Check Upfler on your iPhone."
+            message = "It may have saved. Check UpFler on your iPhone."
         }
     }
 }

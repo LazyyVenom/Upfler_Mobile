@@ -5,8 +5,6 @@ import '../theme/ui.dart';
 
 enum UiStreakBadgeSize { xs, sm, md, lg }
 
-enum UiStreakBadgeVariant { clean, pill }
-
 enum UiStreakPeriod { daily, weekly, monthly }
 
 class UiStreakBadge extends StatelessWidget {
@@ -16,7 +14,6 @@ class UiStreakBadge extends StatelessWidget {
     this.size = UiStreakBadgeSize.sm,
     this.suffix = '',
     this.showZero = false,
-    this.variant = UiStreakBadgeVariant.clean,
     this.period = UiStreakPeriod.daily,
   });
 
@@ -24,7 +21,6 @@ class UiStreakBadge extends StatelessWidget {
   final UiStreakBadgeSize size;
   final String suffix;
   final bool showZero;
-  final UiStreakBadgeVariant variant;
   final UiStreakPeriod period;
 
   @override
@@ -35,50 +31,27 @@ class UiStreakBadge extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final spec = _UiStreakSpec.of(size, MediaQuery.sizeOf(context).width);
-    final pill = variant == UiStreakBadgeVariant.pill;
 
     return Tooltip(
       message: '$current ${_periodLabel(period)} Streak',
-      child: Container(
-        padding: pill
-            ? const EdgeInsets.symmetric(
-                horizontal: UiSpace.s1_5,
-                vertical: UiSpace.s0_5,
-              )
-            : null,
-        decoration: pill
-            ? BoxDecoration(
-                color: ui.warning.withValues(alpha: 0.1),
-                border: Border.all(
-                  color: ui.warning.withValues(alpha: 0.2),
-                  width: UiBorder.width,
-                ),
-                borderRadius: UiRadius.brMd,
-              )
-            : null,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: spec.gap,
-          children: [
-            FaIcon(
-              FontAwesomeIcons.fire,
-              size: spec.iconSize,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: spec.gap,
+        children: [
+          FaIcon(FontAwesomeIcons.fire, size: spec.iconSize, color: ui.warning),
+          Text(
+            '$current$suffix',
+            maxLines: 1,
+            softWrap: false,
+            style: context.text(
+              spec.textSize,
+              weight: UiWeight.medium,
               color: ui.warning,
+              leading: UiLeading.none,
+              tabular: true,
             ),
-            Text(
-              '$current$suffix',
-              maxLines: 1,
-              softWrap: false,
-              style: context.text(
-                spec.textSize,
-                weight: UiWeight.medium,
-                color: ui.warning,
-                leading: UiLeading.none,
-                tabular: true,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

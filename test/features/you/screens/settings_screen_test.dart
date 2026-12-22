@@ -103,6 +103,12 @@ void main() {
 
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
+    expect(
+      find.text(
+        "This permanently deletes your habits, streaks, XP and posts, and it can't be undone.",
+      ),
+      findsOneWidget,
+    );
     await tester.enterText(find.byType(TextField), 'secret-password');
     await tester.pump();
     await tester.tap(find.text('Permanently Delete'));

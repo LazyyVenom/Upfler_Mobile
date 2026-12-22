@@ -15,8 +15,6 @@ class NotificationPreferencesSection extends ConsumerWidget {
     final ui = context.ui;
     final prefs = ref.watch(notificationPreferencesProvider).value;
     return UiSectionCard(
-      icon: FontAwesomeIcons.bell,
-      heading: 'Notification Preferences',
       child: Row(
         spacing: UiSpace.s2_5,
         children: [

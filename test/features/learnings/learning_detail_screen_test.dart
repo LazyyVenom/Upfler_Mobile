@@ -92,7 +92,7 @@ void main() {
     expect(find.text('"Consistency beats intensity."'), findsOneWidget);
     expect(find.text('Ada Lovelace'), findsOneWidget);
     expect(find.text('@ada'), findsOneWidget);
-    expect(find.text('Saved Oct 14, 2026'), findsOneWidget);
+    expect(find.text('Oct 14, 2026'), findsOneWidget);
     expect(find.bySemanticsLabel('Copy link'), findsOneWidget);
     expect(find.bySemanticsLabel('Edit learning'), findsNothing);
     expect(find.bySemanticsLabel('Delete learning'), findsNothing);
@@ -172,7 +172,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Edit Learning'), findsOneWidget);
-    expect(find.text('Save Learning'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
   });
 
   testWidgets('saving an edit reloads the detail', (tester) async {
@@ -193,7 +193,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Edit learning'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save Learning'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     expect(adapter.requests.where((r) => r.method == 'PATCH'), hasLength(1));
@@ -215,7 +215,7 @@ void main() {
 
     expect(find.text('This learning is not available'), findsOneWidget);
     expect(find.text('Go to UpFler'), findsOneWidget);
-    expect(find.text('Log In'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
     expect(find.bySemanticsLabel('Copy link'), findsNothing);
   });
 

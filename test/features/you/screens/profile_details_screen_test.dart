@@ -85,9 +85,9 @@ void main() {
     await _pump(tester, _adapter());
 
     expect(find.text('Profile details'), findsOneWidget);
-    expect(find.text('Public Profile Details'), findsOneWidget);
-    expect(find.text('Interests & Focus Areas'), findsOneWidget);
-    expect(find.text('Social Profiles & Links'), findsOneWidget);
+    expect(find.text('First Name'), findsOneWidget);
+    expect(find.text('Interests'), findsOneWidget);
+    expect(find.text('Links'), findsOneWidget);
     expect(find.text('Fitness'), findsOneWidget);
   });
 

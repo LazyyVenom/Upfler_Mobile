@@ -4,27 +4,23 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../theme/ui.dart';
 import 'ui_card.dart';
 
-enum UiSectionTone { neutral, danger }
-
 class UiSectionCard extends StatelessWidget {
   const UiSectionCard({
     super.key,
-    required this.heading,
+    this.heading,
     required this.child,
     this.icon,
     this.count,
     this.actions = const <Widget>[],
-    this.tone = UiSectionTone.neutral,
   }) : _captioned = false;
 
   const UiSectionCard._captioned({
     super.key,
-    required this.heading,
+    required String this.heading,
     required this.child,
   }) : icon = null,
        count = null,
        actions = const <Widget>[],
-       tone = UiSectionTone.neutral,
        _captioned = true;
 
   factory UiSectionCard.caption({
@@ -43,12 +39,11 @@ class UiSectionCard extends StatelessWidget {
     );
   }
 
-  final String heading;
+  final String? heading;
   final FaIconData? icon;
   final String? count;
   final List<Widget> actions;
   final Widget child;
-  final UiSectionTone tone;
   final bool _captioned;
 
   @override
@@ -60,7 +55,7 @@ class UiSectionCard extends StatelessWidget {
         spacing: UiSpace.s2_5,
         children: [
           Text(
-            heading.toUpperCase(),
+            heading!.toUpperCase(),
             style: context.text(
               UiTextSize.xs,
               weight: UiWeight.extrabold,
@@ -72,29 +67,50 @@ class UiSectionCard extends StatelessWidget {
         ],
       );
     }
-    final danger = tone == UiSectionTone.danger;
-    final tint = danger ? ui.danger : ui.textMuted;
-    final headingColor = danger ? ui.danger : ui.textHeading;
-    final headingStyle = context.text(
-      danger ? UiTextSize.base : UiTextSize.sm,
-      weight: UiWeight.semibold,
-      color: headingColor,
-      tracking: UiTracking.tight,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(UiSpace.s3_5),
+      decoration: BoxDecoration(
+        color: ui.surfaceRaised,
+        borderRadius: UiRadius.brXl2,
+        border: Border.all(color: ui.border, width: UiBorder.width),
+        boxShadow: UiShadow.xs2,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (heading != null) ...[
+            _header(context, heading!),
+            const SizedBox(height: UiSpace.s2_5),
+          ],
+          child,
+        ],
+      ),
     );
-    final header = Row(
+  }
+
+  Widget _header(BuildContext context, String heading) {
+    final ui = context.ui;
+    return Row(
       children: [
         if (icon != null) ...[
-          FaIcon(
-            icon,
-            size: danger ? UiIconSize.lg : UiIconSize.sm,
-            color: tint,
-          ),
+          FaIcon(icon, size: UiIconSize.sm, color: ui.textMuted),
           const SizedBox(width: UiSpace.s2),
         ],
         Expanded(
           child: Row(
             children: [
-              Flexible(child: Text(heading, style: headingStyle)),
+              Flexible(
+                child: Text(
+                  heading,
+                  style: context.text(
+                    UiTextSize.sm,
+                    weight: UiWeight.semibold,
+                    color: ui.textHeading,
+                    tracking: UiTracking.tight,
+                  ),
+                ),
+              ),
               if (count != null) ...[
                 const SizedBox(width: UiSpace.s2),
                 DecoratedBox(
@@ -128,44 +144,6 @@ class UiSectionCard extends StatelessWidget {
         ),
         ...actions,
       ],
-    );
-
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(danger ? UiSpace.s5 : UiSpace.s3_5),
-      decoration: BoxDecoration(
-        color: danger ? ui.danger.withValues(alpha: 0.05) : ui.surfaceRaised,
-        borderRadius: UiRadius.brXl2,
-        border: Border.all(
-          color: danger ? ui.danger.withValues(alpha: 0.3) : ui.border,
-          width: UiBorder.width,
-        ),
-        boxShadow: UiShadow.xs2,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (danger)
-            DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                    color: ui.danger.withValues(alpha: 0.2),
-                    width: UiBorder.width,
-                  ),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: UiSpace.s3),
-                child: header,
-              ),
-            )
-          else
-            header,
-          SizedBox(height: danger ? UiSpace.s4 : UiSpace.s2_5),
-          child,
-        ],
-      ),
     );
   }
 }

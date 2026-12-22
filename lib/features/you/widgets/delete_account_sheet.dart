@@ -89,18 +89,13 @@ class _DeleteAccountSheetState extends State<DeleteAccountSheet> {
             ),
             Expanded(
               child: UiText(
-                'This action is permanent and cannot be undone.',
-                size: UiTextSize.xs,
-                color: ui.textMuted,
+                "This permanently deletes your habits, streaks, XP and posts, and it can't be undone.",
+                size: UiTextSize.sm,
+                leading: UiLeading.relaxed,
+                color: ui.text,
               ),
             ),
           ],
-        ),
-        UiText(
-          'Are you sure you want to delete your account? All your habits, streaks, XP achievements, and posted logs will be permanently wiped.',
-          size: UiTextSize.sm,
-          leading: UiLeading.relaxed,
-          color: ui.text,
         ),
         if (widget.hasPassword)
           UiInput(controller: _password, hint: 'Password', obscure: true),

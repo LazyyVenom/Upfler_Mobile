@@ -11,7 +11,6 @@ import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
 import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
-import 'package:upfler_mobile/shared/widgets/ui_tab_count.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PostCommentsSection extends ConsumerWidget {
@@ -33,7 +32,6 @@ class PostCommentsSection extends ConsumerWidget {
     } else if (state.items.isEmpty) {
       body = const UiEmptyState(
         message: 'No comments yet',
-        description: 'Start the conversation.',
         icon: FontAwesomeIcons.comment,
         variant: UiEmptyStateVariant.compact,
       );
@@ -52,7 +50,7 @@ class PostCommentsSection extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: UiSpace.s2),
               child: UiButton(
-                label: 'Load more comments',
+                label: 'Load more',
                 variant: UiButtonVariant.ghost,
                 size: UiButtonSize.sm,
                 loading: state.loadingMore,
@@ -86,17 +84,11 @@ class PostCommentsSection extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: UiSpace.s1,
         children: [
-          Row(
-            spacing: UiSpace.s2,
-            children: [
-              UiText(
-                'Comments',
-                size: UiTextSize.sm,
-                weight: UiWeight.semibold,
-                color: ui.textHeading,
-              ),
-              if (state.total > 0) UiTabCount(count: state.total),
-            ],
+          UiText(
+            'Comments',
+            size: UiTextSize.sm,
+            weight: UiWeight.semibold,
+            color: ui.textHeading,
           ),
           body,
         ],

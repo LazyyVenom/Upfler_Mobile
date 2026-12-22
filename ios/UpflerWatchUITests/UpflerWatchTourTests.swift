@@ -64,7 +64,7 @@ final class UpflerWatchTourTests: XCTestCase {
     }
 
     func testTour() throws {
-        let signedOut = app.staticTexts["Open Upfler on your iPhone to sign in"]
+        let signedOut = app.staticTexts["Open UpFler on your iPhone and sign in."]
         let noHabits = app.staticTexts["No habits found"]
         let firstHabit = app.switches.firstMatch
         let decided = waitUntil(20) { signedOut.exists || noHabits.exists || firstHabit.exists }

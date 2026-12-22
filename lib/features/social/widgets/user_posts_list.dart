@@ -80,10 +80,7 @@ class _UserPostsListState extends ConsumerState<UserPostsList> {
           const UiSkeletonPost()
         else if (!loading && error == null && visible.isEmpty)
           UiEmptyState(
-            message: mine ? 'Share your first win' : 'No posts yet',
-            description: mine
-                ? 'Post a habit streak, a lesson or a small win.'
-                : 'Posts they share will show up here.',
+            message: 'No posts yet',
             icon: FontAwesomeIcons.camera,
             actionLabel: mine ? 'New post' : null,
             actionIcon: FontAwesomeIcons.plus,

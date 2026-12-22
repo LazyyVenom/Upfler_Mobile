@@ -220,8 +220,6 @@ class SessionController extends Notifier<SessionState> {
     await _logIn(token, LoginMethods.apple);
   }
 
-  Future<void> applyTokens(Token token) => _signIn(token);
-
   Future<void> refreshUser() => _loadUser();
 
   void updateUser(UserMe user) {

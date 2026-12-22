@@ -104,19 +104,12 @@ class _PostScreenState extends ConsumerState<PostScreen> {
                       color: ui.textHeading,
                     ),
                   ),
-                  if (!isSignedIn) ...[
+                  if (!isSignedIn)
                     UiButton(
-                      label: 'Log In',
-                      variant: UiButtonVariant.ghost,
+                      label: 'Sign in',
                       size: UiButtonSize.xs,
                       onPressed: () => goToLogin(context),
                     ),
-                    UiButton(
-                      label: 'Join',
-                      size: UiButtonSize.xs,
-                      onPressed: () => context.go('/signup'),
-                    ),
-                  ],
                 ],
               ),
             ),

@@ -16,7 +16,7 @@ class UpflerApp extends ConsumerWidget {
     ref.watch(profileAppearanceSyncProvider);
     final settings = ref.watch(themeControllerProvider);
     return MaterialApp.router(
-      title: 'Upfler',
+      title: 'UpFler',
       debugShowCheckedModeBanner: false,
       theme: themeFor(Brightness.light, settings.accent),
       darkTheme: themeFor(Brightness.dark, settings.accent),

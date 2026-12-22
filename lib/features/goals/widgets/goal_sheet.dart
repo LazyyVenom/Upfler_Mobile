@@ -16,7 +16,7 @@ import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 Future<void> showGoalSheet(BuildContext context, {Goal? goal}) {
   return showUiSheet<void>(
     context,
-    title: goal == null ? 'Add Goal' : 'Edit Goal',
+    title: goal == null ? 'New goal' : 'Edit Goal',
     builder: (_) => GoalForm(goal: goal),
   );
 }
@@ -205,13 +205,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
               ),
             const Spacer(),
             UiButton(
-              label: 'Cancel',
-              variant: UiButtonVariant.outline,
-              size: UiButtonSize.sm,
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            UiButton(
-              label: isEdit ? 'Save' : 'Add Goal',
+              label: isEdit ? 'Save' : 'Add',
               size: UiButtonSize.sm,
               loading: _saving,
               onPressed: _title.text.trim().isEmpty ? null : _submit,

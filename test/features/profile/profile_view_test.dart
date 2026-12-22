@@ -637,7 +637,7 @@ void main() {
     expect(find.text('Copied'), findsOneWidget);
     expect(find.text('Link copied'), findsNothing);
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Share profile'), findsOneWidget);
+    expect(find.text('Share'), findsOneWidget);
   });
 
   for (final brightness in Brightness.values) {

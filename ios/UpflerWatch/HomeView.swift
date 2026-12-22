@@ -21,7 +21,7 @@ struct HomeView: View {
                 hero
                 summary
                 if !quickLog.isEmpty {
-                    PageHeader(title: "Quick log", trailing: nil)
+                    PageHeader(title: "Quick log")
                         .padding(.top, 6)
                     ForEach(quickLog) { habit in
                         QuickLogRow(habit: habit) { log(habit) }
@@ -29,12 +29,6 @@ struct HomeView: View {
                                 insertion: .opacity,
                                 removal: .scale(scale: 0.8).combined(with: .opacity)))
                     }
-                } else if progress.isAllDone {
-                    Text("Every habit is logged. See you tomorrow.")
-                        .font(.footnote)
-                        .foregroundStyle(Color.upflerMuted)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 4)
                 }
             }
             .padding(.horizontal, 4)
@@ -58,17 +52,10 @@ struct HomeView: View {
                     view.scaleEffect(progress.isAllDone ? scale : 1)
                 } animation: { _ in .spring(response: 0.3, dampingFraction: 0.5) }
             if !progress.isEmpty {
-                HStack(spacing: 6) {
-                    ProgressLine(progress: progress.fraction, height: 4)
-                        .animation(.spring(response: 0.7, dampingFraction: 0.8), value: progress.fraction)
-                        .opacity(dimmed ? 0.6 : 1)
-                    Text("\(progress.done)/\(progress.total)")
-                        .font(.system(.caption2, design: .rounded).weight(.semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(Color.upflerMuted)
-                        .contentTransition(.numericText(value: Double(progress.done)))
-                }
-                .frame(width: 128)
+                ProgressLine(progress: progress.fraction, height: 4)
+                    .animation(.spring(response: 0.7, dampingFraction: 0.8), value: progress.fraction)
+                    .opacity(dimmed ? 0.6 : 1)
+                    .frame(width: 128)
             }
         }
         .frame(maxWidth: .infinity)

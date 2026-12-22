@@ -97,16 +97,9 @@ class LearningDetailScreen extends ConsumerWidget {
           ],
           if (!isSignedIn) ...[
             UiButton(
-              label: 'Log In',
-              variant: UiButtonVariant.ghost,
+              label: 'Sign in',
               size: UiButtonSize.xs,
               onPressed: () => goToLogin(context),
-            ),
-            const SizedBox(width: UiSpace.s2),
-            UiButton(
-              label: 'Join',
-              size: UiButtonSize.xs,
-              onPressed: () => context.go('/signup'),
             ),
             const SizedBox(width: UiSpace.s2),
           ],
@@ -250,7 +243,7 @@ class _LearningDetailCard extends ConsumerWidget {
               ),
             ),
           UiText(
-            'Saved ${DateFormat('MMM d, y').format(inTimeZone(item.createdAt, timeZone))}',
+            DateFormat('MMM d, y').format(inTimeZone(item.createdAt, timeZone)),
             size: UiTextSize.s11,
             color: ui.textFaded,
           ),

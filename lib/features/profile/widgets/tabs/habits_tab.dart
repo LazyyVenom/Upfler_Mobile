@@ -80,9 +80,6 @@ class _HabitList extends StatelessWidget {
         if (habits.isEmpty)
           ProfileTabEmpty(
             message: 'No habits yet',
-            description: mine
-                ? 'Pick a template to start your first routine.'
-                : 'Habits they track will show up here.',
             icon: FontAwesomeIcons.seedling,
             actionLabel: mine ? 'Browse templates' : null,
             onAction: mine ? () => context.push(habitTemplatesPath) : null,

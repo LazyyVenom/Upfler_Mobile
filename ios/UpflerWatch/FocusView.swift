@@ -56,7 +56,7 @@ final class FocusRuntime: NSObject, WKExtendedRuntimeSessionDelegate, @unchecked
             guard granted, self?.isCurrent(token) == true else { return }
             let content = UNMutableNotificationContent()
             content.title = "Focus complete"
-            content.body = "Nice work — session saved."
+            content.body = "Session saved."
             content.sound = .default
             let interval = max(1, date.timeIntervalSinceNow)
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false)
@@ -130,15 +130,17 @@ struct FocusView: View {
         .onChange(of: adjustable) { _, now in crownFocused = now }
         .onChange(of: habits) { _, now in model.dropAttachment(unlessIn: now) }
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button {
-                    picking = true
-                } label: {
-                    Image(systemName: attached == nil ? "link" : "link.circle.fill")
-                        .foregroundStyle(attached == nil ? Color.upflerInk : Color.upflerFlame)
+            if attached == nil {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        picking = true
+                    } label: {
+                        Image(systemName: "link")
+                            .foregroundStyle(Color.upflerInk)
+                    }
+                    .disabled(!model.canAttach)
+                    .accessibilityLabel("Attach habit")
                 }
-                .disabled(!model.canAttach)
-                .accessibilityLabel(attached == nil ? "Attach habit" : "Change attached habit")
             }
         }
         .sheet(isPresented: $picking) {
@@ -190,11 +192,14 @@ struct FocusView: View {
                 }
                 .font(.system(.footnote, design: .rounded).weight(.semibold))
                 .foregroundStyle(Color.upflerMuted)
+                .padding(.vertical, 6)
                 .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(!model.canAttach)
             .accessibilityLabel("Attached habit \(attached.name)")
+            .accessibilityHint("Changes the attached habit")
         } else {
             Color.clear.frame(height: 1)
         }

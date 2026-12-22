@@ -33,7 +33,6 @@ const List<String> uiKitSections = [
   'Search',
   'Dropdown',
   'Overlays',
-  'Page header',
   'Skeletons',
   'Native kit',
   'Pressable',
@@ -165,10 +164,8 @@ class _UiKitScreenState extends State<UiKitScreen> {
         child: ListView(
           padding: const EdgeInsets.all(UiSpace.s4),
           children: [
-            const UiPageHeader(
-              title: 'UI Kit',
-              subtitle: 'Debug only. Every shared component and token.',
-            ),
+            const UiText('UI Kit', size: UiTextSize.xl2, weight: UiWeight.bold),
+            _caption(context, 'Debug only. Every shared component and token.'),
             const SizedBox(height: UiSpace.s8),
             _section('Theme', [
               const Row(
@@ -192,7 +189,7 @@ class _UiKitScreenState extends State<UiKitScreen> {
                     ),
                     Expanded(
                       child: UiText(
-                        'Upfler habits',
+                        'UpFler habits',
                         size: size,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -464,12 +461,6 @@ class _UiKitScreenState extends State<UiKitScreen> {
                     onChanged: (value) => setState(() => _switchOn = value),
                     semanticLabel: 'Notifications',
                   ),
-                  UiSwitch(
-                    value: _switchOn,
-                    size: UiSwitchSize.sm,
-                    onChanged: (value) => setState(() => _switchOn = value),
-                    semanticLabel: 'Small notifications',
-                  ),
                   const UiSwitch(value: true),
                 ],
               ),
@@ -683,11 +674,6 @@ class _UiKitScreenState extends State<UiKitScreen> {
                 children: [
                   for (final size in UiStreakBadgeSize.values)
                     UiStreakBadge(streak: 7, size: size),
-                  const UiStreakBadge(
-                    streak: 3,
-                    variant: UiStreakBadgeVariant.pill,
-                    suffix: 'days',
-                  ),
                   const UiStreakBadge(streak: 0, showZero: true),
                   const UiStreakBadge(streak: 2, period: UiStreakPeriod.weekly),
                   const UiStreakBadge(
@@ -728,12 +714,7 @@ class _UiKitScreenState extends State<UiKitScreen> {
                 ],
                 child: const UiText('Section card body'),
               ),
-              const UiSectionCard(
-                tone: UiSectionTone.danger,
-                heading: 'Danger Zone',
-                icon: FontAwesomeIcons.triangleExclamation,
-                child: UiText('Danger section body'),
-              ),
+              const UiSectionCard(child: UiText('No heading')),
             ]),
             _section('Caption section', [
               UiSectionCard.caption(
@@ -844,16 +825,6 @@ class _UiKitScreenState extends State<UiKitScreen> {
             _section('Divider', [
               const UiDivider(),
               const UiDivider(inset: true),
-              const SizedBox(
-                height: 24,
-                child: Row(
-                  children: [
-                    UiDivider(axis: UiDividerAxis.vertical),
-                    SizedBox(width: UiSpace.s3),
-                    UiDivider(axis: UiDividerAxis.vertical, inset: true),
-                  ],
-                ),
-              ),
             ]),
             _section('Spinner', [
               Row(
@@ -1083,25 +1054,6 @@ class _UiKitScreenState extends State<UiKitScreen> {
                         ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ]),
-            _section('Page header', [
-              const UiPageHeader(title: 'Plain header'),
-              UiPageHeader(
-                title: 'Header with badge',
-                subtitle: 'Subtitle line',
-                badge: const UiBadge(
-                  label: 'Beta',
-                  variant: UiBadgeVariant.accent,
-                ),
-                actions: [
-                  UiIconButton(
-                    icon: _icon(context, FontAwesomeIcons.plus),
-                    semanticLabel: 'Add',
-                    variant: UiButtonVariant.ghost,
-                    onPressed: () {},
                   ),
                 ],
               ),

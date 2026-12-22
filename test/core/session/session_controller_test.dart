@@ -7,13 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/config/env.dart';
+import 'package:upfler_mobile/core/api/endpoints.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/core/session/session_user_cache.dart';
 import 'package:upfler_mobile/core/storage/token_storage.dart';
 import 'package:upfler_mobile/core/watch/watch_bridge.dart';
 import 'package:upfler_mobile/core/watch/watch_link.dart';
 import 'package:upfler_mobile/features/auth/data/google_web_auth.dart';
-import 'package:upfler_mobile/features/auth/models/token.dart';
 import 'package:upfler_mobile/features/habits/data/habits_repository.dart';
 import 'package:upfler_mobile/features/profile/models/user_me.dart';
 
@@ -664,6 +664,7 @@ void main() {
               ? 'b'
               : 'a';
           return switch (options.path) {
+            Endpoints.login => (200, {..._token, 'access_token': 'b-access'}),
             '/users/me' => (200, {..._me, 'username': user}),
             '/habits/me' => (200, [habit('habit-$user')]),
             _ => (200, <String, dynamic>{}),
@@ -680,9 +681,7 @@ void main() {
         container.read(sessionProvider.notifier).handleAuthFailure();
         await container
             .read(sessionProvider.notifier)
-            .applyTokens(
-              const Token(accessToken: 'b-access', refreshToken: 'b-refresh'),
-            );
+            .loginWithPassword('b', 'secret');
         expect(container.read(currentUsernameProvider), 'b');
 
         final habits = await container

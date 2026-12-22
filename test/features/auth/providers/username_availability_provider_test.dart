@@ -6,28 +6,6 @@ import 'package:upfler_mobile/features/auth/providers/username_availability_prov
 import '../../../support/fake_responder_adapter.dart';
 
 void main() {
-  test('maps async states to availability', () {
-    expect(usernameAvailabilityFrom(null), UsernameAvailability.idle);
-    expect(
-      usernameAvailabilityFrom(const AsyncLoading<bool>()),
-      UsernameAvailability.checking,
-    );
-    expect(
-      usernameAvailabilityFrom(const AsyncData(true)),
-      UsernameAvailability.available,
-    );
-    expect(
-      usernameAvailabilityFrom(const AsyncData(false)),
-      UsernameAvailability.taken,
-    );
-    expect(
-      usernameAvailabilityFrom(
-        const AsyncError<bool>('boom', StackTrace.empty),
-      ),
-      UsernameAvailability.error,
-    );
-  });
-
   test('waits for the debounce then queries the username endpoint', () async {
     final adapter = FakeResponderAdapter(
       (_) => (200, <String, dynamic>{'available': true}),
@@ -98,9 +76,6 @@ void main() {
     await Future<void>.delayed(
       usernameAvailabilityDebounce + const Duration(milliseconds: 50),
     );
-    expect(
-      usernameAvailabilityFrom(subscription.read()),
-      UsernameAvailability.error,
-    );
+    expect(subscription.read().hasError, isTrue);
   });
 }

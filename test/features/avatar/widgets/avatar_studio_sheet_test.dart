@@ -115,7 +115,7 @@ void main() {
       final adapter = _adapter();
       await _pumpStudio(tester, adapter);
 
-      expect(find.text('Custom Pixel Avatar'), findsOneWidget);
+      expect(find.text('Avatar'), findsOneWidget);
       expect(find.textContaining('Saved avatar applies'), findsNothing);
       expect(find.text('Save'), findsOneWidget);
       await tester.tap(find.text('Hair'));
@@ -307,14 +307,14 @@ void main() {
       expect(loadout['facialHair'], 'mustache');
     });
 
-    testWidgets('cancel dismisses the sheet without saving', (tester) async {
+    testWidgets('close dismisses the sheet without saving', (tester) async {
       final adapter = _adapter();
       await _pumpStudio(tester, adapter);
 
-      await tester.tap(find.text('Cancel'));
+      await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Custom Pixel Avatar'), findsNothing);
+      expect(find.text('Avatar'), findsNothing);
       expect(find.text('Open studio'), findsOneWidget);
       expect(adapter.requests.where((r) => r.method == 'PUT'), isEmpty);
     });

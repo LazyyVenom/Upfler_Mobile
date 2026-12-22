@@ -68,6 +68,17 @@ void main() {
     _pick(tester, 'Asia/Tokyo');
     await tester.pump(const Duration(milliseconds: 100));
 
-    expect(find.textContaining('time zone'), findsWidgets);
+    expect(find.text('nope'), findsOneWidget);
+  });
+
+  testWidgets('the field keeps a spoken label without a visible one', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(tester);
+
+    expect(find.text('Timezone'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('^Timezone\\n')), findsOneWidget);
+    semantics.dispose();
   });
 }

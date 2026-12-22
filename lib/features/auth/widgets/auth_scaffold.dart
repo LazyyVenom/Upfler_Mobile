@@ -106,7 +106,7 @@ class AuthScaffold extends StatelessWidget {
                         ),
                       ),
                       UiText(
-                        '© ${DateTime.now().year} UpFler. Distraction-free habit growth.',
+                        '© ${DateTime.now().year} UpFler',
                         size: UiTextSize.xs,
                         color: ui.textFaded,
                         align: TextAlign.center,
@@ -169,17 +169,11 @@ class _Heading extends StatelessWidget {
           child: UpflerLogo(),
         ),
         UiText(
-          'Welcome to Upfler',
+          'Welcome to UpFler',
           size: UiTextSize.xl2,
           weight: UiWeight.bold,
           tracking: UiTracking.tight,
           color: context.ui.textHeading,
-          align: TextAlign.center,
-        ),
-        UiText(
-          'Join the community and start building daily habits',
-          size: UiTextSize.sm,
-          color: context.ui.textSecondary,
           align: TextAlign.center,
         ),
       ],

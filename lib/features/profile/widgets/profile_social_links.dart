@@ -63,7 +63,7 @@ class _SocialLinkButton extends StatelessWidget {
   static (FaIconData, String) _platform(String platform) {
     return switch (platform.toLowerCase()) {
       'github' => (FontAwesomeIcons.github, 'GitHub'),
-      'twitter' => (FontAwesomeIcons.xTwitter, 'Twitter / X'),
+      'twitter' => (FontAwesomeIcons.xTwitter, 'X'),
       'linkedin' => (FontAwesomeIcons.linkedinIn, 'LinkedIn'),
       'website' => (FontAwesomeIcons.globe, 'Website'),
       _ => (FontAwesomeIcons.star, platform),

@@ -6,7 +6,6 @@ import 'package:upfler_mobile/features/moderation/screens/blocked_users_screen.d
 import 'package:upfler_mobile/features/moderation/utils/moderation_actions.dart';
 import 'package:upfler_mobile/features/social/models/feed_post.dart';
 import 'package:upfler_mobile/features/social/widgets/feed_post_card.dart';
-import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
 
 import '../../support/fake_responder_adapter.dart';
 import '../social/support/social_test_support.dart';
@@ -198,10 +197,7 @@ void main() {
       tester,
       adapter: adapter,
       routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => const Scaffold(body: UserFeed()),
-        ),
+        GoRoute(path: '/', builder: (context, state) => const FeedTestPage()),
       ],
     );
     await tester.pumpAndSettle();

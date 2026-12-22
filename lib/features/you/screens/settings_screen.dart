@@ -40,7 +40,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final confirmed = await showUiConfirm(
       context,
       title: 'Log out?',
-      message: 'You will need to sign in again to use Upfler.',
       confirmLabel: 'Log out',
       destructive: true,
     );

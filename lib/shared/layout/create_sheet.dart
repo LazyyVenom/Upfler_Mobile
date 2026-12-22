@@ -25,8 +25,6 @@ class _CreateOption {
 void _openTemplates(BuildContext context) =>
     context.push('$todayPath/templates');
 
-void _goFocus(BuildContext context) => context.go(focusPath);
-
 const _options = <_CreateOption>[
   _CreateOption(FontAwesomeIcons.listCheck, 'New task', showTaskSheet),
   _CreateOption(FontAwesomeIcons.seedling, 'New habit', _openTemplates),
@@ -37,7 +35,6 @@ const _options = <_CreateOption>[
     'New learning',
     showLearningFormSheet,
   ),
-  _CreateOption(FontAwesomeIcons.clock, 'Start focus', _goFocus),
 ];
 
 Future<void> showCreateSheet(BuildContext context) async {

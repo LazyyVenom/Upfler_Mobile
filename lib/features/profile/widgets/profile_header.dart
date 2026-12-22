@@ -209,7 +209,7 @@ class ProfileHeader extends ConsumerWidget {
                       errorText: 'Could not copy link',
                       builder: (context, copied, copy) => UiButton(
                         key: const ValueKey('profile-share'),
-                        label: copied ? 'Copied' : 'Share profile',
+                        label: copied ? 'Copied' : 'Share',
                         variant: UiButtonVariant.outline,
                         size: UiButtonSize.md,
                         leftIcon: FaIcon(

@@ -9,6 +9,8 @@ import 'package:upfler_mobile/shared/theme/accents.dart';
 import 'package:upfler_mobile/shared/theme/theme_controller.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
 
+import 'package:upfler_mobile/features/social/widgets/user_feed.dart';
+
 import '../../../support/fake_responder_adapter.dart';
 import '../../../support/fake_session.dart';
 
@@ -74,6 +76,15 @@ Map<String, dynamic> pageJson(
     'size': size,
     'pages': count == 0 ? 1 : ((count + size - 1) ~/ size),
   };
+}
+
+class FeedTestPage extends StatelessWidget {
+  const FeedTestPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(body: CustomScrollView(slivers: [UserFeedSlivers()]));
+  }
 }
 
 Future<void> pumpSocialApp(

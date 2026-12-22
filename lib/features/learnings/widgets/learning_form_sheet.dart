@@ -18,7 +18,7 @@ import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 Future<void> showLearningFormSheet(BuildContext context, {Learning? editItem}) {
   return showUiSheet<void>(
     context,
-    title: editItem == null ? 'New Learning Takeaway' : 'Edit Learning',
+    title: editItem == null ? 'New learning' : 'Edit Learning',
     builder: (_) => LearningForm(editItem: editItem),
   );
 }
@@ -108,9 +108,8 @@ class _LearningFormState extends ConsumerState<LearningForm> {
       mainAxisSize: MainAxisSize.min,
       children: [
         UiInput(
-          label: 'Topic / Title',
+          label: 'Title',
           controller: _title,
-          hint: 'e.g. Distributed Consensus',
           maxLength: 200,
           onChanged: (_) => setState(() {}),
         ),
@@ -152,24 +151,11 @@ class _LearningFormState extends ConsumerState<LearningForm> {
           UiText(_error!, size: UiTextSize.xs, color: ui.danger),
         ],
         const SizedBox(height: UiSpace.s5),
-        Row(
-          children: [
-            Expanded(
-              child: UiButton(
-                label: 'Cancel',
-                variant: UiButtonVariant.ghost,
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-            const SizedBox(width: UiSpace.s3),
-            Expanded(
-              child: UiButton(
-                label: 'Save Learning',
-                loading: _submitting,
-                onPressed: _title.text.trim().isEmpty ? null : _submit,
-              ),
-            ),
-          ],
+        UiButton(
+          label: 'Save',
+          fullWidth: true,
+          loading: _submitting,
+          onPressed: _title.text.trim().isEmpty ? null : _submit,
         ),
       ],
     );

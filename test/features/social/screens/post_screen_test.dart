@@ -108,7 +108,7 @@ void main() {
     expect(find.text('More from '), findsOneWidget);
   });
 
-  testWidgets('signed out shows login actions and no bookmark control', (
+  testWidgets('signed out shows one sign-in action and no bookmark control', (
     tester,
   ) async {
     await pumpSocialApp(
@@ -123,7 +123,7 @@ void main() {
     expect(find.text('Deep work'), findsOneWidget);
     expect(find.byTooltip('Save post'), findsNothing);
 
-    await tester.tap(find.text('Log In'));
+    await tester.tap(find.widgetWithText(UiButton, 'Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('LOGIN PAGE'), findsOneWidget);
   });
@@ -370,16 +370,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('C24', skipOffstage: false), findsNothing);
-      await tester.ensureVisible(find.text('Load more comments'));
+      await tester.ensureVisible(find.text('Load more'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Load more comments'));
+      await tester.tap(find.text('Load more'));
       await tester.pumpAndSettle();
 
       expect(find.text('C24', skipOffstage: false), findsOneWidget);
-      expect(
-        find.text('Load more comments', skipOffstage: false),
-        findsNothing,
-      );
+      expect(find.text('Load more', skipOffstage: false), findsNothing);
     });
 
     testWidgets('the send button uses an up arrow', (tester) async {

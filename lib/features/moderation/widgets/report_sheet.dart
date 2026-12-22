@@ -63,7 +63,7 @@ class _ReportSheetState extends ConsumerState<ReportSheet> {
       spacing: UiSpace.s4,
       children: [
         UiText(
-          'Why are you reporting this? Your report is anonymous.',
+          'Your report is anonymous.',
           size: UiTextSize.sm,
           color: ui.textMuted,
         ),

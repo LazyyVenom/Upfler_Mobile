@@ -65,7 +65,7 @@ Future<void> _pump(
 }
 
 UiButton _save(WidgetTester tester) =>
-    tester.widget<UiButton>(find.widgetWithText(UiButton, 'Save Learning'));
+    tester.widget<UiButton>(find.widgetWithText(UiButton, 'Save'));
 
 void main() {
   testWidgets('saves a learning with only a title', (tester) async {
@@ -81,7 +81,7 @@ void main() {
     await tester.pump();
     expect(_save(tester).onPressed, isNotNull);
 
-    await tester.tap(find.text('Save Learning'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.singleWhere((r) => r.method == 'POST');
@@ -102,7 +102,7 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Walk');
     await tester.tap(find.text('Health'));
     await tester.pump();
-    await tester.tap(find.text('Save Learning'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     final post = adapter.requests.singleWhere((r) => r.method == 'POST');
@@ -132,7 +132,7 @@ void main() {
     await tester.enterText(fields.at(1), '');
     await tester.enterText(fields.at(2), ' ');
     await tester.pump();
-    await tester.tap(find.text('Save Learning'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     final patch = adapter.requests.singleWhere((r) => r.method == 'PATCH');

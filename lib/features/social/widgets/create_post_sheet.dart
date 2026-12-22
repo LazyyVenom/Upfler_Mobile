@@ -23,7 +23,7 @@ import 'package:upfler_mobile/shared/widgets/ui_visibility_toggle.dart';
 Future<bool?> showCreatePostSheet(BuildContext context) {
   return showUiSheet<bool>(
     context,
-    title: 'Create Community Post',
+    title: 'New post',
     builder: (_) => const CreatePostForm(),
   );
 }
@@ -92,8 +92,6 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
     });
   }
 
-  void _closePicker() => setState(() => _picker = null);
-
   bool get _canPublish =>
       !_submitting &&
       canPublishPost(
@@ -133,21 +131,11 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
 
   @override
   Widget build(BuildContext context) {
-    final ui = context.ui;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s4,
       children: [
-        UiText(
-          'Share your milestones, habits, or learnings with the UpFler community.',
-          size: UiTextSize.sm,
-          color: ui.textMuted,
-        ),
-        UiInput(
-          controller: _title,
-          hint: 'Headline / Title (optional)',
-          maxLength: 200,
-        ),
+        UiInput(controller: _title, hint: 'Title (optional)', maxLength: 200),
         UiTabs(
           compact: true,
           tabs: const [
@@ -165,7 +153,6 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
   }
 
   Widget _buildEditor(BuildContext context) {
-    final ui = context.ui;
     final tools = <(FaIconData, String, VoidCallback)>[
       (FontAwesomeIcons.bold, 'Bold', () => _insertMarkdown('**', '**')),
       (FontAwesomeIcons.italic, 'Italic', () => _insertMarkdown('*', '*')),
@@ -197,17 +184,11 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
                   onPressed: onTap,
                 ),
               ),
-            const Spacer(),
-            UiText(
-              'Markdown Supported',
-              size: UiTextSize.s11,
-              color: ui.textFaded,
-            ),
           ],
         ),
         MentionTextField(
           controller: _content,
-          hint: 'What did you learn or achieve today? Use Markdown lists, checklists (- [x]), code blocks, quotes, @mentions...',
+          hint: 'What did you learn or achieve today?',
           minLines: 5,
           maxLines: 10,
         ),
@@ -234,7 +215,7 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: text.isEmpty
                 ? UiText(
-                    'Nothing to preview yet. Write something in Markdown!',
+                    'Nothing to preview',
                     size: UiTextSize.xs,
                     color: ui.textMuted,
                     italic: true,
@@ -265,7 +246,7 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
           runSpacing: UiSpace.s2,
           children: [
             UiText(
-              'Attach Activities & Milestones',
+              'Attach',
               size: UiTextSize.sm,
               weight: UiWeight.semibold,
               color: ui.textHeading,
@@ -291,22 +272,12 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
           ],
         ),
         switch (_picker) {
-          _Picker.habit => HabitAttachmentPicker(
-            onAttach: _addAttachment,
-            onCancel: _closePicker,
-          ),
+          _Picker.habit => HabitAttachmentPicker(onAttach: _addAttachment),
           _Picker.learning => LearningAttachmentPicker(
             onAttach: _addAttachment,
-            onCancel: _closePicker,
           ),
-          _Picker.goal => GoalAttachmentPicker(
-            onAttach: _addAttachment,
-            onCancel: _closePicker,
-          ),
-          _Picker.task => TaskAttachmentPicker(
-            onAttach: _addAttachment,
-            onCancel: _closePicker,
-          ),
+          _Picker.goal => GoalAttachmentPicker(onAttach: _addAttachment),
+          _Picker.task => TaskAttachmentPicker(onAttach: _addAttachment),
           null => const SizedBox.shrink(),
         },
         if (_attachments.isNotEmpty)
@@ -345,22 +316,14 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
           spacing: UiSpace.s3,
           children: [
             const UiDivider(),
-            Row(
-              spacing: UiSpace.s2,
-              children: [
-                UiText(
-                  'Audience:',
-                  size: UiTextSize.sm,
-                  weight: UiWeight.medium,
-                  color: ui.textMuted,
-                ),
-                Expanded(
-                  child: UiVisibilityToggle(
-                    value: _publishing,
-                    onChanged: (value) => setState(() => _publishing = value),
-                  ),
-                ),
-              ],
+            Semantics(
+              container: true,
+              explicitChildNodes: true,
+              label: 'Audience',
+              child: UiVisibilityToggle(
+                value: _publishing,
+                onChanged: (value) => setState(() => _publishing = value),
+              ),
             ),
             Wrap(
               alignment: WrapAlignment.end,
@@ -377,13 +340,7 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
                     color: ui.textMuted,
                   ),
                 UiButton(
-                  label: 'Cancel',
-                  variant: UiButtonVariant.outline,
-                  size: UiButtonSize.sm,
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
-                UiButton(
-                  label: 'Publish Post',
+                  label: 'Post',
                   size: UiButtonSize.sm,
                   loading: _submitting,
                   onPressed: canPublish ? _submit : null,

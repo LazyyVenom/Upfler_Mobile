@@ -429,11 +429,13 @@ struct HabitsFaceView: View {
                 Text(data.countText)
                     .font(.system(.title3, design: .rounded).weight(.bold))
                     .monospacedDigit()
-                Text(data.detailText)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                if let detail = data.detailText {
+                    Text(detail)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
             }
             Gauge(value: data.progress) { EmptyView() }
                 .gaugeStyle(.accessoryLinearCapacity)

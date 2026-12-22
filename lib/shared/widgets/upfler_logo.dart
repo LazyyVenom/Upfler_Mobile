@@ -9,7 +9,7 @@ class UpflerLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Semantics(
-      label: 'Upfler logo',
+      label: 'UpFler logo',
       image: true,
       child: SizedBox.square(
         dimension: size,

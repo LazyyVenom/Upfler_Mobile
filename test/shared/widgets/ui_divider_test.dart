@@ -7,31 +7,22 @@ import 'widget_test_host.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
-    testWidgets('renders both axes and insets in $brightness', (tester) async {
+    testWidgets('renders plain and inset in $brightness', (tester) async {
       await tester.pumpWidget(
         themedWidgetTestHost(
           const Column(
             mainAxisSize: MainAxisSize.min,
-            children: [
-              UiDivider(),
-              UiDivider(inset: true),
-              SizedBox(
-                height: 20,
-                child: UiDivider(axis: UiDividerAxis.vertical),
-              ),
-            ],
+            children: [UiDivider(), UiDivider(inset: true)],
           ),
           brightness: brightness,
         ),
       );
       expect(tester.takeException(), isNull);
-      expect(find.byType(UiDivider), findsNWidgets(3));
+      expect(find.byType(UiDivider), findsNWidgets(2));
     });
   }
 
-  testWidgets('horizontal divider is 1px tall in the border token', (
-    tester,
-  ) async {
+  testWidgets('divider is 1px tall in the border token', (tester) async {
     await tester.pumpWidget(
       themedWidgetTestHost(const SizedBox(width: 120, child: UiDivider())),
     );
@@ -46,24 +37,18 @@ void main() {
     expect(container.color, ui.border);
   });
 
-  testWidgets('vertical divider is 1px wide and inset adds 16px margin', (
-    tester,
-  ) async {
+  testWidgets('inset adds 16px side margins', (tester) async {
     await tester.pumpWidget(
       themedWidgetTestHost(
-        const SizedBox(
-          height: 80,
-          child: UiDivider(axis: UiDividerAxis.vertical, inset: true),
-        ),
+        const SizedBox(width: 120, child: UiDivider(inset: true)),
       ),
     );
-    expect(tester.getSize(find.byType(UiDivider)).width, UiBorder.width);
     final container = tester.widget<Container>(
       find.descendant(
         of: find.byType(UiDivider),
         matching: find.byType(Container),
       ),
     );
-    expect(container.margin, const EdgeInsets.symmetric(vertical: 16));
+    expect(container.margin, const EdgeInsets.symmetric(horizontal: 16));
   });
 }
