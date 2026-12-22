@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
+import 'package:upfler_mobile/features/auth/widgets/auth_consent.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_input.dart';
 import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 
 class PasswordSignInSheet extends StatefulWidget {
-  const PasswordSignInSheet({super.key, required this.onSubmit});
+  const PasswordSignInSheet({
+    super.key,
+    required this.onSubmit,
+    required this.onOpenLink,
+  });
 
   final Future<void> Function(String identifier, String password) onSubmit;
+  final ValueChanged<Uri> onOpenLink;
 
   @override
   State<PasswordSignInSheet> createState() => _PasswordSignInSheetState();
@@ -98,6 +104,7 @@ class _PasswordSignInSheetState extends State<PasswordSignInSheet> {
           loading: _busy,
           onPressed: _ready ? _submit : null,
         ),
+        AuthConsent(onOpen: widget.onOpenLink),
       ],
     );
   }

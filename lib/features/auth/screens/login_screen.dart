@@ -74,7 +74,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     showUiSheet<bool>(
       context,
       title: 'Sign in with password',
-      builder: (context) => PasswordSignInSheet(onSubmit: submit),
+      builder: (context) =>
+          PasswordSignInSheet(onSubmit: submit, onOpenLink: _openLink),
     ).whenComplete(() => sheetOpen = false);
   }
 
