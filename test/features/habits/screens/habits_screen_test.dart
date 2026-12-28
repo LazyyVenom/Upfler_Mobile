@@ -181,11 +181,15 @@ void main() {
     expect(find.text('2/8 gl'), findsOneWidget);
   });
 
-  testWidgets('shows the empty state when there are no habits', (tester) async {
-    await _pump(tester, _adapter());
+  testWidgets('offers first habits when there are none', (tester) async {
+    await _pump(tester, _adapter(templates: [_meditation]));
 
     expect(find.text('0'), findsNothing);
-    expect(find.text('No habits yet'), findsOneWidget);
+    expect(find.text('Pick your first habit'), findsOneWidget);
+    await tester.tap(find.text('Meditation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Target (min)'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isTrue);
   });
 
   testWidgets('shows the load error with the website fallback copy', (
@@ -410,4 +414,4 @@ void main() {
   });
 }
 
-void _noop() {}
+void _noop(NewHabitTemplate _) {}

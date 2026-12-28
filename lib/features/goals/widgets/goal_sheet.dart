@@ -155,6 +155,7 @@ class _GoalFormState extends ConsumerState<GoalForm> {
         UiInput(
           controller: _title,
           label: 'Title',
+          autofocus: true,
           maxLength: 200,
           onChanged: (_) => setState(() {}),
         ),

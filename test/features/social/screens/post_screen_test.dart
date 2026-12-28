@@ -93,6 +93,20 @@ FakeResponder _responder({
 }
 
 void main() {
+  for (final (query, focused) in [('?comment=1', true), ('', false)]) {
+    testWidgets('comment box focus is $focused for "$query"', (tester) async {
+      await pumpSocialApp(
+        tester,
+        adapter: _adapter(),
+        location: '/p/post-1$query',
+        routes: socialRoutes,
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.testTextInput.isVisible, focused);
+    });
+  }
+
   testWidgets('shows the post and more from the same author', (tester) async {
     await pumpSocialApp(
       tester,

@@ -13,6 +13,7 @@ import 'package:upfler_mobile/features/social/models/reaction_helpers.dart';
 import 'package:upfler_mobile/features/social/models/reaction_type.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/utils/social_actions.dart';
+import 'package:upfler_mobile/features/social/social_routes.dart';
 import 'package:upfler_mobile/features/social/widgets/post_attachment_card.dart';
 import 'package:upfler_mobile/features/social/widgets/post_markdown_body.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -252,30 +253,29 @@ class FeedPostCard extends ConsumerWidget {
                           isSignedIn: isSignedIn,
                         ),
                       ),
-                    UiButton(
-                      key: const ValueKey('post-comments-button'),
-                      label: post.commentsCount > 0
-                          ? '${post.commentsCount}'
-                          : null,
-                      iconOnly: post.commentsCount == 0,
-                      semanticLabel: '${post.commentsCount} comments',
-                      variant: UiButtonVariant.outline,
-                      size: UiButtonSize.sm,
-                      foregroundColor: ui.textMuted,
-                      leftIcon: const FaIcon(
-                        FontAwesomeIcons.comment,
-                        size: UiIconSize.sm,
-                      ),
-                      onPressed: isDetail
-                          ? onCommentTap
-                          : () => context.push(postPath),
-                    ),
                   ],
                 ),
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  UiButton(
+                    key: const ValueKey('post-comments-button'),
+                    label: post.commentsCount > 0
+                        ? '${post.commentsCount}'
+                        : null,
+                    iconOnly: post.commentsCount == 0,
+                    semanticLabel: '${post.commentsCount} comments',
+                    variant: UiButtonVariant.ghost,
+                    size: UiButtonSize.xs,
+                    leftIcon: const FaIcon(
+                      FontAwesomeIcons.comment,
+                      size: UiIconSize.sm,
+                    ),
+                    onPressed: isDetail
+                        ? onCommentTap
+                        : () => context.push('$postPath?$postComposeQuery=1'),
+                  ),
                   Tooltip(
                     message: 'Copy link',
                     child: UiCopyAction(

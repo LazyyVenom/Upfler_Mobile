@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -18,6 +19,7 @@ import 'package:upfler_mobile/features/you/widgets/social_profiles_section.dart'
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/widgets/ui_app_bar.dart';
 import 'package:upfler_mobile/shared/widgets/ui_button.dart';
+import 'package:upfler_mobile/shared/widgets/ui_confirm_dialog.dart';
 import 'package:upfler_mobile/shared/widgets/ui_page.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeleton.dart';
 import 'package:upfler_mobile/shared/widgets/ui_toast.dart';
@@ -62,6 +64,7 @@ class _ProfileDetailsContentState
   late final TextEditingController _linkedin;
   late final TextEditingController _website;
   late String _country;
+  late List<String> _savedValues;
   bool _saving = false;
   bool _saved = false;
   Timer? _savedTimer;
@@ -91,21 +94,44 @@ class _ProfileDetailsContentState
     );
     _linkedin = TextEditingController(text: socialUrl('LINKEDIN'));
     _website = TextEditingController(text: socialUrl('WEBSITE'));
+    _savedValues = _values;
+  }
+
+  List<TextEditingController> get _controllers => [
+    _firstName,
+    _lastName,
+    _username,
+    _bio,
+    _github,
+    _twitter,
+    _linkedin,
+    _website,
+  ];
+
+  List<String> get _values => [
+    for (final controller in _controllers) controller.text.trim(),
+    _country,
+  ];
+
+  bool get _dirty => !listEquals(_values, _savedValues);
+
+  Future<void> _confirmLeave() async {
+    final discard = await showUiConfirm(
+      context,
+      title: 'Discard unsaved changes?',
+      confirmLabel: 'Discard',
+    );
+    if (!discard || !mounted) return;
+    setState(() => _savedValues = _values);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) Navigator.of(context).maybePop();
+    });
   }
 
   @override
   void dispose() {
     _savedTimer?.cancel();
-    for (final controller in [
-      _firstName,
-      _lastName,
-      _username,
-      _bio,
-      _github,
-      _twitter,
-      _linkedin,
-      _website,
-    ]) {
+    for (final controller in _controllers) {
       controller.dispose();
     }
     super.dispose();
@@ -144,6 +170,7 @@ class _ProfileDetailsContentState
       _toast('Username is taken');
       return;
     }
+    final submitted = _values;
     setState(() => _saving = true);
     try {
       await ref
@@ -161,7 +188,10 @@ class _ProfileDetailsContentState
             social: social.items,
           );
       if (mounted) {
-        setState(() => _saved = true);
+        setState(() {
+          _saved = true;
+          _savedValues = submitted;
+        });
         _savedTimer?.cancel();
         _savedTimer = Timer(const Duration(seconds: 3), () {
           if (mounted) {
@@ -200,58 +230,71 @@ class _ProfileDetailsContentState
     final usernameError = changed ? validateUsername(_username.text) : null;
     final available = _usernameAvailable(user, watch: true);
     final ui = context.ui;
-    return UiPage(
-      appBar: UiAppBar(
-        title: 'Profile details',
-        actions: [
-          UiButton(
-            label: _saved ? 'Saved' : 'Save',
-            size: UiButtonSize.sm,
-            loading: _saving,
-            leftIcon: _saved
-                ? FaIcon(
-                    FontAwesomeIcons.check,
-                    size: UiIconSize.sm,
-                    color: ui.success,
-                  )
-                : null,
-            onPressed: _save,
-          ),
-          const SizedBox(width: UiSpace.s4),
-        ],
+    return ListenableBuilder(
+      listenable: Listenable.merge(_controllers),
+      builder: (context, child) => PopScope(
+        canPop: !_dirty,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _confirmLeave();
+        },
+        child: child!,
       ),
-      onRefresh: () => ref.read(sessionProvider.notifier).refreshUser(),
-      body: ListView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(
-          UiSpace.s4,
-          UiSpace.s4,
-          UiSpace.s4,
-          UiSpace.s8,
+      child: UiPage(
+        appBar: UiAppBar(
+          title: 'Profile details',
+          actions: [
+            ListenableBuilder(
+              listenable: Listenable.merge(_controllers),
+              builder: (context, _) => UiButton(
+                label: _saved && !_dirty ? 'Saved' : 'Save',
+                size: UiButtonSize.sm,
+                loading: _saving,
+                leftIcon: _saved && !_dirty
+                    ? FaIcon(
+                        FontAwesomeIcons.check,
+                        size: UiIconSize.sm,
+                        color: ui.success,
+                      )
+                    : null,
+                onPressed: _dirty ? _save : null,
+              ),
+            ),
+            const SizedBox(width: UiSpace.s4),
+          ],
         ),
-        children: [
-          ProfileDetailsSection(
-            firstNameController: _firstName,
-            lastNameController: _lastName,
-            usernameController: _username,
-            bioController: _bio,
-            countryCode: _country,
-            onCountryChanged: (value) => setState(() => _country = value),
-            usernameChanged: changed,
-            usernameError: usernameError,
-            usernameAvailable: available,
-            onUsernameChanged: () => setState(() {}),
+        onRefresh: () => ref.read(sessionProvider.notifier).refreshUser(),
+        body: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(
+            UiSpace.s4,
+            UiSpace.s4,
+            UiSpace.s4,
+            UiSpace.s8,
           ),
-          const SizedBox(height: UiSpace.s4),
-          const InterestsSection(),
-          const SizedBox(height: UiSpace.s4),
-          SocialProfilesSection(
-            githubController: _github,
-            twitterController: _twitter,
-            linkedinController: _linkedin,
-            websiteController: _website,
-          ),
-        ],
+          children: [
+            ProfileDetailsSection(
+              firstNameController: _firstName,
+              lastNameController: _lastName,
+              usernameController: _username,
+              bioController: _bio,
+              countryCode: _country,
+              onCountryChanged: (value) => setState(() => _country = value),
+              usernameChanged: changed,
+              usernameError: usernameError,
+              usernameAvailable: available,
+              onUsernameChanged: () => setState(() {}),
+            ),
+            const SizedBox(height: UiSpace.s4),
+            const InterestsSection(),
+            const SizedBox(height: UiSpace.s4),
+            SocialProfilesSection(
+              githubController: _github,
+              twitterController: _twitter,
+              linkedinController: _linkedin,
+              websiteController: _website,
+            ),
+          ],
+        ),
       ),
     );
   }

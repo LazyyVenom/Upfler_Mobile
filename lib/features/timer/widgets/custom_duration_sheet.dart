@@ -94,6 +94,7 @@ class _CustomDurationFormState extends State<_CustomDurationForm> {
             Expanded(
               child: UiInput(
                 controller: _controller,
+                autofocus: true,
                 suffix: UiText(
                   'mins',
                   size: UiTextSize.xs,

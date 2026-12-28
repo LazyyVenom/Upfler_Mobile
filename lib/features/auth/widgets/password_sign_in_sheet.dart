@@ -82,6 +82,7 @@ class _PasswordSignInSheetState extends State<PasswordSignInSheet> {
         UiInput(
           controller: _identifier,
           hint: 'Email or username',
+          autofocus: true,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           enabled: !_busy,

@@ -43,6 +43,18 @@ Finder get _titleField => find.byType(TextField).at(0);
 Finder get _contentField => find.byType(TextField).at(1);
 
 void main() {
+  testWidgets('starts typing in the title', (tester) async {
+    await _pumpForm(
+      tester,
+      FakeResponderAdapter((_) => (200, pageJson(<Object>[]))),
+    );
+
+    tester.testTextInput.enterText('My title');
+    await tester.pump();
+
+    expect(tester.widget<TextField>(_titleField).controller?.text, 'My title');
+  });
+
   testWidgets('markdown toolbar inserts bold markup at the cursor', (
     tester,
   ) async {

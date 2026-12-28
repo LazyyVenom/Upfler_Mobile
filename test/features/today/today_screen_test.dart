@@ -43,11 +43,27 @@ final _templates = [
   for (var i = 1; i <= 8; i++) _template('t$i', 'Template $i'),
 ];
 
-FakeResponderAdapter _adapter({Map<String, Object?>? petQuote}) {
+const _habit = {
+  'template_id': 't-water',
+  'name': 'Water',
+  'value': 0,
+  'streak': 0,
+  'target_value': 8,
+  'unit_name': 'Glasses',
+  'unit_abbreviation': 'gl',
+  'min_value': 0,
+  'target_type': 'DAILY',
+  'publishing_type': 'PUBLIC',
+};
+
+FakeResponderAdapter _adapter({
+  Map<String, Object?>? petQuote,
+  bool withHabit = false,
+}) {
   return FakeResponderAdapter((options) {
     final path = options.path;
     if (path == '/pets/quote' && petQuote != null) return (200, petQuote);
-    if (path == '/habits/me') return (200, <Object?>[]);
+    if (path == '/habits/me') return (200, [if (withHabit) _habit]);
     if (path == '/habits/logs') return (200, <Object?>[]);
     if (path == '/habits/templates') return (200, _page(_templates));
     if (path == '/habits/templates/me') return (200, _page([]));
@@ -64,6 +80,7 @@ Future<GoRouter> _pump(
   WidgetTester tester,
   String location, {
   Map<String, Object?>? petQuote,
+  bool withHabit = false,
   void Function(FakeResponderAdapter adapter)? onAdapter,
 }) async {
   tester.view.physicalSize = const Size(402, 874);
@@ -92,7 +109,7 @@ Future<GoRouter> _pump(
     ],
   );
   addTearDown(router.dispose);
-  final adapter = _adapter(petQuote: petQuote);
+  final adapter = _adapter(petQuote: petQuote, withHabit: withHabit);
   onAdapter?.call(adapter);
   final overrides = await testOverrides(adapter: adapter);
   await tester.pumpWidget(
@@ -120,7 +137,7 @@ void main() {
   useAuthFonts();
 
   testWidgets('defaults to Habits with a six-template row', (tester) async {
-    await _pump(tester, '/today');
+    await _pump(tester, '/today', withHabit: true);
 
     expect(find.text('Today'), findsOneWidget);
     expect(find.byType(HabitsScreen), findsOneWidget);
@@ -132,6 +149,15 @@ void main() {
     expect(find.text('Template 6'), findsOneWidget);
     expect(find.text('Template 7'), findsNothing);
     expect(find.byKey(const Key('today-jar')), findsNothing);
+  });
+
+  testWidgets('lists four first habits when there are none', (tester) async {
+    await _pump(tester, '/today');
+
+    expect(find.text('Pick your first habit'), findsOneWidget);
+    expect(find.text('Start a new habit'), findsNothing);
+    expect(find.text('Template 4'), findsOneWidget);
+    expect(find.text('Template 5'), findsNothing);
   });
 
   testWidgets('shows the pet quote card above the segments', (tester) async {
@@ -206,7 +232,7 @@ void main() {
     final router = await _pump(tester, '/today');
 
     await tester.fling(
-      find.text('Start a new habit'),
+      find.text('Pick your first habit'),
       const Offset(-300, 0),
       1200,
     );
@@ -240,7 +266,7 @@ void main() {
     final titleBefore = tester.getTopLeft(find.text('Today')).dy;
     final toggleBefore = tester.getTopLeft(toggle).dy;
 
-    await tester.drag(find.text('Start a new habit'), const Offset(0, -40));
+    await tester.drag(find.text('Pick your first habit'), const Offset(0, -40));
     await tester.pump();
 
     final titleShift = titleBefore - tester.getTopLeft(find.text('Today')).dy;

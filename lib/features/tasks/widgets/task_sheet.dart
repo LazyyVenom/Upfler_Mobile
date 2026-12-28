@@ -144,6 +144,7 @@ class _TaskFormState extends ConsumerState<TaskForm> {
         UiInput(
           controller: _title,
           label: 'Title',
+          autofocus: true,
           textInputAction: TextInputAction.done,
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),

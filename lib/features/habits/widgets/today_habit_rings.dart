@@ -11,6 +11,7 @@ import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_icon_helper.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_log_undo.dart';
+import 'package:upfler_mobile/features/habits/widgets/first_habit_list.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
@@ -102,7 +103,17 @@ class _TodayHabitRingsState extends ConsumerState<TodayHabitRings> {
             )
           : const SizedBox.shrink();
     }
-    if (list.isEmpty) return const SizedBox.shrink();
+    if (list.isEmpty) {
+      return const Padding(
+        padding: EdgeInsets.fromLTRB(
+          UiSpace.s4,
+          UiSpace.s2,
+          UiSpace.s4,
+          UiSpace.s4,
+        ),
+        child: FirstHabitList(),
+      );
+    }
     final ordered = ringOrder(list);
     return SizedBox(
       height: UiHabitRing.ringSize + UiSpace.s10,

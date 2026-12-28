@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_logs_provider.dart';
@@ -79,9 +80,9 @@ class _HabitLogListState extends ConsumerState<HabitLogList> {
           return const SizedBox.shrink();
         }
         return Column(
-          spacing: UiSpace.s1_5,
           children: [
-            for (final log in items)
+            for (final (index, log) in items.indexed) ...[
+              if (index > 0) const UiDivider(),
               HabitLogRow(
                 key: ValueKey(log.id),
                 log: log,
@@ -90,6 +91,7 @@ class _HabitLogListState extends ConsumerState<HabitLogList> {
                 disabled: _deletingId != null,
                 onDelete: () => _delete(log.id),
               ),
+            ],
           ],
         );
       },
