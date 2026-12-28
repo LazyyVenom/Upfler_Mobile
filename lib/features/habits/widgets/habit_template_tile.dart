@@ -10,11 +10,13 @@ class HabitTemplateTile extends StatelessWidget {
     required this.name,
     required this.category,
     required this.onTap,
+    this.trailing,
   });
 
   final String name;
   final String category;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +65,7 @@ class HabitTemplateTile extends StatelessWidget {
               ],
             ),
           ),
+          ?trailing,
         ],
       ),
     );

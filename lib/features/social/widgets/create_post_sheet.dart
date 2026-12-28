@@ -135,7 +135,12 @@ class _CreatePostFormState extends ConsumerState<CreatePostForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: UiSpace.s4,
       children: [
-        UiInput(controller: _title, hint: 'Title (optional)', maxLength: 200),
+        UiInput(
+          controller: _title,
+          hint: 'Title (optional)',
+          maxLength: 200,
+          autofocus: true,
+        ),
         UiTabs(
           compact: true,
           tabs: const [

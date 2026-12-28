@@ -116,6 +116,7 @@ class _HabitTargetFormState extends State<HabitTargetForm> {
             Expanded(
               child: UiInput(
                 controller: _target,
+                autofocus: true,
                 label: 'Target${widget.unitSuffix}',
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,

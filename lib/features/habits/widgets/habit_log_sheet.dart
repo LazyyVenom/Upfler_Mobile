@@ -156,6 +156,7 @@ class _HabitLogFormState extends ConsumerState<HabitLogForm> {
       children: [
         UiInput(
           controller: _value,
+          autofocus: true,
           label: '${_isDaily ? 'Value' : 'Add'}$unit',
           hint: 'e.g. ${plainAmount(habit.targetValue)}',
           keyboardType: const TextInputType.numberWithOptions(decimal: true),

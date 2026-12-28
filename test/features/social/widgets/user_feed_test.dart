@@ -1,13 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../support/account_switch.dart';
 import '../../../support/fake_responder_adapter.dart';
 import '../support/social_test_support.dart';
 
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 void main() {
+  testWidgets('loads the feed again once the username arrives', (tester) async {
+    final adapter = FakeResponderAdapter(
+      (_) => (200, pageJson([postJson(id: 'a', content: 'First win')])),
+    );
+    await pumpSocialApp(
+      tester,
+      adapter: adapter,
+      extraOverrides: [switchableUsername],
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => const FeedTestPage()),
+      ],
+    );
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(FeedTestPage)),
+    );
+    switchAccount(container, 'bob');
+    await tester.pumpAndSettle();
+
+    expect(find.text('First win'), findsOneWidget);
+    expect(find.text('No posts yet'), findsNothing);
+    expect(adapter.requests, hasLength(2));
+  });
+
   testWidgets('shows loading, then the posts', (tester) async {
     final adapter = FakeResponderAdapter(
       (_) => (200, pageJson([postJson(id: 'a', content: 'First win')])),

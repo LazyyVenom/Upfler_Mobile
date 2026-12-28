@@ -8,16 +8,21 @@ GoRoute savedRoute() => nativeRoute(
   builder: (context, state) => const SavedScreen(),
 );
 
+const postComposeQuery = 'comment';
+
+PostScreen _postScreen(GoRouterState state) => PostScreen(
+  postId: state.pathParameters['post_id']!,
+  compose: state.uri.queryParameters[postComposeQuery] == '1',
+);
+
 GoRoute postDetailRoute() => nativeRoute(
   path: 'posts/:post_id',
-  builder: (context, state) =>
-      PostScreen(postId: state.pathParameters['post_id']!),
+  builder: (context, state) => _postScreen(state),
 );
 
 final List<RouteBase> socialRoutes = [
   nativeRoute(
     path: '/p/:post_id',
-    builder: (context, state) =>
-        PostScreen(postId: state.pathParameters['post_id']!),
+    builder: (context, state) => _postScreen(state),
   ),
 ];

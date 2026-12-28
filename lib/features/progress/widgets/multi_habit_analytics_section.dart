@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/progress/providers/multi_habit_analytics_provider.dart';
 import 'package:upfler_mobile/features/progress/widgets/multi_habit_consistency_matrix.dart';
@@ -23,10 +25,12 @@ class MultiHabitAnalyticsSection extends ConsumerWidget {
       ),
       data: (data) {
         if (data.rows.isEmpty) {
-          return const UiEmptyState(
+          return UiEmptyState(
             icon: FontAwesomeIcons.leaf,
-            message: 'No active habits yet',
-            description: 'Adopt a habit to see trends and consistency here.',
+            message: 'No habits yet',
+            actionLabel: 'Add a habit',
+            actionIcon: FontAwesomeIcons.plus,
+            onAction: () => context.push(habitTemplatesPath),
           );
         }
         return Column(

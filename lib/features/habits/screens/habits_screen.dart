@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
+import 'package:upfler_mobile/features/habits/widgets/first_habit_list.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_item.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_create_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
-import 'package:upfler_mobile/shared/widgets/ui_empty_state.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
@@ -48,6 +47,10 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     final habits = ref.watch(myHabitsProvider);
     final all = habits.value ?? const <UserHabit>[];
 
+    if (habits.hasValue && all.isEmpty && !habits.hasError) {
+      return const FirstHabitList();
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -71,13 +74,6 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
     }
     if (habits.isLoading && !habits.hasValue) {
       return const UiSkeletonBlock(rows: 4, rowHeight: 72);
-    }
-    if (all.isEmpty) {
-      return const UiEmptyState(
-        message: 'No habits yet',
-        description: 'Pick a template below to start a routine.',
-        icon: FontAwesomeIcons.seedling,
-      );
     }
     return Column(
       spacing: UiSpace.s2,

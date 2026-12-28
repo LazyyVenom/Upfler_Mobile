@@ -109,6 +109,7 @@ class _LearningFormState extends ConsumerState<LearningForm> {
       children: [
         UiInput(
           label: 'Title',
+          autofocus: true,
           controller: _title,
           maxLength: 200,
           onChanged: (_) => setState(() {}),

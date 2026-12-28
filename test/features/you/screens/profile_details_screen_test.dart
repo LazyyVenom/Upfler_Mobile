@@ -98,6 +98,7 @@ void main() {
     await _pump(tester, adapter);
 
     await tester.enterText(find.widgetWithText(TextField, 'Ada'), 'Grace');
+    await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -113,11 +114,34 @@ void main() {
   testWidgets('a failed save shows an error toast', (tester) async {
     await _pump(tester, _adapter(patchStatus: 500));
 
+    await tester.enterText(find.widgetWithText(TextField, 'Ada'), 'Grace');
+    await tester.pump();
     await tester.tap(find.text('Save'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
 
     expect(find.text('nope'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('save does nothing until something changes', (tester) async {
+    final adapter = _adapter();
+    await _pump(tester, adapter);
+
+    await tester.tap(find.text('Save'), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(adapter.requests.where((r) => r.method == 'PATCH'), isEmpty);
+  });
+
+  testWidgets('leaving with unsaved changes asks first', (tester) async {
+    await _pump(tester, _adapter());
+    await tester.enterText(find.widgetWithText(TextField, 'Ada'), 'Grace');
+    await tester.pump();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Discard unsaved changes?'), findsOneWidget);
   });
 }

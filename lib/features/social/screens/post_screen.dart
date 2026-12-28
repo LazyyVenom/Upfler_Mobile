@@ -18,9 +18,10 @@ import 'package:upfler_mobile/shared/widgets/ui_text.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
 
 class PostScreen extends ConsumerStatefulWidget {
-  const PostScreen({super.key, required this.postId});
+  const PostScreen({super.key, required this.postId, this.compose = false});
 
   final String postId;
+  final bool compose;
 
   @override
   ConsumerState<PostScreen> createState() => _PostScreenState();
@@ -28,6 +29,7 @@ class PostScreen extends ConsumerStatefulWidget {
 
 class _PostScreenState extends ConsumerState<PostScreen> {
   final _commentFocus = FocusNode();
+  late bool _composePending = widget.compose;
 
   @override
   void dispose() {
@@ -70,6 +72,12 @@ class _PostScreenState extends ConsumerState<PostScreen> {
     final state = ref.watch(socialFeedProvider);
     final post = state.detailPosts[widget.postId];
     final postError = state.detailErrors[widget.postId];
+    if (_composePending && post != null && isSignedIn) {
+      _composePending = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _commentFocus.requestFocus();
+      });
+    }
 
     return Scaffold(
       backgroundColor: ui.base,

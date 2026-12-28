@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:upfler_mobile/shared/widgets/ui_divider.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
 import 'package:upfler_mobile/core/api/api_error.dart';
 import 'package:upfler_mobile/features/habits/providers/habit_logs_provider.dart';
@@ -59,9 +60,9 @@ class _HabitHistoryLogListState extends ConsumerState<HabitHistoryLogList> {
         onRetry: () => ref.invalidate(provider),
       ),
       data: (items) => Column(
-        spacing: UiSpace.s1_5,
         children: [
-          for (final log in items)
+          for (final (index, log) in items.indexed) ...[
+            if (index > 0) const UiDivider(),
             HabitLogRow(
               log: log,
               unit: unit,
@@ -69,6 +70,7 @@ class _HabitHistoryLogListState extends ConsumerState<HabitHistoryLogList> {
               disabled: _deletingId != null,
               onDelete: () => _delete(log.id),
             ),
+          ],
         ],
       ),
     );

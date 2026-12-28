@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
+import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/social/models/feed_filter.dart';
 import 'package:upfler_mobile/features/social/providers/social_feed_provider.dart';
 import 'package:upfler_mobile/features/social/widgets/create_post_sheet.dart';
@@ -26,6 +27,10 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
   @override
   void initState() {
     super.initState();
+    _fetchAfterFrame();
+  }
+
+  void _fetchAfterFrame() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) ref.read(socialFeedProvider.notifier).fetchFeed();
     });
@@ -33,6 +38,9 @@ class _UserFeedSliversState extends ConsumerState<UserFeedSlivers> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(currentUsernameProvider, (previous, next) {
+      if (next != null && next != previous) _fetchAfterFrame();
+    });
     final state = ref.watch(
       socialFeedProvider.select(
         (s) => (
