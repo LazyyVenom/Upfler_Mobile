@@ -212,6 +212,60 @@ void main() {
     expect(logsRequest.queryParameters['to_date'], '2026-10-14');
   });
 
+  testWidgets('logging from the detail page refreshes it', (tester) async {
+    var logged = false;
+    Object? body;
+    final adapter = FakeResponderAdapter((options) {
+      final path = options.path;
+      if (path == '/habits/templates/$_templateId') {
+        return (200, _templateJson);
+      }
+      if (path == '/habits/me') {
+        return (
+          200,
+          [
+            {..._userHabitJson, 'value': logged ? 8 : 3},
+          ],
+        );
+      }
+      if (path == '/habits/me/$_templateId/stats') {
+        return (200, _statsFor(_query(options)));
+      }
+      if (path == '/habits/logs' && options.method == 'POST') {
+        logged = true;
+        body = options.data;
+        return (200, {..._logJson.first, 'value': 8, 'rewards': null});
+      }
+      if (path == '/habits/logs') {
+        return (200, logged ? _logJson : <Map<String, dynamic>>[]);
+      }
+      return (404, null);
+    });
+    await _pumpDetail(
+      tester,
+      adapter: adapter,
+      location: '/today/habits/$_templateId',
+    );
+    int statsRequests() => adapter.requests
+        .where((r) => r.path == '/habits/me/$_templateId/stats')
+        .length;
+    final statsBefore = statsRequests();
+    expect(find.text('Recent Logs'), findsNothing);
+
+    await tester.tap(find.text('Log'));
+    await settleWidgets(tester);
+    await settleWidgets(tester);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.enterText(find.byType(EditableText).first, '8');
+    await tester.tap(find.text('Log').last);
+    await settleWidgets(tester);
+
+    expect(body, containsPair('value', 8));
+    expect(find.textContaining('8 / 8', findRichText: true), findsOneWidget);
+    expect(find.text('Recent Logs'), findsOneWidget);
+    expect(statsRequests(), greaterThan(statsBefore));
+  });
+
   testWidgets('viewing another user habit uses the public processed endpoint', (
     tester,
   ) async {

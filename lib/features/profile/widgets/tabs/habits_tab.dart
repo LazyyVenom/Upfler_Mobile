@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_icon.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_target_form.dart';
 import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
 import 'package:upfler_mobile/features/profile/models/public_profile.dart';
 import 'package:upfler_mobile/features/profile/utils/profile_habit_link.dart';
@@ -177,7 +180,51 @@ class ProfileHabitRow extends StatelessWidget {
               ],
             ),
           ),
+          if (!mine) ProfileHabitAddButton(habit: habit),
         ],
+      ),
+    );
+  }
+}
+
+class ProfileHabitAddButton extends ConsumerWidget {
+  const ProfileHabitAddButton({super.key, required this.habit});
+
+  final UserHabit habit;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mine = ref.watch(myHabitsProvider).value;
+    if (mine == null) {
+      return const SizedBox.shrink();
+    }
+    if (mine.any((own) => own.templateId == habit.templateId)) {
+      final ui = context.ui;
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: UiSpace.s1_5,
+        children: [
+          FaIcon(FontAwesomeIcons.check, size: UiIconSize.sm, color: ui.accent),
+          UiText('Added', size: UiTextSize.xs, color: ui.textMuted),
+        ],
+      );
+    }
+    return UiButton(
+      label: 'Add',
+      semanticLabel: 'Add ${habit.name} to your habits',
+      variant: UiButtonVariant.secondary,
+      size: UiButtonSize.xs,
+      leftIcon: const FaIcon(FontAwesomeIcons.plus, size: UiIconSize.sm),
+      onPressed: () => showHabitAddSheet(
+        context,
+        templateId: habit.templateId,
+        name: habit.name,
+        unitAbbreviation: habit.unitAbbreviation,
+        initial: HabitTargetValues(
+          targetValue: habit.targetValue,
+          targetType: habit.targetType,
+          publishingType: PublishingType.public,
+        ),
       ),
     );
   }

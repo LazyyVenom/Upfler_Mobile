@@ -3,6 +3,7 @@ import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/freshness.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/analytics/providers/habit_stats_provider.dart';
 import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/data/habits_repository.dart';
 import 'package:upfler_mobile/features/habits/models/habit_log.dart';
@@ -97,6 +98,8 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
     });
     if (!ref.isCurrentUser(user)) return response;
     ref.invalidate(habitLogsForDayProvider);
+    ref.invalidate(habitLogsProvider(request.templateId));
+    ref.invalidate(habitStatsProvider);
     await refresh();
     return response;
   }
@@ -109,6 +112,8 @@ class MyHabitsNotifier extends AsyncNotifier<List<UserHabit>> {
     });
     if (!ref.isCurrentUser(user)) return;
     ref.invalidate(habitLogsForDayProvider);
+    ref.invalidate(habitLogsProvider(templateId));
+    ref.invalidate(habitStatsProvider);
     await refresh();
   }
 }
