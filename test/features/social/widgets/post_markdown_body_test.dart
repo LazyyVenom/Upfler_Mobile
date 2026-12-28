@@ -110,4 +110,10 @@ void main() {
     expect(find.text('linked badge'), findsOneWidget);
     expect(find.textContaining('attacker'), findsNothing);
   });
+
+  testWidgets('keeps single line breaks', (tester) async {
+    await _pump(tester, 'First line\nSecond line\n\nNew paragraph');
+    expect(find.text('First line\nSecond line'), findsOneWidget);
+    expect(find.text('New paragraph'), findsOneWidget);
+  });
 }

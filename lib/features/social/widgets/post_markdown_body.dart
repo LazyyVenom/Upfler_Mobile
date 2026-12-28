@@ -33,6 +33,7 @@ class PostMarkdownBody extends StatelessWidget {
     return MarkdownBody(
       data: data,
       shrinkWrap: true,
+      softLineBreak: true,
       inlineSyntaxes: mentionSyntaxes(mentions),
       onTapLink: (text, href, title) {
         final handle = mentionHandleFromHref(href);
