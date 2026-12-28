@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:upfler_mobile/core/analytics/analytics.dart';
 import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
+import 'package:upfler_mobile/features/analytics/providers/habit_stats_provider.dart';
 import 'package:upfler_mobile/features/habits/data/habit_logs_repository.dart';
 import 'package:upfler_mobile/features/habits/models/habit_log.dart';
 import 'package:upfler_mobile/features/habits/providers/my_habits_provider.dart';
@@ -59,6 +60,7 @@ class HabitLogsController extends AsyncNotifier<List<HabitLogListItem>> {
         if (log.id != logId) log,
     ]);
     ref.invalidate(myHabitsProvider);
+    ref.invalidate(habitStatsProvider);
   }
 }
 

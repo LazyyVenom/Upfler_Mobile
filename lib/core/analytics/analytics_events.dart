@@ -65,6 +65,6 @@ abstract final class FollowSources {
   static const followList = 'follow_list';
 }
 
-enum HabitLogSource { ring, sheet, row }
+enum HabitLogSource { ring, sheet, row, detail }
 
 enum LearningSource { form, post }

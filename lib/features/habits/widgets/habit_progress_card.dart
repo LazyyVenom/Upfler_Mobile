@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:upfler_mobile/core/analytics/analytics_events.dart';
 import 'package:upfler_mobile/features/habits/models/habit_enums.dart';
 import 'package:upfler_mobile/features/habits/models/user_habit.dart';
 import 'package:upfler_mobile/features/habits/utils/habit_format.dart';
+import 'package:upfler_mobile/features/habits/widgets/habit_log_sheet.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/number_format.dart';
+import 'package:upfler_mobile/shared/widgets/ui_button.dart';
 import 'package:upfler_mobile/shared/widgets/ui_card.dart';
 import 'package:upfler_mobile/shared/widgets/ui_progress.dart';
 import 'package:upfler_mobile/shared/widgets/ui_streak_badge.dart';
@@ -28,7 +31,7 @@ class HabitProgressCard extends StatelessWidget {
       size: UiCardSize.md,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: UiSpace.s2,
+        spacing: UiSpace.s3,
         children: [
           Row(
             spacing: UiSpace.s2,
@@ -81,6 +84,15 @@ class HabitProgressCard extends StatelessWidget {
             value: habit.value,
             max: habit.targetValue,
             size: UiProgressCapsuleSize.sm,
+          ),
+          UiButton(
+            label: 'Log',
+            fullWidth: true,
+            onPressed: () => showHabitLogSheet(
+              context,
+              habit,
+              source: HabitLogSource.detail,
+            ),
           ),
         ],
       ),

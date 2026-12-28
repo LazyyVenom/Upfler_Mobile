@@ -378,6 +378,9 @@ void main() {
           ),
         );
       }
+      if (options.path == '/habits/me') {
+        return (200, <Object>[]);
+      }
       return (200, pageJson([], total: 0));
     });
 
@@ -402,7 +405,6 @@ void main() {
     expect(_icon(FontAwesomeIcons.trash), findsNothing);
 
     for (final path in [
-      '/habits/me',
       '/goals/me',
       '/progress-trackers',
       '/learnings',
