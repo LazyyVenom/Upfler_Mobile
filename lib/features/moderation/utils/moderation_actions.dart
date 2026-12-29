@@ -7,6 +7,7 @@ import 'package:upfler_mobile/features/moderation/data/moderation_repository.dar
 import 'package:upfler_mobile/features/moderation/models/report_target.dart';
 import 'package:upfler_mobile/features/moderation/providers/blocked_users_provider.dart';
 import 'package:upfler_mobile/features/moderation/widgets/report_sheet.dart';
+import 'package:upfler_mobile/features/near/providers/near_providers.dart';
 import 'package:upfler_mobile/features/notifications/providers/notifications_provider.dart';
 import 'package:upfler_mobile/features/notifications/providers/unread_count_provider.dart';
 import 'package:upfler_mobile/features/profile/providers/follow_list_provider.dart';
@@ -69,6 +70,8 @@ void forgetBlockedUser(ProviderContainer container, String username) {
     ..invalidate(profilePostCountProvider(username))
     ..invalidate(followListProvider)
     ..invalidate(suggestedPeopleProvider)
+    ..invalidate(nearPeopleProvider)
+    ..invalidate(nearHabitCountProvider)
     ..invalidate(userSearchProvider)
     ..invalidate(learningDetailProvider)
     ..invalidate(postCommentsProvider)

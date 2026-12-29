@@ -8,6 +8,7 @@ import 'package:upfler_mobile/features/habits/widgets/first_habit_list.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_item.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_template_create_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/start_new_habit_row.dart';
+import 'package:upfler_mobile/features/near/widgets/near_link.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/layout/tab_paths.dart';
 import 'package:upfler_mobile/shared/widgets/ui_skeletons.dart';
@@ -55,6 +56,8 @@ class _HabitsScreenState extends ConsumerState<HabitsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _buildList(context, habits, all),
+        const SizedBox(height: UiSpace.s4),
+        const NearLink(),
         const SizedBox(height: UiSpace.s6),
         const StartNewHabitRow(),
       ],

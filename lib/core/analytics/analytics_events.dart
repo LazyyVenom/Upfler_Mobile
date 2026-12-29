@@ -63,6 +63,7 @@ abstract final class FollowSources {
   static const suggested = 'suggested';
   static const profile = 'profile';
   static const followList = 'follow_list';
+  static const near = 'near';
 }
 
 enum HabitLogSource { ring, sheet, row, detail }

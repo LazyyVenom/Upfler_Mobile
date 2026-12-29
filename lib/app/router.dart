@@ -12,6 +12,7 @@ import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/auth/auth_routes.dart';
 import 'package:upfler_mobile/features/habits/habits_routes.dart';
 import 'package:upfler_mobile/features/learnings/learnings_routes.dart';
+import 'package:upfler_mobile/features/near/near_routes.dart';
 import 'package:upfler_mobile/features/feed/feed_routes.dart';
 import 'package:upfler_mobile/features/feed/screens/feed_screen.dart';
 import 'package:upfler_mobile/features/notifications/notifications_routes.dart';
@@ -64,6 +65,8 @@ String? legacyRedirect(Uri uri) {
       return _withQuery(youPath, {'tab': 'learnings'});
     case '/pets':
       return '$youPath/settings/pets';
+    case '/near':
+      return _withQuery('$todayPath/near', query);
     case '/notifications':
       return '$feedPath/notifications';
     case '/saved':
@@ -139,6 +142,7 @@ List<RouteBase> _detailRoutes() => [
   postDetailRoute(),
   userProfileRoute(),
   habitDetailRoute(),
+  nearRoute(),
   learningDetailRoute(),
 ];
 
