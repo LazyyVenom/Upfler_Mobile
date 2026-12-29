@@ -1,5 +1,7 @@
 # UpFler Mobile
 
+> **This repo has moved.** UpFler now lives in one repo: [LazyyVenom/Upfler](https://github.com/LazyyVenom/Upfler), in the [`mobile`](https://github.com/LazyyVenom/Upfler/tree/main/mobile) folder. Please open issues and pull requests there.
+
 The iPhone and Android apps for [UpFler](https://upfler.com), a social habit tracker, plus the Apple Watch companion. It covers habits with streaks and heatmaps, tasks, the focus timer and stopwatch with full-screen pet mode, learnings, the social feed, pets and progress analytics.
 
 For the big picture (what UpFler is, how the repos fit together, and a quickstart for the whole stack) see the project index: [LazyyVenom/Upfler](https://github.com/LazyyVenom/Upfler).
