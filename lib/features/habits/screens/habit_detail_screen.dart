@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:upfler_mobile/shared/widgets/ui_failure.dart';
+import 'package:upfler_mobile/core/models/publishing_type.dart';
 import 'package:upfler_mobile/core/session/session_controller.dart';
 import 'package:upfler_mobile/features/analytics/models/analytics_period.dart';
 import 'package:upfler_mobile/features/analytics/providers/habit_stats_provider.dart';
@@ -18,6 +19,8 @@ import 'package:upfler_mobile/features/habits/widgets/habit_progress_card.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_stats_section.dart';
 import 'package:upfler_mobile/features/habits/widgets/habit_take_sheet.dart';
 import 'package:upfler_mobile/features/habits/widgets/template_bookmark_button.dart';
+import 'package:upfler_mobile/features/near/providers/near_providers.dart';
+import 'package:upfler_mobile/features/near/widgets/near_link.dart';
 import 'package:upfler_mobile/shared/theme/ui.dart';
 import 'package:upfler_mobile/shared/utils/clock.dart';
 import 'package:upfler_mobile/shared/utils/dates.dart';
@@ -156,6 +159,8 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
     }
     return [
       _spaced(HabitProgressCard(habit: ownHabit)),
+      if (ownHabit.publishingType == PublishingType.public)
+        NearHabitLink(templateId: template.id),
       _RecentLogsCard(
         templateId: template.id,
         unitAbbreviation: template.unitAbbreviation,
@@ -210,6 +215,7 @@ class _HabitDetailScreenState extends ConsumerState<HabitDetailScreen> {
   Future<void> _refresh(bool isOwn) async {
     ref.invalidate(habitStatsProvider);
     ref.invalidate(habitLogsProvider);
+    ref.invalidate(nearHabitCountProvider);
     await Future.wait<void>([
       ref
           .refresh(habitTemplateProvider(widget.habitId).future)
